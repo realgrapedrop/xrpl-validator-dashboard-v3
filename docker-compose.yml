@@ -1,0 +1,75 @@
+version: '3.8'
+
+services:
+  # VictoriaMetrics - Time-series database
+  victoria-metrics:
+    image: victoriametrics/victoria-metrics:latest
+    container_name: xrpl-dashboard-victoria-metrics
+    ports:
+      - "8428:8428"
+    volumes:
+      - victoria_data:/victoria-metrics-data
+    command:
+      - '--storageDataPath=/victoria-metrics-data'
+      - '--retentionPeriod=30d'
+      - '--httpListenAddr=:8428'
+    restart: unless-stopped
+    networks:
+      - xrpl-monitor
+
+  # Grafana - Dashboards and visualization
+  grafana:
+    image: grafana/grafana:latest
+    container_name: xrpl-dashboard-grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./config/grafana:/etc/grafana/provisioning/datasources:ro
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_INSTALL_PLUGINS=
+    restart: unless-stopped
+    depends_on:
+      - victoria-metrics
+    networks:
+      - xrpl-monitor
+
+  # Monitor - Python monitoring application
+  monitor:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: xrpl-dashboard-monitor
+    volumes:
+      - ./config:/app/config:ro
+      - ./logs:/app/logs
+    environment:
+      # rippled connection (adjust for your setup)
+      - RIPPLED_WS_URL=ws://host.docker.internal:6006
+      - RIPPLED_HTTP_URL=http://host.docker.internal:5005
+      # VictoriaMetrics connection
+      - VICTORIA_METRICS_URL=http://victoria-metrics:8428
+      # Logging
+      - LOG_LEVEL=INFO
+    restart: unless-stopped
+    depends_on:
+      - victoria-metrics
+    networks:
+      - xrpl-monitor
+    # Use host network if rippled is on localhost
+    # network_mode: host
+    # Comment out the networks section if using host mode
+
+volumes:
+  victoria_data:
+    name: xrpl-dashboard-victoria-data
+  grafana_data:
+    name: xrpl-dashboard-grafana-data
+
+networks:
+  xrpl-monitor:
+    name: xrpl-dashboard-network
