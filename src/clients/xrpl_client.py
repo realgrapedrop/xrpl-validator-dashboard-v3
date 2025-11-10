@@ -319,6 +319,31 @@ class XRPLWebSocketClient:
             logger.error(f"Error getting server info: {e}")
             return None
 
+    async def get_server_state(self) -> Optional[dict]:
+        """
+        Get server state from rippled (via WebSocket)
+
+        This returns more accurate real-time state information including "proposing" state,
+        whereas server_info HTTP endpoint may return "full" even when proposing.
+
+        Returns:
+            Server state dict or None on error
+        """
+        try:
+            from xrpl.models.requests import GenericRequest
+
+            response = await self.request(GenericRequest(command="server_state"))
+
+            if response.is_successful():
+                return response.result.get('state', {})
+            else:
+                logger.error(f"server_state request failed: {response}")
+                return None
+
+        except Exception as e:
+            logger.error(f"Error getting server state: {e}")
+            return None
+
     async def get_peers(self) -> Optional[List[dict]]:
         """
         Get peer list from rippled using GenericRequest

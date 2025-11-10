@@ -34,6 +34,8 @@
   - 7 = unreachable
 - **Source:** WebSocket `server` stream OR HTTP `server_info`
 - **Update:** Instant (WebSocket) or 30s (HTTP fallback)
+- **Important Note:** The "proposing" state (value 6) is **only visible via internal CLI** (`docker exec <container> rippled -q server_state`). External APIs (HTTP/WebSocket) report "full" (value 5) as the effective operational state, even when actively proposing. This is expected rippled behavior - external monitoring sees "full" while internal state shows "proposing" during consensus rounds. **A healthy validator showing "full" IS actively proposing.** Verify actual proposing activity using validation metrics (`xrpl_validation_agreement_pct_*`).
+- **Workaround (Optional):** If you prefer to see "PROPOSING" in the Grafana State panel, you can modify the value mapping to map both 4 (full) and 6 (proposing) to display text "PROPOSING". Note: This could show false positives if your validator is synced ("full") but not actually validating (e.g., missing validator_token configuration). Always verify with validation metrics to confirm actual proposing activity.
 
 ### xrpl_validator_state
 - **Type:** Info
@@ -41,6 +43,7 @@
 - **Labels:** `state` (string value like "proposing", "validating", etc.)
 - **Source:** WebSocket `server` stream OR HTTP `server_info`
 - **Update:** Instant (WebSocket) or 30s (HTTP fallback)
+- **Important Note:** See note above for `xrpl_validator_state_value` - external APIs report "full" instead of "proposing" during consensus.
 
 ### xrpl_time_in_current_state_seconds
 - **Type:** Gauge

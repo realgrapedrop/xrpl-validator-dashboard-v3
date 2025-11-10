@@ -254,7 +254,119 @@ cd /home/grapedrop/projects/xrpl-validator-dashboard-v4
 
 ---
 
-**Last Updated:** 2025-11-09
+## ⚠️ Known Issues & Future Improvements
+
+### 1. Database Path Configuration (Priority: Medium)
+
+**Issue:** DB size metrics currently use hardcoded paths instead of auto-detecting from rippled.cfg
+
+**Current Behavior:**
+- Paths hardcoded in `src/monitor/http_poller.py:578-579`
+- Only works for current Docker setup with specific bind mount
+- Does not handle different deployment scenarios
+
+**Problem Details:**
+- **Docker deployments:** rippled.cfg shows container paths (e.g., `/var/lib/rippled/db/nudb`), but monitor needs host bind mount paths (e.g., `/home/grapedrop/rippled/data/db/nudb`)
+- **Native deployments:** Config paths are correct, but monitor user may lack read permissions
+- **Parsing issue:** Cannot simply parse rippled.cfg because paths differ between container and host
+
+**Current Workaround:**
+```bash
+# Manually configured in .env (not yet implemented)
+RIPPLED_DB_PATH=/home/grapedrop/rippled/data/db
+RIPPLED_NUDB_PATH=/home/grapedrop/rippled/data/db/nudb
+```
+
+**Planned Solution:**
+1. **Short-term (for v3.0 release):**
+   - Add `RIPPLED_DB_PATH` and `RIPPLED_NUDB_PATH` to `.env`
+   - Update `http_poller.py` to read from environment variables
+   - Document permission requirements in installation guide
+   - Provide clear examples for Docker vs native setups
+
+2. **Long-term (future release):**
+   - Create installer/setup script that:
+     - Detects Docker vs native deployment
+     - If Docker: inspects container to find bind mount paths
+     - If native: parses rippled.cfg for actual paths
+     - Verifies monitor user has read permissions
+     - Prompts user to confirm/override detected paths
+     - Writes correct paths to `.env`
+   - Add startup validation to warn if paths are unreadable
+   - Gracefully handle permission errors (log warning, return 0)
+
+**Impact:**
+- Low risk: Current hardcoded paths work for this deployment
+- Medium portability: New users will need manual configuration
+- Affects: `xrpl_ledger_db_bytes` and `xrpl_ledger_nudb_bytes` metrics
+
+**Files Involved:**
+- `src/monitor/http_poller.py` (lines 575-582)
+- `.env` (needs new variables)
+- `docs/INSTALLATION.md` (needs permission documentation)
+
+**Tracking:** Issue opened 2025-11-10
+
+---
+
+### 2. Peer Metrics Collection Method (Priority: Medium)
+
+**Issue:** Peer metrics collection assumes Docker deployment and uses `docker exec` fallback
+
+**Current Behavior:**
+- Primary method: HTTP/WebSocket API `peers` command (requires admin access)
+- Fallback method: `docker exec rippled peers` when API fails
+- Fallback only works if `RIPPLED_DOCKER_CONTAINER` env var is set
+- Native installations may have different behavior
+
+**Problem Details:**
+- **Docker deployments:** Admin API is restricted (port-forwarded connections treated as non-localhost), so fallback to `docker exec` is required and works correctly
+- **Native deployments:** Admin API *should* work directly when connecting to localhost, but fallback won't work (no Docker container)
+- **Mixed behavior:** Need to handle both scenarios gracefully
+
+**Current Workaround:**
+```bash
+# In .env - only set for Docker deployments
+RIPPLED_DOCKER_CONTAINER=rippledvalidator
+```
+
+**Expected Behavior:**
+- **Native install + localhost admin API:** Peers command works via API (no Docker exec needed)
+- **Native install + restricted admin API:** Gracefully degrades, logs warning
+- **Docker install:** Uses docker exec fallback as implemented
+
+**Planned Solution:**
+1. **Short-term (for v3.0 release):**
+   - Document in `.env` that `RIPPLED_DOCKER_CONTAINER` should only be set for Docker deployments
+   - Add logging to distinguish between:
+     - API success (native or Docker)
+     - Docker exec fallback success
+     - Both methods failed (degraded mode)
+   - Document that peer detail metrics may be unavailable on restricted setups
+
+2. **Long-term (future release):**
+   - Installer detects Docker vs native
+   - For native: Tests if `peers` API command works
+   - For Docker: Auto-detects container name and tests docker exec
+   - Clearly warns user if peer metrics will be unavailable
+   - Consider alternative peer metrics from public APIs if available
+
+**Impact:**
+- Low risk: Docker deployments work correctly with fallback
+- Unknown for native: Need testing on native installation
+- Affects: `xrpl_peers_inbound`, `xrpl_peers_outbound`, `xrpl_peer_latency_p90_ms`, `xrpl_peers_insane`
+
+**Files Involved:**
+- `src/monitor/http_poller.py` (lines 207-239, 481-527)
+- `.env` (RIPPLED_DOCKER_CONTAINER variable)
+- `src/monitor/main.py` (docker_container config)
+- `docs/INSTALLATION.md` (needs native vs Docker instructions)
+
+**Tracking:** Issue opened 2025-11-10
+
+---
+
+**Last Updated:** 2025-11-10
 **Status:** ✅ Ready for Phase 1 Development
 **Developer:** @realgrapedrop
 **Code Name:** XRPL Sentinel 🛡️

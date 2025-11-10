@@ -16,6 +16,24 @@ from pathlib import Path
 # Add src to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+# Load .env file if it exists
+try:
+    from dotenv import load_dotenv
+    env_path = Path(__file__).parent.parent.parent / '.env'
+    if env_path.exists():
+        load_dotenv(env_path)
+        logging.info(f"Loaded environment from {env_path}")
+except ImportError:
+    # python-dotenv not installed, manually load .env
+    env_path = Path(__file__).parent.parent.parent / '.env'
+    if env_path.exists():
+        with open(env_path) as f:
+            for line in f:
+                line = line.strip()
+                if line and not line.startswith('#') and '=' in line:
+                    key, value = line.split('=', 1)
+                    os.environ[key.strip()] = value.strip()
+
 from clients.victoria_client import VictoriaMetricsClient
 from clients.xrpl_client import XRPLWebSocketClient
 from handlers.ledger_handler import LedgerHandler
@@ -62,6 +80,10 @@ class MonitorConfig:
 
         # Validator key (optional - for filtering our validations)
         self.our_validator_key = os.getenv('VALIDATOR_PUBLIC_KEY', None)
+
+        # Docker container name (optional - for peer metrics fallback)
+        # If rippled runs in Docker and peers API is restricted, use docker exec
+        self.rippled_docker_container = os.getenv('RIPPLED_DOCKER_CONTAINER', None)
 
         # Apply log level
         logging.getLogger().setLevel(getattr(logging, self.log_level.upper()))
@@ -146,22 +168,6 @@ async def run_monitor(config: MonitorConfig):
 
         logger.info("✓ Connected to rippled WebSocket")
 
-        # Get server info
-        server_info = await xrpl_client.get_server_info()
-        if server_info:
-            server_state = server_info.get('server_state', 'unknown')
-            build_version = server_info.get('build_version', 'unknown')
-            logger.info(
-                f"✓ rippled info: state={server_state}, version={build_version}"
-            )
-
-            # If validator key not configured, try to get it from server_info
-            if not config.our_validator_key:
-                pubkey = server_info.get('pubkey_validator')
-                if pubkey:
-                    config.our_validator_key = pubkey
-                    logger.info(f"Detected validator key: {pubkey}")
-
         # Initialize handlers
         logger.info("Initializing stream handlers...")
         ledger_handler = LedgerHandler(victoria_client)
@@ -173,11 +179,45 @@ async def run_monitor(config: MonitorConfig):
 
         logger.info("✓ Handlers initialized")
 
+        # Get server info
+        server_info = await xrpl_client.get_server_info()
+        if server_info:
+            server_state = server_info.get('server_state', 'unknown')
+            build_version = server_info.get('build_version', 'unknown')
+            logger.info(
+                f"✓ rippled info: state={server_state}, version={build_version}"
+            )
+
+            # If validator key not configured, try to get it from server_info
+            # Use HTTP JSON-RPC endpoint which returns pubkey_validator more reliably
+            if not config.our_validator_key:
+                try:
+                    import httpx
+                    import json
+
+                    async with httpx.AsyncClient() as client:
+                        response = await client.post(
+                            config.rippled_http_url,
+                            json={"method": "server_info", "params": [{}]},
+                            headers={"Content-Type": "application/json"}
+                        )
+                        if response.status_code == 200:
+                            data = response.json()
+                            result = data.get('result', {})
+                            if "info" in result and "pubkey_validator" in result["info"]:
+                                config.our_validator_key = result["info"]["pubkey_validator"]
+                                logger.info(f"✓ Detected validator key: {config.our_validator_key}")
+                            else:
+                                logger.warning("pubkey_validator not found in server_info - validation metrics will not be collected")
+                except Exception as e:
+                    logger.warning(f"Could not fetch validator key from HTTP endpoint: {e}")
+
         # Initialize HTTP poller
         logger.info("Initializing HTTP poller...")
         http_poller = HTTPPoller(
             xrpl_client=xrpl_client,
-            victoria_client=victoria_client
+            victoria_client=victoria_client,
+            docker_container=config.rippled_docker_container
         )
 
         logger.info("✓ HTTP poller initialized")

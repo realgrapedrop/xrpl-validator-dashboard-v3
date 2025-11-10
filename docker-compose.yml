@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   # VictoriaMetrics - Time-series database
   victoria-metrics:
@@ -22,7 +20,7 @@ services:
     image: grafana/grafana:latest
     container_name: sentinel-grafana
     ports:
-      - "3000:3000"
+      - "3003:3000"
     volumes:
       - grafana_data:/var/lib/grafana
       - ./dashboards:/etc/grafana/provisioning/dashboards:ro
@@ -37,6 +35,47 @@ services:
       - victoria-metrics
     networks:
       - sentinel-network
+
+  # Node Exporter - System metrics collector
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    container_name: sentinel-node-exporter
+    hostname: xrpl-validator
+    network_mode: "host"
+    command:
+      - '--path.rootfs=/host'
+      - '--path.procfs=/host/proc'
+      - '--path.sysfs=/host/sys'
+      - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
+      - '--web.listen-address=:9103'
+    volumes:
+      - /:/host:ro,rslave
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+    restart: unless-stopped
+    cpus: "0.2"
+    mem_limit: "128m"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:9103/metrics"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # vmagent - Scrapes node-exporter and pushes to VictoriaMetrics
+  vmagent:
+    image: victoriametrics/vmagent:latest
+    container_name: sentinel-vmagent
+    volumes:
+      - ./config/vmagent:/etc/vmagent:ro
+      - vmagent_data:/vmagentdata
+    command:
+      - '-promscrape.config=/etc/vmagent/scrape.yml'
+      - '-remoteWrite.url=http://localhost:8428/api/v1/write'
+    restart: unless-stopped
+    depends_on:
+      - victoria-metrics
+      - node-exporter
+    network_mode: "host"
 
   # Monitor - Python monitoring application
   monitor:
@@ -69,6 +108,8 @@ volumes:
     name: sentinel-victoria-data
   grafana_data:
     name: sentinel-grafana-data
+  vmagent_data:
+    name: sentinel-vmagent-data
 
 networks:
   sentinel-network:

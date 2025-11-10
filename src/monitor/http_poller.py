@@ -7,8 +7,12 @@ Runs periodic polling tasks at different intervals.
 """
 
 import asyncio
+import json
 import logging
+import os
+import subprocess
 import time
+from pathlib import Path
 from typing import Optional, Dict, List
 
 from clients.victoria_client import VictoriaMetricsClient, create_gauge, create_counter, create_info
@@ -20,6 +24,37 @@ logger = logging.getLogger(__name__)
 
 # Drops to XRP conversion
 DROPS_PER_XRP = 1_000_000
+
+
+def get_directory_size(path: str) -> int:
+    """
+    Calculate total size of a directory (including subdirectories)
+
+    Args:
+        path: Directory path to calculate size for
+
+    Returns:
+        Total size in bytes, or 0 if directory doesn't exist or error occurs
+    """
+    try:
+        total_size = 0
+        dir_path = Path(path)
+
+        if not dir_path.exists() or not dir_path.is_dir():
+            return 0
+
+        for entry in dir_path.rglob('*'):
+            if entry.is_file():
+                try:
+                    total_size += entry.stat().st_size
+                except (OSError, PermissionError):
+                    # Skip files we can't read
+                    pass
+
+        return total_size
+    except Exception as e:
+        logger.debug(f"Error calculating directory size for {path}: {e}")
+        return 0
 
 
 class HTTPPoller:
@@ -36,9 +71,10 @@ class HTTPPoller:
         self,
         xrpl_client: XRPLWebSocketClient,
         victoria_client: VictoriaMetricsClient,
-        poll_interval_server_info: int = 30,
+        poll_interval_server_info: int = 5,
         poll_interval_peers: int = 60,
-        poll_interval_server_state: int = 300
+        poll_interval_server_state: int = 300,
+        docker_container: Optional[str] = None
     ):
         """
         Initialize HTTP poller
@@ -49,9 +85,11 @@ class HTTPPoller:
             poll_interval_server_info: Seconds between server_info polls (default: 30)
             poll_interval_peers: Seconds between peers polls (default: 60)
             poll_interval_server_state: Seconds between server_state polls (default: 300)
+            docker_container: Optional Docker container name for peer metrics fallback
         """
         self.xrpl_client = xrpl_client
         self.victoria_client = victoria_client
+        self.docker_container = docker_container
 
         self.poll_interval_server_info = poll_interval_server_info
         self.poll_interval_peers = poll_interval_peers
@@ -168,16 +206,31 @@ class HTTPPoller:
         try:
             while not self._shutdown_event.is_set():
                 try:
+                    # Try API first
                     peers = await self.xrpl_client.get_peers()
+
+                    # If API fails and Docker is configured, try docker exec fallback
+                    if not peers and self.docker_container:
+                        logger.debug("API peers failed, trying docker exec fallback...")
+                        peers = self._get_peers_docker()
+                        if peers:
+                            logger.info("✓ Peer metrics collected via docker exec fallback")
 
                     if peers:
                         await self._process_peers(peers)
                         peers_unavailable_logged = False  # Reset if it works
                     elif not peers_unavailable_logged:
-                        logger.warning(
-                            "peers command unavailable (requires admin access) - "
-                            "skipping peer detail metrics"
-                        )
+                        if self.docker_container:
+                            logger.warning(
+                                "peers command unavailable via API and docker exec - "
+                                "skipping peer detail metrics"
+                            )
+                        else:
+                            logger.warning(
+                                "peers command unavailable (requires admin access) - "
+                                "skipping peer detail metrics. Set RIPPLED_DOCKER_CONTAINER "
+                                "env var for docker exec fallback"
+                            )
                         peers_unavailable_logged = True
 
                 except Exception as e:
@@ -319,6 +372,20 @@ class HTTPPoller:
             # Validation quorum
             validation_quorum = server_info.get('validation_quorum', 0)
 
+            # Server state (for State panel)
+            # Note: External APIs always return "full" for healthy validators,
+            # even when actively proposing. "proposing" is only visible via internal CLI.
+            server_state = server_info.get('server_state', 'unknown').lower()
+            STATE_VALUES = {
+                'disconnected': 0, 'connected': 1, 'syncing': 2, 'tracking': 3,
+                'full': 4, 'validating': 5, 'proposing': 6
+            }
+            state_value = STATE_VALUES.get(server_state, 0)
+
+            # Build version and pubkey for Release/Pubkey panels
+            build_version = server_info.get('build_version', 'unknown')
+            pubkey_node = server_info.get('pubkey_node', '')
+
             # Prepare metrics
             metrics = [
                 create_gauge("xrpl_peer_count", peer_count, timestamp=timestamp_ms),
@@ -328,7 +395,15 @@ class HTTPPoller:
                 create_gauge("xrpl_validator_uptime_seconds", uptime, timestamp=timestamp_ms),
                 create_gauge("xrpl_server_state_duration_seconds", server_state_duration_s, timestamp=timestamp_ms),
                 create_gauge("xrpl_validation_quorum", validation_quorum, timestamp=timestamp_ms),
-                create_gauge("xrpl_proposers", proposers, timestamp=timestamp_ms)
+                create_gauge("xrpl_proposers", proposers, timestamp=timestamp_ms),
+                # State metrics (updated every 30s via HTTP polling)
+                create_gauge("xrpl_validator_state_value", state_value, timestamp=timestamp_ms),
+                create_info("xrpl_validator_state_info", {
+                    "state": server_state,
+                    "build_version": build_version,
+                    "pubkey_node": pubkey_node
+                }, timestamp=timestamp_ms),
+                create_gauge("xrpl_time_in_current_state_seconds", server_state_duration_s, timestamp=timestamp_ms)
             ]
 
             # Handle counters (write delta) - convert to int first
@@ -377,10 +452,10 @@ class HTTPPoller:
             latencies = []
 
             for peer in peers:
-                peer_type = peer.get('type', '')
-                if peer_type == 'in':
+                # Check if peer is inbound (boolean field)
+                if peer.get('inbound', False):
                     inbound_count += 1
-                elif peer_type == 'out':
+                else:
                     outbound_count += 1
 
                 # Check sanity
@@ -418,6 +493,54 @@ class HTTPPoller:
         except Exception as e:
             logger.error(f"Error processing peers: {e}", exc_info=True)
 
+    def _get_peers_docker(self) -> Optional[List[Dict]]:
+        """
+        Get peers via docker exec (fallback when API is restricted)
+
+        Returns:
+            List of peer dicts or None on error
+        """
+        if not self.docker_container:
+            return None
+
+        try:
+            cmd = [
+                "docker", "exec", self.docker_container,
+                "rippled", "peers"
+            ]
+
+            result = subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True,
+                timeout=10
+            )
+
+            if result.returncode != 0:
+                logger.debug(f"Docker exec peers failed: {result.stderr}")
+                return None
+
+            # Parse JSON output
+            data = json.loads(result.stdout)
+
+            if data.get('result', {}).get('status') == 'success':
+                peers = data['result'].get('peers', [])
+                logger.debug(f"Got {len(peers)} peers via docker exec")
+                return peers
+            else:
+                logger.debug(f"Docker exec peers returned non-success: {data}")
+                return None
+
+        except subprocess.TimeoutExpired:
+            logger.warning(f"Docker exec peers timed out")
+            return None
+        except json.JSONDecodeError as e:
+            logger.warning(f"Failed to parse docker exec output: {e}")
+            return None
+        except Exception as e:
+            logger.debug(f"Docker exec peers error: {e}")
+            return None
+
     async def _process_server_state(self, state_data: Dict):
         """Process server_state response and write metrics"""
         try:
@@ -449,10 +572,11 @@ class HTTPPoller:
                     )
                 )
 
-            # Database sizes
-            db_sizes = state_data.get('db_sizes', {})
-            ledger_db = db_sizes.get('ledger_db', 0)
-            nudb = db_sizes.get('nudb', 0)
+            # Database sizes (calculated from filesystem)
+            # rippled doesn't expose these via API, so we calculate them directly
+            # Use host bind mount paths (Docker maps /home/grapedrop/rippled/data -> /var/lib/rippled)
+            ledger_db = get_directory_size("/home/grapedrop/rippled/data/db")
+            nudb = get_directory_size("/home/grapedrop/rippled/data/db/nudb")
 
             metrics.append(create_gauge("xrpl_ledger_db_bytes", ledger_db, timestamp=timestamp_ms))
             metrics.append(create_gauge("xrpl_ledger_nudb_bytes", nudb, timestamp=timestamp_ms))

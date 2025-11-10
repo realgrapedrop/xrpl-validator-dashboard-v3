@@ -94,8 +94,9 @@ class LedgerHandler:
             ledger_time_unix = ledger_time_ripple + RIPPLE_EPOCH_OFFSET
 
             # Calculate ledger age
+            # Note: Clamp to 0 to avoid negative values due to clock drift or network latency
             current_time = time.time()
-            ledger_age = current_time - ledger_time_unix
+            ledger_age = max(0, current_time - ledger_time_unix)
 
             # Calculate transaction rate (TPS)
             transaction_rate = 0.0

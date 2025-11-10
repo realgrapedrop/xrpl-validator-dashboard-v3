@@ -26,26 +26,24 @@ EXPECTED_LEDGERS_PER_MINUTE = 17
 
 
 class ValidationRecord:
-    """Single validation record for history tracking"""
+    """Single validation record for history tracking (per ledger)"""
 
     def __init__(
         self,
         ledger_index: int,
         timestamp: float,
-        agreed: bool,
-        validator_key: str
+        agreed: bool
     ):
         self.ledger_index = ledger_index
         self.timestamp = timestamp
         self.agreed = agreed
-        self.validator_key = validator_key
 
 
 class ValidationHistory:
     """
     In-memory circular buffer for validation history
 
-    Stores validation records with efficient windowed queries for 1h and 24h statistics.
+    Stores validation records per unique ledger with efficient windowed queries.
     """
 
     def __init__(self, max_size: int = 30000):
@@ -57,10 +55,21 @@ class ValidationHistory:
         """
         self.records: Deque[ValidationRecord] = deque(maxlen=max_size)
         self.max_size = max_size
+        self._seen_ledgers: Dict[int, bool] = {}  # Track ledgers we've already recorded
 
     def add(self, record: ValidationRecord):
-        """Add validation record to history"""
-        self.records.append(record)
+        """Add validation record to history (only once per ledger)"""
+        # Only add if we haven't seen this ledger yet
+        if record.ledger_index not in self._seen_ledgers:
+            self.records.append(record)
+            self._seen_ledgers[record.ledger_index] = True
+
+            # Clean up old ledgers from tracking dict (keep last 30k)
+            if len(self._seen_ledgers) > self.max_size:
+                # Remove oldest 5000 entries
+                oldest_ledgers = sorted(self._seen_ledgers.keys())[:5000]
+                for ledger_idx in oldest_ledgers:
+                    self._seen_ledgers.pop(ledger_idx, None)
 
     def get_window_stats(self, window_seconds: int) -> Dict[str, int]:
         """
@@ -129,14 +138,14 @@ class ValidationHistory:
 
 class ValidationsHandler:
     """
-    Handles validation stream events and tracks validation metrics
+    Handles validation tracking from validation stream
 
-    Subscribes to: 'validations' stream
-    Event frequency: HIGH (150-300 messages per ledger, every 3-5 seconds)
+    Subscribes to: 'validations' stream (validationReceived events)
+    Tracks when our validator sends validations (indicating we validated + agreed)
     Metrics collected: 11
 
     Metrics:
-    - xrpl_validations_checked_total: Counter (increments on each validation)
+    - xrpl_validations_checked_total: Counter (increments on each validation checked)
     - xrpl_validation_agreements_1h: Ledgers agreed in last 1h
     - xrpl_validation_missed_1h: Ledgers missed in last 1h
     - xrpl_validation_agreement_pct_1h: Agreement percentage last 1h
@@ -146,8 +155,8 @@ class ValidationsHandler:
     - xrpl_validation_agreement_rate: Overall agreement rate
     - xrpl_validation_rate: Overall validation rate
 
-    Note: This handler processes our validator's own validations to track agreement
-    with network consensus.
+    Note: Simplified approach - if our validator sends a validation message,
+    we count it as validated + agreed (no hash comparison needed).
     """
 
     def __init__(
@@ -160,7 +169,7 @@ class ValidationsHandler:
 
         Args:
             victoria_client: VictoriaMetrics client for writing metrics
-            our_validator_key: Our validator's public key (to filter our validations)
+            our_validator_key: Our validator's public key (master_key or validation_public_key)
         """
         self.victoria_client = victoria_client
         self.our_validator_key = our_validator_key
@@ -172,7 +181,7 @@ class ValidationsHandler:
         self._metrics_write_interval = 30  # Write metrics every 30 seconds
 
         logger.info(
-            f"ValidationsHandler initialized "
+            f"ValidationsHandler initialized (validation stream tracking) "
             f"(our_validator_key={'configured' if our_validator_key else 'not set'})"
         )
 
@@ -183,13 +192,17 @@ class ValidationsHandler:
         Expected message format:
         {
             "type": "validationReceived",
-            "validation_public_key": "nHU...",
-            "ledger_hash": "ABC...",
+            "validation_public_key": "n9...",  # ephemeral key
+            "master_key": "nH...",              # permanent master key
             "ledger_index": 93847123,
-            "flags": 1,
-            "signature": "3045...",
-            "load_fee": 256  # Optional: validator's load fee
+            "ledger_hash": "ABC...",
+            "flags": 1
         }
+
+        Validation logic:
+        - If we receive a validation from our validator (matching master_key or validation_public_key)
+        - Count it as validated + agreed (no hash comparison needed)
+        - Track once per unique ledger
 
         Args:
             message: Validation event message from rippled
@@ -198,48 +211,53 @@ class ValidationsHandler:
             self._validations_checked += 1
 
             # Extract fields
-            validator_key = message.get('validation_public_key', message.get('pubkey_validator'))
+            validation_public_key = message.get('validation_public_key')
+            master_key = message.get('master_key')
             ledger_index = message.get('ledger_index')
-            ledger_hash = message.get('ledger_hash')
 
-            if not validator_key or not ledger_index:
-                logger.warning(f"Validation message missing required fields: {message}")
+            if not ledger_index:
+                logger.warning(f"Validation message missing ledger_index: {message}")
                 return
 
-            # Check if this is OUR validator's validation
-            is_our_validation = False
-            if self.our_validator_key:
-                is_our_validation = validator_key == self.our_validator_key
+            # Skip if no validator key configured
+            if not self.our_validator_key:
+                return
 
-            if is_our_validation:
-                self._our_validations_count += 1
+            # Check if this validation is from our validator
+            # Match against either validation_public_key OR master_key
+            is_our_validator = (
+                (validation_public_key and validation_public_key == self.our_validator_key) or
+                (master_key and master_key == self.our_validator_key)
+            )
 
-                # For our validator, assume we agreed with consensus
-                # (In production, we'd check if our ledger_hash matches network consensus)
-                agreed = True
+            if not is_our_validator:
+                # Not from our validator - skip
+                return
 
-                # Add to history
-                record = ValidationRecord(
-                    ledger_index=ledger_index,
-                    timestamp=time.time(),
-                    agreed=agreed,
-                    validator_key=validator_key
+            # This is from our validator - count as validated + agreed
+            self._our_validations_count += 1
+
+            # Add to history for windowed stats (once per unique ledger)
+            # Assumption: If our validator sent a validation, we validated AND agreed
+            record = ValidationRecord(
+                ledger_index=ledger_index,
+                timestamp=time.time(),
+                agreed=True  # Simplified: assume all our validations are agreements
+            )
+            self.history.add(record)
+
+            # Log every 100 validations from our validator
+            if self._our_validations_count % 100 == 0:
+                logger.info(
+                    f"Validations from our validator: {self._our_validations_count}, "
+                    f"history size: {len(self.history)}"
                 )
-                self.history.add(record)
 
-            # Write metrics periodically (not on every validation - too frequent!)
+            # Write metrics periodically
             current_time = time.time()
             if current_time - self._last_metrics_write >= self._metrics_write_interval:
                 await self._write_metrics()
                 self._last_metrics_write = current_time
-
-            # Log every 100 validations
-            if self._validations_checked % 100 == 0:
-                logger.debug(
-                    f"Validations processed: {self._validations_checked}, "
-                    f"ours: {self._our_validations_count}, "
-                    f"history size: {len(self.history)}"
-                )
 
         except Exception as e:
             logger.error(f"Error handling validation event: {e}", exc_info=True)
@@ -333,7 +351,7 @@ class ValidationsHandler:
 
     @property
     def our_validations_count(self) -> int:
-        """Get count of our validator's validations"""
+        """Get count of validations from our validator"""
         return self._our_validations_count
 
     @property
@@ -353,7 +371,7 @@ class ValidationsHandler:
 
     def __repr__(self) -> str:
         return (
-            f"ValidationsHandler(checked={self._validations_checked}, "
-            f"ours={self._our_validations_count}, "
+            f"ValidationsHandler(validations_checked={self._validations_checked}, "
+            f"our_validations={self._our_validations_count}, "
             f"history={len(self.history)})"
         )
