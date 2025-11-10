@@ -174,10 +174,11 @@ async def run_monitor(config: MonitorConfig):
         server_handler = ServerHandler(victoria_client)
         validations_handler = ValidationsHandler(
             victoria_client,
+            ledger_handler=ledger_handler,  # Pass ledger_handler for hash comparison
             our_validator_key=config.our_validator_key
         )
 
-        logger.info("✓ Handlers initialized")
+        logger.info("✓ Handlers initialized (validation tracking uses Prometheus counters)")
 
         # Get server info
         server_info = await xrpl_client.get_server_info()

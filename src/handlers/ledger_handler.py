@@ -7,10 +7,11 @@ Processes ledger stream events from rippled WebSocket and extracts ledger metric
 
 import logging
 import time
-from typing import Optional
+from collections import deque
+from typing import Optional, Dict, Deque
 from datetime import datetime
 
-from clients.victoria_client import VictoriaMetricsClient, create_gauge
+from clients.victoria_client import VictoriaMetricsClient, create_gauge, create_counter
 
 
 logger = logging.getLogger(__name__)
@@ -22,6 +23,9 @@ RIPPLE_EPOCH_OFFSET = 946684800
 
 # Drops to XRP conversion (1 XRP = 1,000,000 drops)
 DROPS_PER_XRP = 1_000_000
+
+# Ledger hash buffer size (keep last 1000 ledgers for validation comparison)
+LEDGER_HASH_BUFFER_SIZE = 1000
 
 
 class LedgerHandler:
@@ -53,6 +57,14 @@ class LedgerHandler:
         self._last_ledger_index: Optional[int] = None
         self._ledger_count = 0
 
+        # Counter for total ledgers closed (for validation tracking)
+        self._ledgers_closed_total = 0
+
+        # Ring buffer to store recent ledger hashes for validation comparison
+        # Format: {ledger_index: ledger_hash}
+        self._ledger_hashes: Deque[tuple[int, str]] = deque(maxlen=LEDGER_HASH_BUFFER_SIZE)
+        self._ledger_hash_lookup: Dict[int, str] = {}
+
         logger.info("LedgerHandler initialized")
 
     async def handle(self, message: dict):
@@ -80,6 +92,7 @@ class LedgerHandler:
 
             # Extract fields
             ledger_index = message.get('ledger_index')
+            ledger_hash = message.get('ledger_hash')
             ledger_time_ripple = message.get('ledger_time')  # Ripple epoch seconds
             fee_base = message.get('fee_base', 10)  # drops
             reserve_base = message.get('reserve_base', 10000000)  # drops
@@ -89,6 +102,23 @@ class LedgerHandler:
             if not ledger_index or not ledger_time_ripple:
                 logger.warning(f"Ledger message missing required fields: {message}")
                 return
+
+            # Increment ledgers closed counter (for validation tracking)
+            self._ledgers_closed_total += 1
+
+            # Store ledger hash for validation comparison
+            if ledger_hash:
+                self._ledger_hashes.append((ledger_index, ledger_hash))
+                self._ledger_hash_lookup[ledger_index] = ledger_hash
+
+                # Clean up old entries from lookup dict if buffer is full
+                if len(self._ledger_hash_lookup) > LEDGER_HASH_BUFFER_SIZE:
+                    # Remove entries that are no longer in the deque
+                    valid_indices = {idx for idx, _ in self._ledger_hashes}
+                    self._ledger_hash_lookup = {
+                        idx: h for idx, h in self._ledger_hash_lookup.items()
+                        if idx in valid_indices
+                    }
 
             # Convert Ripple epoch to Unix timestamp
             ledger_time_unix = ledger_time_ripple + RIPPLE_EPOCH_OFFSET
@@ -113,6 +143,13 @@ class LedgerHandler:
             timestamp_ms = int(current_time * 1000)
 
             metrics = [
+                # Counter: Total ledgers closed (for validation tracking)
+                create_counter(
+                    "xrpl_ledgers_closed_total",
+                    self._ledgers_closed_total,
+                    timestamp=timestamp_ms
+                ),
+                # Gauge: Current ledger sequence
                 create_gauge(
                     "xrpl_ledger_sequence",
                     ledger_index,
@@ -168,8 +205,26 @@ class LedgerHandler:
         """Get last processed ledger index"""
         return self._last_ledger_index
 
+    @property
+    def ledgers_closed_total(self) -> int:
+        """Get total number of ledgers closed (counter)"""
+        return self._ledgers_closed_total
+
+    def get_consensus_hash(self, ledger_index: int) -> Optional[str]:
+        """
+        Get the consensus ledger hash for a given ledger index
+
+        Args:
+            ledger_index: The ledger index to look up
+
+        Returns:
+            The consensus ledger hash, or None if not found
+        """
+        return self._ledger_hash_lookup.get(ledger_index)
+
     def __repr__(self) -> str:
         return (
             f"LedgerHandler(ledgers_processed={self._ledger_count}, "
-            f"last_index={self._last_ledger_index})"
+            f"last_index={self._last_ledger_index}, "
+            f"ledgers_closed_total={self._ledgers_closed_total})"
         )

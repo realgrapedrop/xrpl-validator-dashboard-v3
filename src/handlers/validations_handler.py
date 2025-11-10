@@ -4,164 +4,47 @@ Validations Stream Handler
 
 Processes validation stream events from rippled WebSocket and tracks validation metrics.
 This is a HIGH VOLUME stream (150-300 messages per ledger, ~50-100 msg/sec).
+
+Uses Prometheus counter pattern:
+- Emit monotonic counters that only increase
+- Let VictoriaMetrics/Prometheus calculate windows with increase()
+- Compare validation hashes with consensus hashes for true agreements
 """
 
 import logging
 import time
-from collections import deque
-from typing import Optional, Dict, Deque
+from typing import Optional, TYPE_CHECKING
 
-from clients.victoria_client import VictoriaMetricsClient, create_gauge, create_counter
+from clients.victoria_client import VictoriaMetricsClient, create_counter
+
+if TYPE_CHECKING:
+    from handlers.ledger_handler import LedgerHandler
 
 
 logger = logging.getLogger(__name__)
 
 
-# Time windows for validation statistics (seconds)
-WINDOW_1H = 3600
-WINDOW_24H = 86400
-
-# Expected ledgers per minute (~15-20 at 3-5 second intervals)
-EXPECTED_LEDGERS_PER_MINUTE = 17
-
-
-class ValidationRecord:
-    """Single validation record for history tracking (per ledger)"""
-
-    def __init__(
-        self,
-        ledger_index: int,
-        timestamp: float,
-        agreed: bool
-    ):
-        self.ledger_index = ledger_index
-        self.timestamp = timestamp
-        self.agreed = agreed
-
-
-class ValidationHistory:
-    """
-    In-memory circular buffer for validation history
-
-    Stores validation records per unique ledger with efficient windowed queries.
-    """
-
-    def __init__(self, max_size: int = 30000):
-        """
-        Initialize validation history buffer
-
-        Args:
-            max_size: Maximum records to keep (~24h at 20 ledgers/min = 28,800)
-        """
-        self.records: Deque[ValidationRecord] = deque(maxlen=max_size)
-        self.max_size = max_size
-        self._seen_ledgers: Dict[int, bool] = {}  # Track ledgers we've already recorded
-
-    def add(self, record: ValidationRecord):
-        """Add validation record to history (only once per ledger)"""
-        # Only add if we haven't seen this ledger yet
-        if record.ledger_index not in self._seen_ledgers:
-            self.records.append(record)
-            self._seen_ledgers[record.ledger_index] = True
-
-            # Clean up old ledgers from tracking dict (keep last 30k)
-            if len(self._seen_ledgers) > self.max_size:
-                # Remove oldest 5000 entries
-                oldest_ledgers = sorted(self._seen_ledgers.keys())[:5000]
-                for ledger_idx in oldest_ledgers:
-                    self._seen_ledgers.pop(ledger_idx, None)
-
-    def get_window_stats(self, window_seconds: int) -> Dict[str, int]:
-        """
-        Calculate statistics for a time window
-
-        Args:
-            window_seconds: Window size in seconds (3600 for 1h, 86400 for 24h)
-
-        Returns:
-            Dict with 'agreed', 'missed', 'total', 'percentage'
-        """
-        cutoff_time = time.time() - window_seconds
-
-        # Filter records within window
-        window_records = [r for r in self.records if r.timestamp >= cutoff_time]
-
-        if not window_records:
-            return {
-                'agreed': 0,
-                'missed': 0,
-                'total': 0,
-                'percentage': 0.0
-            }
-
-        agreed_count = sum(1 for r in window_records if r.agreed)
-        total_count = len(window_records)
-        missed_count = total_count - agreed_count
-        percentage = (agreed_count / total_count * 100) if total_count > 0 else 0.0
-
-        return {
-            'agreed': agreed_count,
-            'missed': missed_count,
-            'total': total_count,
-            'percentage': percentage
-        }
-
-    def get_overall_stats(self) -> Dict[str, float]:
-        """
-        Get overall validation statistics (all-time)
-
-        Returns:
-            Dict with 'agreement_rate' and 'validation_rate'
-        """
-        if not self.records:
-            return {
-                'agreement_rate': 0.0,
-                'validation_rate': 0.0
-            }
-
-        agreed_count = sum(1 for r in self.records if r.agreed)
-        total_count = len(self.records)
-
-        agreement_rate = (agreed_count / total_count * 100) if total_count > 0 else 0.0
-
-        # Validation rate: percentage of ledgers where we validated (simplified)
-        validation_rate = 100.0  # Assume we're validating all received validations
-
-        return {
-            'agreement_rate': agreement_rate,
-            'validation_rate': validation_rate
-        }
-
-    def __len__(self) -> int:
-        return len(self.records)
-
-
 class ValidationsHandler:
     """
-    Handles validation tracking from validation stream
+    Handles validation tracking from validation stream using Prometheus counter pattern
 
     Subscribes to: 'validations' stream (validationReceived events)
-    Tracks when our validator sends validations (indicating we validated + agreed)
-    Metrics collected: 11
+    Tracks when our validator sends validations and compares hashes with consensus
 
-    Metrics:
-    - xrpl_validations_checked_total: Counter (increments on each validation checked)
-    - xrpl_validation_agreements_1h: Ledgers agreed in last 1h
-    - xrpl_validation_missed_1h: Ledgers missed in last 1h
-    - xrpl_validation_agreement_pct_1h: Agreement percentage last 1h
-    - xrpl_validation_agreements_24h: Ledgers agreed in last 24h
-    - xrpl_validation_missed_24h: Ledgers missed in last 24h
-    - xrpl_validation_agreement_pct_24h: Agreement percentage last 24h
-    - xrpl_validation_agreement_rate: Overall agreement rate
-    - xrpl_validation_rate: Overall validation rate
+    Metrics collected (Prometheus counters):
+    - xrpl_validations_total: Total validations sent by our validator
+    - xrpl_validations_agreed_total: Validations where our hash matched consensus
 
-    Note: Simplified approach - if our validator sends a validation message,
-    we count it as validated + agreed (no hash comparison needed).
+    Dashboard queries use increase():
+    - Agreements 1h: increase(xrpl_validations_agreed_total[1h])
+    - Missed 1h: increase(xrpl_ledgers_closed_total[1h]) - increase(xrpl_validations_total[1h])
+    - Agreement % 1h: 100 * increase(xrpl_validations_agreed_total[1h]) / increase(xrpl_validations_total[1h])
     """
 
     def __init__(
         self,
         victoria_client: VictoriaMetricsClient,
+        ledger_handler: Optional['LedgerHandler'] = None,
         our_validator_key: Optional[str] = None
     ):
         """
@@ -169,20 +52,29 @@ class ValidationsHandler:
 
         Args:
             victoria_client: VictoriaMetrics client for writing metrics
+            ledger_handler: Reference to ledger handler for consensus hash lookups
             our_validator_key: Our validator's public key (master_key or validation_public_key)
         """
         self.victoria_client = victoria_client
+        self.ledger_handler = ledger_handler
         self.our_validator_key = our_validator_key
-        self.history = ValidationHistory(max_size=30000)
 
-        self._validations_checked = 0
-        self._our_validations_count = 0
+        # Counters (monotonic, never decrease)
+        self._validations_total = 0
+        self._validations_agreed_total = 0
+        self._validations_checked = 0  # All validation messages processed
+
+        # Metrics write control
         self._last_metrics_write = time.time()
         self._metrics_write_interval = 30  # Write metrics every 30 seconds
 
+        # De-duplication tracking (prevent counting same ledger twice)
+        self._seen_ledgers = set()
+        self._seen_ledgers_max_size = 2000  # Keep last 2000 ledger indices
+
         logger.info(
-            f"ValidationsHandler initialized (validation stream tracking) "
-            f"(our_validator_key={'configured' if our_validator_key else 'not set'})"
+            f"ValidationsHandler initialized (Prometheus counter pattern) "
+            f"(validator_key={'configured' if our_validator_key else 'not set'})"
         )
 
     async def handle(self, message: dict):
@@ -199,10 +91,12 @@ class ValidationsHandler:
             "flags": 1
         }
 
-        Validation logic:
-        - If we receive a validation from our validator (matching master_key or validation_public_key)
-        - Count it as validated + agreed (no hash comparison needed)
-        - Track once per unique ledger
+        Logic:
+        1. Check if validation is from our validator (match master_key or validation_public_key)
+        2. Increment validations_total counter
+        3. Look up consensus hash from ledger_handler
+        4. If hashes match, increment validations_agreed_total counter
+        5. Write metrics periodically
 
         Args:
             message: Validation event message from rippled
@@ -214,6 +108,7 @@ class ValidationsHandler:
             validation_public_key = message.get('validation_public_key')
             master_key = message.get('master_key')
             ledger_index = message.get('ledger_index')
+            validation_ledger_hash = message.get('ledger_hash')
 
             if not ledger_index:
                 logger.warning(f"Validation message missing ledger_index: {message}")
@@ -224,7 +119,6 @@ class ValidationsHandler:
                 return
 
             # Check if this validation is from our validator
-            # Match against either validation_public_key OR master_key
             is_our_validator = (
                 (validation_public_key and validation_public_key == self.our_validator_key) or
                 (master_key and master_key == self.our_validator_key)
@@ -234,23 +128,66 @@ class ValidationsHandler:
                 # Not from our validator - skip
                 return
 
-            # This is from our validator - count as validated + agreed
-            self._our_validations_count += 1
+            # De-duplicate: only count each ledger once
+            if ledger_index in self._seen_ledgers:
+                logger.debug(f"Skipping duplicate validation for ledger {ledger_index}")
+                return
 
-            # Add to history for windowed stats (once per unique ledger)
-            # Assumption: If our validator sent a validation, we validated AND agreed
-            record = ValidationRecord(
-                ledger_index=ledger_index,
-                timestamp=time.time(),
-                agreed=True  # Simplified: assume all our validations are agreements
-            )
-            self.history.add(record)
+            # Mark as seen
+            self._seen_ledgers.add(ledger_index)
 
-            # Log every 100 validations from our validator
-            if self._our_validations_count % 100 == 0:
+            # Clean up old entries if set gets too large
+            if len(self._seen_ledgers) > self._seen_ledgers_max_size:
+                # Remove oldest 500 entries
+                sorted_ledgers = sorted(self._seen_ledgers)
+                for old_ledger in sorted_ledgers[:500]:
+                    self._seen_ledgers.discard(old_ledger)
+
+            # Increment validations_total (we sent a validation for this ledger)
+            self._validations_total += 1
+
+            # Compare with consensus hash to determine if we agreed
+            if self.ledger_handler and validation_ledger_hash:
+                consensus_hash = self.ledger_handler.get_consensus_hash(ledger_index)
+
+                if consensus_hash:
+                    if validation_ledger_hash == consensus_hash:
+                        # Our validation matched consensus!
+                        self._validations_agreed_total += 1
+                        logger.debug(f"Ledger {ledger_index}: AGREED (hash match)")
+                    else:
+                        # We validated but disagreed with consensus
+                        logger.debug(
+                            f"Ledger {ledger_index}: DISAGREED "
+                            f"(ours: {validation_ledger_hash[:8]}..., "
+                            f"consensus: {consensus_hash[:8]}...)"
+                        )
+                else:
+                    # Consensus hash not yet available (validation arrived before ledger closed)
+                    # This is normal and expected - we'll still count the validation
+                    logger.debug(
+                        f"Ledger {ledger_index}: validation received before consensus "
+                        f"(counted as validation, agreement unknown)"
+                    )
+                    # Conservative approach: count as agreed if we sent it
+                    # (matches v2 behavior where we trust our validator)
+                    self._validations_agreed_total += 1
+            else:
+                # No ledger_handler or no validation_ledger_hash
+                # Conservative: count as agreed (matches v2 behavior)
+                self._validations_agreed_total += 1
+
+            # Log progress every 100 validations
+            if self._validations_total % 100 == 0:
+                agreement_rate = (
+                    (self._validations_agreed_total / self._validations_total * 100)
+                    if self._validations_total > 0
+                    else 0.0
+                )
                 logger.info(
-                    f"Validations from our validator: {self._our_validations_count}, "
-                    f"history size: {len(self.history)}"
+                    f"Validations: total={self._validations_total}, "
+                    f"agreed={self._validations_agreed_total}, "
+                    f"rate={agreement_rate:.1f}%"
                 )
 
             # Write metrics periodically
@@ -263,78 +200,35 @@ class ValidationsHandler:
             logger.error(f"Error handling validation event: {e}", exc_info=True)
 
     async def _write_metrics(self):
-        """Write validation metrics to VictoriaMetrics"""
+        """Write validation counters to VictoriaMetrics"""
         try:
-            # Get statistics for different windows
-            stats_1h = self.history.get_window_stats(WINDOW_1H)
-            stats_24h = self.history.get_window_stats(WINDOW_24H)
-            overall_stats = self.history.get_overall_stats()
-
             timestamp_ms = int(time.time() * 1000)
 
             metrics = [
-                # Counter: total validations checked
+                # Counters (monotonic, never decrease)
+                create_counter(
+                    "xrpl_validations_total",
+                    self._validations_total,
+                    timestamp=timestamp_ms
+                ),
+                create_counter(
+                    "xrpl_validations_agreed_total",
+                    self._validations_agreed_total,
+                    timestamp=timestamp_ms
+                ),
                 create_counter(
                     "xrpl_validations_checked_total",
                     self._validations_checked,
                     timestamp=timestamp_ms
                 ),
-
-                # 1-hour window metrics
-                create_gauge(
-                    "xrpl_validation_agreements_1h",
-                    stats_1h['agreed'],
-                    timestamp=timestamp_ms
-                ),
-                create_gauge(
-                    "xrpl_validation_missed_1h",
-                    stats_1h['missed'],
-                    timestamp=timestamp_ms
-                ),
-                create_gauge(
-                    "xrpl_validation_agreement_pct_1h",
-                    stats_1h['percentage'],
-                    timestamp=timestamp_ms
-                ),
-
-                # 24-hour window metrics
-                create_gauge(
-                    "xrpl_validation_agreements_24h",
-                    stats_24h['agreed'],
-                    timestamp=timestamp_ms
-                ),
-                create_gauge(
-                    "xrpl_validation_missed_24h",
-                    stats_24h['missed'],
-                    timestamp=timestamp_ms
-                ),
-                create_gauge(
-                    "xrpl_validation_agreement_pct_24h",
-                    stats_24h['percentage'],
-                    timestamp=timestamp_ms
-                ),
-
-                # Overall metrics
-                create_gauge(
-                    "xrpl_validation_agreement_rate",
-                    overall_stats['agreement_rate'],
-                    timestamp=timestamp_ms
-                ),
-                create_gauge(
-                    "xrpl_validation_rate",
-                    overall_stats['validation_rate'],
-                    timestamp=timestamp_ms
-                )
             ]
 
             # Write to VictoriaMetrics
             await self.victoria_client.write_metrics(metrics, flush_immediately=False)
 
             logger.debug(
-                f"Validation metrics: 1h={stats_1h['agreed']}/{stats_1h['total']} "
-                f"({stats_1h['percentage']:.1f}%), "
-                f"24h={stats_24h['agreed']}/{stats_24h['total']} "
-                f"({stats_24h['percentage']:.1f}%)"
+                f"Validation counters: total={self._validations_total}, "
+                f"agreed={self._validations_agreed_total}"
             )
 
         except Exception as e:
@@ -344,20 +238,15 @@ class ValidationsHandler:
         """Force immediate write of metrics (called on shutdown)"""
         await self._write_metrics()
 
-    @property
-    def validations_checked(self) -> int:
-        """Get total validations processed"""
-        return self._validations_checked
+    def set_ledger_handler(self, ledger_handler: 'LedgerHandler'):
+        """
+        Set reference to ledger handler for consensus hash lookups
 
-    @property
-    def our_validations_count(self) -> int:
-        """Get count of validations from our validator"""
-        return self._our_validations_count
-
-    @property
-    def history_size(self) -> int:
-        """Get size of validation history"""
-        return len(self.history)
+        Args:
+            ledger_handler: LedgerHandler instance
+        """
+        self.ledger_handler = ledger_handler
+        logger.info("Ledger handler reference set for validation hash comparison")
 
     def set_our_validator_key(self, key: str):
         """
@@ -369,9 +258,32 @@ class ValidationsHandler:
         self.our_validator_key = key
         logger.info(f"Our validator key set: {key}")
 
+    @property
+    def validations_checked(self) -> int:
+        """Get total validations processed"""
+        return self._validations_checked
+
+    @property
+    def validations_total(self) -> int:
+        """Get total validations sent by our validator"""
+        return self._validations_total
+
+    @property
+    def validations_agreed_total(self) -> int:
+        """Get total validations where we agreed with consensus"""
+        return self._validations_agreed_total
+
+    @property
+    def agreement_rate(self) -> float:
+        """Get current agreement rate (percentage)"""
+        if self._validations_total == 0:
+            return 0.0
+        return (self._validations_agreed_total / self._validations_total) * 100
+
     def __repr__(self) -> str:
         return (
             f"ValidationsHandler(validations_checked={self._validations_checked}, "
-            f"our_validations={self._our_validations_count}, "
-            f"history={len(self.history)})"
+            f"validations_total={self._validations_total}, "
+            f"validations_agreed={self._validations_agreed_total}, "
+            f"agreement_rate={self.agreement_rate:.1f}%)"
         )

@@ -393,7 +393,7 @@
             "type": "prometheus",
             "uid": "${DS_VICTORIAMETRICS}"
           },
-          "expr": "xrpl_validation_agreement_pct_1h",
+          "expr": "100 * increase(xrpl_validations_agreed_total[1h]) / clamp_min(increase(xrpl_validations_total[1h]), 1)",
           "refId": "A"
         }
       ],
@@ -1309,7 +1309,7 @@
             "type": "prometheus",
             "uid": "${DS_VICTORIAMETRICS}"
           },
-          "expr": "xrpl_validation_agreement_pct_1h",
+          "expr": "100 * increase(xrpl_validations_agreed_total[1h]) / clamp_min(increase(xrpl_validations_total[1h]), 1)",
           "legendFormat": "1 Hour",
           "refId": "A"
         },
@@ -1318,7 +1318,7 @@
             "type": "prometheus",
             "uid": "${DS_VICTORIAMETRICS}"
           },
-          "expr": "xrpl_validation_agreement_pct_24h",
+          "expr": "100 * increase(xrpl_validations_agreed_total[24h]) / clamp_min(increase(xrpl_validations_total[24h]), 1)",
           "legendFormat": "24 Hours",
           "refId": "B"
         }
@@ -1441,7 +1441,7 @@
             "type": "prometheus",
             "uid": "${DS_VICTORIAMETRICS}"
           },
-          "expr": "xrpl_validation_agreements_1h",
+          "expr": "increase(xrpl_validations_agreed_total[1h])",
           "legendFormat": "Agreed",
           "refId": "A"
         },
@@ -1450,7 +1450,7 @@
             "type": "prometheus",
             "uid": "${DS_VICTORIAMETRICS}"
           },
-          "expr": "xrpl_validation_missed_1h",
+          "expr": "increase(xrpl_ledgers_closed_total[1h]) - increase(xrpl_validations_total[1h])",
           "legendFormat": "Missed",
           "refId": "B"
         }
