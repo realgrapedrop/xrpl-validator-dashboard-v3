@@ -1,10 +1,12 @@
 # XRPL Validator Dashboard v3.0
 
-### Code Name: "XRPL Monitor Consensus"
+### Code Name: "XRPL Sentinel" 🛡️
 
-*"The XRPL Validator Monitor that employs a consensus of aggregate data from distributed sensors, ensuring accurate and reliable detection of anomalies in validator vital signs."*
+*"A watchful guardian for your XRPL validator. Sentinel perceives validator health through distributed sensors (WebSocket streams + HTTP API), detecting anomalies and standing watch over your node's vital signs."*
 
 **Real-time monitoring and alerting for XRPL validator nodes**
+
+From Latin *sentire* - "to feel, to perceive"
 
 ![Version](https://img.shields.io/badge/version-3.0.0--dev-blue)
 ![Python](https://img.shields.io/badge/python-3.8+-green)
@@ -201,9 +203,9 @@ This project follows semantic versioning:
   - Purpose: Planning docs, POC tests, decision rationale
   - Status: Archived (reference only, never released)
 - **v3.0** - Complete rewrite (this repository) 🎯
-  - Code Name: "XRPL Monitor Consensus"
+  - Code Name: "XRPL Sentinel" 🛡️
   - Event-driven WebSocket architecture
-  - xrpl-py integration
+  - xrpl-py integration (WebSocket + HTTP API)
   - VictoriaMetrics single database
   - Based on v3 planning and research
   - **Note:** Developed in "v4" directory, renamed to "v3" at release for clean version progression

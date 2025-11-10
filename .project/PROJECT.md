@@ -1,8 +1,10 @@
 # XRPL Validator Dashboard v3.0 - Project Tracker
 
-**Project Code Name:** XRPL Monitor Consensus
+**Project Code Name:** XRPL Sentinel
 
-**Tagline:** *"The XRPL Validator Monitor that employs a consensus of aggregate data from distributed sensors, ensuring accurate and reliable detection of anomalies in validator vital signs."*
+**Tagline:** *"A watchful guardian for your XRPL validator. Sentinel perceives validator health through distributed sensors (WebSocket streams + HTTP API), detecting anomalies and standing watch over your node's vital signs."*
+
+**Etymology:** From Latin *sentire* - "to feel, to perceive"
 
 **Internal Dev Name:** v4 (will be renamed to v3 at release)
 

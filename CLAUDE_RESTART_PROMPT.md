@@ -9,8 +9,9 @@
 ```
 I'm working on the XRPL Validator Dashboard v3.0 (internal dev name: v4) - a complete rewrite of the validator monitoring system.
 
-PROJECT CODE NAME: XRPL Monitor Consensus
-TAGLINE: "The XRPL Validator Monitor that employs a consensus of aggregate data from distributed sensors, ensuring accurate and reliable detection of anomalies in validator vital signs."
+PROJECT CODE NAME: XRPL Sentinel 🛡️
+TAGLINE: "A watchful guardian for your XRPL validator. Sentinel perceives validator health through distributed sensors (WebSocket streams + HTTP API), detecting anomalies and standing watch over your node's vital signs."
+ETYMOLOGY: From Latin sentire - "to feel, to perceive"
 
 CONTEXT:
 - Project: /home/grapedrop/projects/xrpl-validator-dashboard-v4/
