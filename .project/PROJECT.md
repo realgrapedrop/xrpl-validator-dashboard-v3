@@ -184,25 +184,25 @@ Tasks:
 - Date: 2025-11-09 (v3 planning phase)
 - Rationale: Official library, type-safe, auto-validated, 60% less code
 - Validation: All 43 metrics confirmed available via xrpl-py
-- Reference: /home/grapedrop/projects/xrpl-validator-dashboard-v3/docs/XRPL_PY_VALIDATION_SUMMARY.md
+- Reference: docs/research/XRPL_PY_VALIDATION_SUMMARY.md
 
 **Decision 2: VictoriaMetrics single database**
 - Date: 2025-11-09 (v3 planning phase)
 - Rationale: Simpler than SQLite + Prometheus, better compression, PromQL compatible
 - Benefits: 26-35% less RAM, 66-76% less disk, single backup
-- Reference: /home/grapedrop/projects/xrpl-validator-dashboard-v3/docs/V3_ENHANCEMENTS_REVISED.md
+- Reference: docs/research/V3_ENHANCEMENTS_REVISED.md
 
 **Decision 3: Hybrid WebSocket + HTTP architecture**
 - Date: 2025-11-09 (v3 planning phase)
 - Rationale: WebSocket provides 51-63% of metrics instantly, HTTP required for remainder
 - Impact: 92% fewer HTTP requests (42/min → 3.2/min)
-- Reference: /home/grapedrop/projects/xrpl-validator-dashboard-v3/docs/WEBSOCKET_VS_HTTP_ANALYSIS.md
+- Reference: docs/research/WEBSOCKET_VS_HTTP_ANALYSIS.md
 
 **Decision 4: Complete rewrite (not incremental enhancement)**
 - Date: 2025-11-09
 - Rationale: Clean architecture better than retrofitting into v2.0 codebase
 - Impact: Longer development time but better long-term maintainability
-- Reference: /home/grapedrop/projects/xrpl-validator-dashboard-v3/docs/V3_REWRITE_ANALYSIS.md
+- Reference: docs/research/V3_REWRITE_ANALYSIS.md
 
 **Decision 5: Release as v3.0 (not v4.0)**
 - Date: 2025-11-09
@@ -235,7 +235,7 @@ None.
 
 **Coverage Status:** 100% design validated (implementation pending)
 
-Reference: /home/grapedrop/projects/xrpl-validator-dashboard-v3/docs/METRICS_COMPARISON_TABLE.md
+Reference: docs/research/METRICS_COMPARISON_TABLE.md
 
 ### Metric Categories
 
@@ -277,15 +277,19 @@ Reference: /home/grapedrop/projects/xrpl-validator-dashboard-v3/docs/METRICS_COM
 
 ## 📚 Reference Documentation
 
-### v3 Planning (Archived Research)
-Location: `/home/grapedrop/projects/xrpl-validator-dashboard-v3/`
+### v3 Planning & Research (Archived)
+Location: `docs/research/`
 
-Key documents:
-- `docs/XRPL_PY_VALIDATION_SUMMARY.md` - xrpl-py validation results
-- `docs/METRICS_COMPARISON_TABLE.md` - All 43 metrics breakdown
-- `docs/WEBSOCKET_VS_HTTP_ANALYSIS.md` - Hybrid architecture rationale
-- `docs/V3_REWRITE_ANALYSIS.md` - Why complete rewrite
-- `tests/` - xrpl-py validation test scripts
+**Planning documents:**
+- `XRPL_PY_VALIDATION_SUMMARY.md` - xrpl-py validation results
+- `METRICS_COMPARISON_TABLE.md` - All 43 metrics breakdown
+- `WEBSOCKET_VS_HTTP_ANALYSIS.md` - Hybrid architecture rationale
+- `V3_REWRITE_ANALYSIS.md` - Why complete rewrite
+- `V3_ENHANCEMENTS_REVISED.md` - Technology comparison
+- `README.md` - Complete index of research documents
+
+**Validation tests:**
+- `tests/research/` - xrpl-py validation test scripts
 
 ### v2.0 Reference Code
 Location: `/home/grapedrop/projects/xrpl-validator-dashboard/`
@@ -299,9 +303,10 @@ Reference for:
 - Configuration patterns
 
 ### Current v3.0 Documentation
-Location: `/home/grapedrop/projects/xrpl-validator-dashboard-v4/docs/`
+Location: `docs/`
 
 - `architecture/OVERVIEW.md` - System architecture
+- `research/` - Planning and validation documents (archived)
 - `guides/` - User guides (to be written)
 - `decisions/` - Architecture decision records (to be written)
 
