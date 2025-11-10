@@ -1,16 +1,20 @@
-# XRPL Validator Dashboard v4.0
+# XRPL Validator Dashboard v3.0
+
+### Code Name: "XRPL Monitor Consensus"
+
+*"The XRPL Validator Monitor that employs a consensus of aggregate data from distributed sensors, ensuring accurate and reliable detection of anomalies in validator vital signs."*
 
 **Real-time monitoring and alerting for XRPL validator nodes**
 
-![Version](https://img.shields.io/badge/version-4.0.0--dev-blue)
+![Version](https://img.shields.io/badge/version-3.0.0--dev-blue)
 ![Python](https://img.shields.io/badge/python-3.8+-green)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
 ---
 
-## 🚀 What's New in v4.0
+## 🚀 What's New in v3.0
 
-v4.0 is a **complete architectural rewrite** featuring:
+v3.0 is a **complete architectural rewrite** featuring:
 
 - ⚡ **Real-time WebSocket Streams** - Instant notifications (0s latency vs 3-6s in v2.0)
 - 🐍 **xrpl-py Integration** - Official XRPL Python library with type-safe async clients
@@ -192,15 +196,17 @@ This project follows semantic versioning:
 - **v2.0** - Current stable release (SQLite + Prometheus, HTTP polling)
   - Repository: [xrpl-validator-dashboard](https://github.com/YOUR_USERNAME/xrpl-validator-dashboard)
   - Status: Maintenance mode (bug fixes only)
-- **v3 planning** - Architecture analysis and technology validation
+- **v3 planning phase** - Architecture analysis and technology validation
   - Location: `/home/grapedrop/projects/xrpl-validator-dashboard-v3`
   - Purpose: Planning docs, POC tests, decision rationale
-  - Status: Archived (reference only)
-- **v4.0** - Complete rewrite (this repository) 🎯
+  - Status: Archived (reference only, never released)
+- **v3.0** - Complete rewrite (this repository) 🎯
+  - Code Name: "XRPL Monitor Consensus"
   - Event-driven WebSocket architecture
   - xrpl-py integration
   - VictoriaMetrics single database
   - Based on v3 planning and research
+  - **Note:** Developed in "v4" directory, renamed to "v3" at release for clean version progression
 
 ---
 
@@ -258,25 +264,27 @@ MIT License - see [LICENSE](LICENSE) for details
 
 ## 🗺️ Roadmap
 
-### v4.0.0 (Current Development)
+### v3.0.0 (Current Development)
 - [x] Architecture planning and validation
 - [x] xrpl-py integration validation
+- [x] Project setup and structure
 - [ ] VictoriaMetrics integration
 - [ ] WebSocket stream handlers
 - [ ] HTTP polling implementation
 - [ ] Grafana dashboard porting
 - [ ] Email alerts
+- [ ] Migration script from v2.0
 - [ ] Installation scripts
 - [ ] Documentation
 - [ ] Testing
 
-### v4.1.0 (Future)
+### v3.1.0 (Future)
 - [ ] Multi-validator support
 - [ ] Custom alert rules
 - [ ] Mobile-responsive dashboards
 - [ ] Historical data comparison
 
-### v4.2.0 (Future)
+### v3.2.0 (Future)
 - [ ] Prometheus remote write support
 - [ ] Custom metric exporters
 - [ ] API for external integrations
