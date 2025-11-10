@@ -4,7 +4,7 @@ services:
   # VictoriaMetrics - Time-series database
   victoria-metrics:
     image: victoriametrics/victoria-metrics:latest
-    container_name: xrpl-dashboard-victoria-metrics
+    container_name: sentinel-victoria-metrics
     ports:
       - "8428:8428"
     volumes:
@@ -15,12 +15,12 @@ services:
       - '--httpListenAddr=:8428'
     restart: unless-stopped
     networks:
-      - xrpl-monitor
+      - sentinel-network
 
   # Grafana - Dashboards and visualization
   grafana:
     image: grafana/grafana:latest
-    container_name: xrpl-dashboard-grafana
+    container_name: sentinel-grafana
     ports:
       - "3000:3000"
     volumes:
@@ -36,14 +36,14 @@ services:
     depends_on:
       - victoria-metrics
     networks:
-      - xrpl-monitor
+      - sentinel-network
 
   # Monitor - Python monitoring application
   monitor:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: xrpl-dashboard-monitor
+    container_name: sentinel-monitor
     volumes:
       - ./config:/app/config:ro
       - ./logs:/app/logs
@@ -59,17 +59,17 @@ services:
     depends_on:
       - victoria-metrics
     networks:
-      - xrpl-monitor
+      - sentinel-network
     # Use host network if rippled is on localhost
     # network_mode: host
     # Comment out the networks section if using host mode
 
 volumes:
   victoria_data:
-    name: xrpl-dashboard-victoria-data
+    name: sentinel-victoria-data
   grafana_data:
-    name: xrpl-dashboard-grafana-data
+    name: sentinel-grafana-data
 
 networks:
-  xrpl-monitor:
-    name: xrpl-dashboard-network
+  sentinel-network:
+    name: sentinel-network
