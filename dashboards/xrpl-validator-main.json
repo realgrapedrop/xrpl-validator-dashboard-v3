@@ -1843,7 +1843,7 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": true,
+        "showPercentChange": false,
         "text": {
           "valueSize": 35
         },
@@ -1928,7 +1928,7 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": true,
+        "showPercentChange": false,
         "text": {
           "valueSize": 35
         },
@@ -2170,7 +2170,7 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": true,
+        "showPercentChange": false,
         "text": {
           "valueSize": 35
         },
