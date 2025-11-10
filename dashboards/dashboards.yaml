@@ -4,9 +4,9 @@
 apiVersion: 1
 
 providers:
-  - name: 'XRPL Sentinel Dashboards'
+  - name: 'XRPL Monitor Dashboards'
     orgId: 1
-    folder: 'XRPL Sentinel'
+    folder: 'XRPL Monitor'
     type: file
     disableDeletion: false
     updateIntervalSeconds: 10
