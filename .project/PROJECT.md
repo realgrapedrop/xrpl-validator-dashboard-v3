@@ -6,7 +6,7 @@
 
 **Etymology:** From Latin *sentire* - "to feel, to perceive"
 
-**Internal Dev Name:** v4 (will be renamed to v3 at release)
+**Directory:** `/home/grapedrop/projects/xrpl-validator-dashboard-v3/`
 
 **Started:** 2025-11-09
 
@@ -204,11 +204,12 @@ Tasks:
 - Impact: Longer development time but better long-term maintainability
 - Reference: docs/research/V3_REWRITE_ANALYSIS.md
 
-**Decision 5: Release as v3.0 (not v4.0)**
+**Decision 5: Use v3.0 directory name from start**
 - Date: 2025-11-09
 - Rationale: User-facing version progression v1 → v2 → v3 makes sense
-- Implementation: Develop in "v4" directory, rename to "v3" at release
-- Directory: xrpl-validator-dashboard-v4/ → xrpl-validator-dashboard-v3/
+- Implementation: Initially created as "v4" for planning separation, renamed to "v3" before development
+- Directory: Developed in `/home/grapedrop/projects/xrpl-validator-dashboard-v3/`
+- Status: ✅ Renamed on 2025-11-09
 
 **Decision 6: Unified Docker + native rippled support**
 - Date: 2025-11-09
