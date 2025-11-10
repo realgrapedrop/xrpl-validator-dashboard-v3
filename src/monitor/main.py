@@ -21,6 +21,7 @@ from clients.xrpl_client import XRPLWebSocketClient
 from handlers.ledger_handler import LedgerHandler
 from handlers.server_handler import ServerHandler
 from handlers.validations_handler import ValidationsHandler
+from monitor.http_poller import HTTPPoller
 
 
 # Configure logging
@@ -172,6 +173,15 @@ async def run_monitor(config: MonitorConfig):
 
         logger.info("✓ Handlers initialized")
 
+        # Initialize HTTP poller
+        logger.info("Initializing HTTP poller...")
+        http_poller = HTTPPoller(
+            xrpl_client=xrpl_client,
+            victoria_client=victoria_client
+        )
+
+        logger.info("✓ HTTP poller initialized")
+
         # Subscribe to streams
         logger.info("Subscribing to WebSocket streams...")
         await xrpl_client.subscribe(streams=[
@@ -191,6 +201,9 @@ async def run_monitor(config: MonitorConfig):
 
         # Start background tasks
         uptime_task = asyncio.create_task(monitor_uptime_updater(victoria_client))
+
+        # Start HTTP poller
+        await http_poller.start(shutdown_event)
 
         logger.info("=" * 70)
         logger.info("🛡️  XRPL Sentinel monitoring started")
@@ -214,6 +227,10 @@ async def run_monitor(config: MonitorConfig):
         # Cancel background tasks
         uptime_task.cancel()
 
+        # Stop HTTP poller
+        if 'http_poller' in locals():
+            await http_poller.stop()
+
     except KeyboardInterrupt:
         logger.info("Interrupted by user")
 
@@ -223,6 +240,13 @@ async def run_monitor(config: MonitorConfig):
     finally:
         # Graceful shutdown
         logger.info("Shutting down gracefully...")
+
+        # Stop HTTP poller if not already stopped
+        if 'http_poller' in locals():
+            try:
+                await http_poller.stop()
+            except Exception as e:
+                logger.error(f"Error stopping HTTP poller: {e}")
 
         # Flush any pending metrics
         if victoria_client:
