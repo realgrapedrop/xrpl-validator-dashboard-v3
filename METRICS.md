@@ -9,6 +9,7 @@ Complete reference for all metrics collected and displayed by XRPL Monitor.
 - [Server Metrics](#server-metrics)
 - [Network Metrics](#network-metrics)
 - [Storage Metrics](#storage-metrics)
+- [DB State Accounting Metrics](#db-state-accounting-metrics)
 - [Performance Metrics](#performance-metrics)
 - [Understanding Metric Relationships](#understanding-metric-relationships)
 
@@ -123,13 +124,13 @@ Duration between the previous ledger close and current ledger close.
 
 These metrics track your rippled server's operational state.
 
-### `xrpl_server_state`
+### `xrpl_server_state` / `xrpl_validator_state_value`
 
 **Type**: Gauge (encoded)
 **Unit**: Enum (0-7)
-**Source**: HTTP `server_info` API
+**Source**: WebSocket `server` stream (event-driven, ~3-10s)
 
-Current state of the rippled server.
+Current state of the rippled server. This metric comes from the real-time WebSocket `server` stream, providing instant updates on state changes.
 
 #### Complete Server State Reference
 
@@ -219,6 +220,59 @@ Time since rippled server started.
 - Frequent resets → Server stability issues
 - Value decreases → Unexpected restart
 
+### `xrpl_validator_state_info`
+
+**Type**: Info (label-only metric)
+**Unit**: N/A
+**Source**: WebSocket `server` stream (event-driven, ~3-10s)
+
+String representation of the current validator state with additional metadata.
+
+**What it measures**: Provides human-readable state labels like "proposing", "syncing", "connected". This is a supplementary metric that accompanies `xrpl_validator_state_value`.
+
+**Labels**:
+- `state`: Current state name (e.g., "proposing", "full", "syncing")
+- `build_version`: rippled build version
+- `pubkey_node`: Node public key
+
+### `xrpl_time_in_current_state_seconds`
+
+**Type**: Gauge
+**Unit**: Seconds
+**Source**: WebSocket `server` stream (event-driven, updated continuously)
+
+Time elapsed since the validator entered its current state.
+
+**What it measures**: How long the validator has been in its current state. Resets to 0 on each state transition.
+
+**Healthy values**:
+- Proposing: Hours to days (stable)
+- Syncing: Minutes (should transition quickly)
+- Connected: Seconds to minutes (transitional state)
+
+**Warning signs**:
+- Stuck in "syncing" for >30 minutes → Sync issues
+- Frequent resets (rapid state changes) → Network or config problems
+- Time in "connected" or "tracking" on a validator → Not participating properly
+
+### `xrpl_state_changes_total`
+
+**Type**: Counter
+**Unit**: Count
+**Source**: WebSocket `server` stream (event-driven)
+
+Total number of state transitions since monitoring started.
+
+**What it measures**: Cumulative count of state changes. Increments by 1 each time the validator transitions between states (e.g., syncing → full).
+
+**Healthy values**:
+- Low count after initial startup (0-5)
+- Rarely increasing after initial sync
+
+**Warning signs**:
+- Frequently increasing → Unstable validator or network connectivity issues
+- Rapid changes → Configuration problems or system resource constraints
+
 ---
 
 ## Network Metrics
@@ -265,6 +319,130 @@ Total size of the NuDB key-value store on disk.
 - Not growing → Database not updating
 
 **Note**: Requires access to rippled data directory. See `RIPPLED_DATA_PATH` configuration.
+
+---
+
+## DB State Accounting Metrics
+
+These metrics track historical database state accounting from rippled's `server_state` API. They differ from the real-time Node State metrics - these show cumulative duration and transition counts for each state over the validator's lifetime.
+
+**Source**: HTTP `server_state` API (polled every 5 minutes)
+
+### `xrpl_state_accounting_duration_seconds`
+
+**Type**: Gauge (with labels)
+**Unit**: Seconds
+**Source**: HTTP `server_state` (5min polling)
+
+Cumulative time the validator has spent in each state since rippled started.
+
+**What it measures**: Total historical duration for each state (disconnected, connected, syncing, tracking, full, validating, proposing). Unlike `xrpl_time_in_current_state_seconds` which tracks the current state duration, this metric shows lifetime totals.
+
+**Labels**:
+- `state`: State name (disconnected, connected, syncing, tracking, full, validating, proposing)
+
+**Example values**:
+```
+xrpl_state_accounting_duration_seconds{state="full"} 2,592,000     # 30 days
+xrpl_state_accounting_duration_seconds{state="syncing"} 3,600      # 1 hour
+xrpl_state_accounting_duration_seconds{state="connected"} 120      # 2 minutes
+```
+
+**Healthy pattern**:
+- Most time in "full" state (99%+)
+- Minimal time in "syncing", "connected", "disconnected"
+- Low values for transitional states
+
+**Warning signs**:
+- Significant time in "syncing" or "connected" → Frequent sync issues
+- Growing "disconnected" duration → Network connectivity problems
+- Time in "tracking" on a validator → Configuration issue (not set to validate)
+
+### `xrpl_state_accounting_transitions`
+
+**Type**: Gauge (with labels)
+**Unit**: Count
+**Source**: HTTP `server_state` (5min polling)
+
+Number of times the validator has transitioned to each state since rippled started.
+
+**What it measures**: Historical count of state entries. Unlike `xrpl_state_changes_total` which counts total transitions, this metric shows how many times each specific state was entered.
+
+**Labels**:
+- `state`: State name (disconnected, connected, syncing, tracking, full, validating, proposing)
+
+**Example values**:
+```
+xrpl_state_accounting_transitions{state="full"} 5        # Entered 'full' 5 times
+xrpl_state_accounting_transitions{state="syncing"} 6     # Re-synced 6 times
+xrpl_state_accounting_transitions{state="connected"} 8   # Connected 8 times
+```
+
+**Healthy values**:
+- Low counts for all states (1-10 after initial startup)
+- "full" count equals number of restarts + re-sync events
+
+**Warning signs**:
+- High counts → Frequent state changes indicate instability
+- Growing "syncing" transitions → Repeated sync issues
+- Many "disconnected" transitions → Network problems
+
+### `xrpl_ledger_db_bytes`
+
+**Type**: Gauge
+**Unit**: Bytes
+**Source**: HTTP `server_state` + filesystem monitoring (5min polling)
+
+Total size of the ledger database directory (`db/` folder).
+
+**What it measures**: Disk space used by rippled's SQL-based ledger database. This is separate from NuDB (the key-value store).
+
+**Healthy values**: Grows slowly over time as ledger history accumulates
+
+**Warning signs**:
+- Sudden large increase → Possible database corruption or replay
+- Not growing → Database not updating properly
+- Excessive size → May need to reduce online_delete retention
+
+**Note**: This is measured via filesystem (directory size) as rippled doesn't expose it via API. Different from `xrpl_nudb_size_bytes` which tracks the NuDB key-value store.
+
+### `xrpl_ledger_nudb_bytes`
+
+**Type**: Gauge
+**Unit**: Bytes
+**Source**: HTTP `server_state` + filesystem monitoring (5min polling)
+
+Total size of the NuDB key-value database.
+
+**What it measures**: Disk space used by rippled's NuDB database (usually in `nudb/` folder). This is the primary ledger object store.
+
+**Healthy values**: Grows over time as ledger history accumulates
+
+**Warning signs**:
+- Sudden large increase → Database corruption or replay
+- Not growing → Database not updating
+- Rapid growth → May need to configure online_delete
+
+**Note**: This metric attempts to auto-discover the NuDB path by checking common locations. Requires read access to rippled data directory.
+
+### `xrpl_initial_sync_duration_seconds`
+
+**Type**: Gauge
+**Unit**: Seconds
+**Source**: HTTP `server_state` (5min polling)
+
+Time taken for rippled's initial sync after startup.
+
+**What it measures**: Duration from rippled start to reaching fully synced state. Only meaningful after a fresh start or restart.
+
+**Healthy values**:
+- Fast sync (SSD): 30-300 seconds (0.5-5 minutes)
+- Normal sync (HDD): 300-1800 seconds (5-30 minutes)
+- Full history sync: Hours to days (depending on history size)
+
+**Warning signs**:
+- Consistently >30 minutes with online_delete enabled → Performance issues
+- Growing sync times → Disk, network, or peer connectivity problems
 
 ---
 
@@ -377,29 +555,62 @@ Participation % = (Validation Rate / Ledgers Per Minute) × 100
 
 ### Real-time Streams (WebSocket)
 
+**Node State (server stream)**:
+- `xrpl_validator_state_value` / `xrpl_server_state`
+- `xrpl_validator_state_info`
+- `xrpl_time_in_current_state_seconds`
+- `xrpl_state_changes_total`
+
+**Validation Tracking (validations stream)**:
 - `xrpl_validations_total`
 - `xrpl_validation_agreements_*`
 - `xrpl_validation_missed_*`
+
+**Ledger Tracking (ledger stream)**:
 - `xrpl_ledger_sequence`
 - `xrpl_ledger_close_time`
 
 **Latency**: <100ms
-**Update frequency**: Every ledger (~3-5s)
+**Update frequency**: Event-driven (3-10s typical for state changes, every ledger ~3-5s for ledger events)
 
 ### Polling (HTTP API)
 
-- `xrpl_server_state`
+**Performance Metrics (`server_info` - every 5s)**:
+- `xrpl_peer_count`
 - `xrpl_server_load_factor`
+- `xrpl_io_latency_ms`
+- `xrpl_consensus_converge_time_seconds`
+- `xrpl_jq_trans_overflow_total`
+- `xrpl_peer_disconnects_total`
+- `xrpl_peer_disconnects_resources_total`
 - `xrpl_server_uptime`
+- `xrpl_server_state_duration_seconds`
+- `xrpl_validation_quorum`
+- `xrpl_proposers`
+- `xrpl_job_queue_threads`
+- `xrpl_job_queue_total_queued`
+- `xrpl_job_queue_total_in_progress`
+- `xrpl_job_queue_saturation_percent`
+
+**Network Metrics (`peers` - every 60s)**:
 - `xrpl_peers_count`
+
+**DB State Accounting (`server_state` - every 300s/5min)**:
+- `xrpl_state_accounting_duration_seconds{state="..."}`
+- `xrpl_state_accounting_transitions{state="..."}`
+- `xrpl_ledger_db_bytes`
+- `xrpl_ledger_nudb_bytes`
+- `xrpl_initial_sync_duration_seconds`
 
 **Update frequency**:
 - `server_info`: Every 5s
 - `peers`: Every 60s
+- `server_state`: Every 300s (5 minutes)
 
 ### Filesystem Monitoring
 
-- `xrpl_nudb_size_bytes`
+- `xrpl_nudb_size_bytes` (from filesystem scan)
+- `xrpl_ledger_db_bytes` (from filesystem scan)
 
 **Update frequency**: Every 300s (5 minutes)
 
