@@ -77,10 +77,10 @@ The XRPL Validator Dashboard helps validator operators monitor their rippled nod
 │  │ Grafana          │         │ Prometheus         │             │
 │  │ :3000            │◄────────│ :9090              │             │
 │  └──────────────────┘         └────────────────────┘             │
-│                                         ▲                        │
-└─────────────────────────────────────────┼────────────────────────┘
+│                                         │                        │
+└─────────────────────────────────────────┴────────────────────────┘
                                           │ (scrapes :9100/metrics)
-┌─────────────────────────────────────────┼────────────────────────┐
+┌─────────────────────────────────────────┬────────────────────────┐
 │  Filesystem (Host)                      │                        │
 │                                         │                        │
 │  ┌─────────────────────────────────────────────────────────┐     │
@@ -89,18 +89,18 @@ The XRPL Validator Dashboard helps validator operators monitor their rippled nod
 │  │ • Requires Python 3.8+ installed on host                │     │
 │  │ • Virtual environment setup                             │     │
 │  │ • Manual dependency management                          │     │
-│  └─────────────────────────────────────────────────────────┘     │
-│         │                              │                         │
-│         │ HTTP polling (10-30s)        │ Filesystem read (5m)    │
-│         │ • server_info, peers,        │ • db size, nudb size    │
-│         │   server_state, validations  │                         │
-│         │                              │                         │
+│  └─────────────┬─────────────────────────┬──────────────────┘     │
+│                │                         │                         │
+│                │ HTTP polling (10-30s)   │ Filesystem read (5m)    │
+│                │ • server_info, peers,   │ • db size, nudb size    │
+│                │   server_state, validations  │                     │
+│                │                         │                         │
 │  ┌──────────────────┐                  │                         │
 │  │ Node Exporter    │                  │                         │
 │  │ :9100            │                  │                         │
 │  └──────────────────┘                  │                         │
 │                                        │                         │
-└───────────────────────┬────────────────┼─────────────────────────┘
+└───────────────────────┴────────────────┴─────────────────────────┘
                         │                │
                         ▼ HTTP :5005     ▼ /var/lib/rippled
                ┌─────────────────────────────────────┐
