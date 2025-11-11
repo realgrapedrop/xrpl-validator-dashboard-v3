@@ -1,12 +1,10 @@
 # XRPL Validator Dashboard v3.0
 
-### Code Name: "XRPL Sentinel" 🛡️
+### Code Name: "XRPL Monitor" 🛡️
 
-*"A watchful guardian for your XRPL validator. Sentinel perceives validator health through distributed sensors (WebSocket streams + HTTP API), detecting anomalies and standing watch over your node's vital signs."*
+*"Your no-frills validator monitoring solution. XRPL Monitor provides real-time monitoring through WebSocket streams and HTTP API, giving you instant visibility into your validator's health and performance."*
 
 **Real-time monitoring and alerting for XRPL validator nodes**
-
-From Latin *sentire* - "to feel, to perceive"
 
 ![Version](https://img.shields.io/badge/version-3.0.0--dev-blue)
 ![Python](https://img.shields.io/badge/python-3.8+-green)
@@ -97,6 +95,22 @@ v3.0 is a **complete architectural rewrite** featuring:
 
 **Total:** 43 metrics with 51-63% from real-time WebSocket streams
 
+### ⚠️ Important Note: Server State Display
+
+**The dashboard displays server state 4 as "PROPOSING" for better user experience**, even though rippled reports it as `full`.
+
+**Why this matters:**
+- Most validators stay in state 4 (`full`) during normal operation
+- State 4 means your validator is fully synced and actively participating in consensus
+- Validator operators expect to see "PROPOSING" when their node is healthy and active
+
+**Technical accuracy:**
+- `full` (state 4): Ready to participate - most common state for validators
+- `validating` (state 5): Legacy state, deprecated
+- `proposing` (state 6): Reserved for UNL members with active proposal rights
+
+If you prefer technical accuracy over user expectations, see [METRICS.md](METRICS.md#understanding-state-4-full-vs-proposing) for instructions to change the display back to "FULL".
+
 ---
 
 ## 🎯 Key Improvements Over v2.0
@@ -121,8 +135,10 @@ v3.0 is a **complete architectural rewrite** featuring:
 
 - Docker & Docker Compose
 - XRPL validator node (rippled) running locally
-- rippled HTTP admin API on port 5005
-- rippled WebSocket API on port 6006
+- rippled WebSocket admin API on port 6006 with `admin = 127.0.0.1` configured
+- (Optional) rippled HTTP admin API on port 5005
+
+See [rippled Configuration Guide](RIPPLED-CONFIG.md) for detailed setup instructions and example configurations.
 
 ### Quick Start
 
@@ -180,6 +196,8 @@ See [MIGRATION.md](docs/guides/MIGRATION.md) for detailed migration guide.
 
 ## 📖 Documentation
 
+- [rippled Configuration Guide](RIPPLED-CONFIG.md) - Admin access setup and example configs
+- [Docker Deployment Guide](DOCKER.md) - Containerized deployment options
 - [Architecture Overview](docs/architecture/OVERVIEW.md)
 - [Installation Guide](docs/guides/INSTALLATION.md)
 - [Migration from v2.0](docs/guides/MIGRATION.md)
@@ -203,7 +221,7 @@ This project follows semantic versioning:
   - Purpose: Planning docs, POC tests, decision rationale
   - Status: Archived (reference only, never released)
 - **v3.0** - Complete rewrite (this repository) 🎯
-  - Code Name: "XRPL Sentinel" 🛡️
+  - Code Name: "XRPL Monitor" 🛡️
   - Event-driven WebSocket architecture
   - xrpl-py integration (WebSocket + HTTP API)
   - VictoriaMetrics single database
