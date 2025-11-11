@@ -98,6 +98,55 @@ The monitor automatically finds your NuDB database using:
 - **Server state UX improvement**: State 4 (`full`) displays as "PROPOSING" to match user expectations
 - **Updated metric definitions** with clear units and context
 
+### 📊 Grafana 12.1.1 Dashboard Enhancements
+
+**NEW**: Upgraded to Grafana 12.1.1 with powerful new visualization features that make trends easier to spot at a glance.
+
+#### Trendlines: See Where Your Metrics Are Heading
+
+**What it does**: Adds a smooth line through your data to show the overall direction, filtering out the noise.
+
+Think of trendlines like a weather forecast line on a temperature chart. Instead of worrying about every little spike or dip, you can see if things are generally going up, down, or staying steady.
+
+**Why it matters**:
+
+- **Early warning system**: Spot gradual degradation before it becomes a problem
+  - Example: IO latency slowly creeping up over 6 hours → time to investigate before it impacts performance
+  - Example: Agreement % trending downward → catch network issues early
+
+- **Separate signal from noise**: Your metrics naturally fluctuate, but is there an underlying problem?
+  - Random spikes? Trendline stays flat → probably just normal variation
+  - Small increases adding up? Trendline slopes upward → time to pay attention
+
+- **Confidence in decisions**: No more squinting at wobbly lines wondering "is this getting worse?"
+  - Flat trendline → system is stable, you're good
+  - Upward/downward trendline → something is changing, investigate further
+
+**Panels with trendlines** (automatically enabled):
+- **IO Latency** - Catch storage performance degradation early
+- **Load Factor** - Monitor system stress over time
+- **Peer Latency** - Detect network connection quality trends
+- **Agreement % Trend** - Track validation agreement patterns
+
+**How to use it**: Just look at your dashboard! Trendlines appear automatically as colored lines alongside your actual metrics. When selecting time ranges like "Last 6 hours" or "Last 24 hours", you'll see both:
+- The actual wiggly line (real data)
+- The smooth trendline (overall direction)
+
+#### Quick Time Range Presets
+
+**What it does**: One-click access to commonly used time windows (1 hour, 6 hours, 24 hours, 7 days).
+
+**Why it matters**: Fast troubleshooting without fumbling with calendar pickers. When alerts fire, every second counts.
+
+**Recommended setup** (documented in [GRAFANA_QUICK_TIME_RANGES.md](docs/GRAFANA_QUICK_TIME_RANGES.md)):
+- **Last 1 hour** - Incident response and real-time monitoring
+- **Last 6 hours** - Performance investigation with trendlines
+- **Last 24 hours** - Daily operational review
+- **Last 7 days** - Weekly performance assessment
+- **Today so far** - Morning checks (00:00 to now)
+
+**Note**: Quick ranges require one-time manual configuration in Grafana UI (takes 2 minutes). See the documentation linked above for step-by-step instructions.
+
 ---
 
 ## Breaking Changes
@@ -505,6 +554,9 @@ Metrics removed in v3.0 (may return in future releases):
 - Validation event persistence and recovery
 - Docker deployment with host networking
 - Automatic NuDB path discovery
+- Grafana 12.1.1 with trendline visualizations
+- Trendlines on 4 key performance panels (IO Latency, Load Factor, Peer Latency, Agreement %)
+- Quick time range presets documentation
 - Thousand separators in dashboard
 - Panel descriptions for all metrics
 - Comprehensive error handling and logging

@@ -1,4 +1,4 @@
-# Architecture Overview - v4.0
+# Architecture Overview - v3.0
 
 **Event-Driven Real-Time Monitoring System**
 
@@ -6,7 +6,7 @@
 
 ## System Design Philosophy
 
-v4.0 is built on three core principles:
+v3.0 is built on three core principles:
 
 1. **Event-Driven** - React to real-time events, don't poll unnecessarily
 2. **Type-Safe** - Use Python type hints and validated models throughout
@@ -36,7 +36,7 @@ v4.0 is built on three core principles:
                   │                                  │
                   ▼                                  ▼
 ┌─────────────────────────────────────────────────────────────────────┐
-│              XRPL Validator Dashboard v4.0 (Python)                 │
+│              XRPL Validator Dashboard v3.0 (Python)                 │
 │                                                                      │
 │  ┌───────────────────────────────────────────────────────────────┐  │
 │  │                    Monitor (async_monitor.py)                 │  │
@@ -447,7 +447,7 @@ services:
 
 ### Resource Usage (Estimated)
 
-| Resource | v2.0 | v4.0 | Improvement |
+| Resource | v2.0 | v3.0 | Improvement |
 |----------|------|------|-------------|
 | **CPU (idle)** | 2-5% | 1-3% | Lower |
 | **CPU (active)** | 5-15% | 3-10% | Lower |
