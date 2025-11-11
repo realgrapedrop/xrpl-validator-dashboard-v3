@@ -286,15 +286,17 @@ MIT License - see [LICENSE](LICENSE) for details
 - [x] Architecture planning and validation
 - [x] xrpl-py integration validation
 - [x] Project setup and structure
-- [ ] VictoriaMetrics integration
-- [ ] WebSocket stream handlers
-- [ ] HTTP polling implementation
-- [ ] Grafana dashboard porting
-- [ ] Email alerts
-- [ ] Migration script from v2.0
-- [ ] Installation scripts
-- [ ] Documentation
-- [ ] Testing
+- [x] VictoriaMetrics integration
+- [x] WebSocket stream handlers (5 streams: ledger, server, peer_status, validations, consensus)
+- [x] HTTP polling implementation (server_info, peers, server_state)
+- [x] Filesystem monitoring (db/nudb size tracking)
+- [x] Grafana dashboard creation and provisioning
+- [x] Alert rules provisioning (10 rules auto-configured)
+- [x] Email alert infrastructure (requires user SMTP configuration)
+- [ ] Migration script from v2.0 (optional - clean install recommended)
+- [x] Installation scripts
+- [x] Documentation (README, METRICS, INSTALLATION, COMPARISON)
+- [ ] Formal testing suite (pytest, integration tests)
 
 ### v3.1.0 (Future)
 - [ ] Multi-validator support
