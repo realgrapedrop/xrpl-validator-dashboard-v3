@@ -291,7 +291,7 @@ MIT License - see [LICENSE](LICENSE) for details
 
 ## 🙏 Acknowledgments
 
-- **XRPL Team** - For xrpl-py library and XRPL protocol
+- **XRPL Team** - For [xrpl-py library](https://xrpl.org/docs/references) and XRPL protocol
 - **VictoriaMetrics** - For excellent time-series database
 - **Grafana Labs** - For visualization platform
 - **v2.0 Users** - For feedback and feature requests that shaped v4.0
