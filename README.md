@@ -81,13 +81,13 @@ v3.0 is a **complete architectural rewrite** featuring:
 
 | Category | Metrics | Source |
 |----------|---------|--------|
-| **State** | 4 | WebSocket `server` stream (event-driven, ~3-10s) |
+| **Node State** | 4 | WebSocket `server` stream (event-driven, ~3-10s) |
 | **Ledger** | 5 | WebSocket `ledger` stream (instant) |
 | **Peer** | 7 | WebSocket `peer_status` + HTTP `peers` (60s) |
 | **Performance** | 4 | HTTP `server_info` (5s polling) |
 | **Transaction** | 1 | WebSocket `ledger` stream (instant) |
 | **Validation** | 11 | WebSocket `validations` stream (real-time) |
-| **State Accounting** | 2 | HTTP `server_state` (5min polling) |
+| **DB State Accounting** | 2 | HTTP `server_state` (5min polling) |
 | **System** | 3 | HTTP `server_info` (5s) + local tracking |
 | **Database** | 2 | HTTP `server_state` (5min polling) |
 | **Counters** | 3 | Local event tracking |
