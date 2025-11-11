@@ -1,4 +1,4 @@
-# XRPL Sentinel Monitor Architecture
+# XRPL Monitor Monitor Architecture
 
 **Phase 2 Design:** Async WebSocket Monitor with Event-Driven Metric Collection
 
@@ -19,7 +19,7 @@ The monitor is an async Python application that:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                      XRPL Sentinel Monitor                       │
+│                      XRPL Monitor Monitor                       │
 │                                                                  │
 │  ┌──────────────┐         ┌─────────────────┐                  │
 │  │   Main Loop  │────────▶│  Stream Manager │                  │
@@ -235,13 +235,14 @@ Each handler processes a specific stream type and extracts metrics.
   - peer_disconnects
   - server_state_duration
 
-- **Every 60s:** `peers` command
+- **Every 60s:** `peers` command (via HTTP admin API)
   - peers_inbound
   - peers_outbound
   - peers_insane
   - peer_latency_p90
+  - **Note:** Uses HTTP instead of WebSocket for reliable admin authentication
 
-- **Every 5min:** `server_state` command
+- **Every 5min:** `server_state` command (via WebSocket)
   - state_accounting
   - database_sizes
   - initial_sync_duration

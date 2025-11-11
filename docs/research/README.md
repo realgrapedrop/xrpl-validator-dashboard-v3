@@ -1,6 +1,6 @@
 # V3 Planning & Research Documentation
 
-This directory contains the planning, research, and validation work that preceded the v3.0 (XRPL Sentinel) development.
+This directory contains the planning, research, and validation work that preceded the v3.0 (XRPL Monitor) development.
 
 ## Contents
 

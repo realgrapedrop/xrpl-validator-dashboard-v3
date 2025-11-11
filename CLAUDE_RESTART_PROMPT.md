@@ -9,8 +9,8 @@
 ```
 I'm working on the XRPL Validator Dashboard v3.0 - a complete rewrite of the validator monitoring system.
 
-PROJECT CODE NAME: XRPL Sentinel 🛡️
-TAGLINE: "A watchful guardian for your XRPL validator. Sentinel perceives validator health through distributed sensors (WebSocket streams + HTTP API), detecting anomalies and standing watch over your node's vital signs."
+PROJECT CODE NAME: XRPL Monitor 🛡️
+TAGLINE: "Your no-frills validator monitoring solution. XRPL Monitor provides real-time monitoring through WebSocket streams and HTTP API, giving you instant visibility into your validator's health and performance."
 ETYMOLOGY: From Latin sentire - "to feel, to perceive"
 
 CONTEXT:

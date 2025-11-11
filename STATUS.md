@@ -4,11 +4,10 @@
 
 **Official Name:** XRPL Validator Dashboard v3.0
 
-**Code Name:** XRPL Sentinel 🛡️
+**Code Name:** XRPL Monitor 🛡️
 
-**Tagline:** *"A watchful guardian for your XRPL validator. Sentinel perceives validator health through distributed sensors (WebSocket streams + HTTP API), detecting anomalies and standing watch over your node's vital signs."*
+**Tagline:** *"Your no-frills validator monitoring solution. XRPL Monitor provides real-time monitoring through WebSocket streams and HTTP API, giving you instant visibility into your validator's health and performance."*
 
-**Etymology:** From Latin *sentire* - "to feel, to perceive"
 
 **Development Location:** `/home/grapedrop/projects/xrpl-validator-dashboard-v4/`
 
@@ -244,7 +243,7 @@ e7339de (HEAD -> main) Add project code name and contributor rules
 
 ## 🎉 Ready to Build!
 
-**Everything is in place. Let's build XRPL Sentinel! 🛡️**
+**Everything is in place. Let's build XRPL Monitor! 🛡️**
 
 **Next Command:**
 ```bash
@@ -369,4 +368,4 @@ RIPPLED_DOCKER_CONTAINER=rippledvalidator
 **Last Updated:** 2025-11-10
 **Status:** ✅ Ready for Phase 1 Development
 **Developer:** @realgrapedrop
-**Code Name:** XRPL Sentinel 🛡️
+**Code Name:** XRPL Monitor 🛡️

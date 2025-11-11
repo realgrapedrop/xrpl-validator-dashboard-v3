@@ -468,7 +468,7 @@ result = await client.query("xrpl_ledger_sequence[5m]")
 **Issue:** Logs show "Failed to write metrics after N attempts"
 
 **Solutions:**
-- Check VictoriaMetrics logs: `docker logs sentinel-victoria-metrics`
+- Check VictoriaMetrics logs: `docker logs xrpl-monitor-victoria`
 - Verify disk space (VictoriaMetrics needs storage)
 - Increase retry attempts: `VictoriaMetricsClient(max_retries=5)`
 

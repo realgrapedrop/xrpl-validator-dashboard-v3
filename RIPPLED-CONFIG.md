@@ -56,10 +56,16 @@ The monitor needs **admin access** to collect these metrics:
 
 | Protocol | Port | Admin Command Support | Used By Monitor |
 |----------|------|----------------------|-----------------|
-| **WebSocket** | 6006 | Full admin support | ✅ Primary method |
-| **HTTP** | 5005 | Strict enforcement | ❌ May return "Forbidden" |
+| **HTTP** | 5005 | Reliable admin access | ✅ Used for `peers` command |
+| **WebSocket** | 6006 | May reject admin commands | ✅ Used for streams only |
 
-**Key Finding:** Even with `admin = 127.0.0.1` configured, the `peers` command may return "Forbidden" over HTTP but works correctly over WebSocket. The monitor uses WebSocket for all admin commands.
+**Key Finding:** Even with correct `admin` directive configuration (e.g., `admin = 127.0.0.1, 172.17.0.0/16`), the WebSocket admin API may return "Forbidden" for the `peers` command while the HTTP admin API works reliably.
+
+**Monitor Implementation:**
+- **HTTP API (port 5005):** Used for `peers` command (60s polling)
+- **WebSocket API (port 6006):** Used for real-time streams (`ledger`, `server`, `validations`) and `server_info` queries
+
+This hybrid approach ensures reliable peer metrics collection while maintaining real-time event streaming capabilities.
 
 ---
 
@@ -281,14 +287,14 @@ The monitor uses multiple methods to collect comprehensive metrics:
 │     ├─ consensus stream → Consensus metrics                 │
 │     └─ validations stream → Validation events               │
 │                                                              │
-│  2. WebSocket Admin Commands (Polling)                      │
+│  2. HTTP Admin Commands (Polling)                           │
 │     ├─ peers command → Peer list & latency (60s)            │
 │     └─ server_state command → State details (5min)          │
 │                                                              │
 │  3. WebSocket Public Commands (Polling)                     │
 │     └─ server_info → General metrics (5s)                   │
 │                                                              │
-│  4. Docker Exec Fallback (Only if WebSocket fails)          │
+│  4. Docker Exec Fallback (Only if HTTP/WS fail)             │
 │     └─ docker exec rippled peers → Peer metrics             │
 │                                                              │
 │  5. Filesystem Access (Direct read)                         │
@@ -330,14 +336,14 @@ async def _peers_poller(self):
 
 **What the Monitor Does:**
 
-1. **Every 60 seconds**, the monitor sends a `peers` command via WebSocket
+1. **Every 60 seconds**, the monitor sends a `peers` command via **HTTP admin API**
 2. **If successful** (admin access granted):
    - Parses peer list
    - Calculates: total peers, inbound count, outbound count
    - Computes P90 latency across all peers
    - Sends metrics to VictoriaMetrics
 
-3. **If WebSocket returns "Forbidden"** (admin denied):
+3. **If HTTP returns "Forbidden"** (admin denied):
    - Falls back to `docker exec <container> rippled peers`
    - Requires Docker socket access (`DOCKER_GID` in .env)
    - Logs: "API peers failed, trying docker exec fallback..."
@@ -346,6 +352,8 @@ async def _peers_poller(self):
    - Logs warning
    - Other metrics continue to be collected
    - Peer panels in Grafana show "No data"
+
+**Note:** The monitor uses HTTP instead of WebSocket for the `peers` command due to more reliable admin authentication behavior on the HTTP admin API.
 
 ### Database Size Collection (NuDB Metrics)
 
@@ -443,44 +451,49 @@ To                         Action      From
    # "✓ Peer metrics collected via docker exec fallback"
    ```
 
-3. Test WebSocket admin access manually:
+3. Test HTTP admin access manually:
    ```bash
-   # Using wscat (install: npm install -g wscat)
-   wscat -c ws://localhost:6006
-   > {"command":"peers"}
-   # Should return peer list, not "Forbidden"
+   # Using curl (HTTP is more reliable for peers command)
+   curl -X POST http://localhost:5005 \
+     -H "Content-Type: application/json" \
+     -d '{"method":"peers","params":[{}]}'
+   # Should return peer list with "status":"success"
    ```
 
 **Solutions:**
 
 | Error Message | Cause | Fix |
 |--------------|-------|-----|
-| "peers request failed: Forbidden" | WebSocket admin denied | Add `admin = 127.0.0.1` to `[port_ws_admin_local]` |
-| "API peers failed, trying docker exec..." | Admin denied, using fallback | Configure admin access to avoid fallback |
+| "peers request failed: Forbidden" (HTTP) | HTTP admin denied | Add `admin = 127.0.0.1` to `[port_rpc_admin_local]` in rippled.cfg |
+| "peers request failed: Forbidden" (WebSocket) | WebSocket admin auth issue | Monitor automatically uses HTTP instead (no action needed) |
+| "API peers failed, trying docker exec..." | Both HTTP and WebSocket failed | Check admin config on both ports in rippled.cfg |
 | "docker exec failed: permission denied" | Monitor not in docker group | Set `DOCKER_GID` in .env: `getent group docker \| cut -d: -f3` |
 | "RIPPLED_DOCKER_CONTAINER not set" | Fallback unavailable | Set `RIPPLED_DOCKER_CONTAINER=rippledvalidator` in .env |
 
 ---
 
-### Problem: "Forbidden" response on HTTP but WebSocket works
+### Problem: "Forbidden" response on WebSocket but HTTP works
 
-**This is NORMAL behavior.** rippled enforces admin access more strictly on HTTP than WebSocket.
+**This is NORMAL behavior.** In some configurations, rippled's WebSocket admin API may reject certain admin commands (like `peers`) even with correct `admin` directive configuration, while the HTTP admin API works reliably.
 
 **Example:**
 ```bash
-# HTTP returns Forbidden (EXPECTED)
-curl -X POST http://localhost:5005 -d '{"method":"peers","params":[{}]}'
-> Forbidden
-
-# WebSocket works fine (USED BY MONITOR)
+# WebSocket may return Forbidden
 wscat -c ws://localhost:6006
 > {"command":"peers"}
-> {"result": {"peers": [...]}}  # SUCCESS
+> {"error": "forbidden", ...}  # WebSocket rejects
+
+# HTTP works fine (MONITOR USES THIS)
+curl -X POST http://localhost:5005 \
+  -H "Content-Type: application/json" \
+  -d '{"method":"peers","params":[{}]}'
+> {"result": {"status":"success", "peers": [...]}}  # SUCCESS
 ```
 
 **Why this happens:**
-- rippled's HTTP admin enforcement is stricter than WebSocket
-- Monitor uses WebSocket for all admin commands
+- rippled's WebSocket and HTTP admin APIs have different authentication behavior
+- Monitor automatically uses HTTP for `peers` command to ensure reliability
+- WebSocket is still used for real-time streams and other queries
 - No action needed - this is expected behavior
 
 ---
@@ -623,8 +636,8 @@ DOCKER_GID=999  # Find with: getent group docker | cut -d: -f3
 
 | Port | Protocol | Purpose | Admin Required | Monitor Uses |
 |------|----------|---------|----------------|--------------|
-| **5005** | HTTP | RPC commands | Some commands | ❌ No (WebSocket preferred) |
-| **6006** | WebSocket | RPC commands & streams | Some commands | ✅ Yes (primary) |
+| **5005** | HTTP | RPC commands | Some commands | ✅ Yes (`peers` command) |
+| **6006** | WebSocket | RPC commands & streams | Some commands | ✅ Yes (streams & queries) |
 | **5006** | WebSocket | Public RPC | No | ❌ No |
 | **51235** | Peer | Validator P2P | N/A | ❌ No |
 

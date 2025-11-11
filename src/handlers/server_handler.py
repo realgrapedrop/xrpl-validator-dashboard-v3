@@ -128,8 +128,8 @@ class ServerHandler:
                 )
             ]
 
-            # Add state changes counter (only if changed)
-            if state_changed:
+            # Add state changes counter (write if value changed or first write)
+            if self._state_changes >= self._last_state_changes_written:
                 metrics.append(
                     create_counter(
                         "xrpl_state_changes_total",
@@ -137,6 +137,7 @@ class ServerHandler:
                         timestamp=timestamp_ms
                     )
                 )
+                self._last_state_changes_written = self._state_changes
 
             # Write to VictoriaMetrics
             await self.victoria_client.write_metrics(metrics, flush_immediately=False)

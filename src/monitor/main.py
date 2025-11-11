@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-XRPL Sentinel - Main Monitor
+XRPL Monitor - Main Monitor
 
 Async monitoring application that connects to rippled via WebSocket,
 processes real-time event streams, and writes metrics to VictoriaMetrics.
@@ -159,7 +159,10 @@ async def run_monitor(config: MonitorConfig):
 
         # Initialize XRPL WebSocket client
         logger.info("Initializing XRPL WebSocket client...")
-        xrpl_client = XRPLWebSocketClient(url=config.rippled_ws_url)
+        xrpl_client = XRPLWebSocketClient(
+            url=config.rippled_ws_url,
+            http_url=config.rippled_http_url
+        )
 
         # Connect to rippled
         if not await xrpl_client.connect():
@@ -179,6 +182,10 @@ async def run_monitor(config: MonitorConfig):
         )
 
         logger.info("✓ Handlers initialized (validation tracking uses Prometheus counters)")
+
+        # Recover validation history from VictoriaMetrics (if available)
+        logger.info("Recovering validation history from VictoriaMetrics...")
+        await validations_handler.recover_from_victoria_metrics()
 
         # Get server info
         server_info = await xrpl_client.get_server_info()
@@ -247,7 +254,7 @@ async def run_monitor(config: MonitorConfig):
         await http_poller.start(shutdown_event)
 
         logger.info("=" * 70)
-        logger.info("🛡️  XRPL Sentinel monitoring started")
+        logger.info("🛡️  XRPL Monitor monitoring started")
         logger.info("=" * 70)
         logger.info("Listening for WebSocket events... (Press Ctrl+C to stop)")
 
@@ -314,7 +321,7 @@ async def main():
     config = MonitorConfig()
 
     logger.info("=" * 70)
-    logger.info("XRPL Sentinel - Validator Monitoring System v3.0")
+    logger.info("XRPL Monitor - Validator Monitoring System v3.0")
     logger.info("=" * 70)
     logger.info(f"Configuration:\n{config}")
     logger.info("=" * 70)

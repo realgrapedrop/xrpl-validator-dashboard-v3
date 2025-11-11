@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-VictoriaMetrics Client for XRPL Sentinel
+VictoriaMetrics Client for XRPL Monitor
 
 Async HTTP client for writing metrics to VictoriaMetrics in Prometheus exposition format.
 """
@@ -294,6 +294,62 @@ class VictoriaMetricsClient:
 
         except Exception as e:
             logger.error(f"Query error: {e}")
+            return None
+
+    async def query_range(
+        self,
+        query: str,
+        start: int,
+        end: int,
+        step: str = "1m"
+    ) -> Optional[Dict]:
+        """
+        Execute a PromQL range query against VictoriaMetrics
+
+        Args:
+            query: PromQL query string
+            start: Start timestamp (Unix seconds)
+            end: End timestamp (Unix seconds)
+            step: Query resolution step (e.g., "1m", "5m", "1h")
+
+        Returns:
+            JSON response dict or None on error
+
+        Example:
+            # Get last 24h of validation events
+            end_time = int(time.time())
+            start_time = end_time - 86400
+            result = await client.query_range(
+                "xrpl_validation_event",
+                start_time,
+                end_time,
+                "1m"
+            )
+        """
+        if not self._client:
+            await self.start()
+
+        try:
+            response = await self._client.get(
+                f"{self.url}/api/v1/query_range",
+                params={
+                    "query": query,
+                    "start": start,
+                    "end": end,
+                    "step": step
+                }
+            )
+
+            if response.status_code == 200:
+                return response.json()
+            else:
+                logger.error(
+                    f"Range query failed: {response.status_code} - {response.text[:200]}"
+                )
+                return None
+
+        except Exception as e:
+            logger.error(f"Range query error: {e}")
             return None
 
 

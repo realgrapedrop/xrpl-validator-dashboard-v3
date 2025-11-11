@@ -11,6 +11,7 @@ import logging
 from typing import Dict, List, Optional, Callable, Any
 from datetime import datetime
 
+import httpx
 from xrpl.asyncio.clients import AsyncWebsocketClient
 from xrpl.models.requests import Subscribe, StreamParameter
 from xrpl.models.response import Response
@@ -46,6 +47,7 @@ class XRPLWebSocketClient:
     def __init__(
         self,
         url: str = "ws://localhost:6006",
+        http_url: Optional[str] = None,
         auto_reconnect: bool = True,
         reconnect_delay: int = 5
     ):
@@ -54,10 +56,12 @@ class XRPLWebSocketClient:
 
         Args:
             url: rippled WebSocket URL (default: ws://localhost:6006)
+            http_url: rippled HTTP admin API URL (optional, for peers command)
             auto_reconnect: Automatically reconnect on disconnection (default: True)
             reconnect_delay: Seconds to wait before reconnecting (default: 5)
         """
         self.url = url
+        self.http_url = http_url or "http://localhost:5005"
         self.auto_reconnect = auto_reconnect
         self.reconnect_delay = reconnect_delay
 
@@ -68,6 +72,7 @@ class XRPLWebSocketClient:
         self._last_message_time: Optional[float] = None
 
         logger.info(f"XRPL WebSocket client initialized: {self.url}")
+        logger.info(f"XRPL HTTP API client configured: {self.http_url}")
 
     async def connect(self):
         """
@@ -346,24 +351,37 @@ class XRPLWebSocketClient:
 
     async def get_peers(self) -> Optional[List[dict]]:
         """
-        Get peer list from rippled using GenericRequest
+        Get peer list from rippled using HTTP admin API
+
+        Note: Uses HTTP instead of WebSocket due to WebSocket admin auth issues.
+        The HTTP admin API properly authenticates admin commands, while WebSocket
+        may reject the 'peers' command even with correct admin network configuration.
 
         Returns:
             List of peer dicts or None on error
         """
         try:
-            from xrpl.models.requests import GenericRequest
+            async with httpx.AsyncClient() as client:
+                response = await client.post(
+                    self.http_url,
+                    json={"method": "peers", "params": [{}]},
+                    headers={"Content-Type": "application/json"},
+                    timeout=10.0
+                )
 
-            response = await self.request(GenericRequest(command="peers"))
-
-            if response.is_successful():
-                return response.result.get('peers', [])
-            else:
-                logger.error(f"peers request failed: {response}")
-                return None
+                if response.status_code == 200:
+                    data = response.json()
+                    if data.get('result', {}).get('status') == 'success':
+                        return data['result'].get('peers', [])
+                    else:
+                        logger.error(f"peers request failed: {data}")
+                        return None
+                else:
+                    logger.error(f"HTTP error getting peers: {response.status_code}")
+                    return None
 
         except Exception as e:
-            logger.error(f"Error getting peers: {e}")
+            logger.error(f"Error getting peers via HTTP: {e}")
             return None
 
     def __repr__(self) -> str:

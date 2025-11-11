@@ -2,7 +2,7 @@ services:
   # VictoriaMetrics - Time-series database
   victoria-metrics:
     image: victoriametrics/victoria-metrics:latest
-    container_name: sentinel-victoria-metrics
+    container_name: xrpl-monitor-victoria
     ports:
       - "8428:8428"
     volumes:
@@ -13,12 +13,12 @@ services:
       - '--httpListenAddr=:8428'
     restart: unless-stopped
     networks:
-      - sentinel-network
+      - xrpl-monitor-network
 
   # Grafana - Dashboards and visualization
   grafana:
     image: grafana/grafana:latest
-    container_name: sentinel-grafana
+    container_name: xrpl-monitor-grafana
     ports:
       - "3003:3000"
     volumes:
@@ -34,12 +34,12 @@ services:
     depends_on:
       - victoria-metrics
     networks:
-      - sentinel-network
+      - xrpl-monitor-network
 
   # Node Exporter - System metrics collector
   node-exporter:
     image: prom/node-exporter:v1.8.2
-    container_name: sentinel-node-exporter
+    container_name: xrpl-monitor-node-exporter
     hostname: xrpl-validator
     network_mode: "host"
     command:
@@ -64,7 +64,7 @@ services:
   # vmagent - Scrapes node-exporter and pushes to VictoriaMetrics
   vmagent:
     image: victoriametrics/vmagent:latest
-    container_name: sentinel-vmagent
+    container_name: xrpl-monitor-vmagent
     volumes:
       - ./config/vmagent:/etc/vmagent:ro
       - vmagent_data:/vmagentdata
@@ -77,40 +77,50 @@ services:
       - node-exporter
     network_mode: "host"
 
-  # Monitor - Python monitoring application
-  monitor:
+  # Collector - Python metrics collection application
+  collector:
+    image: xrpl-validator-dashboard-v3
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: sentinel-monitor
+    container_name: xrpl-monitor-collector
     volumes:
-      - ./config:/app/config:ro
+      # Docker socket for docker exec fallback (peer metrics)
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # rippled data directory for NuDB metrics (adjust path for your setup)
+      # For Docker rippled: mount host path where rippled stores data
+      # For native rippled: mount /var/lib/rippled
+      - ${RIPPLED_DATA_PATH:-/var/lib/rippled}:/rippled-data:ro
+      # Logs directory
       - ./logs:/app/logs
     environment:
-      # rippled connection (adjust for your setup)
-      - RIPPLED_WS_URL=ws://host.docker.internal:6006
-      - RIPPLED_HTTP_URL=http://host.docker.internal:5005
-      # VictoriaMetrics connection
-      - VICTORIA_METRICS_URL=http://victoria-metrics:8428
-      # Logging
-      - LOG_LEVEL=INFO
+      # Load from .env file
+      - RIPPLED_WS_URL=${RIPPLED_WS_URL:-ws://localhost:6006}
+      - RIPPLED_HTTP_URL=${RIPPLED_HTTP_URL:-http://localhost:5005}
+      - VICTORIA_METRICS_URL=${VICTORIA_METRICS_URL:-http://localhost:8428}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - VALIDATOR_PUBLIC_KEY=${VALIDATOR_PUBLIC_KEY}
+      - RIPPLED_DOCKER_CONTAINER=${RIPPLED_DOCKER_CONTAINER}
+      # For Docker mount, tell collector where rippled data is mounted in container
+      - RIPPLED_DATA_PATH=/rippled-data
     restart: unless-stopped
     depends_on:
       - victoria-metrics
-    networks:
-      - sentinel-network
-    # Use host network if rippled is on localhost
-    # network_mode: host
-    # Comment out the networks section if using host mode
+    # Use host network for easy access to rippled (native or Docker on localhost)
+    network_mode: "host"
+    # Grant access to Docker socket (required for docker exec)
+    # Note: User must be in docker group on host (GID usually 999)
+    group_add:
+      - ${DOCKER_GID:-999}
 
 volumes:
   victoria_data:
-    name: sentinel-victoria-data
+    name: xrpl-monitor-victoria-data
   grafana_data:
-    name: sentinel-grafana-data
+    name: xrpl-monitor-grafana-data
   vmagent_data:
-    name: sentinel-vmagent-data
+    name: xrpl-monitor-vmagent-data
 
 networks:
-  sentinel-network:
-    name: sentinel-network
+  xrpl-monitor-network:
+    name: xrpl-monitor-network

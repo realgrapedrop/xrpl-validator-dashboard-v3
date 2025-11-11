@@ -17,6 +17,7 @@ from typing import Optional, Dict, List
 
 from clients.victoria_client import VictoriaMetricsClient, create_gauge, create_counter, create_info
 from clients.xrpl_client import XRPLWebSocketClient
+from monitor.cpu_monitor import RippledCPUMonitor
 
 
 logger = logging.getLogger(__name__)
@@ -24,6 +25,106 @@ logger = logging.getLogger(__name__)
 
 # Drops to XRP conversion
 DROPS_PER_XRP = 1_000_000
+
+
+def format_uptime(seconds: int) -> str:
+    """
+    Format uptime seconds as 'Xd Xh Xm' (no seconds component)
+
+    Examples:
+        - 3661 seconds -> "1h 1m"
+        - 90061 seconds -> "1d 1h 1m"
+        - 691860 seconds -> "8d 0h 11m"
+
+    Args:
+        seconds: Uptime in seconds
+
+    Returns:
+        Formatted string like "7d 21h 12m"
+    """
+    if seconds < 0:
+        return "0m"
+
+    days = seconds // 86400
+    hours = (seconds % 86400) // 3600
+    minutes = (seconds % 3600) // 60
+
+    parts = []
+    if days > 0:
+        parts.append(f"{days}d")
+    if hours > 0 or days > 0:  # Show hours if we have days (e.g., "1d 0h 5m")
+        parts.append(f"{hours}h")
+    parts.append(f"{minutes}m")  # Always show minutes
+
+    return " ".join(parts)
+
+
+def discover_nudb_path() -> Optional[str]:
+    """
+    Auto-discover NuDB directory path with fallback locations
+
+    Checks in order:
+    1. Environment variable RIPPLED_NUDB_PATH (explicit override)
+    2. ${RIPPLED_DATA_PATH}/db/nudb (current standard Docker/host mount)
+    3. ${RIPPLED_DATA_PATH}/nudb (legacy location)
+    4. /var/lib/rippled/db/nudb (native install standard)
+    5. /var/lib/rippled/nudb (native install legacy)
+
+    Returns:
+        Path to NuDB directory, or None if not found
+    """
+    # Check for explicit override
+    explicit_path = os.environ.get('RIPPLED_NUDB_PATH')
+    if explicit_path:
+        if Path(explicit_path).exists():
+            logger.info(f"Using NuDB path from RIPPLED_NUDB_PATH: {explicit_path}")
+            return explicit_path
+        else:
+            logger.warning(f"RIPPLED_NUDB_PATH set but path doesn't exist: {explicit_path}")
+
+    # Get base data path from environment or use default
+    data_path = os.environ.get('RIPPLED_DATA_PATH', '/var/lib/rippled')
+
+    # Build list of candidate paths to check
+    candidate_paths = [
+        f"{data_path}/db/nudb",      # Current standard (post-2019)
+        f"{data_path}/nudb",          # Legacy location (pre-2019)
+    ]
+
+    # If no custom data path, also try absolute defaults
+    if not os.environ.get('RIPPLED_DATA_PATH'):
+        candidate_paths.extend([
+            "/var/lib/rippled/db/nudb",
+            "/var/lib/rippled/nudb",
+        ])
+
+    # Try each candidate path
+    for path in candidate_paths:
+        dir_path = Path(path)
+
+        if not dir_path.exists() or not dir_path.is_dir():
+            continue
+
+        # Validate this is actually a NuDB directory by checking for rippledb.* subdirectories
+        try:
+            subdirs = [d.name for d in dir_path.iterdir() if d.is_dir()]
+            rippledb_dirs = [d for d in subdirs if d.startswith('rippledb.')]
+
+            if rippledb_dirs:
+                logger.info(f"Found NuDB path: {path} (contains {len(rippledb_dirs)} rippledb.* subdirs)")
+                return path
+            else:
+                logger.debug(f"Path exists but doesn't contain rippledb.* subdirectories: {path}")
+        except (OSError, PermissionError) as e:
+            logger.debug(f"Cannot access path {path}: {e}")
+            continue
+
+    logger.warning(
+        "Could not auto-discover NuDB path. Checked: " +
+        ", ".join(candidate_paths) +
+        ". Set RIPPLED_DATA_PATH or RIPPLED_NUDB_PATH environment variable to specify location."
+    )
+    return None
 
 
 def get_directory_size(path: str) -> int:
@@ -62,9 +163,10 @@ class HTTPPoller:
     Polls rippled for metrics not available via WebSocket streams
 
     Polling schedule:
-    - server_info: Every 30 seconds (~11 metrics)
+    - server_info: Every 5 seconds (~11 metrics)
     - peers: Every 60 seconds (4 metrics)
     - server_state: Every 5 minutes + once at startup (6 metrics)
+    - cpu: Every 5 seconds (1 metric)
     """
 
     def __init__(
@@ -74,6 +176,7 @@ class HTTPPoller:
         poll_interval_server_info: int = 5,
         poll_interval_peers: int = 60,
         poll_interval_server_state: int = 300,
+        poll_interval_cpu: int = 5,
         docker_container: Optional[str] = None
     ):
         """
@@ -82,9 +185,10 @@ class HTTPPoller:
         Args:
             xrpl_client: XRPL WebSocket client (also used for HTTP-style requests)
             victoria_client: VictoriaMetrics client for writing metrics
-            poll_interval_server_info: Seconds between server_info polls (default: 30)
+            poll_interval_server_info: Seconds between server_info polls (default: 5)
             poll_interval_peers: Seconds between peers polls (default: 60)
             poll_interval_server_state: Seconds between server_state polls (default: 300)
+            poll_interval_cpu: Seconds between CPU polls (default: 5)
             docker_container: Optional Docker container name for peer metrics fallback
         """
         self.xrpl_client = xrpl_client
@@ -94,6 +198,7 @@ class HTTPPoller:
         self.poll_interval_server_info = poll_interval_server_info
         self.poll_interval_peers = poll_interval_peers
         self.poll_interval_server_state = poll_interval_server_state
+        self.poll_interval_cpu = poll_interval_cpu
 
         self._shutdown_event = asyncio.Event()
         self._tasks = []
@@ -106,9 +211,13 @@ class HTTPPoller:
         # Server info cache (written once at startup)
         self._server_info_written = False
 
+        # Initialize CPU monitor
+        self.cpu_monitor = RippledCPUMonitor(docker_container=docker_container)
+
         logger.info(
             f"HTTPPoller initialized: server_info={poll_interval_server_info}s, "
-            f"peers={poll_interval_peers}s, server_state={poll_interval_server_state}s"
+            f"peers={poll_interval_peers}s, server_state={poll_interval_server_state}s, "
+            f"cpu={poll_interval_cpu}s"
         )
 
     async def start(self, shutdown_event: asyncio.Event):
@@ -127,7 +236,8 @@ class HTTPPoller:
         self._tasks = [
             asyncio.create_task(self._server_info_poller()),
             asyncio.create_task(self._peers_poller()),
-            asyncio.create_task(self._server_state_poller())
+            asyncio.create_task(self._server_state_poller()),
+            asyncio.create_task(self._cpu_poller())
         ]
 
         logger.info("HTTP polling tasks started")
@@ -160,8 +270,13 @@ class HTTPPoller:
         - xrpl_server_state_duration_seconds
         - xrpl_validation_quorum
         - xrpl_proposers
+        - xrpl_job_queue_threads
+        - xrpl_job_queue_total_queued
+        - xrpl_job_queue_total_in_progress
+        - xrpl_job_queue_saturation_percent
         """
         logger.info(f"server_info poller started (interval: {self.poll_interval_server_info}s)")
+        job_queue_unavailable_logged = False
 
         try:
             while not self._shutdown_event.is_set():
@@ -169,6 +284,28 @@ class HTTPPoller:
                     server_info = await self.xrpl_client.get_server_info()
 
                     if server_info:
+                        # Check if job_queue is missing and try docker fallback
+                        if 'job_queue' not in server_info and self.docker_container:
+                            logger.debug("job_queue missing from API, trying docker exec fallback...")
+                            job_queue = self._get_job_queue_docker()
+                            if job_queue:
+                                server_info['job_queue'] = job_queue
+                                logger.info("✓ Job queue metrics collected via docker exec fallback")
+                                job_queue_unavailable_logged = False
+                            elif not job_queue_unavailable_logged:
+                                logger.warning(
+                                    "job_queue unavailable via API and docker exec - "
+                                    "skipping job queue metrics"
+                                )
+                                job_queue_unavailable_logged = True
+                        elif 'job_queue' not in server_info and not job_queue_unavailable_logged:
+                            logger.warning(
+                                "job_queue unavailable (requires admin access) - "
+                                "skipping job queue metrics. Set RIPPLED_DOCKER_CONTAINER "
+                                "env var for docker exec fallback"
+                            )
+                            job_queue_unavailable_logged = True
+
                         await self._process_server_info(server_info)
                     else:
                         logger.warning("server_info poll returned no data")
@@ -291,6 +428,47 @@ class HTTPPoller:
         except asyncio.CancelledError:
             logger.info("server_state poller cancelled")
 
+    async def _cpu_poller(self):
+        """
+        Poll rippled CPU usage every N seconds
+
+        Metrics collected:
+        - xrpl_rippled_cpu_percent: CPU usage percentage (0-100+)
+        """
+        logger.info(f"CPU poller started (interval: {self.poll_interval_cpu}s)")
+
+        try:
+            while not self._shutdown_event.is_set():
+                try:
+                    cpu_percent = self.cpu_monitor.get_cpu_percent()
+
+                    if cpu_percent is not None:
+                        timestamp_ms = int(time.time() * 1000)
+                        metric = create_gauge(
+                            "xrpl_rippled_cpu_percent",
+                            cpu_percent,
+                            timestamp=timestamp_ms
+                        )
+                        await self.victoria_client.write_metric(metric, flush_immediately=False)
+                        logger.debug(f"rippled CPU: {cpu_percent:.1f}%")
+                    else:
+                        logger.debug("CPU metric unavailable (rippled process not found)")
+
+                except Exception as e:
+                    logger.error(f"Error polling CPU: {e}")
+
+                # Wait for next poll or shutdown
+                try:
+                    await asyncio.wait_for(
+                        self._shutdown_event.wait(),
+                        timeout=self.poll_interval_cpu
+                    )
+                except asyncio.TimeoutError:
+                    pass
+
+        except asyncio.CancelledError:
+            logger.info("CPU poller cancelled")
+
     async def _poll_server_state_startup(self):
         """
         Poll server_state once at startup for server info labels
@@ -355,8 +533,26 @@ class HTTPPoller:
             converge_time_s = last_close.get('converge_time_s', 0)
             proposers = last_close.get('proposers', 0)
 
-            # Job queue
+            # Job queue overview
             jq_trans_overflow = server_info.get('jq_trans_overflow', 0)
+
+            # Job queue details
+            job_queue = server_info.get('job_queue', {})
+            threads = job_queue.get('threads', 0)
+            job_types = job_queue.get('job_types', [])
+
+            # Compute totals and saturation
+            total_queued = 0
+            total_in_progress = 0
+
+            for job_type_data in job_types:
+                queued = int(job_type_data.get('queued', 0))
+                in_progress = int(job_type_data.get('in_progress', 0))
+                total_queued += queued
+                total_in_progress += in_progress
+
+            # Saturation: (in_progress / threads) * 100
+            saturation_pct = (total_in_progress / max(threads, 1)) * 100.0
 
             # Peer disconnects
             peer_disconnects = server_info.get('peer_disconnects', 0)
@@ -364,6 +560,7 @@ class HTTPPoller:
 
             # Uptime
             uptime = server_info.get('uptime', 0)
+            uptime_formatted = format_uptime(uptime)
 
             # Server state duration (microseconds → seconds)
             server_state_duration_us = server_info.get('server_state_duration_us', 0)
@@ -393,9 +590,15 @@ class HTTPPoller:
                 create_gauge("xrpl_io_latency_ms", io_latency_ms, timestamp=timestamp_ms),
                 create_gauge("xrpl_consensus_converge_time_seconds", converge_time_s, timestamp=timestamp_ms),
                 create_gauge("xrpl_validator_uptime_seconds", uptime, timestamp=timestamp_ms),
+                create_info("xrpl_validator_uptime_formatted", {"uptime": uptime_formatted}, timestamp=timestamp_ms),
                 create_gauge("xrpl_server_state_duration_seconds", server_state_duration_s, timestamp=timestamp_ms),
                 create_gauge("xrpl_validation_quorum", validation_quorum, timestamp=timestamp_ms),
                 create_gauge("xrpl_proposers", proposers, timestamp=timestamp_ms),
+                # Job queue metrics
+                create_gauge("xrpl_job_queue_threads", threads, timestamp=timestamp_ms),
+                create_gauge("xrpl_job_queue_total_queued", total_queued, timestamp=timestamp_ms),
+                create_gauge("xrpl_job_queue_total_in_progress", total_in_progress, timestamp=timestamp_ms),
+                create_gauge("xrpl_job_queue_saturation_percent", saturation_pct, timestamp=timestamp_ms),
                 # State metrics (updated every 30s via HTTP polling)
                 create_gauge("xrpl_validator_state_value", state_value, timestamp=timestamp_ms),
                 create_info("xrpl_validator_state_info", {
@@ -411,19 +614,20 @@ class HTTPPoller:
             peer_disconnects_int = int(peer_disconnects) if peer_disconnects else 0
             peer_disconnects_resources_int = int(peer_disconnects_resources) if peer_disconnects_resources else 0
 
-            if jq_trans_overflow_int > self._last_jq_trans_overflow:
+            # Write counter if value increased or if this is the first write (>= instead of >)
+            if jq_trans_overflow_int >= self._last_jq_trans_overflow:
                 metrics.append(
                     create_counter("xrpl_jq_trans_overflow_total", jq_trans_overflow_int, timestamp=timestamp_ms)
                 )
                 self._last_jq_trans_overflow = jq_trans_overflow_int
 
-            if peer_disconnects_int > self._last_peer_disconnects:
+            if peer_disconnects_int >= self._last_peer_disconnects:
                 metrics.append(
                     create_counter("xrpl_peer_disconnects_total", peer_disconnects_int, timestamp=timestamp_ms)
                 )
                 self._last_peer_disconnects = peer_disconnects_int
 
-            if peer_disconnects_resources_int > self._last_peer_disconnects_resources:
+            if peer_disconnects_resources_int >= self._last_peer_disconnects_resources:
                 metrics.append(
                     create_counter("xrpl_peer_disconnects_resources_total", peer_disconnects_resources_int, timestamp=timestamp_ms)
                 )
@@ -541,6 +745,60 @@ class HTTPPoller:
             logger.debug(f"Docker exec peers error: {e}")
             return None
 
+    def _get_job_queue_docker(self) -> Optional[Dict]:
+        """
+        Get job_queue data via docker exec (fallback when admin API is restricted)
+
+        Returns:
+            job_queue dict or None on error
+        """
+        if not self.docker_container:
+            return None
+
+        try:
+            cmd = [
+                "docker", "exec", self.docker_container,
+                "rippled", "server_info"
+            ]
+
+            result = subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True,
+                timeout=10
+            )
+
+            if result.returncode != 0:
+                logger.debug(f"Docker exec server_info failed: {result.stderr}")
+                return None
+
+            # Parse JSON output
+            data = json.loads(result.stdout)
+
+            if data.get('result', {}).get('status') == 'success':
+                info = data['result'].get('info', {})
+                job_queue = info.get('job_queue')
+
+                if job_queue:
+                    logger.debug(f"Got job_queue via docker exec (threads: {job_queue.get('threads', 0)})")
+                    return job_queue
+                else:
+                    logger.debug("Docker exec server_info returned no job_queue data")
+                    return None
+            else:
+                logger.debug(f"Docker exec server_info returned non-success: {data}")
+                return None
+
+        except subprocess.TimeoutExpired:
+            logger.warning(f"Docker exec server_info timed out")
+            return None
+        except json.JSONDecodeError as e:
+            logger.warning(f"Failed to parse docker exec output: {e}")
+            return None
+        except Exception as e:
+            logger.debug(f"Docker exec server_info error: {e}")
+            return None
+
     async def _process_server_state(self, state_data: Dict):
         """Process server_state response and write metrics"""
         try:
@@ -574,9 +832,14 @@ class HTTPPoller:
 
             # Database sizes (calculated from filesystem)
             # rippled doesn't expose these via API, so we calculate them directly
-            # Use host bind mount paths (Docker maps /home/grapedrop/rippled/data -> /var/lib/rippled)
-            ledger_db = get_directory_size("/home/grapedrop/rippled/data/db")
-            nudb = get_directory_size("/home/grapedrop/rippled/data/db/nudb")
+            data_path = os.environ.get('RIPPLED_DATA_PATH', '/var/lib/rippled')
+            ledger_db_path = f"{data_path}/db"
+
+            # Auto-discover NuDB path (checks multiple locations)
+            nudb_path = discover_nudb_path()
+
+            ledger_db = get_directory_size(ledger_db_path)
+            nudb = get_directory_size(nudb_path) if nudb_path else 0
 
             metrics.append(create_gauge("xrpl_ledger_db_bytes", ledger_db, timestamp=timestamp_ms))
             metrics.append(create_gauge("xrpl_ledger_nudb_bytes", nudb, timestamp=timestamp_ms))

@@ -440,6 +440,28 @@ Before implementing Enhancement #2, we should verify:
 
 ---
 
+## IMPLEMENTATION NOTE: Admin Authentication Behavior
+
+**Discovery made during implementation (v3.0 development):**
+
+Even with correct `admin` directive configuration in rippled.cfg (e.g., `admin = 127.0.0.1, 172.17.0.0/16`), the **WebSocket admin API may reject the `peers` command** with "Forbidden" error, while the **HTTP admin API works reliably**.
+
+**Evidence:**
+- WebSocket (port 6006): `{"command":"peers"}` → `{"error":"forbidden"}`
+- HTTP (port 5005): `{"method":"peers"}` → `{"status":"success", "peers":[...]}`
+- Both ports have identical `admin` configuration
+- rippled restarted with config, Docker network verified
+
+**Solution implemented:**
+- Monitor uses **HTTP admin API (port 5005) for `peers` command**
+- Monitor uses **WebSocket API (port 6006) for streams and other queries**
+- This hybrid approach ensures reliable peer metrics collection
+
+**Implication for v3.0 architecture:**
+The original plan to use "WebSocket Admin Commands" for peers was updated to use "HTTP Admin Commands" instead. This does not affect the overall HTTP request reduction goal (~93% fewer requests).
+
+---
+
 ## Recommendation
 
 **Keep v3.0 Enhancement #2 as planned:** Hybrid WebSocket + minimal HTTP approach

@@ -1,4 +1,4 @@
-# VictoriaMetrics Schema - XRPL Sentinel v3.0
+# VictoriaMetrics Schema - XRPL Monitor v3.0
 
 **Purpose:** Complete metric schema for VictoriaMetrics database with 100% v2.0 parity
 
