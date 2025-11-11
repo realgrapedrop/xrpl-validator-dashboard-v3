@@ -25,7 +25,7 @@
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
-  "id": 6,
+  "id": 3,
   "links": [
     {
       "icon": "external link",
@@ -1190,7 +1190,7 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 3,
         "x": 0,
         "y": 5
@@ -1317,7 +1317,7 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 3,
         "x": 3,
         "y": 5
@@ -1378,7 +1378,7 @@
             "steps": [
               {
                 "color": "red",
-                "value": null
+                "value": 0
               },
               {
                 "color": "yellow",
@@ -1395,7 +1395,7 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 3,
         "x": 6,
         "y": 5
@@ -1464,7 +1464,7 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 3,
         "x": 9,
         "y": 5
@@ -1549,7 +1549,7 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 6,
         "x": 12,
         "y": 5
@@ -1640,7 +1640,7 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 6,
         "x": 18,
         "y": 5
@@ -1742,7 +1742,7 @@
         "h": 4,
         "w": 3,
         "x": 0,
-        "y": 8
+        "y": 7
       },
       "id": 353,
       "options": {
@@ -1827,7 +1827,7 @@
         "h": 4,
         "w": 3,
         "x": 3,
-        "y": 8
+        "y": 7
       },
       "id": 348,
       "options": {
@@ -1912,7 +1912,7 @@
         "h": 4,
         "w": 3,
         "x": 6,
-        "y": 8
+        "y": 7
       },
       "id": 394,
       "options": {
@@ -1958,6 +1958,78 @@
         "type": "prometheus",
         "uid": "${DS_VICTORIAMETRICS}"
       },
+      "description": "Total validations checked since monitor started. Resets on monitor restart.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 1,
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 9,
+        "y": 7
+      },
+      "id": 397,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 35
+        },
+        "textMode": "auto",
+        "wideLayout": false
+      },
+      "pluginVersion": "12.1.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_VICTORIAMETRICS}"
+          },
+          "editorMode": "code",
+          "expr": "xrpl_validations_checked_total",
+          "instant": false,
+          "legendFormat": "__auto",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Validations Checked",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_VICTORIAMETRICS}"
+      },
       "description": "Server load multiplier. 1.0 is normal. Values >2 indicate high load. Values >5 suggest performance issues. Used to calculate transaction fee multipliers.",
       "fieldConfig": {
         "defaults": {
@@ -1996,7 +2068,7 @@
         "h": 4,
         "w": 3,
         "x": 12,
-        "y": 8
+        "y": 7
       },
       "id": 356,
       "options": {
@@ -2043,78 +2115,6 @@
         "type": "prometheus",
         "uid": "${DS_VICTORIAMETRICS}"
       },
-      "description": "Total validations checked since monitor started. Resets on monitor restart.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "decimals": 1,
-          "mappings": [],
-          "min": 0,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": 0
-              }
-            ]
-          },
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 3,
-        "x": 9,
-        "y": 8
-      },
-      "id": 397,
-      "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "percentChangeColorMode": "standard",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showPercentChange": false,
-        "text": {
-          "valueSize": 35
-        },
-        "textMode": "auto",
-        "wideLayout": false
-      },
-      "pluginVersion": "12.1.1",
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${DS_VICTORIAMETRICS}"
-          },
-          "editorMode": "code",
-          "expr": "xrpl_validations_checked_total",
-          "instant": false,
-          "legendFormat": "__auto",
-          "range": true,
-          "refId": "A"
-        }
-      ],
-      "title": "Validations Checked",
-      "type": "stat"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${DS_VICTORIAMETRICS}"
-      },
       "description": "Network latency to connected peers in milliseconds. Shows the latency that 90% of peers experience or better. <200ms excellent, 200-350ms good, >350ms investigate. More reliable than average as it filters out slowest 10% outliers.",
       "fieldConfig": {
         "defaults": {
@@ -2154,7 +2154,7 @@
         "h": 4,
         "w": 3,
         "x": 15,
-        "y": 8
+        "y": 7
       },
       "id": 349,
       "options": {
@@ -2235,7 +2235,7 @@
         "h": 4,
         "w": 3,
         "x": 18,
-        "y": 8
+        "y": 7
       },
       "id": 381,
       "options": {
@@ -2316,7 +2316,7 @@
         "h": 4,
         "w": 3,
         "x": 21,
-        "y": 8
+        "y": 7
       },
       "id": 382,
       "options": {
@@ -2397,7 +2397,7 @@
         "h": 4,
         "w": 3,
         "x": 0,
-        "y": 12
+        "y": 11
       },
       "hideTimeOverride": true,
       "id": 341,
@@ -2467,7 +2467,7 @@
         "h": 4,
         "w": 3,
         "x": 3,
-        "y": 12
+        "y": 11
       },
       "hideTimeOverride": true,
       "id": 371,
@@ -2538,7 +2538,7 @@
         "h": 4,
         "w": 3,
         "x": 6,
-        "y": 12
+        "y": 11
       },
       "hideTimeOverride": true,
       "id": 344,
@@ -2621,7 +2621,7 @@
         "h": 4,
         "w": 3,
         "x": 9,
-        "y": 12
+        "y": 11
       },
       "id": 350,
       "options": {
@@ -2637,7 +2637,8 @@
         },
         "showThresholdLabels": false,
         "showThresholdMarkers": true,
-        "sizing": "auto"
+        "sizing": "auto",
+        "text": {}
       },
       "pluginVersion": "12.1.1",
       "targets": [
@@ -2700,7 +2701,7 @@
         "h": 4,
         "w": 3,
         "x": 12,
-        "y": 12
+        "y": 11
       },
       "id": 355,
       "options": {
@@ -2779,7 +2780,7 @@
         "h": 4,
         "w": 3,
         "x": 15,
-        "y": 12
+        "y": 11
       },
       "id": 354,
       "options": {
@@ -2854,7 +2855,7 @@
         "h": 4,
         "w": 3,
         "x": 18,
-        "y": 12
+        "y": 11
       },
       "id": 383,
       "options": {
@@ -2924,7 +2925,7 @@
         "h": 4,
         "w": 3,
         "x": 21,
-        "y": 12
+        "y": 11
       },
       "id": 390,
       "options": {
@@ -3615,6 +3616,7 @@
           },
           "decimals": 0,
           "mappings": [],
+          "max": 100,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -3632,13 +3634,12 @@
               }
             ]
           },
-          "unit": "percent",
-          "max": 100
+          "unit": "percent"
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 7,
+        "h": 6,
         "w": 8,
         "x": 0,
         "y": 19
@@ -3759,7 +3760,7 @@
         ]
       },
       "gridPos": {
-        "h": 7,
+        "h": 6,
         "w": 8,
         "x": 8,
         "y": 19
@@ -3823,6 +3824,7 @@
         "type": "prometheus",
         "uid": "${DS_VICTORIAMETRICS}"
       },
+      "description": "Validation activity rates measured in validations per minute. Green line shows total network validations (~3000/min from all validators). Yellow line shows only your validator's validations (~15-20/min).",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -3876,7 +3878,7 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 7,
+        "h": 6,
         "w": 8,
         "x": 16,
         "y": 19
@@ -3903,8 +3905,8 @@
             "uid": "victoria"
           },
           "expr": "rate(xrpl_validations_checked_total[5m]) * 60",
-          "refId": "A",
-          "legendFormat": "Validations/min"
+          "legendFormat": "Validations/min",
+          "refId": "A"
         },
         {
           "datasource": {
@@ -3912,13 +3914,12 @@
             "uid": "victoria"
           },
           "expr": "rate(xrpl_validations_total[5m]) * 60",
-          "refId": "B",
-          "legendFormat": "Our Validations/min"
+          "legendFormat": "Our Validations/min",
+          "refId": "B"
         }
       ],
       "title": "Activity Rates",
-      "type": "timeseries",
-      "description": "Validation activity rates measured in validations per minute. Green line shows total network validations (~3000/min from all validators). Yellow line shows only your validator's validations (~15-20/min)."
+      "type": "timeseries"
     },
     {
       "datasource": {
@@ -3985,7 +3986,7 @@
         "h": 5,
         "w": 24,
         "x": 0,
-        "y": 26
+        "y": 25
       },
       "id": 393,
       "options": {
@@ -4084,7 +4085,7 @@
         "h": 5,
         "w": 8,
         "x": 0,
-        "y": 31
+        "y": 30
       },
       "id": 389,
       "options": {
@@ -4182,7 +4183,7 @@
         "h": 5,
         "w": 8,
         "x": 8,
-        "y": 31
+        "y": 30
       },
       "id": 388,
       "options": {
@@ -4281,7 +4282,7 @@
         "h": 5,
         "w": 8,
         "x": 16,
-        "y": 31
+        "y": 30
       },
       "id": 392,
       "options": {
@@ -4379,7 +4380,7 @@
         "h": 5,
         "w": 8,
         "x": 0,
-        "y": 36
+        "y": 35
       },
       "id": 387,
       "options": {
@@ -4478,7 +4479,7 @@
         "h": 5,
         "w": 8,
         "x": 8,
-        "y": 36
+        "y": 35
       },
       "id": 391,
       "options": {
@@ -4573,7 +4574,7 @@
         "h": 5,
         "w": 8,
         "x": 16,
-        "y": 36
+        "y": 35
       },
       "id": 386,
       "options": {
@@ -4612,7 +4613,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 41
+        "y": 40
       },
       "id": 263,
       "panels": [
@@ -5331,7 +5332,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 42
+        "y": 41
       },
       "id": 265,
       "panels": [
@@ -7094,7 +7095,7 @@
             "type": "prometheus",
             "uid": "${DS_VICTORIAMETRICS}"
           },
-          "description": "How often tasks experience CPU, memory, or I/O delays. \u201cSome\u201d indicates partial slowdown; \u201cFull\u201d indicates all tasks are stalled. Based on Linux PSI metrics:\nhttps://docs.kernel.org/accounting/psi.html",
+          "description": "How often tasks experience CPU, memory, or I/O delays. “Some” indicates partial slowdown; “Full” indicates all tasks are stalled. Based on Linux PSI metrics:\nhttps://docs.kernel.org/accounting/psi.html",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -7301,7 +7302,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 43
+        "y": 42
       },
       "id": 266,
       "panels": [
@@ -7420,7 +7421,7 @@
               "expr": "node_memory_Committed_AS_bytes{instance=\"$node\",job=\"$job\"}",
               "format": "time_series",
               "intervalFactor": 1,
-              "legendFormat": "Committed_AS \u2013 Memory promised to processes (not necessarily used)",
+              "legendFormat": "Committed_AS – Memory promised to processes (not necessarily used)",
               "range": true,
               "refId": "A",
               "step": 240
@@ -7537,7 +7538,7 @@
               "expr": "node_memory_Writeback_bytes{instance=\"$node\",job=\"$job\"}",
               "format": "time_series",
               "intervalFactor": 1,
-              "legendFormat": "Writeback \u2013 Memory currently being flushed to disk",
+              "legendFormat": "Writeback – Memory currently being flushed to disk",
               "range": true,
               "refId": "A",
               "step": 240
@@ -7551,7 +7552,7 @@
               "expr": "node_memory_WritebackTmp_bytes{instance=\"$node\",job=\"$job\"}",
               "format": "time_series",
               "intervalFactor": 1,
-              "legendFormat": "WritebackTmp \u2013 FUSE temporary writeback buffers",
+              "legendFormat": "WritebackTmp – FUSE temporary writeback buffers",
               "range": true,
               "refId": "B",
               "step": 240
@@ -7565,7 +7566,7 @@
               "expr": "node_memory_Dirty_bytes{instance=\"$node\",job=\"$job\"}",
               "format": "time_series",
               "intervalFactor": 1,
-              "legendFormat": "Dirty \u2013 Memory marked dirty (pending write to disk)",
+              "legendFormat": "Dirty – Memory marked dirty (pending write to disk)",
               "range": true,
               "refId": "C",
               "step": 240
@@ -7580,7 +7581,7 @@
               "format": "time_series",
               "hide": false,
               "intervalFactor": 1,
-              "legendFormat": "NFS Unstable \u2013 Pages sent to NFS server, awaiting storage commit",
+              "legendFormat": "NFS Unstable – Pages sent to NFS server, awaiting storage commit",
               "range": true,
               "refId": "D",
               "step": 240
@@ -7683,7 +7684,7 @@
               "expr": "node_memory_SUnreclaim_bytes{instance=\"$node\",job=\"$job\"}",
               "format": "time_series",
               "intervalFactor": 1,
-              "legendFormat": "SUnreclaim \u2013 Non-reclaimable slab memory (kernel objects)",
+              "legendFormat": "SUnreclaim – Non-reclaimable slab memory (kernel objects)",
               "range": true,
               "refId": "A",
               "step": 240
@@ -7697,7 +7698,7 @@
               "expr": "node_memory_SReclaimable_bytes{instance=\"$node\",job=\"$job\"}",
               "format": "time_series",
               "intervalFactor": 1,
-              "legendFormat": "SReclaimable \u2013 Potentially reclaimable slab memory (e.g., inode cache)",
+              "legendFormat": "SReclaimable – Potentially reclaimable slab memory (e.g., inode cache)",
               "range": true,
               "refId": "B",
               "step": 240
@@ -7801,7 +7802,7 @@
               "expr": "node_memory_Mapped_bytes{instance=\"$node\",job=\"$job\"}",
               "format": "time_series",
               "intervalFactor": 1,
-              "legendFormat": "Mapped \u2013 Memory mapped from files (e.g., libraries, mmap)",
+              "legendFormat": "Mapped – Memory mapped from files (e.g., libraries, mmap)",
               "range": true,
               "refId": "A",
               "step": 240
@@ -7815,7 +7816,7 @@
               "expr": "node_memory_Shmem_bytes{instance=\"$node\",job=\"$job\"}",
               "format": "time_series",
               "intervalFactor": 1,
-              "legendFormat": "Shmem \u2013 Shared memory used by processes and tmpfs",
+              "legendFormat": "Shmem – Shared memory used by processes and tmpfs",
               "range": true,
               "refId": "B",
               "step": 240
@@ -7830,7 +7831,7 @@
               "format": "time_series",
               "interval": "",
               "intervalFactor": 1,
-              "legendFormat": "ShmemHugePages \u2013 Shared memory (shmem/tmpfs) allocated with HugePages",
+              "legendFormat": "ShmemHugePages – Shared memory (shmem/tmpfs) allocated with HugePages",
               "range": true,
               "refId": "C",
               "step": 240
@@ -7845,7 +7846,7 @@
               "format": "time_series",
               "interval": "",
               "intervalFactor": 1,
-              "legendFormat": "PMD Mapped \u2013 Shmem/tmpfs backed by Transparent HugePages (PMD)",
+              "legendFormat": "PMD Mapped – Shmem/tmpfs backed by Transparent HugePages (PMD)",
               "range": true,
               "refId": "D",
               "step": 240
@@ -7980,7 +7981,7 @@
               "expr": "(node_memory_Inactive_bytes{instance=\"$node\",job=\"$job\"}) \n/ \n(node_memory_MemTotal_bytes{instance=\"$node\",job=\"$job\"})",
               "format": "time_series",
               "intervalFactor": 1,
-              "legendFormat": "Inactive \u2013 Less recently used memory, more likely to be reclaimed",
+              "legendFormat": "Inactive – Less recently used memory, more likely to be reclaimed",
               "range": true,
               "refId": "A",
               "step": 240
@@ -7994,7 +7995,7 @@
               "expr": "(node_memory_Active_bytes{instance=\"$node\",job=\"$job\"}) \n/ \n(node_memory_MemTotal_bytes{instance=\"$node\",job=\"$job\"})\n",
               "format": "time_series",
               "intervalFactor": 1,
-              "legendFormat": "Active \u2013 Recently used memory, retained unless under pressure",
+              "legendFormat": "Active – Recently used memory, retained unless under pressure",
               "range": true,
               "refId": "B",
               "step": 240
@@ -8114,7 +8115,7 @@
               "format": "time_series",
               "hide": false,
               "intervalFactor": 1,
-              "legendFormat": "Inactive_anon \u2013 Anonymous memory on inactive LRU (incl. tmpfs & swap cache)",
+              "legendFormat": "Inactive_anon – Anonymous memory on inactive LRU (incl. tmpfs & swap cache)",
               "range": true,
               "refId": "B",
               "step": 240
@@ -8144,7 +8145,7 @@
               "format": "time_series",
               "hide": false,
               "intervalFactor": 1,
-              "legendFormat": "Active_anon \u2013 Anonymous memory on active LRU (incl. tmpfs & swap cache)",
+              "legendFormat": "Active_anon – Anonymous memory on active LRU (incl. tmpfs & swap cache)",
               "range": true,
               "refId": "D",
               "step": 240
@@ -8248,7 +8249,7 @@
               "expr": "node_memory_KernelStack_bytes{instance=\"$node\",job=\"$job\"}",
               "format": "time_series",
               "intervalFactor": 1,
-              "legendFormat": "KernelStack \u2013 Kernel stack memory (per-thread, non-reclaimable)",
+              "legendFormat": "KernelStack – Kernel stack memory (per-thread, non-reclaimable)",
               "range": true,
               "refId": "A",
               "step": 240
@@ -8263,7 +8264,7 @@
               "format": "time_series",
               "interval": "",
               "intervalFactor": 1,
-              "legendFormat": "PerCPU \u2013 Dynamically allocated per-CPU memory (used by kernel modules)",
+              "legendFormat": "PerCPU – Dynamically allocated per-CPU memory (used by kernel modules)",
               "range": true,
               "refId": "B",
               "step": 240
@@ -8279,7 +8280,7 @@
               "hide": false,
               "interval": "",
               "intervalFactor": 1,
-              "legendFormat": "Bounce Memory \u2013 I/O buffer for DMA-limited devices",
+              "legendFormat": "Bounce Memory – I/O buffer for DMA-limited devices",
               "range": true,
               "refId": "C",
               "step": 240
@@ -8413,7 +8414,7 @@
               "format": "time_series",
               "hide": false,
               "intervalFactor": 1,
-              "legendFormat": "Vmalloc Free Chunk \u2013 Largest available block in vmalloc area",
+              "legendFormat": "Vmalloc Free Chunk – Largest available block in vmalloc area",
               "range": true,
               "refId": "A",
               "step": 240
@@ -8428,7 +8429,7 @@
               "format": "time_series",
               "hide": false,
               "intervalFactor": 1,
-              "legendFormat": "Vmalloc Total \u2013 Total size of the vmalloc memory area",
+              "legendFormat": "Vmalloc Total – Total size of the vmalloc memory area",
               "range": true,
               "refId": "B",
               "step": 240
@@ -8443,7 +8444,7 @@
               "format": "time_series",
               "hide": false,
               "intervalFactor": 1,
-              "legendFormat": "Vmalloc Used \u2013 Portion of vmalloc area currently in use",
+              "legendFormat": "Vmalloc Used – Portion of vmalloc area currently in use",
               "range": true,
               "refId": "C",
               "step": 240
@@ -8546,7 +8547,7 @@
               "expr": "node_memory_AnonHugePages_bytes{instance=\"$node\",job=\"$job\"}",
               "format": "time_series",
               "intervalFactor": 1,
-              "legendFormat": "AnonHugePages \u2013 Anonymous memory using HugePages",
+              "legendFormat": "AnonHugePages – Anonymous memory using HugePages",
               "range": true,
               "refId": "A",
               "step": 240
@@ -8560,7 +8561,7 @@
               "expr": "node_memory_AnonPages_bytes{instance=\"$node\",job=\"$job\"}",
               "format": "time_series",
               "intervalFactor": 1,
-              "legendFormat": "AnonPages \u2013 Anonymous memory (non-file-backed)",
+              "legendFormat": "AnonPages – Anonymous memory (non-file-backed)",
               "range": true,
               "refId": "B",
               "step": 240
@@ -8680,7 +8681,7 @@
               "expr": "node_memory_Unevictable_bytes{instance=\"$node\",job=\"$job\"}",
               "format": "time_series",
               "intervalFactor": 1,
-              "legendFormat": "Unevictable \u2013 Kernel-pinned memory (not swappable)",
+              "legendFormat": "Unevictable – Kernel-pinned memory (not swappable)",
               "range": true,
               "refId": "A",
               "step": 240
@@ -8694,7 +8695,7 @@
               "expr": "node_memory_Mlocked_bytes{instance=\"$node\",job=\"$job\"}",
               "format": "time_series",
               "intervalFactor": 1,
-              "legendFormat": "Mlocked \u2013 Application-locked memory via mlock()",
+              "legendFormat": "Mlocked – Application-locked memory via mlock()",
               "range": true,
               "refId": "B",
               "step": 240
@@ -9072,7 +9073,7 @@
               "expr": "node_memory_DirectMap1G_bytes{instance=\"$node\",job=\"$job\"}",
               "format": "time_series",
               "intervalFactor": 1,
-              "legendFormat": "DirectMap 1G \u2013 Memory mapped with 1GB pages",
+              "legendFormat": "DirectMap 1G – Memory mapped with 1GB pages",
               "range": true,
               "refId": "A",
               "step": 240
@@ -9087,7 +9088,7 @@
               "format": "time_series",
               "interval": "",
               "intervalFactor": 1,
-              "legendFormat": "DirectMap 2M \u2013 Memory mapped with 2MB pages",
+              "legendFormat": "DirectMap 2M – Memory mapped with 2MB pages",
               "range": true,
               "refId": "B",
               "step": 240
@@ -9102,7 +9103,7 @@
               "format": "time_series",
               "interval": "",
               "intervalFactor": 1,
-              "legendFormat": "DirectMap 4K \u2013 Memory mapped with 4KB pages",
+              "legendFormat": "DirectMap 4K – Memory mapped with 4KB pages",
               "range": true,
               "refId": "C",
               "step": 240
@@ -9205,7 +9206,7 @@
               "expr": "node_memory_HugePages_Free{instance=\"$node\",job=\"$job\"} * node_memory_Hugepagesize_bytes{instance=\"$node\",job=\"$job\"}",
               "format": "time_series",
               "intervalFactor": 1,
-              "legendFormat": "HugePages Used \u2013 Currently allocated",
+              "legendFormat": "HugePages Used – Currently allocated",
               "range": true,
               "refId": "A",
               "step": 240
@@ -9219,7 +9220,7 @@
               "expr": "node_memory_HugePages_Rsvd{instance=\"$node\",job=\"$job\"} * node_memory_Hugepagesize_bytes{instance=\"$node\",job=\"$job\"}",
               "format": "time_series",
               "intervalFactor": 1,
-              "legendFormat": "HugePages Reserved \u2013 Promised but unused",
+              "legendFormat": "HugePages Reserved – Promised but unused",
               "range": true,
               "refId": "B",
               "step": 240
@@ -9233,7 +9234,7 @@
               "expr": "node_memory_HugePages_Surp{instance=\"$node\",job=\"$job\"} * node_memory_Hugepagesize_bytes{instance=\"$node\",job=\"$job\"}",
               "format": "time_series",
               "intervalFactor": 1,
-              "legendFormat": "HugePages Surplus \u2013 Dynamic pool extension",
+              "legendFormat": "HugePages Surplus – Dynamic pool extension",
               "range": true,
               "refId": "C",
               "step": 240
@@ -9248,7 +9249,7 @@
               "format": "time_series",
               "hide": false,
               "intervalFactor": 1,
-              "legendFormat": "HugePages Total \u2013 Reserved memory",
+              "legendFormat": "HugePages Total – Reserved memory",
               "range": true,
               "refId": "D",
               "step": 240
@@ -9267,7 +9268,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 44
+        "y": 43
       },
       "id": 267,
       "panels": [
@@ -9831,7 +9832,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 45
+        "y": 44
       },
       "id": 293,
       "panels": [
@@ -10624,7 +10625,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 46
+        "y": 45
       },
       "id": 312,
       "panels": [
@@ -11503,7 +11504,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 47
+        "y": 46
       },
       "id": 269,
       "panels": [
@@ -12369,7 +12370,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 48
+        "y": 47
       },
       "id": 304,
       "panels": [
@@ -12916,7 +12917,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 49
+        "y": 48
       },
       "id": 296,
       "panels": [
@@ -13481,7 +13482,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 50
+        "y": 49
       },
       "id": 270,
       "panels": [
@@ -13500,7 +13501,7 @@
                 "axisBorderShow": false,
                 "axisCenteredZero": false,
                 "axisColorMode": "text",
-                "axisLabel": "read (\u2013) / write (+)",
+                "axisLabel": "read (–) / write (+)",
                 "axisPlacement": "auto",
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
@@ -13642,7 +13643,7 @@
                 "axisBorderShow": false,
                 "axisCenteredZero": false,
                 "axisColorMode": "text",
-                "axisLabel": "read (\u2013) / write (+)",
+                "axisLabel": "read (–) / write (+)",
                 "axisPlacement": "auto",
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
@@ -13788,7 +13789,7 @@
                 "axisBorderShow": false,
                 "axisCenteredZero": false,
                 "axisColorMode": "text",
-                "axisLabel": "read (\u2013) / write (+)",
+                "axisLabel": "read (–) / write (+)",
                 "axisPlacement": "auto",
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
@@ -14053,7 +14054,7 @@
                 "axisBorderShow": false,
                 "axisCenteredZero": false,
                 "axisColorMode": "text",
-                "axisLabel": "read (\u2013) / write (+)",
+                "axisLabel": "read (–) / write (+)",
                 "axisPlacement": "auto",
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
@@ -14722,7 +14723,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 51
+        "y": 50
       },
       "id": 271,
       "panels": [
@@ -15210,7 +15211,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 52
+        "y": 51
       },
       "id": 272,
       "panels": [
@@ -16967,7 +16968,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 53
+        "y": 52
       },
       "id": 273,
       "panels": [
@@ -18109,7 +18110,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 54
+        "y": 53
       },
       "id": 274,
       "panels": [],
@@ -18191,7 +18192,7 @@
         "h": 10,
         "w": 12,
         "x": 0,
-        "y": 55
+        "y": 54
       },
       "id": 221,
       "options": {
@@ -18333,7 +18334,7 @@
         "h": 10,
         "w": 12,
         "x": 12,
-        "y": 55
+        "y": 54
       },
       "id": 379,
       "options": {
@@ -18464,7 +18465,7 @@
         "h": 10,
         "w": 12,
         "x": 0,
-        "y": 65
+        "y": 64
       },
       "id": 55,
       "options": {
@@ -18599,7 +18600,7 @@
         "h": 10,
         "w": 12,
         "x": 12,
-        "y": 65
+        "y": 64
       },
       "id": 115,
       "options": {
@@ -18718,7 +18719,7 @@
         "h": 10,
         "w": 12,
         "x": 0,
-        "y": 75
+        "y": 74
       },
       "id": 104,
       "options": {
@@ -18932,7 +18933,7 @@
         "h": 10,
         "w": 12,
         "x": 12,
-        "y": 75
+        "y": 74
       },
       "id": 109,
       "options": {
@@ -19105,7 +19106,7 @@
         "h": 10,
         "w": 12,
         "x": 0,
-        "y": 85
+        "y": 84
       },
       "id": 50,
       "options": {
@@ -19224,7 +19225,7 @@
         "h": 10,
         "w": 12,
         "x": 12,
-        "y": 85
+        "y": 84
       },
       "id": 91,
       "options": {
@@ -19391,7 +19392,7 @@
         "h": 10,
         "w": 12,
         "x": 0,
-        "y": 95
+        "y": 94
       },
       "id": 85,
       "options": {
@@ -19511,7 +19512,7 @@
         "h": 10,
         "w": 12,
         "x": 12,
-        "y": 95
+        "y": 94
       },
       "id": 337,
       "options": {
@@ -19632,7 +19633,7 @@
         "h": 10,
         "w": 12,
         "x": 0,
-        "y": 105
+        "y": 104
       },
       "id": 82,
       "options": {
@@ -19752,7 +19753,7 @@
         "h": 10,
         "w": 12,
         "x": 12,
-        "y": 105
+        "y": 104
       },
       "id": 320,
       "options": {
@@ -19863,7 +19864,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 115
+        "y": 114
       },
       "id": 279,
       "panels": [
@@ -20639,12 +20640,8 @@
       {
         "allValue": ".+",
         "current": {
-          "text": [
-            "All"
-          ],
-          "value": [
-            "$__all"
-          ]
+          "text": "All",
+          "value": "$__all"
         },
         "datasource": {
           "type": "prometheus",
@@ -20692,12 +20689,12 @@
     ]
   },
   "time": {
-    "from": "now-5m",
+    "from": "now-30m",
     "to": "now"
   },
   "timepicker": {},
   "timezone": "",
-  "title": "XRPL Validator - Full Monitor (v2.0 Style)",
-  "uid": "xrpl-validator-monitor-full",
-  "version": 18
+  "title": "XRPL Validator - Full Monitor (v2.0 Style) Copy",
+  "uid": "e2bc34b4-b7d7-4f9a-945a-1c6d48bc3918",
+  "version": 1
 }
