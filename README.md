@@ -38,7 +38,7 @@ v3.0 is a **complete architectural rewrite** featuring:
 │  │ AsyncWebsocketClient  │    │ AsyncJsonRpcClient       │      │
 │  │ (xrpl-py)             │    │ (xrpl-py)                │      │
 │  ├───────────────────────┤    ├──────────────────────────┤      │
-│  │ • ledger stream       │    │ • server_info (30s)      │      │
+│  │ • ledger stream       │    │ • server_info (5s)       │      │
 │  │ • server stream       │    │ • peers (60s)            │      │
 │  │ • peer_status stream  │    │ • server_state (5min)    │      │
 │  │ • consensus stream    │    │                          │      │
@@ -81,14 +81,14 @@ v3.0 is a **complete architectural rewrite** featuring:
 
 | Category | Metrics | Source |
 |----------|---------|--------|
-| **State** | 4 | WebSocket `server` stream + HTTP `server_info` |
+| **State** | 4 | WebSocket `server` stream (event-driven, ~3-10s) |
 | **Ledger** | 5 | WebSocket `ledger` stream (instant) |
-| **Peer** | 7 | WebSocket `peer_status` + HTTP `peers` |
-| **Performance** | 4 | HTTP `server_info` (30s polling) |
+| **Peer** | 7 | WebSocket `peer_status` + HTTP `peers` (60s) |
+| **Performance** | 4 | HTTP `server_info` (5s polling) |
 | **Transaction** | 1 | WebSocket `ledger` stream (instant) |
 | **Validation** | 11 | WebSocket `validations` stream (real-time) |
 | **State Accounting** | 2 | HTTP `server_state` (5min polling) |
-| **System** | 3 | HTTP `server_info` + local tracking |
+| **System** | 3 | HTTP `server_info` (5s) + local tracking |
 | **Database** | 2 | HTTP `server_state` (5min polling) |
 | **Counters** | 3 | Local event tracking |
 | **Info** | 1 | HTTP `server_state` (startup) |
