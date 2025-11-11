@@ -38,10 +38,10 @@ v3.0 is a **complete architectural rewrite** featuring:
 │  │ Grafana          │         │ VictoriaMetrics    │           │
 │  │ :3003            │◄────────│ :8428              │           │
 │  └──────────────────┘         └──────────▲─────────┘           │
-│                                          │                     │
 │                                          │ writes metrics      │
-│  ┌───────────────────────────────────────┬──────────┐          │
+│  ┌───────────────────────────────────────┴──────────┐          │
 │  │ Collector (Python app - xrpl-py)      │          │          │
+│  │                                       │          │          │
 │  │                                       │          │          │
 │  │ ┌─────────────────────┐  ┌────────────┴───────┐ │          │
 │  │ │ AsyncWebsocketClient│  │ AsyncJsonRpcClient │ │          │
