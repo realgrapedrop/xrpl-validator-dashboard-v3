@@ -2,6 +2,8 @@
 
 ## v2.0 Architecture: HTTP Polling (Hybrid Deployment)
 
+<div style="background-color: white; padding: 15px; border-radius: 5px;">
+
 ```
 ┌──────────────────────────────────────────────────────────────────┐
 │  Docker Containers                                               │
@@ -44,6 +46,8 @@
                └─────────────────────────────────────┘
 ```
 
+</div>
+
 ### Issues:
 - ❌ Mixed deployment (Docker + filesystem)
 - ❌ Manual Python environment setup required
@@ -60,6 +64,8 @@
 ---
 
 ## v3.0 Architecture: Event-Driven WebSocket + Selective Polling (Fully Containerized)
+
+<div style="background-color: white; padding: 15px; border-radius: 5px;">
 
 ```
 ┌────────────────────────────────────────────────────────────────┐
@@ -103,6 +109,8 @@
       │  /var/lib/rippled (data → /rippled-data in ctr)  │
       └──────────────────────────────────────────────────┘
 ```
+
+</div>
 
 ### Benefits:
 - ✅ Fully containerized (single docker compose up)
