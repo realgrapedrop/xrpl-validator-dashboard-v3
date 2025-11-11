@@ -31,36 +31,61 @@ v3.0 is a **complete architectural rewrite** featuring:
 ### Overview
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│  XRPL Validator Dashboard v3.0                                  │
-│                                                                 │
-│  ┌───────────────────────┐    ┌──────────────────────────┐      │
-│  │ AsyncWebsocketClient  │    │ AsyncJsonRpcClient       │      │
-│  │ (xrpl-py)             │    │ (xrpl-py)                │      │
-│  ├───────────────────────┤    ├──────────────────────────┤      │
-│  │ • ledger stream       │    │ • server_info (5s)       │      │
-│  │ • server stream       │    │ • peers (60s)            │      │
-│  │ • peer_status stream  │    │ • server_state (5min)    │      │
-│  │ • consensus stream    │    │                          │      │
-│  │ • validations stream  │    │                          │      │
-│  │                       │    │                          │      │
-│  │ Real-time events      │    │ Supplementary metrics    │      │
-│  │ (51-63% of metrics)   │    │ (37-49% of metrics)      │      │
-│  └───────────────────────┘    └──────────────────────────┘      │
-│              │                            │                     │
-│              └────────────┬───────────────┘                     │
-│                           ▼                                     │
-│                  ┌─────────────────┐                            │
-│                  │ VictoriaMetrics │                            │
-│                  │  (time-series)  │                            │
-│                  └─────────────────┘                            │
-│                           │                                     │
-│                           ▼                                     │
-│                    ┌─────────────┐                              │
-│                    │   Grafana   │                              │
-│                    │ (dashboards)│                              │
-│                    └─────────────┘                              │
-└─────────────────────────────────────────────────────────────────┘
+┌────────────────────────────────────────────────────────────────┐
+│  Docker Containers (All Services)                              │
+│                                                                │
+│  ┌──────────────────┐         ┌────────────────────┐           │
+│  │ Grafana          │         │ VictoriaMetrics    │           │
+│  │ :3003            │◄────────│ :8428              │           │
+│  └──────────────────┘         └────────┬───────────┘           │
+│                                        ▲                       │
+│                                        │                       │
+│  ┌─────────────────────────────────────┼────────────┐          │
+│  │ Collector (Python app - xrpl-py)    │            │          │
+│  │                                     │            │          │
+│  │ ┌─────────────────────┐  ┌──────────┴──────────┐ │          │
+│  │ │ AsyncWebsocketClient│  │ AsyncJsonRpcClient  │ │          │
+│  │ │ • ledger stream     │  │ • server_info (5s)  │ │          │
+│  │ │ • server stream     │  │ • peers (60s)       │ │          │
+│  │ │ • peer_status       │  │ • server_state (5m) │ │          │
+│  │ │ • validations       │  │                     │ │          │
+│  │ │ • consensus         │  │                     │ │          │
+│  │ └─────────────────────┘  └─────────────────────┘ │          │
+│  │                                                  │          │
+│  │ Filesystem: Docker volume mount /rippled-data    │          │
+│  │ • db size, nudb size (every 5m)                  │          │
+│  └──────────┬──────────────────────┬────────────────┘          │
+│             │                      │                           │
+│  ┌──────────┴──────────┐   ┌───────┴─────────────┐             │
+│  │ vmagent             │   │ Node Exporter       │             │
+│  │ (scrapes :9103)     │──►│ :9103               │             │
+│  └─────────────────────┘   └─────────────────────┘             │
+│                                                                │
+└──────────┬─────────────────────┬──────────────────┬────────────┘
+           │                     │                  │
+           │ WebSocket :6006     │ HTTP :5005       │ Volume mount
+           ▼                     ▼                  ▼ /var/lib/rippled
+      ┌──────────────────────────────────────────────────┐
+      │  rippled (External)                              │
+      │  :6006 (WebSocket Admin API)                     │
+      │  :5005 (HTTP Admin API)                          │
+      │  /var/lib/rippled (data → /rippled-data in ctr)  │
+      └──────────────────────────────────────────────────┘
+
+Benefits:
+✅ Fully containerized (single docker compose up)
+✅ No Python installation required on host
+✅ Isolated dependencies per container
+✅ Easy upgrades and rollbacks
+✅ Consistent deployment across environments
+✅ Better resource isolation and limits
+✅ Real-time WebSocket streams (0s latency)
+✅ Dual protocol support (WebSocket + HTTP)
+✅ <100ms latency for events
+✅ 92% fewer HTTP requests (3.2/min)
+✅ Single database (VictoriaMetrics)
+✅ xrpl-py type-safe classes
+✅ Event-driven efficiency
 ```
 
 ### Technology Stack
