@@ -108,18 +108,18 @@ The XRPL Validator Dashboard helps validator operators monitor their rippled nod
                │  :6006 (WebSocket - not used)       │
                └─────────────────────────────────────┘
 
-Issues:
-❌ Mixed deployment (Docker + filesystem)
-❌ Manual Python environment setup required
-❌ Dependency conflicts with host Python
-❌ No isolation for collector service
-❌ Harder to upgrade/rollback
-❌ Only uses HTTP polling (high latency)
-❌ 3-6 second latency for state changes
-❌ High HTTP request overhead (42/min)
-❌ Two databases to maintain
-❌ Manual JSON parsing, no type safety
-❌ Prometheus scrape adds 15s delay
+          Issues:
+          ❌ Mixed deployment (Docker + filesystem)
+          ❌ Manual Python environment setup required
+          ❌ Dependency conflicts with host Python
+          ❌ No isolation for collector service
+          ❌ Harder to upgrade/rollback
+          ❌ Only uses HTTP polling (high latency)
+          ❌ 3-6 second latency for state changes
+          ❌ High HTTP request overhead (42/min)
+          ❌ Two databases to maintain
+          ❌ Manual JSON parsing, no type safety
+          ❌ Prometheus scrape adds 15s delay
 ```
 
 ### v3.0 Architecture: Event-Driven WebSocket + Selective Polling (Fully Containerized)
@@ -162,20 +162,20 @@ Issues:
             │  :5005 (HTTP Admin API)             │
             └─────────────────────────────────────┘
 
-Benefits:
-✅ Fully containerized (single docker compose up)
-✅ No Python installation required on host
-✅ Isolated dependencies per container
-✅ Easy upgrades and rollbacks
-✅ Consistent deployment across environments
-✅ Better resource isolation and limits
-✅ Real-time WebSocket streams (0s latency)
-✅ Dual protocol support (WebSocket + HTTP)
-✅ <100ms latency for events
-✅ 92% fewer HTTP requests (3.2/min)
-✅ Single database (VictoriaMetrics)
-✅ xrpl-py type-safe classes
-✅ Event-driven efficiency
+          Benefits:
+          ✅ Fully containerized (single docker compose up)
+          ✅ No Python installation required on host
+          ✅ Isolated dependencies per container
+          ✅ Easy upgrades and rollbacks
+          ✅ Consistent deployment across environments
+          ✅ Better resource isolation and limits
+          ✅ Real-time WebSocket streams (0s latency)
+          ✅ Dual protocol support (WebSocket + HTTP)
+          ✅ <100ms latency for events
+          ✅ 92% fewer HTTP requests (3.2/min)
+          ✅ Single database (VictoriaMetrics)
+          ✅ xrpl-py type-safe classes
+          ✅ Event-driven efficiency
 ```
 
 ### Architectural Philosophy
