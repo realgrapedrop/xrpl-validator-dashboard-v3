@@ -196,15 +196,13 @@ See [MIGRATION.md](docs/guides/MIGRATION.md) for detailed migration guide.
 
 ## 📖 Documentation
 
+- **[v2.0 vs v3.0 Comparison](docs/V2_VS_V3_COMPARISON.md)** - Comprehensive comparison guide
 - [rippled Configuration Guide](RIPPLED-CONFIG.md) - Admin access setup and example configs
 - [Docker Deployment Guide](DOCKER.md) - Containerized deployment options
 - [Architecture Overview](docs/architecture/OVERVIEW.md)
-- [Installation Guide](docs/guides/INSTALLATION.md)
-- [Migration from v2.0](docs/guides/MIGRATION.md)
-- [Configuration](docs/guides/CONFIGURATION.md)
-- [Metrics Reference](docs/METRICS.md)
+- [Installation Guide](INSTALLATION.md)
+- [Metrics Reference](METRICS.md)
 - [Troubleshooting](docs/guides/TROUBLESHOOTING.md)
-- [Development Guide](docs/guides/DEVELOPMENT.md)
 
 ---
 
