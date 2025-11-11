@@ -37,20 +37,20 @@ v3.0 is a **complete architectural rewrite** featuring:
 │  ┌──────────────────┐         ┌────────────────────┐           │
 │  │ Grafana          │         │ VictoriaMetrics    │           │
 │  │ :3003            │◄────────│ :8428              │           │
-│  └──────────────────┘         └────────┬───────────┘           │
-│                                        ▲                       │
-│                                        │                       │
-│  ┌─────────────────────────────────────┼────────────┐          │
-│  │ Collector (Python app - xrpl-py)    │            │          │
-│  │                                     │            │          │
-│  │ ┌─────────────────────┐  ┌──────────┴──────────┐ │          │
-│  │ │ AsyncWebsocketClient│  │ AsyncJsonRpcClient  │ │          │
-│  │ │ • ledger stream     │  │ • server_info (5s)  │ │          │
-│  │ │ • server stream     │  │ • peers (60s)       │ │          │
-│  │ │ • peer_status       │  │ • server_state (5m) │ │          │
-│  │ │ • validations       │  │                     │ │          │
-│  │ │ • consensus         │  │                     │ │          │
-│  │ └─────────────────────┘  └─────────────────────┘ │          │
+│  └──────────────────┘         └──────────▲─────────┘           │
+│                                          │                     │
+│                                          │ writes metrics      │
+│  ┌───────────────────────────────────────┼──────────┐          │
+│  │ Collector (Python app - xrpl-py)      │          │          │
+│  │                                       │          │          │
+│  │ ┌─────────────────────┐  ┌────────────┴───────┐ │          │
+│  │ │ AsyncWebsocketClient│  │ AsyncJsonRpcClient │ │          │
+│  │ │ • ledger stream     │  │ • server_info (5s) │ │          │
+│  │ │ • server stream     │  │ • peers (60s)      │ │          │
+│  │ │ • peer_status       │  │ • server_state (5m)│ │          │
+│  │ │ • validations       │  │                    │ │          │
+│  │ │ • consensus         │  │                    │ │          │
+│  │ └─────────────────────┘  └────────────────────┘ │          │
 │  │                                                  │          │
 │  │ Filesystem: Docker volume mount /rippled-data    │          │
 │  │ • db size, nudb size (every 5m)                  │          │
