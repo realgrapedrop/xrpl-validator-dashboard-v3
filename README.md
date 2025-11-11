@@ -32,7 +32,7 @@ v3.0 is a **complete architectural rewrite** featuring:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│  XRPL Validator Dashboard v4.0                                  │
+│  XRPL Validator Dashboard v3.0                                  │
 │                                                                 │
 │  ┌───────────────────────┐    ┌──────────────────────────┐      │
 │  │ AsyncWebsocketClient  │    │ AsyncJsonRpcClient       │      │
