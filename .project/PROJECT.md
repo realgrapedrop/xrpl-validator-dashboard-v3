@@ -1,10 +1,9 @@
 # XRPL Validator Dashboard v3.0 - Project Tracker
 
-**Project Code Name:** XRPL Sentinel
+**Project Code Name:** XRPL Monitor
 
-**Tagline:** *"A watchful guardian for your XRPL validator. Sentinel perceives validator health through distributed sensors (WebSocket streams + HTTP API), detecting anomalies and standing watch over your node's vital signs."*
+**Tagline:** *"Your no-frills validator monitoring solution. XRPL Monitor provides real-time monitoring through WebSocket streams and HTTP API, giving you instant visibility into your validator's health and performance."*
 
-**Etymology:** From Latin *sentire* - "to feel, to perceive"
 
 **Directory:** `/home/grapedrop/projects/xrpl-validator-dashboard-v3/`
 
@@ -88,13 +87,13 @@ Build a next-generation XRPL validator monitoring system with:
 - [x] GitHub backup strategy documented
 - [x] Claude restart prompt created
 - [x] This PROJECT.md file created
-- [x] Project code name finalized: XRPL Sentinel
+- [x] Project code name finalized: XRPL Monitor
 - [x] STATUS.md created with comprehensive status
 
 **Git commits:**
 - `30c103a` - Initial project setup for v4.0 - Complete rewrite
 - `e7339de` - Add project code name and contributor rules
-- `2a7d96d` - Update project code name to XRPL Sentinel
+- `2a7d96d` - Update project code name to XRPL Monitor
 - `d5b19d1` - Update PROJECT.md with latest session status
 - `4fa323c` - Preserve v3 planning research and validation docs
 - `938604a` - Update project paths after directory rename to v3
@@ -262,6 +261,114 @@ Reference: docs/research/METRICS_COMPARISON_TABLE.md
 
 ## 🔐 Security Considerations
 
+### Network Access & Firewall Requirements
+
+#### Same-Host Deployment (Default Configuration)
+When monitor and rippled run on the same host:
+- ✅ **No firewall changes needed** - All traffic uses localhost (127.0.0.1)
+- ✅ **Loopback traffic bypasses firewall** - Never hits iptables/ufw/firewalld rules
+- ✅ **Most secure configuration** - No external network exposure
+
+**Verification:**
+```bash
+# Monitor connects to localhost - no firewall concerns
+RIPPLED_WS_URL=ws://localhost:6006
+RIPPLED_HTTP_URL=http://localhost:5005
+```
+
+#### Remote Monitoring Deployment
+If monitor runs on a different machine than rippled:
+
+**Required firewall rules (on rippled host):**
+```bash
+# Allow from monitor IP only
+iptables -A INPUT -p tcp -s <MONITOR_IP> --dport 5005 -j ACCEPT  # HTTP admin API
+iptables -A INPUT -p tcp -s <MONITOR_IP> --dport 6006 -j ACCEPT  # WebSocket admin API
+
+# Or using ufw:
+ufw allow from <MONITOR_IP> to any port 5005 proto tcp
+ufw allow from <MONITOR_IP> to any port 6006 proto tcp
+```
+
+**Public ports (required for XRPL network):**
+```bash
+# Must remain publicly accessible
+51235/tcp  - XRPL peer protocol (validator-to-validator communication)
+```
+
+**Should be blocked from internet:**
+```bash
+# Block these ports from public access (only allow specific IPs)
+5005/tcp   - rippled HTTP admin API
+5006/tcp   - rippled WebSocket public API
+6006/tcp   - rippled WebSocket admin API
+3003/tcp   - Grafana dashboard (or use SSH tunnel)
+8428/tcp   - VictoriaMetrics (or use SSH tunnel)
+```
+
+#### rippled Configuration Requirements
+
+For monitor to access peer metrics, rippled must be configured with admin access:
+
+```ini
+# rippled.cfg - Required configuration
+[port_rpc_admin_local]
+port = 5005
+ip = 0.0.0.0                    # Bind to all interfaces (required for Docker)
+admin = 127.0.0.1, 172.17.0.1   # Allow admin commands from localhost + Docker bridge
+protocol = http
+
+[port_ws_admin_local]
+port = 6006
+ip = 0.0.0.0                    # Bind to all interfaces (required for Docker)
+admin = 127.0.0.1, 172.17.0.1   # Allow admin commands from localhost + Docker bridge
+protocol = ws
+```
+
+**Key points:**
+- `ip = 0.0.0.0` allows Docker port forwarding while `admin` directive provides access control
+- `admin` whitelist restricts who can execute admin commands like `/peers`
+- Firewall provides defense-in-depth by blocking external access to these ports
+
+#### Metrics Requiring Special Access
+
+**1. Peer Metrics** (Total Peers, Inbound/Outbound, Latency, Disconnects)
+- **Preferred method**: rippled HTTP/WebSocket API (`/peers` endpoint)
+- **Requires**: IP address in rippled's `admin` whitelist
+- **Fallback**: Docker exec (requires Docker socket mount)
+
+**2. Database Size Metrics** (Ledger DB, NuDB)
+- **Method**: Direct filesystem access
+- **Requires**: Read-only mount of rippled data directory
+- **Docker**: `${RIPPLED_DATA_PATH}:/rippled-data:ro`
+- **Native**: `/var/lib/rippled:/rippled-data:ro`
+
+#### Port Summary
+
+| Port | Purpose | Access | Required |
+|------|---------|--------|----------|
+| 51235 | XRPL peer protocol | Public | Yes (validators) |
+| 5005 | HTTP admin API | Localhost/Monitor IP | Yes (monitor) |
+| 5006 | WebSocket public API | Localhost/Restricted | No |
+| 6006 | WebSocket admin API | Localhost/Monitor IP | Yes (monitor) |
+| 3003 | Grafana dashboard | Localhost/VPN/SSH tunnel | Yes (users) |
+| 8428 | VictoriaMetrics | Localhost/Monitor | Yes (monitor) |
+
+#### Security Best Practices
+
+✅ **Do:**
+- Use `admin` directive in rippled.cfg to restrict admin commands
+- Block ports 5005, 5006, 6006, 3003, 8428 from public internet
+- Use SSH tunnels for accessing Grafana remotely
+- Change default Grafana password immediately
+- Use read-only mounts for Docker socket and rippled data
+
+❌ **Don't:**
+- Expose admin APIs (5005, 6006) to public internet
+- Run without firewall rules if remote monitoring
+- Use Docker socket mount without understanding the security implications
+- Store credentials in code or config files
+
 ### Current Implementation
 - [ ] TODO: Implement secure config loading (no hardcoded credentials)
 - [ ] TODO: Validate all input from rippled API
@@ -270,9 +377,10 @@ Reference: docs/research/METRICS_COMPARISON_TABLE.md
 - [ ] TODO: Implement rate limiting for HTTP requests
 - [ ] TODO: Add connection timeout handling
 - [ ] TODO: Secure Grafana default password change documentation
+- [x] Network access and firewall requirements documented
 
 ### Deployed System
-- [ ] TODO: Document firewall requirements
+- [x] Firewall requirements documented
 - [ ] TODO: Document TLS/SSL setup for Grafana
 - [ ] TODO: Document authentication best practices
 - [ ] TODO: Security audit before release
@@ -401,7 +509,7 @@ git config user.email
 - Initialized git repository (3 commits)
 - Created foundational documentation
 - Established 8 critical development rules and workflow
-- Finalized project code name: "XRPL Sentinel" (from Latin *sentire* - "to feel, to perceive")
+- Finalized project code name: "XRPL Monitor" (from Latin *sentire* - "to feel, to perceive")
 - Next immediate task: Create GitHub repository for backups
 
 ---
