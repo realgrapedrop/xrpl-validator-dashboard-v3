@@ -83,26 +83,26 @@ The XRPL Validator Dashboard helps validator operators monitor their rippled nod
 ┌─────────────────────────────────────────┬────────────────────────┐
 │  Filesystem (Host)                      │                        │
 │                                         │                        │
-│  ┌─────────────────────────────────────────────────────────┐     │
-│  │ Python Monitor                                          │     │
-│  │ :9100 (exposes /metrics)                                │     │
-│  │ • Requires Python 3.8+ installed on host                │     │
-│  │ • Virtual environment setup                             │     │
-│  │ • Manual dependency management                          │     │
-│  └─────────────┬─────────────────────────┬──────────────────┘     │
-│                │                         │                         │
-│                │ HTTP polling (10-30s)   │ Filesystem read (5m)    │
-│                │ • server_info, peers,   │ • db size, nudb size    │
-│                │   server_state, validations  │                     │
-│                │                         │                         │
-│  ┌──────────────────┐                  │                         │
-│  │ Node Exporter    │                  │                         │
-│  │ :9100            │                  │                         │
-│  └──────────────────┘                  │                         │
-│                                        │                         │
-└───────────────────────┴────────────────┴─────────────────────────┘
-                        │                │
-                        ▼ HTTP :5005     ▼ /var/lib/rippled
+│  ┌──────────────────────────────────────────────────────────┐     │
+│  │ Python Monitor                                           │     │
+│  │ :9100 (exposes /metrics)                                 │     │
+│  │ • Requires Python 3.8+ installed on host                 │     │
+│  │ • Virtual environment setup                              │     │
+│  │ • Manual dependency management                           │     │
+│  └────────────────┬──────────────────────────┬──────────────┘     │
+│                   │                          │                    │
+│                   │ HTTP polling (10-30s)    │ Filesystem read (5m)│
+│                   │ • server_info, peers,    │ • db size, nudb    │
+│                   │   server_state,          │   size             │
+│                   │   validations            │                    │
+│  ┌──────────────────┐                       │                    │
+│  │ Node Exporter    │                       │                    │
+│  │ :9100            │                       │                    │
+│  └──────────────────┘                       │                    │
+│                                              │                    │
+└──────────────────────┴──────────────────────┴────────────────────┘
+                       │                      │
+                       ▼ HTTP :5005           ▼ /var/lib/rippled
                ┌─────────────────────────────────────┐
                │  rippled (External)                 │
                │  :5005 (HTTP Admin API)             │
