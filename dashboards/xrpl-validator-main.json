@@ -2110,7 +2110,7 @@
       "type": "stat",
       "transformations": [
         {
-          "id": "regressionTransformation",
+          "id": "regression",
           "options": {
             "algorithm": "linear",
             "order": 1,
@@ -2205,7 +2205,7 @@
       "type": "stat",
       "transformations": [
         {
-          "id": "regressionTransformation",
+          "id": "regression",
           "options": {
             "algorithm": "linear",
             "order": 1,
@@ -4236,7 +4236,7 @@
       "type": "timeseries",
       "transformations": [
         {
-          "id": "regressionTransformation",
+          "id": "regression",
           "options": {
             "algorithm": "linear",
             "order": 1,
@@ -4345,7 +4345,7 @@
       "type": "timeseries",
       "transformations": [
         {
-          "id": "regressionTransformation",
+          "id": "regression",
           "options": {
             "algorithm": "linear",
             "order": 1,
