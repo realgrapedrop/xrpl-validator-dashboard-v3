@@ -2107,7 +2107,17 @@
         }
       ],
       "title": "Load Factor",
-      "type": "stat"
+      "type": "stat",
+      "transformations": [
+        {
+          "id": "regressionTransformation",
+          "options": {
+            "algorithm": "linear",
+            "order": 1,
+            "seriesCountMax": 0
+          }
+        }
+      ]
     },
     {
       "datasource": {
@@ -2192,7 +2202,17 @@
         }
       ],
       "title": "Peer Latency",
-      "type": "stat"
+      "type": "stat",
+      "transformations": [
+        {
+          "id": "regressionTransformation",
+          "options": {
+            "algorithm": "linear",
+            "order": 1,
+            "seriesCountMax": 0
+          }
+        }
+      ]
     },
     {
       "datasource": {
@@ -4213,7 +4233,17 @@
         }
       ],
       "title": "Agreement % Trend",
-      "type": "timeseries"
+      "type": "timeseries",
+      "transformations": [
+        {
+          "id": "regressionTransformation",
+          "options": {
+            "algorithm": "linear",
+            "order": 1,
+            "seriesCountMax": 0
+          }
+        }
+      ]
     },
     {
       "datasource": {
@@ -4312,7 +4342,17 @@
         }
       ],
       "title": "IO Latency",
-      "type": "timeseries"
+      "type": "timeseries",
+      "transformations": [
+        {
+          "id": "regressionTransformation",
+          "options": {
+            "algorithm": "linear",
+            "order": 1,
+            "seriesCountMax": 0
+          }
+        }
+      ]
     },
     {
       "datasource": {
