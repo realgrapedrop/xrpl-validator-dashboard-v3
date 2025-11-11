@@ -83,21 +83,25 @@ The XRPL Validator Dashboard helps validator operators monitor their rippled nod
 │  │ • validations                                             │  │
 │  │                                                           │  │
 │  │ 42 requests/min → High load on rippled                    │  │
+│  │                                                           │  │
+│  │ Exposes: /metrics endpoint (prometheus_client)            │  │
 │  └───────────────────────────────────────────────────────────┘  │
-│              │                                                  │
-│              ▼                                                  │
-│  ┌────────────────────────┐      ┌──────────────────────┐       │
-│  │ SQLite (state storage) │      │ Prometheus (metrics) │       │
-│  │ • validation events    │      │ • time-series data   │       │
-│  │ • state tracking       │      │ • 15s scrape interval│       │
-│  └────────────────────────┘      └──────────────────────┘       │
-│              │                            │                     │
-│              └────────────┬───────────────┘                     │
-│                           ▼                                     │
-│                    ┌─────────────┐                              │
-│                    │   Grafana   │                              │
-│                    │ (dashboards)│                              │
-│                    └─────────────┘                              │
+│         │                              ▲                        │
+│         │ (writes)                     │ (scrapes every 15s)    │
+│         ▼                              │                        │
+│  ┌──────────────────┐         ┌────────────────────┐            │
+│  │ SQLite           │         │ Prometheus         │            │
+│  │ (state storage)  │         │ (time-series)      │            │
+│  │ • validation     │         │ Scrapes /metrics   │            │
+│  │   events         │         └────────────────────┘            │
+│  └──────────────────┘                  │                        │
+│         │                              │                        │
+│         └──────────────┬───────────────┘                        │
+│                        ▼                                        │
+│                 ┌─────────────┐                                 │
+│                 │   Grafana   │                                 │
+│                 │ (dashboards)│                                 │
+│                 └─────────────┘                                 │
 └─────────────────────────────────────────────────────────────────┘
 
 Issues:
@@ -106,6 +110,7 @@ Issues:
 ❌ Two databases to maintain
 ❌ Manual JSON parsing, no type safety
 ❌ Polling inefficiency
+❌ Prometheus scrape adds 15s delay
 ```
 
 ### v3.0 Architecture: Event-Driven WebSocket + Selective Polling
