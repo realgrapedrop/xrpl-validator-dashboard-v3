@@ -76,16 +76,16 @@ The XRPL Validator Dashboard helps validator operators monitor their rippled nod
 │  ┌───────────────────────────────────────────────────────────┐  │
 │  │ Python Monitor (polling)                                  │  │
 │  │                                                           │  │
-│  │ HTTP → rippled (every 10-30s)                            │  │
-│  │ • server_info                                            │  │
-│  │ • peers                                                  │  │
-│  │ • server_state                                           │  │
-│  │ • validations                                            │  │
+│  │ HTTP → rippled (every 10-30s)                             │  │
+│  │ • server_info                                             │  │
+│  │ • peers                                                   │  │
+│  │ • server_state                                            │  │
+│  │ • validations                                             │  │
 │  │                                                           │  │
-│  │ 42 requests/min → High load on rippled                   │  │
+│  │ 42 requests/min → High load on rippled                    │  │
 │  └───────────────────────────────────────────────────────────┘  │
-│              │                                                   │
-│              ▼                                                   │
+│              │                                                  │
+│              ▼                                                  │
 │  ┌────────────────────────┐      ┌──────────────────────┐       │
 │  │ SQLite (state storage) │      │ Prometheus (metrics) │       │
 │  │ • validation events    │      │ • time-series data   │       │
