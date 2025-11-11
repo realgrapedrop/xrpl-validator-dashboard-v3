@@ -115,17 +115,17 @@ If you prefer technical accuracy over user expectations, see [METRICS.md](METRIC
 
 ## 🎯 Key Improvements Over v2.0
 
-| Aspect | v2.0 | v4.0 | Improvement |
+| Aspect | v2.0 | v3.0 | Improvement |
 |--------|------|------|-------------|
-| **HTTP Requests** | 42/min | 3.2/min | 92% reduction ⬇️ |
-| **Latency** | 3-6 seconds | 0s (instant) | Real-time ✅ |
-| **WebSocket** | Not used | 5 streams | New capability ✅ |
-| **Code Complexity** | Manual JSON | xrpl-py classes | 60% less code ✅ |
-| **Type Safety** | None | Full type hints | Better IDE support ✅ |
-| **Database** | SQLite + Prometheus | VictoriaMetrics | Single database ✅ |
-| **RAM Usage** | 180-230 MB | 100-150 MB | 26-35% less ⬇️ |
-| **Disk Usage (30d)** | 611 MB - 2.1 GB | 200-500 MB | 66-76% less ⬇️ |
-| **Maintenance** | We maintain | XRPL team (xrpl-py) | Lower burden ✅ |
+| **HTTP Requests** | 42/min | 3.2/min | ⬇️ 92% reduction |
+| **Latency** | 3-6 seconds | 0s (instant) | ✅ Real-time |
+| **WebSocket** | Not used | 5 streams | ✅ New capability |
+| **Code Complexity** | Manual JSON | xrpl-py classes | ✅ 60% less code |
+| **Type Safety** | None | Full type hints | ✅ Better IDE support |
+| **Database** | SQLite + Prometheus | VictoriaMetrics | ✅ Single database |
+| **RAM Usage** | 180-230 MB | 100-150 MB | ⬇️ 26-35% less |
+| **Disk Usage (30d)** | 611 MB - 2.1 GB | 200-500 MB | ⬇️ 66-76% less |
+| **Maintenance** | We maintain | XRPL team (xrpl-py) | ✅ Lower burden |
 
 ---
 
