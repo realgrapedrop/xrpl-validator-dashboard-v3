@@ -67,87 +67,110 @@ The XRPL Validator Dashboard helps validator operators monitor their rippled nod
 
 ## Architecture Comparison
 
-### v2.0 Architecture: HTTP Polling
+### v2.0 Architecture: HTTP Polling (Hybrid Deployment)
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│  XRPL Validator Dashboard v2.0                                  │
+│  Docker Containers                                              │
 │                                                                 │
-│  ┌───────────────────────────────────────────────────────────┐  │
-│  │ Python Monitor (polling)                                  │  │
-│  │                                                           │  │
-│  │ HTTP → rippled (every 10-30s)                             │  │
-│  │ • server_info                                             │  │
-│  │ • peers                                                   │  │
-│  │ • server_state                                            │  │
-│  │ • validations                                             │  │
-│  │                                                           │  │
-│  │ 42 requests/min → High load on rippled                    │  │
-│  │                                                           │  │
-│  │ Exposes: /metrics endpoint (prometheus_client)            │  │
-│  └───────────────────────────────────────────────────────────┘  │
-│         │                              ▲                        │
-│         │ (writes)                     │ (scrapes every 15s)    │
-│         ▼                              │                        │
 │  ┌──────────────────┐         ┌────────────────────┐            │
-│  │ SQLite           │         │ Prometheus         │            │
-│  │ (state storage)  │         │ (time-series)      │            │
-│  │ • validation     │         │ Scrapes /metrics   │            │
-│  │   events         │         └────────────────────┘            │
-│  └──────────────────┘                  │                        │
-│         │                              │                        │
-│         └──────────────┬───────────────┘                        │
-│                        ▼                                        │
-│                 ┌─────────────┐                                 │
-│                 │   Grafana   │                                 │
-│                 │ (dashboards)│                                 │
-│                 └─────────────┘                                 │
-└─────────────────────────────────────────────────────────────────┘
+│  │ Grafana          │         │ Prometheus         │            │
+│  │ :3000            │◄────────│ :9090              │            │
+│  └──────────────────┘         └────────────────────┘            │
+│                                         ▲                        │
+└─────────────────────────────────────────┼────────────────────────┘
+                                          │ (scrapes :9100/metrics)
+┌─────────────────────────────────────────┼────────────────────────┐
+│  Filesystem (Host)                      │                        │
+│                                         │                        │
+│  ┌──────────────────────────────────────┴──────────────────┐    │
+│  │ Python Monitor                                          │    │
+│  │ :9100 (exposes /metrics)                                │    │
+│  │ • Requires Python 3.8+ installed on host                │    │
+│  │ • Virtual environment setup                             │    │
+│  │ • Manual dependency management                          │    │
+│  └─────────────────────────────────────────────────────────┘    │
+│         │                                                        │
+│         │ HTTP polling (every 10-30s)                            │
+│         │ • server_info, peers, server_state, validations        │
+│         │                                                        │
+│  ┌──────────────────┐                                           │
+│  │ Node Exporter    │                                           │
+│  │ :9100            │                                           │
+│  └──────────────────┘                                           │
+│                                                                 │
+└──────────────────────────┬──────────────────────────────────────┘
+                           │
+                           ▼
+         ┌─────────────────────────────────────┐
+         │  rippled (External)                 │
+         │  :5005 (HTTP Admin API)             │
+         │  :6006 (WebSocket - not used)       │
+         └─────────────────────────────────────┘
 
 Issues:
+❌ Mixed deployment (Docker + filesystem)
+❌ Manual Python environment setup required
+❌ Dependency conflicts with host Python
+❌ No isolation for collector service
+❌ Harder to upgrade/rollback
+❌ Only uses HTTP polling (high latency)
 ❌ 3-6 second latency for state changes
 ❌ High HTTP request overhead (42/min)
 ❌ Two databases to maintain
 ❌ Manual JSON parsing, no type safety
-❌ Polling inefficiency
 ❌ Prometheus scrape adds 15s delay
 ```
 
-### v3.0 Architecture: Event-Driven WebSocket + Selective Polling
+### v3.0 Architecture: Event-Driven WebSocket + Selective Polling (Fully Containerized)
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│  XRPL Validator Dashboard v3.0                                  │
+│  Docker Containers (All Services)                               │
 │                                                                 │
-│  ┌───────────────────────┐    ┌──────────────────────────┐      │
-│  │ AsyncWebsocketClient  │    │ AsyncJsonRpcClient       │      │
-│  │ (xrpl-py)             │    │ (xrpl-py)                │      │
-│  ├───────────────────────┤    ├──────────────────────────┤      │
-│  │ • ledger stream       │    │ • server_info (5s)       │      │
-│  │ • server stream       │    │ • peers (60s)            │      │
-│  │ • peer_status stream  │    │ • server_state (5min)    │      │
-│  │ • consensus stream    │    │                          │      │
-│  │ • validations stream  │    │                          │      │
-│  │                       │    │                          │      │
-│  │ Real-time events      │    │ Supplementary metrics    │      │
-│  │ (51-63% of metrics)   │    │ (37-49% of metrics)      │      │
-│  └───────────────────────┘    └──────────────────────────┘      │
-│              │                            │                     │
-│              └────────────┬───────────────┘                     │
-│                           ▼                                     │
-│                  ┌─────────────────┐                            │
-│                  │ VictoriaMetrics │                            │
-│                  │  (time-series)  │                            │
-│                  └─────────────────┘                            │
-│                           │                                     │
-│                           ▼                                     │
-│                    ┌─────────────┐                              │
-│                    │   Grafana   │                              │
-│                    │ (dashboards)│                              │
-│                    └─────────────┘                              │
-└─────────────────────────────────────────────────────────────────┘
+│  ┌──────────────────┐         ┌────────────────────┐            │
+│  │ Grafana          │         │ VictoriaMetrics    │            │
+│  │ :3003            │◄────────│ :8428              │            │
+│  └──────────────────┘         └────────┬───────────┘            │
+│                                        ▲                        │
+│                                        │                        │
+│  ┌─────────────────────────────────────┼──────────────┐         │
+│  │ Collector (Python app - xrpl-py)    │              │         │
+│  │                                     │              │         │
+│  │ ┌─────────────────────┐  ┌──────────┴──────────┐  │         │
+│  │ │ AsyncWebsocketClient│  │ AsyncJsonRpcClient  │  │         │
+│  │ │ • ledger stream     │  │ • server_info (5s)  │  │         │
+│  │ │ • server stream     │  │ • peers (60s)       │  │         │
+│  │ │ • peer_status       │  │ • server_state (5m) │  │         │
+│  │ │ • validations       │  │                     │  │         │
+│  │ │ • consensus         │  │                     │  │         │
+│  │ └─────────────────────┘  └─────────────────────┘  │         │
+│  └──────────┬───────────────────┬────────────────────┘         │
+│             │                   │                              │
+│  ┌──────────┴──────────┐   ┌────┴────────────────┐             │
+│  │ vmagent             │   │ Node Exporter       │             │
+│  │ (scrapes :9103)     │──►│ :9103               │             │
+│  └─────────────────────┘   └─────────────────────┘             │
+│                                                                 │
+└──────┬──────────────────┬───────────────────────────────────────┘
+       │                  │
+       │ WebSocket :6006  │ HTTP :5005
+       ▼                  ▼
+┌─────────────────────────────────────┐
+│  rippled (External)                 │
+│  :6006 (WebSocket Admin API)        │
+│  :5005 (HTTP Admin API)             │
+└─────────────────────────────────────┘
 
 Benefits:
+✅ Fully containerized (single docker compose up)
+✅ No Python installation required on host
+✅ Isolated dependencies per container
+✅ Easy upgrades and rollbacks
+✅ Consistent deployment across environments
+✅ Better resource isolation and limits
+✅ Real-time WebSocket streams (0s latency)
+✅ Dual protocol support (WebSocket + HTTP)
 ✅ <100ms latency for events
 ✅ 92% fewer HTTP requests (3.2/min)
 ✅ Single database (VictoriaMetrics)
