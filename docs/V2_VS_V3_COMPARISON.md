@@ -100,7 +100,7 @@ The XRPL Validator Dashboard helps validator operators monitor their rippled nod
 │  │ :9100            │                  │                         │
 │  └──────────────────┘                  │                         │
 │                                        │                         │
-└───────────────────────┬────────────────┼────────────────────────┘
+└───────────────────────┬────────────────┼─────────────────────────┘
                         │                │
                         ▼ HTTP :5005     ▼ /var/lib/rippled
                ┌─────────────────────────────────────┐
@@ -110,18 +110,18 @@ The XRPL Validator Dashboard helps validator operators monitor their rippled nod
                │  /var/lib/rippled (data directory)  │
                └─────────────────────────────────────┘
 
-          Issues:
-          ❌ Mixed deployment (Docker + filesystem)
-          ❌ Manual Python environment setup required
-          ❌ Dependency conflicts with host Python
-          ❌ No isolation for collector service
-          ❌ Harder to upgrade/rollback
-          ❌ Only uses HTTP polling (high latency)
-          ❌ 3-6 second latency for state changes
-          ❌ High HTTP request overhead (42/min)
-          ❌ Two databases to maintain
-          ❌ Manual JSON parsing, no type safety
-          ❌ Prometheus scrape adds 15s delay
+Issues:
+❌ Mixed deployment (Docker + filesystem)
+❌ Manual Python environment setup required
+❌ Dependency conflicts with host Python
+❌ No isolation for collector service
+❌ Harder to upgrade/rollback
+❌ Only uses HTTP polling (high latency)
+❌ 3-6 second latency for state changes
+❌ High HTTP request overhead (42/min)
+❌ Two databases to maintain
+❌ Manual JSON parsing, no type safety
+❌ Prometheus scrape adds 15s delay
 ```
 
 ### v3.0 Architecture: Event-Driven WebSocket + Selective Polling (Fully Containerized)
@@ -161,39 +161,39 @@ The XRPL Validator Dashboard helps validator operators monitor their rippled nod
            │                     │                  │
            │ WebSocket :6006     │ HTTP :5005       │ Volume mount
            ▼                     ▼                  ▼ /var/lib/rippled
-            ┌──────────────────────────────────────────────────┐
-            │  rippled (External)                              │
-            │  :6006 (WebSocket Admin API)                     │
-            │  :5005 (HTTP Admin API)                          │
-            │  /var/lib/rippled (data → /rippled-data in ctr)  │
-            └──────────────────────────────────────────────────┘
+      ┌──────────────────────────────────────────────────┐
+      │  rippled (External)                              │
+      │  :6006 (WebSocket Admin API)                     │
+      │  :5005 (HTTP Admin API)                          │
+      │  /var/lib/rippled (data → /rippled-data in ctr)  │
+      └──────────────────────────────────────────────────┘
 
-          Benefits:
-          ✅ Fully containerized (single docker compose up)
-          ✅ No Python installation required on host
-          ✅ Isolated dependencies per container
-          ✅ Easy upgrades and rollbacks
-          ✅ Consistent deployment across environments
-          ✅ Better resource isolation and limits
-          ✅ Real-time WebSocket streams (0s latency)
-          ✅ Dual protocol support (WebSocket + HTTP)
-          ✅ <100ms latency for events
-          ✅ 92% fewer HTTP requests (3.2/min)
-          ✅ Single database (VictoriaMetrics)
-          ✅ xrpl-py type-safe classes
-          ✅ Event-driven efficiency
+Benefits:
+✅ Fully containerized (single docker compose up)
+✅ No Python installation required on host
+✅ Isolated dependencies per container
+✅ Easy upgrades and rollbacks
+✅ Consistent deployment across environments
+✅ Better resource isolation and limits
+✅ Real-time WebSocket streams (0s latency)
+✅ Dual protocol support (WebSocket + HTTP)
+✅ <100ms latency for events
+✅ 92% fewer HTTP requests (3.2/min)
+✅ Single database (VictoriaMetrics)
+✅ xrpl-py type-safe classes
+✅ Event-driven efficiency
 ```
 
 ### Architectural Philosophy
 
 | Aspect | v2.0 | v3.0 |
 |--------|------|------|
-| **Data Collection** | Polling (ask repeatedly) | Event-driven (listen for changes) |
-| **Request Pattern** | Fixed intervals | Smart: Events + selective polling |
-| **Primary Source** | HTTP API | WebSocket streams |
-| **Backup Source** | More frequent polling | Infrequent polling for non-critical data |
-| **State Detection** | Discovered after 3-30s | Instant (<100ms) |
-| **Resource Impact** | High (42 req/min) | Low (3.2 req/min) |
+| **Data Collection**  | Polling (ask repeatedly) | Event-driven (listen for changes) |
+| **Request Pattern**  | Fixed intervals | Smart: Events + selective polling |
+| **Primary Source**   | HTTP API | WebSocket streams |
+| **Backup Source**    | More frequent polling | Infrequent polling for non-critical data |
+| **State Detection**  | Discovered after 3-30s | Instant (<100ms) |
+| **Resource Impact**  | High (42 req/min) | Low (3.2 req/min) |
 
 ---
 
