@@ -71,10 +71,10 @@
 │  └──────────────────┘         └──────────▲─────────┘           │
 │                                          │ writes metrics      │
 │  ┌───────────────────────────────────────┴──────────┐          │
-│  │ Collector (Python app - xrpl-py)      │          │          │
-│  │                                       │          │          │
-│  │                                     │            │          │
-│  │ ┌─────────────────────┐  ┌──────────┴──────────┐ │          │
+│  │ Collector (Python app - xrpl-py)                 │          │
+│  │                                                  │          │
+│  │                                                  │          │
+│  │ ┌─────────────────────┐  ┌─────────────────────┐ │          │
 │  │ │ AsyncWebsocketClient│  │ AsyncJsonRpcClient  │ │          │
 │  │ │ • ledger stream     │  │ • server_info (5s)  │ │          │
 │  │ │ • server stream     │  │ • peers (60s)       │ │          │
