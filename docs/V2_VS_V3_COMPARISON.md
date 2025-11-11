@@ -90,22 +90,24 @@ The XRPL Validator Dashboard helps validator operators monitor their rippled nod
 │  │ • Virtual environment setup                             │     │
 │  │ • Manual dependency management                          │     │
 │  └─────────────────────────────────────────────────────────┘     │
-│         │                                                        │
-│         │ HTTP polling (every 10-30s)                            │
-│         │ • server_info, peers, server_state, validations        │
-│         │                                                        │
-│  ┌──────────────────┐                                            │
-│  │ Node Exporter    │                                            │
-│  │ :9100            │                                            │
-│  └──────────────────┘                                            │
-│                                                                  │
-└───────────────────────────────┬──────────────────────────────────┘
-                                │
-                                ▼
+│         │                              │                         │
+│         │ HTTP polling (10-30s)        │ Filesystem read (5m)    │
+│         │ • server_info, peers,        │ • db size, nudb size    │
+│         │   server_state, validations  │                         │
+│         │                              │                         │
+│  ┌──────────────────┐                  │                         │
+│  │ Node Exporter    │                  │                         │
+│  │ :9100            │                  │                         │
+│  └──────────────────┘                  │                         │
+│                                        │                         │
+└───────────────────────┬─────────────────┼─────────────────────────┘
+                        │                 │
+                        ▼ HTTP :5005      ▼ /var/lib/rippled
                ┌─────────────────────────────────────┐
                │  rippled (External)                 │
                │  :5005 (HTTP Admin API)             │
                │  :6006 (WebSocket - not used)       │
+               │  /var/lib/rippled (data directory)  │
                └─────────────────────────────────────┘
 
           Issues:
@@ -145,22 +147,26 @@ The XRPL Validator Dashboard helps validator operators monitor their rippled nod
 │  │ │ • validations       │  │                     │  │          │
 │  │ │ • consensus         │  │                     │  │          │
 │  │ └─────────────────────┘  └─────────────────────┘  │          │
-│  └──────────┬───────────────────┬────────────────────┘          │
-│             │                   │                               │
-│  ┌──────────┴──────────┐   ┌────┴────────────────┐              │
-│  │ vmagent             │   │ Node Exporter       │              │
-│  │ (scrapes :9103)     │──►│ :9103               │              │
-│  └─────────────────────┘   └─────────────────────┘              │
-│                                                                 │
-└─────────────────────┬──────────────────┬────────────────────────┘
-                      │                  │
-                      │ WebSocket :6006  │ HTTP :5005
-                      ▼                  ▼
-            ┌─────────────────────────────────────┐
-            │  rippled (External)                 │
-            │  :6006 (WebSocket Admin API)        │
-            │  :5005 (HTTP Admin API)             │
-            └─────────────────────────────────────┘
+│  │                                                    │          │
+│  │ Filesystem: Docker volume mount /rippled-data      │          │
+│  │ • db size, nudb size (every 5m)                    │          │
+│  └──────────┬──────────────────────┬──────────────────┘          │
+│             │                      │                             │
+│  ┌──────────┴──────────┐   ┌───────┴─────────────┐               │
+│  │ vmagent             │   │ Node Exporter       │               │
+│  │ (scrapes :9103)     │──►│ :9103               │               │
+│  └─────────────────────┘   └─────────────────────┘               │
+│                                                                  │
+└──────────┬─────────────────────┬──────────────────┬──────────────┘
+           │                     │                  │
+           │ WebSocket :6006     │ HTTP :5005       │ Volume mount
+           ▼                     ▼                  ▼ /var/lib/rippled
+            ┌──────────────────────────────────────────────────┐
+            │  rippled (External)                              │
+            │  :6006 (WebSocket Admin API)                     │
+            │  :5005 (HTTP Admin API)                          │
+            │  /var/lib/rippled (data → /rippled-data in ctr)  │
+            └──────────────────────────────────────────────────┘
 
           Benefits:
           ✅ Fully containerized (single docker compose up)
