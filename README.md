@@ -85,19 +85,19 @@ v3.0 is a **complete architectural rewrite** featuring:
 
 ### Key Benefits
 
-✅ Fully containerized (single docker compose up)
-✅ No Python installation required on host
-✅ Isolated dependencies per container
-✅ Easy upgrades and rollbacks
-✅ Consistent deployment across environments
-✅ Better resource isolation and limits
-✅ Real-time WebSocket streams (0s latency)
-✅ Dual protocol support (WebSocket + HTTP)
-✅ <100ms latency for events
-✅ 92% fewer HTTP requests (3.2/min)
-✅ Single database (VictoriaMetrics)
-✅ xrpl-py type-safe classes
-✅ Event-driven efficiency
+- ✅ Fully containerized (single docker compose up)
+- ✅ No Python installation required on host
+- ✅ Isolated dependencies per container
+- ✅ Easy upgrades and rollbacks
+- ✅ Consistent deployment across environments
+- ✅ Better resource isolation and limits
+- ✅ Real-time WebSocket streams (0s latency)
+- ✅ Dual protocol support (WebSocket + HTTP)
+- ✅ <100ms latency for events
+- ✅ 92% fewer HTTP requests (3.2/min)
+- ✅ Single database (VictoriaMetrics)
+- ✅ xrpl-py type-safe classes
+- ✅ Event-driven efficiency
 
 ---
 
