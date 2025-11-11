@@ -100,9 +100,9 @@ The XRPL Validator Dashboard helps validator operators monitor their rippled nod
 │  │ :9100            │                  │                         │
 │  └──────────────────┘                  │                         │
 │                                        │                         │
-└───────────────────────┬─────────────────┼─────────────────────────┘
-                        │                 │
-                        ▼ HTTP :5005      ▼ /var/lib/rippled
+└───────────────────────┬────────────────┼────────────────────────┘
+                        │                │
+                        ▼ HTTP :5005     ▼ /var/lib/rippled
                ┌─────────────────────────────────────┐
                │  rippled (External)                 │
                │  :5005 (HTTP Admin API)             │
@@ -127,37 +127,37 @@ The XRPL Validator Dashboard helps validator operators monitor their rippled nod
 ### v3.0 Architecture: Event-Driven WebSocket + Selective Polling (Fully Containerized)
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│  Docker Containers (All Services)                               │
-│                                                                 │
-│  ┌──────────────────┐         ┌────────────────────┐            │
-│  │ Grafana          │         │ VictoriaMetrics    │            │
-│  │ :3003            │◄────────│ :8428              │            │
-│  └──────────────────┘         └────────┬───────────┘            │
-│                                        ▲                        │
-│                                        │                        │
-│  ┌─────────────────────────────────────┼─────────────┐          │
-│  │ Collector (Python app - xrpl-py)    │             │          │
-│  │                                     │             │          │
-│  │ ┌─────────────────────┐  ┌──────────┴──────────┐  │          │
-│  │ │ AsyncWebsocketClient│  │ AsyncJsonRpcClient  │  │          │
-│  │ │ • ledger stream     │  │ • server_info (5s)  │  │          │
-│  │ │ • server stream     │  │ • peers (60s)       │  │          │
-│  │ │ • peer_status       │  │ • server_state (5m) │  │          │
-│  │ │ • validations       │  │                     │  │          │
-│  │ │ • consensus         │  │                     │  │          │
-│  │ └─────────────────────┘  └─────────────────────┘  │          │
-│  │                                                    │          │
-│  │ Filesystem: Docker volume mount /rippled-data      │          │
-│  │ • db size, nudb size (every 5m)                    │          │
-│  └──────────┬──────────────────────┬──────────────────┘          │
-│             │                      │                             │
-│  ┌──────────┴──────────┐   ┌───────┴─────────────┐               │
-│  │ vmagent             │   │ Node Exporter       │               │
-│  │ (scrapes :9103)     │──►│ :9103               │               │
-│  └─────────────────────┘   └─────────────────────┘               │
-│                                                                  │
-└──────────┬─────────────────────┬──────────────────┬──────────────┘
+┌────────────────────────────────────────────────────────────────┐
+│  Docker Containers (All Services)                              │
+│                                                                │
+│  ┌──────────────────┐         ┌────────────────────┐           │
+│  │ Grafana          │         │ VictoriaMetrics    │           │
+│  │ :3003            │◄────────│ :8428              │           │
+│  └──────────────────┘         └────────┬───────────┘           │
+│                                        ▲                       │
+│                                        │                       │
+│  ┌─────────────────────────────────────┼────────────┐          │
+│  │ Collector (Python app - xrpl-py)    │            │          │
+│  │                                     │            │          │
+│  │ ┌─────────────────────┐  ┌──────────┴──────────┐ │          │
+│  │ │ AsyncWebsocketClient│  │ AsyncJsonRpcClient  │ │          │
+│  │ │ • ledger stream     │  │ • server_info (5s)  │ │          │
+│  │ │ • server stream     │  │ • peers (60s)       │ │          │
+│  │ │ • peer_status       │  │ • server_state (5m) │ │          │
+│  │ │ • validations       │  │                     │ │          │
+│  │ │ • consensus         │  │                     │ │          │
+│  │ └─────────────────────┘  └─────────────────────┘ │          │
+│  │                                                  │          │
+│  │ Filesystem: Docker volume mount /rippled-data    │          │
+│  │ • db size, nudb size (every 5m)                  │          │
+│  └──────────┬──────────────────────┬────────────────┘          │
+│             │                      │                           │
+│  ┌──────────┴──────────┐   ┌───────┴─────────────┐             │
+│  │ vmagent             │   │ Node Exporter       │             │
+│  │ (scrapes :9103)     │──►│ :9103               │             │
+│  └─────────────────────┘   └─────────────────────┘             │
+│                                                                │
+└──────────┬─────────────────────┬──────────────────┬────────────┘
            │                     │                  │
            │ WebSocket :6006     │ HTTP :5005       │ Volume mount
            ▼                     ▼                  ▼ /var/lib/rippled
