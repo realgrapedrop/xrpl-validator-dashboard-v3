@@ -33,33 +33,33 @@ v3.0 is a **complete architectural rewrite** featuring:
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │  XRPL Validator Dashboard v4.0                                  │
-│                                                                  │
-│  ┌───────────────────────┐    ┌──────────────────────────┐     │
-│  │ AsyncWebsocketClient  │    │ AsyncJsonRpcClient       │     │
-│  │ (xrpl-py)             │    │ (xrpl-py)                │     │
-│  ├───────────────────────┤    ├──────────────────────────┤     │
-│  │ • ledger stream       │    │ • server_info (30s)      │     │
-│  │ • server stream       │    │ • peers (60s)            │     │
-│  │ • peer_status stream  │    │ • server_state (5min)    │     │
-│  │ • consensus stream    │    │                          │     │
-│  │ • validations stream  │    │                          │     │
-│  │                       │    │                          │     │
-│  │ Real-time events      │    │ Supplementary metrics    │     │
-│  │ (51-63% of metrics)   │    │ (37-49% of metrics)      │     │
-│  └───────────────────────┘    └──────────────────────────┘     │
-│              │                            │                      │
-│              └────────────┬───────────────┘                      │
-│                           ▼                                      │
-│                  ┌─────────────────┐                             │
-│                  │ VictoriaMetrics │                             │
-│                  │  (time-series)  │                             │
-│                  └─────────────────┘                             │
-│                           │                                      │
-│                           ▼                                      │
-│                    ┌─────────────┐                               │
-│                    │   Grafana   │                               │
-│                    │ (dashboards)│                               │
-│                    └─────────────┘                               │
+│                                                                 │
+│  ┌───────────────────────┐    ┌──────────────────────────┐      │
+│  │ AsyncWebsocketClient  │    │ AsyncJsonRpcClient       │      │
+│  │ (xrpl-py)             │    │ (xrpl-py)                │      │
+│  ├───────────────────────┤    ├──────────────────────────┤      │
+│  │ • ledger stream       │    │ • server_info (30s)      │      │
+│  │ • server stream       │    │ • peers (60s)            │      │
+│  │ • peer_status stream  │    │ • server_state (5min)    │      │
+│  │ • consensus stream    │    │                          │      │
+│  │ • validations stream  │    │                          │      │
+│  │                       │    │                          │      │
+│  │ Real-time events      │    │ Supplementary metrics    │      │
+│  │ (51-63% of metrics)   │    │ (37-49% of metrics)      │      │
+│  └───────────────────────┘    └──────────────────────────┘      │
+│              │                            │                     │
+│              └────────────┬───────────────┘                     │
+│                           ▼                                     │
+│                  ┌─────────────────┐                            │
+│                  │ VictoriaMetrics │                            │
+│                  │  (time-series)  │                            │
+│                  └─────────────────┘                            │
+│                           │                                     │
+│                           ▼                                     │
+│                    ┌─────────────┐                              │
+│                    │   Grafana   │                              │
+│                    │ (dashboards)│                              │
+│                    └─────────────┘                              │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
