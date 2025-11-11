@@ -83,7 +83,7 @@ The XRPL Validator Dashboard helps validator operators monitor their rippled nod
 ┌─────────────────────────────────────────┼────────────────────────┐
 │  Filesystem (Host)                      │                        │
 │                                         │                        │
-│  ┌──────────────────────────────────────┴──────────────────┐     │
+│  ┌─────────────────────────────────────────────────────────┐     │
 │  │ Python Monitor                                          │     │
 │  │ :9100 (exposes /metrics)                                │     │
 │  │ • Requires Python 3.8+ installed on host                │     │
