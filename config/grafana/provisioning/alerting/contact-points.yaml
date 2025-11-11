@@ -7,7 +7,7 @@ contactPoints:
       - uid: default-email
         type: email
         settings:
-          addresses: captain@grapedrop.xyz
+          addresses: ALERT_EMAIL_ADDRESS
           singleEmail: false
         disableResolveMessage: false
 

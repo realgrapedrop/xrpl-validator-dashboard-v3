@@ -1,0 +1,178 @@
+#!/bin/bash
+#
+# XRPL Monitor v3.0 - Installation Script
+# Automated setup with zero-touch Grafana configuration
+#
+
+set -e  # Exit on error
+
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m' # No Color
+
+# Banner
+echo -e "${BLUE}"
+cat << "EOF"
+╔═══════════════════════════════════════════════════════════════╗
+║                                                               ║
+║   XRPL Monitor v3.0 - Installation                           ║
+║   Real-time validator monitoring with automated alerting     ║
+║                                                               ║
+╚═══════════════════════════════════════════════════════════════╝
+EOF
+echo -e "${NC}"
+
+# Function to print status messages
+print_status() {
+    echo -e "${GREEN}✓${NC} $1"
+}
+
+print_error() {
+    echo -e "${RED}✗${NC} $1"
+}
+
+print_info() {
+    echo -e "${BLUE}ℹ${NC} $1"
+}
+
+print_warning() {
+    echo -e "${YELLOW}⚠${NC} $1"
+}
+
+# Check if running as root
+if [[ $EUID -eq 0 ]]; then
+   print_error "This script should not be run as root. Please run as a regular user with Docker permissions."
+   exit 1
+fi
+
+# Check for Docker
+print_info "Checking prerequisites..."
+if ! command -v docker &> /dev/null; then
+    print_error "Docker is not installed. Please install Docker first:"
+    echo "  https://docs.docker.com/engine/install/"
+    exit 1
+fi
+print_status "Docker is installed"
+
+# Check for Docker Compose
+if ! command -v docker compose &> /dev/null && ! command -v docker-compose &> /dev/null; then
+    print_error "Docker Compose is not installed. Please install Docker Compose first:"
+    echo "  https://docs.docker.com/compose/install/"
+    exit 1
+fi
+print_status "Docker Compose is installed"
+
+# Check if user is in docker group
+if ! groups | grep -q docker; then
+    print_warning "Your user is not in the 'docker' group."
+    print_info "Add yourself to the docker group with:"
+    echo "  sudo usermod -aG docker \$USER"
+    echo "  Then log out and back in"
+fi
+
+echo ""
+echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
+echo -e "${BLUE}  Configuration${NC}"
+echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
+echo ""
+
+# Prompt for email address
+echo -e "${YELLOW}Email Configuration for Alerts${NC}"
+echo "Enter your email address to receive validator alerts:"
+read -p "Email: " ALERT_EMAIL
+
+# Validate email format
+if [[ ! "$ALERT_EMAIL" =~ ^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$ ]]; then
+    print_error "Invalid email address format"
+    exit 1
+fi
+
+print_status "Email configured: $ALERT_EMAIL"
+echo ""
+
+# Configure contact points with user's email
+print_info "Configuring Grafana alert notifications..."
+sed -i "s/ALERT_EMAIL_ADDRESS/$ALERT_EMAIL/g" config/grafana/provisioning/alerting/contact-points.yaml
+print_status "Alert email configured"
+
+# Check if .env file exists
+if [ ! -f ".env" ]; then
+    print_warning ".env file not found. Creating from template..."
+    if [ -f ".env.example" ]; then
+        cp .env.example .env
+        print_status "Created .env file from template"
+        print_info "Please edit .env and configure your rippled connection details"
+        print_info "Required settings:"
+        echo "  - RIPPLED_WS_URL"
+        echo "  - RIPPLED_HTTP_URL"
+        echo "  - VALIDATOR_PUBLIC_KEY"
+        echo ""
+        read -p "Press Enter after you've configured .env..."
+    else
+        print_error ".env.example not found. Please create .env manually"
+        exit 1
+    fi
+else
+    print_status ".env file exists"
+fi
+
+echo ""
+echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
+echo -e "${BLUE}  Starting Services${NC}"
+echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
+echo ""
+
+# Build and start containers
+print_info "Building Docker images..."
+docker compose build
+
+print_info "Starting containers..."
+docker compose up -d
+
+# Wait for services to be healthy
+print_info "Waiting for services to start..."
+sleep 10
+
+# Check if containers are running
+if docker compose ps | grep -q "Up"; then
+    print_status "All services are running"
+else
+    print_error "Some services failed to start"
+    echo "Check logs with: docker compose logs"
+    exit 1
+fi
+
+echo ""
+echo -e "${GREEN}═══════════════════════════════════════════════════════════════${NC}"
+echo -e "${GREEN}  Installation Complete!${NC}"
+echo -e "${GREEN}═══════════════════════════════════════════════════════════════${NC}"
+echo ""
+print_status "XRPL Monitor is now running"
+echo ""
+echo -e "${BLUE}Access your dashboard:${NC}"
+echo "  Grafana:          http://localhost:3003"
+echo "  VictoriaMetrics:  http://localhost:8428"
+echo ""
+echo -e "${BLUE}Default Grafana credentials:${NC}"
+echo "  Username: admin"
+echo "  Password: admin (change on first login)"
+echo ""
+echo -e "${BLUE}Alert Configuration:${NC}"
+echo "  Email notifications: $ALERT_EMAIL"
+echo "  10 alert rules automatically configured:"
+echo "    - 3 Critical (P0) alerts"
+echo "    - 4 Performance (P1) alerts"
+echo "    - 3 Network (P2) alerts"
+echo ""
+echo -e "${BLUE}Useful commands:${NC}"
+echo "  View logs:        docker compose logs -f"
+echo "  Stop services:    docker compose stop"
+echo "  Restart services: docker compose restart"
+echo "  Remove all:       docker compose down -v"
+echo ""
+print_info "Configure SMTP in docker-compose.yml for email delivery"
+print_info "See config/grafana/provisioning/README.md for details"
+echo ""
