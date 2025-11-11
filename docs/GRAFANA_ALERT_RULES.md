@@ -60,17 +60,17 @@ All alerts will use consistent labels for filtering and routing:
 
 #### 1.1. Validator Not Proposing
 
-**What it detects:** Validator state is not 4 (FULL/PROPOSING) for extended period
+**What it detects:** Validator state is not 6 (PROPOSING) for extended period
 
 **Why it matters:** Your validator is not actively participating in consensus - immediate action required
 
 **Query:**
 ```promql
-xrpl_server_state != 4
+xrpl_validator_state_value < 6
 ```
 
 **Threshold:**
-- State != 4 for more than 5 minutes
+- State < 6 for more than 5 minutes
 - Severity: Critical
 
 **Labels:**
@@ -116,17 +116,17 @@ xrpl_validation_agreement_pct_24h < 90
 
 #### 1.3. State Transitions (Stuck in Syncing)
 
-**What it detects:** Validator stuck in syncing state (state < 4) for extended period
+**What it detects:** Validator stuck in syncing state (state < 6) for extended period
 
 **Why it matters:** Validator unable to sync with network - not operational
 
 **Query:**
 ```promql
-xrpl_server_state < 4
+xrpl_validator_state_value < 6
 ```
 
 **Threshold:**
-- State < 4 for more than 30 minutes
+- State < 6 for more than 30 minutes
 - Severity: Critical
 
 **Labels:**
