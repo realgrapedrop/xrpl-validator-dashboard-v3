@@ -71,8 +71,20 @@ v3.0 is a **complete architectural rewrite** featuring:
       │  :5005 (HTTP Admin API)                          │
       │  /var/lib/rippled (data → /rippled-data in ctr)  │
       └──────────────────────────────────────────────────┘
+```
 
-Benefits:
+### Technology Stack
+
+| Component | Technology | Purpose |
+|-----------|-----------|---------|
+| **Monitor** | Python 3.8+ (async/await) | Event-driven monitoring |
+| **XRPL Client** | xrpl-py 4.3+ | Official XRPL library |
+| **Database** | VictoriaMetrics | Time-series metrics storage |
+| **Dashboards** | Grafana 10+ | Visualization and alerting |
+| **Container** | Docker Compose | Service orchestration |
+
+### Key Benefits
+
 ✅ Fully containerized (single docker compose up)
 ✅ No Python installation required on host
 ✅ Isolated dependencies per container
@@ -86,17 +98,6 @@ Benefits:
 ✅ Single database (VictoriaMetrics)
 ✅ xrpl-py type-safe classes
 ✅ Event-driven efficiency
-```
-
-### Technology Stack
-
-| Component | Technology | Purpose |
-|-----------|-----------|---------|
-| **Monitor** | Python 3.8+ (async/await) | Event-driven monitoring |
-| **XRPL Client** | xrpl-py 4.3+ | Official XRPL library |
-| **Database** | VictoriaMetrics | Time-series metrics storage |
-| **Dashboards** | Grafana 10+ | Visualization and alerting |
-| **Container** | Docker Compose | Service orchestration |
 
 ---
 
