@@ -121,12 +121,12 @@ docker ps -a --format "table {{.Names}}\t{{.Image}}\t{{.Status}}" | grep xrpl-mo
 **Expected output:**
 
 ```
-NAMES                        IMAGE                             STATUS
-xrpl-monitor-grafana         grafana/grafana:latest            Up 14 hours
-xrpl-monitor-collector       xrpl-validator-dashboard-v3       Up 25 hours
-xrpl-monitor-vmagent         victoriametrics/vmagent:latest    Up 44 hours
-xrpl-monitor-node-exporter   prom/node-exporter:v1.8.2         Up 44 hours (healthy)
-xrpl-monitor-victoria        victoriametrics/victoria-metrics  Up 14 hours
+NAME                        IMAGE                             VERSION  STATUS
+xrpl-monitor-grafana        grafana/grafana                   latest   Up      14     hours
+xrpl-monitor-collector      xrpl-validator-dashboard-v3       Up       25      hours
+xrpl-monitor-vmagent        victoriametrics/vmagent           latest   Up      44     hours
+xrpl-monitor-node-exporter  prom/node-exporter                v1.8.2   Up      44     hours  (healthy)
+xrpl-monitor-victoria       victoriametrics/victoria-metrics  latest   Up      14     hours
 ```
 
 ### Step 4: Access Dashboard
