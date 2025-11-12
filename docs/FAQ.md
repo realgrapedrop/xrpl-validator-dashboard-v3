@@ -138,16 +138,26 @@ The guide includes:
 
 The `install.sh` script automates the complete setup of XRPL Monitor v3.0 from dependency checks to service deployment.
 
+**System Stack Components:**
+- **Grafana** (v10.2.2) - Dashboard and visualization platform
+- **VictoriaMetrics** (v1.93.5) - Time-series database
+- **vmagent** (v1.93.5) - Metrics collection agent
+- **Node Exporter** (v1.8.2) - System metrics exporter
+- **Collector** (Python) - XRPL validator metrics collector
+
+**NOTE:** The installer uses pinned versions of all container images to ensure stability. These are tested, production-ready versions pulled from Docker Hub. See [docs/UPGRADE_GUIDE.md](UPGRADE_GUIDE.md) for information on upgrading components.
+
 **Installation Flow:**
 
 ```mermaid
 sequenceDiagram
     actor User
+    actor DockerHub as Docker Hub<br/>(Image Registry)
     box rgb(240, 240, 240) Ubuntu Server
     participant Installer as install.sh
     participant System
     participant Docker
-    participant Grafana
+    participant Monitor as XRPL Monitor<br/>[System Stack]
     end
 
     User->>Installer: Run sudo ./install.sh
@@ -182,9 +192,17 @@ sequenceDiagram
     end
 
     rect rgb(225, 245, 225)
-    Note over Installer,Docker: Phase 3: Service Deployment
-    Installer->>Docker: Pull images (Grafana, VictoriaMetrics, etc.)
-    Docker-->>Installer: ✓ Images downloaded
+    Note over Installer,DockerHub: Phase 3: Service Deployment
+    Installer->>Docker: Pull images from Docker Hub
+    Docker->>DockerHub: Request: grafana/grafana:10.2.2
+    DockerHub-->>Docker: ✓ Image downloaded
+    Docker->>DockerHub: Request: victoriametrics/victoria-metrics:v1.93.5
+    DockerHub-->>Docker: ✓ Image downloaded
+    Docker->>DockerHub: Request: victoriametrics/vmagent:v1.93.5
+    DockerHub-->>Docker: ✓ Image downloaded
+    Docker->>DockerHub: Request: prom/node-exporter:v1.8.2
+    DockerHub-->>Docker: ✓ Image downloaded
+    Docker-->>Installer: ✓ All images downloaded
     Installer->>Docker: Create persistent volumes
     Docker-->>Installer: ✓ Volumes created
     Installer->>Docker: docker compose up -d
@@ -192,13 +210,13 @@ sequenceDiagram
     end
 
     rect rgb(225, 235, 255)
-    Note over Installer,Grafana: Phase 4: Auto-Provisioning
-    Installer->>Grafana: Configure VictoriaMetrics datasource
-    Grafana-->>Installer: ✓ Datasource configured
-    Installer->>Grafana: Import main dashboard
-    Grafana-->>Installer: ✓ Dashboard imported
-    Installer->>Grafana: Provision 10 alert rules
-    Grafana-->>Installer: ✓ Alerts configured
+    Note over Installer,Monitor: Phase 4: Auto-Provisioning
+    Installer->>Monitor: Configure VictoriaMetrics datasource
+    Monitor-->>Installer: ✓ Datasource configured
+    Installer->>Monitor: Import main dashboard
+    Monitor-->>Installer: ✓ Dashboard imported
+    Installer->>Monitor: Provision 10 alert rules
+    Monitor-->>Installer: ✓ Alerts configured
     end
 
     rect rgb(225, 245, 225)
@@ -211,11 +229,11 @@ sequenceDiagram
     end
 
     rect rgb(240, 255, 240)
-    Note over User,Grafana: Access Dashboard
-    User->>Grafana: Open browser to http://localhost:port
-    Grafana-->>User: Login page
-    User->>Grafana: Enter admin/admin credentials
-    Grafana-->>User: ✓ XRPL Monitor Dashboard loaded
+    Note over User,Monitor: Access Dashboard
+    User->>Monitor: Open browser to http://localhost:port
+    Monitor-->>User: Login page
+    User->>Monitor: Enter admin/admin credentials
+    Monitor-->>User: ✓ XRPL Monitor Dashboard loaded
     Note over User: Monitor your validator in real-time!
     end
 ```
