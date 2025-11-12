@@ -36,6 +36,7 @@
 ### [Configuration & Operations](#configuration--operations)
 - [How do I configure email/webhook alerts?](#how-do-i-configure-emailwebhook-alerts)
 - [How do I change my Grafana password?](#how-do-i-change-my-grafana-password)
+- [How do I display the dashboard in full-screen kiosk mode?](#how-do-i-display-the-dashboard-in-full-screen-kiosk-mode)
 - [What happens if I don't enable HTTP API?](#what-happens-if-i-dont-enable-http-api)
 - [Can I monitor multiple validators?](#can-i-monitor-multiple-validators)
 - [How long is historical data retained?](#how-long-is-historical-data-retained)
@@ -1139,6 +1140,42 @@ Use Method 2 (Command Line) to reset without needing the old password.
 - Use a strong password (12+ characters, mixed case, numbers, symbols)
 - Consider enabling two-factor authentication (2FA) in Grafana settings
 - Restrict Grafana port access via firewall if not accessed remotely
+
+### How do I display the dashboard in full-screen kiosk mode?
+
+Grafana kiosk mode hides the top menu bar and sidebar for a clean, distraction-free display on TVs or dedicated monitoring screens.
+
+**Method 1: URL Parameter (Recommended)**
+
+Add `&kiosk` to the end of your dashboard URL:
+
+```
+http://localhost:3000/d/xrpl-validator/xrpl-validator-main?kiosk
+```
+
+To exit kiosk mode, press `Esc` on your keyboard.
+
+**Method 2: Keyboard Shortcut**
+
+While viewing the dashboard:
+1. Press `v` to toggle the View menu
+2. Select **"Kiosk mode"** or press `k`
+
+Or simply press `d` + `k` in quick succession.
+
+**Common Use Cases:**
+
+- **TV Display:** Mount a monitor on the wall showing your validator status 24/7
+- **Dedicated Monitoring Station:** Set up a Raspberry Pi or spare computer for continuous dashboard display
+- **Wall-mounted Tablet:** Use a tablet in kiosk mode for at-a-glance monitoring
+
+**Tips:**
+
+- Use browser full-screen mode (F11) in addition to kiosk mode for maximum screen space
+- Consider using a browser extension for auto-refresh if you need to keep the display updated
+- For permanently dedicated displays, set the kiosk URL as your browser's homepage with auto-start on boot
+
+**Note:** Grafana kiosk mode will still respect your session timeout settings. You may need to log in again periodically unless you adjust Grafana's session configuration.
 
 ### What happens if I don't enable HTTP API?
 
