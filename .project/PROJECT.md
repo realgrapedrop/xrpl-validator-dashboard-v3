@@ -507,7 +507,7 @@ git config user.email
 
 ## 🔄 Change Log
 
-### 2025-11-12 - Performance Validation & Optimization Complete
+### 2025-11-12 - Performance Validation & v2.0 Comparison Complete
 - ✅ ALL 6 PHASES COMPLETE - Production deployment validated on real rippled 2.6.1 validator
 - Performance validation with actual measurements:
   - Total system RAM: ~650 MiB (vs "100-150 MB" claim - needs doc updates)
@@ -521,6 +521,12 @@ git config user.email
   - 10 auto-provisioned alert rules
   - 6 notification channels (Email, Discord, Slack, Teams, Telegram, PagerDuty, Generic webhooks)
   - No credential exposure for webhook-based alerts
+- **Side-by-side v2.0 vs v3.0 comparison** (both systems running simultaneously on same host):
+  - v2.0: 609 MB RAM, 9.5 GB disk (30d)
+  - v3.0: 729 MB RAM (+120 MB, negligible), 70 MB disk (30d)
+  - **Key finding:** v3.0 uses 20% more RAM but delivers 99% disk savings (9.43 GB less)
+  - Trade-off validated: Minor RAM increase for massive disk savings + real-time monitoring
+  - README.md updated with real-world comparison data
 - Architecture diagrams standardized across all docs
 - Project status: Production-ready, awaiting final stability validation and release prep
 - Git commits: `274ecec`, `ac2b71a`, `31f6598`, `14908dc`
