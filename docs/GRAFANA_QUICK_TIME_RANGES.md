@@ -42,7 +42,7 @@ Based on validator monitoring best practices, here are the recommended time rang
 ### Method 1: User Preferences (Individual)
 
 **Steps:**
-1. Log into Grafana (http://localhost:3003)
+1. Log into Grafana (http://localhost:3000)
 2. Click your profile icon (bottom left)
 3. Select **Preferences**
 4. Scroll to **Quick time ranges**
@@ -114,9 +114,9 @@ Since XRPL Monitor is typically deployed for a single validator operation, confi
 
 **Steps to implement:**
 
-1. Access Grafana v3 dashboard (port 3003):
+1. Access Grafana v3 dashboard (port 3000):
    ```bash
-   open http://localhost:3003
+   open http://localhost:3000
    ```
 
 2. Login with admin credentials (default: admin/admin)

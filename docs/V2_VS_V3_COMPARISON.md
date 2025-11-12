@@ -133,7 +133,7 @@ Issues:
 │                                                                │
 │  ┌──────────────────┐         ┌────────────────────┐           │
 │  │ Grafana          │         │ VictoriaMetrics    │           │
-│  │ :3003            │◄────────│ :8428              │           │
+│  │ :3000            │◄────────│ :8428              │           │
 │  └──────────────────┘         └────────────────────┘           │
 │                                          ▲                     │
 │                                          │ writes metrics      │
@@ -557,7 +557,7 @@ docker compose ps
 docker compose logs -f
 
 # Access Grafana
-http://localhost:3003
+http://localhost:3000
 # Login: admin / admin (change on first login)
 ```
 

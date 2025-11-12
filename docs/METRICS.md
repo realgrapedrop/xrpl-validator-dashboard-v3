@@ -655,7 +655,7 @@ curl "http://localhost:8428/api/v1/query?query=rate(xrpl_validations_total[5m])*
 All metrics are available in Grafana via the VictoriaMetrics datasource.
 
 **Dashboard**: `XRPL Validator Monitor`
-**URL**: http://localhost:3003 (default)
+**URL**: http://localhost:3000 (default)
 
 ---
 
@@ -695,5 +695,5 @@ All metrics are available in Grafana via the VictoriaMetrics datasource.
 
 - [DOCKER.md](DOCKER.md) - Docker deployment guide
 - [README.md](README.md) - Project overview and setup
-- [Grafana Dashboard](http://localhost:3003) - Live metrics visualization
+- [Grafana Dashboard](http://localhost:3000) - Live metrics visualization
 - [VictoriaMetrics](http://localhost:8428) - Metrics database UI

@@ -238,21 +238,21 @@ For dashboard development, use a Grafana service account token:
    ```bash
    # Pull current dashboard
    curl -H "Authorization: Bearer <token>" \
-     http://localhost:3003/api/dashboards/uid/<dashboard-uid>
+     http://localhost:3000/api/dashboards/uid/<dashboard-uid>
 
    # Push updated dashboard
    curl -X POST \
      -H "Authorization: Bearer <token>" \
      -H "Content-Type: application/json" \
      -d @dashboard.json \
-     http://localhost:3003/api/dashboards/db
+     http://localhost:3000/api/dashboards/db
    ```
 
 3. **Delete service account when done** (don't leave it in production)
 
 ### Dashboard Best Practices
 
-- Test changes on development Grafana (port 3003)
+- Test changes on development Grafana (port 3000)
 - Use version control for dashboard JSON
 - Document panel configurations
 - Use variables for reusable queries

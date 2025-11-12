@@ -19,7 +19,7 @@ The installer will:
 
 ### Services
 - **VictoriaMetrics** (port 8428) - Time-series metrics database
-- **Grafana** (port 3003) - Dashboards and alerting
+- **Grafana** (port 3000) - Dashboards and alerting
 - **Node Exporter** (port 9103) - System metrics collection
 - **vmagent** - Metrics scraping and forwarding
 - **Collector** - XRPL validator metrics collection
@@ -100,7 +100,7 @@ docker compose restart grafana
 
 ### Access Grafana
 
-1. Open http://localhost:3003
+1. Open http://localhost:3000
 2. Login with:
    - Username: `admin`
    - Password: `admin`
@@ -200,7 +200,7 @@ xrpl-validator-dashboard-v3/
 ## Security Notes
 
 1. **Change Grafana password** immediately after first login
-2. **Restrict access** to port 3003 (Grafana) in production
+2. **Restrict access** to port 3000 (Grafana) in production
 3. **Use HTTPS** in production with a reverse proxy
 4. **Secure SMTP credentials** - use environment variables, not hardcoded values
 5. **Review alert thresholds** - adjust based on your validator's normal operating parameters

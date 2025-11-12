@@ -38,7 +38,7 @@ v3.0 is a **complete architectural rewrite** featuring:
 │                                                                │
 │  ┌──────────────────┐         ┌────────────────────┐           │
 │  │ Grafana          │         │ VictoriaMetrics    │           │
-│  │ :3003            │◄────────│ :8428              │           │
+│  │ :3000            │◄────────│ :8428              │           │
 │  └──────────────────┘         └────────────────────┘           │
 │                                          ▲                     │
 │                                          │ writes metrics      │

@@ -30,7 +30,7 @@ XRPL Monitor can run fully containerized using Docker Compose. This makes it per
    ```
 
 5. **Access dashboard**:
-   - Grafana: http://localhost:3003 (admin/admin)
+   - Grafana: http://localhost:3000 (admin/admin)
    - VictoriaMetrics: http://localhost:8428
 
 ## Architecture
