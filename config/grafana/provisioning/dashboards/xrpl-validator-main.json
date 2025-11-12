@@ -1185,7 +1185,7 @@
               }
             ]
           },
-          "unit": "none"
+          "unit": "dtdurations"
         },
         "overrides": []
       },
@@ -1213,7 +1213,7 @@
         "text": {
           "valueSize": 26
         },
-        "textMode": "name",
+        "textMode": "value",
         "wideLayout": true
       },
       "pluginVersion": "12.1.1",
@@ -1224,9 +1224,9 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
-          "expr": "topk(1, xrpl_validator_uptime_formatted)",
+          "expr": "xrpl_validator_uptime_seconds",
           "instant": true,
-          "legendFormat": "{{uptime}}",
+          "legendFormat": "",
           "range": false,
           "refId": "A"
         }
