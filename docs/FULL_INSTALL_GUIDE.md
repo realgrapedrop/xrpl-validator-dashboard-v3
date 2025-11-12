@@ -517,10 +517,18 @@ sudo systemctl restart rippled
 
 **Solution 3: Check Docker network access**
 ```bash
-# Test WebSocket access from container
+# Test WebSocket access from container (Linux uses gateway IP)
 docker exec -it xrpl-monitor-collector bash
-curl -v http://host.docker.internal:6006
+
+# On Linux, use Docker bridge gateway IP (most common)
+curl -v http://172.17.0.1:6006
+
+# Or use your host's actual IP address
+# Find it with: ip addr show | grep "inet " | grep -v 127.0.0.1
+curl -v http://YOUR_HOST_IP:6006
 ```
+
+**Note:** `host.docker.internal` only works on Docker Desktop (macOS/Windows). On Linux, use `172.17.0.1` (Docker bridge gateway) or your host's actual IP address.
 
 ### Dashboard Shows No Data
 
