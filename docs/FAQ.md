@@ -135,7 +135,52 @@ The guide includes:
 
 ### What does the installer do?
 
-The `install.sh` script automates the complete setup of XRPL Monitor v3.0. Here's what happens when you run it:
+The `install.sh` script automates the complete setup of XRPL Monitor v3.0 from dependency checks to service deployment.
+
+**Installation Flow:**
+
+```mermaid
+flowchart TD
+    Start([Run install.sh]) --> CheckDocker{Docker<br/>installed?}
+    CheckDocker -->|No| FailDocker[❌ Exit with error<br/>Install Docker first]
+    CheckDocker -->|Yes| CheckCompose{Docker Compose<br/>installed?}
+
+    CheckCompose -->|No Ubuntu| InstallCompose[Install Docker Compose]
+    CheckCompose -->|Yes| CheckPorts
+    InstallCompose --> CheckPorts
+
+    CheckPorts[Check port availability<br/>3000, 8428, 9103] --> PortConflict{Ports<br/>available?}
+    PortConflict -->|Conflict| SuggestPorts[Suggest alternative ports]
+    PortConflict -->|Available| PromptUser
+    SuggestPorts --> PromptUser
+
+    PromptUser[Prompt for:<br/>• Grafana port<br/>• Email config optional] --> CreateConfig[Create docker-compose.yml<br/>with selected ports]
+
+    CreateConfig --> PullImages[Pull Docker images:<br/>• Grafana<br/>• VictoriaMetrics<br/>• vmagent<br/>• Node Exporter<br/>• Collector]
+
+    PullImages --> CreateVolumes[Create Docker volumes<br/>for persistent data]
+
+    CreateVolumes --> StartServices[Start services<br/>docker compose up -d]
+
+    StartServices --> Provision[Auto-provision Grafana:<br/>• VictoriaMetrics datasource<br/>• Main dashboard<br/>• 10 alert rules<br/>• Email/webhook channels]
+
+    Provision --> Verify[Display:<br/>• Grafana URL<br/>• Default credentials<br/>• Service status]
+
+    Verify --> Success([✅ Installation Complete<br/>2-5 minutes total])
+
+    style Start fill:#e1f5e1
+    style Success fill:#e1f5e1
+    style FailDocker fill:#ffe1e1
+    style CheckDocker fill:#fff4e1
+    style PortConflict fill:#fff4e1
+    style Provision fill:#e1f0ff
+```
+
+**What happens during installation:**
+
+The installer performs five main phases: **Pre-Installation Checks** (Docker verification, port conflict detection), **Configuration** (user prompts for ports and email), **Service Deployment** (image pulls, volume creation, container startup), **Auto-Provisioning** (Grafana datasource, dashboard, alerts), and **Verification** (display access URL and service status).
+
+**Detailed Steps:**
 
 **1. Pre-Installation Checks:**
 - Verifies Docker is installed (fails if not present - see [How do I install Docker?](#how-do-i-install-docker-if-its-not-already-installed))
