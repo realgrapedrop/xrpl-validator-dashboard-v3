@@ -41,20 +41,32 @@ Build a next-generation XRPL validator monitoring system with:
    - Build → Test → Verify → Debug → Fix → Re-verify → Document → Commit → Next
    - No skipping steps, no "fix it later"
 
-5. 💾 **Regular GitHub backups**
+5. ⚠️ **ASK BEFORE ANY MAJOR OPERATION** (MOST IMPORTANT)
+   - ALWAYS ask user before: deleting data, clearing databases, modifying production configs, destructive operations
+   - Explain: what will be done, why, what could go wrong, what will be lost
+   - Wait for explicit approval before proceeding
+   - If in doubt, ASK - never assume permission
+
+6. 💾 **ALWAYS backup before destructive operations**
+   - Backup databases, configs, and state before any deletion or major change
+   - Test backups can be restored
+   - Document backup locations
+
+7. 📦 **Regular GitHub backups**
+   - Commit working states before risky changes
    - Sync after each component completion
    - Private repo: xrpl-validator-dashboard-v3-dev
 
-6. 📝 **Maintain this document**
+8. 📝 **Maintain this document**
    - Update after each milestone
    - Track decisions, blockers, learnings
 
-7. ✨ **Best practices always**
+9. ✨ **Best practices always**
    - Type hints, docstrings, tests
    - Clean code, proper error handling
    - Security-first mindset
 
-8. 👤 **Only realgrapedrop as contributor**
+10. 👤 **Only realgrapedrop as contributor**
    - All git commits authored by realgrapedrop only
    - AI assistant (Claude) not listed as contributor
    - Keeps project legal/licensing clean and safe
