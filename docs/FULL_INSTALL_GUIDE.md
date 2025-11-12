@@ -174,7 +174,8 @@ sequenceDiagram
     Installer->>SystemOS: Check Docker installed?
     alt Docker not found
         SystemOS-->>Installer: ❌ Not installed
-        Installer-->>User: Error: Install Docker first
+        Installer-->>User: Error: Install Docker first (see DOCKER_INSTALL.md)
+        Note right of User: Installation stops.<br/>See docs/DOCKER_INSTALL.md
     else Docker found
         SystemOS-->>Installer: ✓ Docker available
         Installer->>SystemOS: Check Docker Compose?
