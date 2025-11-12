@@ -17,6 +17,8 @@
    - Reorganized README comparison table (moved Deployment to improvements section)
    - Added detailed same-host requirement FAQ with technical rationale
    - Cross-referenced FAQ from README Quick Start section
+   - Added Mermaid sequence diagram to "What does the installer do?" FAQ
+   - Enhanced installer diagram with Ubuntu box grouping and dashboard access flow
    - All changes committed and pushed to GitHub
 
 2. **Dashboard UX Improvements**
@@ -35,6 +37,9 @@
 - `b00f8c0` - feat(dashboard): Add fixed 5m time range to real-time stat panels
 - `e5d4110` - fix(dashboard): Hide time override labels to preserve panel titles
 - `f27b2e6` - feat(dashboard): Add fixed 5m time range to real-time gauge panels
+- `0e392dc` - docs: Add Mermaid flowchart to installer FAQ entry
+- `fe2d2a7` - docs: Convert installer diagram to compact sequence diagram
+- `6bcb63a` - docs: Add Ubuntu box and dashboard access flow to sequence diagram
 
 ---
 
@@ -274,17 +279,19 @@ None currently tracked.
 - Comparison table reorganized (Deployment moved to improvements section)
 - Same-host requirement explained in detail in FAQ
 - Dashboard UX enhanced with fixed time ranges on all real-time panels
+- Installer FAQ enhanced with Mermaid sequence diagram showing complete installation flow
 
 ### Git History:
 
 Most recent commits:
+- `6bcb63a` - docs: Add Ubuntu box and dashboard access flow to sequence diagram
+- `fe2d2a7` - docs: Convert installer diagram to compact sequence diagram
+- `0e392dc` - docs: Add Mermaid flowchart to installer FAQ entry
 - `f27b2e6` - feat(dashboard): Add fixed 5m time range to real-time gauge panels
 - `e5d4110` - fix(dashboard): Hide time override labels to preserve panel titles
 - `b00f8c0` - feat(dashboard): Add fixed 5m time range to real-time stat panels
 - `27f7522` - docs: Add FAQ link to same-host requirement in Quick Start
 - `a7f7252` - docs: Add detailed FAQ explaining same-host requirement
-- `ad13f32` - docs: Move Deployment to improvements section in comparison table
-- `102f4f4` - docs: Add server states reference table to FAQ
 
 ---
 
