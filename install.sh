@@ -51,11 +51,30 @@ fi
 # Check for Docker
 print_info "Checking prerequisites..."
 if ! command -v docker &> /dev/null; then
-    print_error "Docker is not installed. Please install Docker first:"
-    echo "  https://docs.docker.com/engine/install/"
+    print_error "Docker is not installed. Please install Docker first."
+    print_info "See our installation guide: docs/DOCKER_INSTALL.md"
+    print_info "Or visit: https://docs.docker.com/engine/install/"
     exit 1
 fi
 print_status "Docker is installed"
+
+# Check for conflicting Docker packages
+print_info "Checking for Docker package conflicts..."
+CONFLICTING_PKGS=""
+for pkg in docker.io podman-docker containerd runc; do
+    if dpkg -l 2>/dev/null | grep -q "^ii  $pkg "; then
+        CONFLICTING_PKGS="$CONFLICTING_PKGS $pkg"
+    fi
+done
+
+if [ -n "$CONFLICTING_PKGS" ]; then
+    print_warning "Found potentially conflicting packages:$CONFLICTING_PKGS"
+    print_warning "These may cause Docker issues. Consider removing them."
+    print_info "See docs/DOCKER_INSTALL.md for troubleshooting"
+    print_info ""
+else
+    print_status "No Docker package conflicts detected"
+fi
 
 # Check OS and version
 print_info "Checking operating system..."

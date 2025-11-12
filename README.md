@@ -180,8 +180,10 @@ See [rippled Configuration Guide](RIPPLED-CONFIG.md) for detailed setup instruct
 
 ### Quick Start
 
+**IMPORTANT:** The dashboard must be installed on the **same machine** as your rippled validator. The collector requires filesystem access to `/var/lib/rippled` for database size metrics.
+
 ```bash
-# Clone repository
+# Clone repository (on the same machine running rippled)
 git clone https://github.com/realgrapedrop/xrpl-validator-dashboard.git
 cd xrpl-validator-dashboard
 

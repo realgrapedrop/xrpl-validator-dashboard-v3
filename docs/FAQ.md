@@ -37,6 +37,27 @@
 - (Optional) HTTP admin API enabled on port 5005
 - Admin access configured (`admin = 127.0.0.1` in rippled.cfg)
 
+**IMPORTANT:** The dashboard must be installed on the **same machine** as your rippled validator. The collector requires filesystem access to `/var/lib/rippled` for database size metrics.
+
+### How do I install Docker if it's not already installed?
+
+The installer checks for Docker but does not auto-install it. You must install Docker manually before running the installer.
+
+**Quick Check:**
+```bash
+docker --version
+```
+
+If Docker is not installed, see our comprehensive installation guide: **[DOCKER_INSTALL.md](DOCKER_INSTALL.md)**
+
+The guide includes:
+- Official Docker installation steps for Ubuntu 20.04+
+- Common installation issues and fixes (package conflicts, GPG errors, firewall issues)
+- Pre-installation conflict detection script
+- Post-installation verification steps
+
+**Note:** Docker Compose IS auto-installed by the XRPL Monitor installer on Ubuntu systems.
+
 ### What if port 3000 is already in use?
 
 The installer includes smart port conflict detection:
