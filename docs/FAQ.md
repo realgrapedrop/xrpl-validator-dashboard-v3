@@ -23,7 +23,7 @@
 - Other Linux distributions may work but are not officially supported
 
 **Software:**
-- Docker (will be checked during installation)
+- Docker (must be installed manually - installer only checks for presence)
 - Docker Compose (auto-installed on Ubuntu if missing)
 - rippled validator node running locally
 
