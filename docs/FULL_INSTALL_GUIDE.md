@@ -27,7 +27,7 @@ This guide provides a comprehensive walkthrough of the XRPL Monitor installation
 | Requirement | Specification |
 |-------------|---------------|
 | **Operating System** | Ubuntu 20.04 LTS or later (required for auto-installation) |
-| **Docker** | Version 20.10+ |
+| **Docker** | Version 23.0+ (tested with 28.3.3) |
 | **Docker Compose** | Version 2.0+ (auto-installed on Ubuntu if missing) |
 | **rippled** | Running locally on same machine |
 | **Admin Access** | rippled WebSocket admin API on port 6006 |
