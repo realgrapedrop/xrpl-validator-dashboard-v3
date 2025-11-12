@@ -137,12 +137,11 @@ XRPL Monitor is a complete architectural rewrite of the XRPL Validator Dashboard
 - [ ] Beta testing with validator operators
 
 **Documentation Tasks:**
-- [ ] Test and document Grafana kiosk mode options (keyboard shortcuts, URL parameters)
-  - Test: `d` + `k` keyboard shortcut
-  - Test: `?kiosk` URL parameter
-  - Test: `?kiosk=tv` URL parameter
-  - Verify behavior with current Grafana version
-  - Add working methods to FAQ for full-screen monitoring
+- [x] Test and document Grafana kiosk mode options (keyboard shortcuts, URL parameters)
+  - Documented URL parameter (`&kiosk`)
+  - Documented keyboard shortcuts (`v` then `k`, or `d` + `k`)
+  - Added comprehensive FAQ entry with use cases and tips
+  - Documented exit method (Esc key)
 
 **Future Enhancements (v3.1+):**
 - [ ] Multi-validator support
