@@ -23,6 +23,9 @@
    - Enhanced installer section with System Stack Components list and Docker Hub actor
    - Added pinned versions NOTE with link to UPGRADE_GUIDE.md
    - Renamed Grafana to "XRPL Monitor [System Stack]" in installer diagram
+   - Moved Docker Hub to right side of installer diagram
+   - Corrected all component versions (Grafana 12.1.1, VictoriaMetrics 1.129.0)
+   - Created comprehensive UPGRADE_GUIDE.md with version management strategy
    - All changes committed and pushed to GitHub
 
 2. **Dashboard UX Improvements**
@@ -47,6 +50,10 @@
 - `2e0af74` - docs: Add kiosk mode FAQ entry with full-screen display instructions
 - `4413ee1` - docs: Mark kiosk mode documentation task as complete
 - `a734b37` - docs: Update installer diagram with Docker Hub source and system stack details
+- `c5ccb01` - docs: Move Docker Hub to right side of installer diagram
+- `aa44135` - docs: Update FAQ with actual running container versions
+- `b227cde` - docs: Update PROJECT.md with latest session work
+- `8a11944` - docs: Create UPGRADE_GUIDE.md for component version management
 
 ---
 
@@ -288,19 +295,22 @@ None currently tracked.
 - Installer FAQ enhanced with Mermaid sequence diagram showing complete installation flow
 - Kiosk mode documentation added with URL parameter and keyboard shortcuts
 - Installer diagram enhanced with Docker Hub actor and System Stack Components list
+- Docker Hub repositioned to right side of installer diagram for better flow
+- Component versions corrected across all documentation (Grafana 12.1.1, VictoriaMetrics 1.129.0)
+- UPGRADE_GUIDE.md created with comprehensive version management strategy
 - Pinned versions strategy documented with link to UPGRADE_GUIDE.md
 
 ### Git History:
 
 Most recent commits:
+- `8a11944` - docs: Create UPGRADE_GUIDE.md for component version management
+- `aa44135` - docs: Update FAQ with actual running container versions
+- `c5ccb01` - docs: Move Docker Hub to right side of installer diagram
+- `b227cde` - docs: Update PROJECT.md with latest session work
 - `a734b37` - docs: Update installer diagram with Docker Hub source and system stack details
 - `4413ee1` - docs: Mark kiosk mode documentation task as complete
 - `2e0af74` - docs: Add kiosk mode FAQ entry with full-screen display instructions
 - `6bcb63a` - docs: Add Ubuntu box and dashboard access flow to sequence diagram
-- `fe2d2a7` - docs: Convert installer diagram to compact sequence diagram
-- `0e392dc` - docs: Add Mermaid flowchart to installer FAQ entry
-- `f27b2e6` - feat(dashboard): Add fixed 5m time range to real-time gauge panels
-- `e5d4110` - fix(dashboard): Hide time override labels to preserve panel titles
 
 ---
 
