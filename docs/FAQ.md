@@ -142,10 +142,12 @@ The `install.sh` script automates the complete setup of XRPL Monitor v3.0 from d
 ```mermaid
 sequenceDiagram
     actor User
+    box rgb(240, 240, 240) Ubuntu Server
     participant Installer as install.sh
     participant System
     participant Docker
     participant Grafana
+    end
 
     User->>Installer: Run sudo ./install.sh
 
@@ -205,6 +207,15 @@ sequenceDiagram
     Installer->>Docker: docker compose ps
     Docker-->>Installer: Service status
     Installer->>User: ✓ Installation complete (2-5 min)
+    end
+
+    rect rgb(240, 255, 240)
+    Note over User,Grafana: Access Dashboard
+    User->>Grafana: Open browser to http://localhost:port
+    Grafana-->>User: Login page
+    User->>Grafana: Enter admin/admin credentials
+    Grafana-->>User: ✓ XRPL Monitor Dashboard loaded
+    Note over User: Monitor your validator in real-time!
     end
 ```
 
