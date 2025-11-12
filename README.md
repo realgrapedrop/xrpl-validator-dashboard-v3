@@ -133,6 +133,12 @@ v3.0 is a **complete architectural rewrite** featuring:
 - State 4 means your validator is fully synced and actively participating in consensus
 - Validator operators expect to see "PROPOSING" when their node is healthy and active
 
+**Technical behavior:**
+- During active consensus, validators rapidly flip between state 4 (`full`) and state 6 (`proposing`)
+- These transitions happen faster than the dashboard refresh rate, so the monitor may not capture every state change
+- When querying via CLI (`server_info` or `server_state`), rippled typically returns `proposing`
+- **This is why the Grafana State panel maps both state 4 and 6 to "PROPOSING"** - it reflects the consensus reality rather than a single snapshot
+
 **Technical accuracy:**
 - `full` (state 4): Ready to participate - most common state for validators
 - `validating` (state 5): Legacy state, deprecated
