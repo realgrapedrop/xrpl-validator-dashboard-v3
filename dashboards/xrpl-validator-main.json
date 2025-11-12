@@ -1185,7 +1185,8 @@
               }
             ]
           },
-          "unit": "dtdhm"
+          "unit": "s",
+          "decimals": 0
         },
         "overrides": []
       },
