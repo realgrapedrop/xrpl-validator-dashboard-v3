@@ -29,76 +29,56 @@ v3.0 is built on three core principles:
 │  │  • validations       │           │  • server_state           │      │
 │  └──────────────────────┘           └───────────────────────────┘      │
 └────────────────────────────────────────────────────────────────────────┘
-         ▲                                      ▲                    ▲
-         │ WebSocket :6006                      │ HTTP :5005         │
-         │ subscribe + listen                   │ poll (5s, 60s)     │ WebSocket :6006
-         │ (persistent connection)              │ (HTTP POST)        │ server_state (5s)
-         │                                      │                    │
-┌────────┴──────────────────────────────────────┴────────────────────┼───┐
-│          XRPL Monitor - Collector (Python Container)               │   │
-│                                                                    │   │
-│  ┌──────────────────────────────────────────────────────────────┐  │   │
-│  │                    main.py (Orchestrator)                    │  │   │
-│  │                                                              │  │   │
-│  │  • Initializes all clients and handlers                      │  │   │
-│  │  • Manages async event loop                                  │  │   │
-│  │  • Coordinates WebSocket + HTTP data collection              │  │   │
-│  │  • Handles graceful shutdown                                 │  │   │
-│  └──────────────────────────────────────────────────────────────┘  │   │
-│                                 │                                  │   │
-│            ┌────────────────────┼─────────────────────┐            │   │
-│            │                    │                     │            │   │
-│            ▼                    ▼                     ▼            │   │
-│    ┌─────────────────┐  ┌─────────────────┐  ┌────────────────┐  │   │
-│    │ XRPLWebSocket   │  │  HTTPPoller     │  │  Event Hdlrs   │  │   │
-│    │ Client          │  │                 │  │                │  │   │
-│    │                 │  │  Polls:         │  │  • Ledger      │  │   │
-│    │ (xrpl-py        │  │  • server_info  │  │  • Server      │  │   │
-│    │  WebSocket)     │  │    (5s)         │  │  • Validations │  │   │
-│    │                 │  │  • peers (60s)  │  │                │  │   │
-│    │ Listens to:     │  │  • server_state │  │  Parse events, │  │   │
-│    │ • ledger        │  │    (5min)       │  │  extract       │  │   │
-│    │ • server        │  │                 │  │  metrics       │  │   │
-│    │ • validations   │  │  (xrpl-py HTTP) │  │                │  │   │
-│    └─────────────────┘  └─────────────────┘  └────────────────┘  │   │
-│              │                   │                     │          │   │
-│              └───────────────────┼─────────────────────┘          │   │
-│                                  │                                │   │
-│                                  ▼                                │   │
-│                       ┌────────────────────────┐                  │   │
-│                       │  VictoriaMetrics       │                  │   │
-│                       │  Client                │                  │   │
-│                       │                        │                  │   │
-│                       │  • Format metrics      │                  │   │
-│                       │  • Batch writes        │                  │   │
-│                       │  • HTTP POST           │                  │   │
-│                       └────────────────────────┘                  │   │
-└────────────────────────────────────┬──────────────────────────────┘   │
-                                     │                                  │
-                                     │                                  │
-┌────────────────────────────────────┼──────────────────────────────────┘
-│     XRPL Monitor - Uptime Exporter (Python Container, port 9102)
-│
-│  ┌──────────────────────────────────────────────────────────────────┐
-│  │                  uptime_exporter.py                              │
-│  │                                                                  │
-│  │  • WebSocket connection to rippled                               │
-│  │  • Fetch uptime every 5s via server_state                        │
-│  │  • Format as "1d:18h:15m" (floor to minute)                      │
-│  │  • Export as Prometheus metric with label                        │
-│  │  • Expose metrics on :9102/metrics                               │
-│  └──────────────────────────────────────────────────────────────────┘
-│                                  │
-│                                  │ Prometheus format
-│                                  │ (scraped by vmagent)
-└──────────────────────────────────┼─────────────────────────────────────
-                                   │
-                                   │ HTTP :8428
-                    ┌──────────────┴─────────────┐
-                    │                            │
-                    │ POST /api/v1/import/prometheus
-                    │ (Prometheus exposition format)
-                    ▼
+         ▲                                      ▲
+         │ WebSocket :6006                      │ HTTP :5005
+         │ subscribe + listen                   │ poll (5s, 60s, 5min)
+         │ (persistent connection)              │ (HTTP POST requests)
+         │                                      │
+┌────────┴──────────────────────────────────────┴────────────────────────┐
+│          XRPL Monitor - Collector (Python Container)                   │
+│                                                                        │
+│  ┌──────────────────────────────────────────────────────────────────┐  │
+│  │                    main.py (Orchestrator)                        │  │
+│  │                                                                  │  │
+│  │  • Initializes all clients and handlers                          │  │
+│  │  • Manages async event loop                                      │  │
+│  │  • Coordinates WebSocket + HTTP data collection                  │  │
+│  │  • Handles graceful shutdown                                     │  │
+│  └──────────────────────────────────────────────────────────────────┘  │
+│                                 │                                      │
+│            ┌────────────────────┼─────────────────────┐                │
+│            │                    │                     │                │
+│            ▼                    ▼                     ▼                │
+│    ┌─────────────────┐  ┌─────────────────┐  ┌────────────────────┐    │
+│    │ XRPLWebSocket   │  │  HTTPPoller     │  │  Event Handlers    │    │
+│    │ Client          │  │                 │  │                    │    │
+│    │                 │  │  Polls:         │  │  • LedgerHandler   │    │
+│    │ (xrpl-py        │  │  • server_info  │  │  • ServerHandler   │    │
+│    │  WebSocket)     │  │    (5s)         │  │  • Validations     │    │
+│    │                 │  │  • peers (60s)  │  │    Handler         │    │
+│    │ Listens to:     │  │  • server_state │  │                    │    │
+│    │ • ledger        │  │    (5min)       │  │  Parse events,     │    │
+│    │ • server        │  │                 │  │  extract metrics   │    │
+│    │ • validations   │  │  (xrpl-py HTTP) │  │                    │    │
+│    └─────────────────┘  └─────────────────┘  └────────────────────┘    │
+│              │                   │                     │               │
+│              └───────────────────┼─────────────────────┘               │
+│                                  │                                     │
+│                                  ▼                                     │
+│                       ┌────────────────────────┐                       │
+│                       │  VictoriaMetrics       │                       │
+│                       │  Client                │                       │
+│                       │                        │                       │
+│                       │  • Format metrics      │                       │
+│                       │  • Batch writes        │                       │
+│                       │  • HTTP POST           │                       │
+│                       └────────────────────────┘                       │
+└────────────────────────────────────┬───────────────────────────────────┘
+                                     │
+                                     │ HTTP :8428
+                                     │ POST /api/v1/import/prometheus
+                                     │ (Prometheus exposition format)
+                                     ▼
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                          VictoriaMetrics (Docker)                       │
 │                                                                         │
@@ -107,6 +87,20 @@ v3.0 is built on three core principles:
 │  • 30-day retention                                                     │
 │  • Automatic compression (7x better than Prometheus)                    │
 └─────────────────────────────────┬───────────────────────────────────────┘
+                                  ▲
+                                  │ Scraped by vmagent (HTTP :9102)
+                                  │ Prometheus format
+                                  │
+┌─────────────────────────────────┴───────────────────────────────────────┐
+│     XRPL Monitor - Uptime Exporter (Python Container)                   │
+│                                                                         │
+│  • WebSocket connection to rippled (:6006)                               │
+│  • Fetch uptime every 5s via server_state command                       │
+│  • Format as "1d:18h:15m" (floor to minute, with colons)                │
+│  • Export as Prometheus gauge with formatted label                      │
+│  • Expose metrics on :9102/metrics                                      │
+│  • Clear old time series to prevent metric proliferation                │
+└────────────────────────────────────────────────────────────────────────┘
                                   │
                                   │ HTTP :8428
                                   │ POST /api/v1/query
