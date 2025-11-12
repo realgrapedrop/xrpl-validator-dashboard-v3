@@ -1,0 +1,326 @@
+# XRPL Monitor v3.0 - Project Status
+
+**Code Name:** XRPL Sentinel 🛡️
+**Last Updated:** 2025-11-12
+**Status:** Development - Documentation Phase
+
+---
+
+## Current Development Session
+
+### Session Date: 2025-11-12
+
+**Work Completed Today:**
+
+1. **Documentation Enhancements**
+   - Added server states reference table to FAQ (7 states: disconnected through proposing)
+   - Reorganized README comparison table (moved Deployment to improvements section)
+   - Added detailed same-host requirement FAQ with technical rationale
+   - Cross-referenced FAQ from README Quick Start section
+   - All changes committed and pushed to GitHub
+
+2. **Dashboard UX Improvements**
+   - Added fixed 5-minute time ranges to 26 stat panels
+   - Added fixed 5-minute time ranges to 15 gauge panels
+   - Hidden time override labels (no "Last 5 minutes" text covering panel titles)
+   - Total: 41 real-time panels configured for optimal UX
+   - Created backup: `dashboards/xrpl-validator-main.json.backup-last-known-good-20251112-000539`
+   - All changes committed and pushed to GitHub
+
+**Commits Pushed:**
+- `102f4f4` - docs: Add server states reference table to FAQ
+- `ad13f32` - docs: Move Deployment to improvements section in comparison table
+- `a7f7252` - docs: Add detailed FAQ explaining same-host requirement
+- `27f7522` - docs: Add FAQ link to same-host requirement in Quick Start
+- `b00f8c0` - feat(dashboard): Add fixed 5m time range to real-time stat panels
+- `e5d4110` - fix(dashboard): Hide time override labels to preserve panel titles
+- `f27b2e6` - feat(dashboard): Add fixed 5m time range to real-time gauge panels
+
+---
+
+## Project Overview
+
+### Version: 3.0.0 (Development)
+
+XRPL Monitor is a complete architectural rewrite of the XRPL Validator Dashboard featuring:
+- Real-time WebSocket streams (0s latency vs 3-6s in v2.0)
+- xrpl-py integration (official XRPL Python library)
+- VictoriaMetrics single time-series database
+- Event-driven async Python architecture
+- 92% fewer HTTP requests (3.2/min vs 42/min)
+- Fully containerized deployment
+
+---
+
+## Development Progress
+
+### Completed ✅
+
+**Core Infrastructure:**
+- [x] Project setup and structure
+- [x] VictoriaMetrics integration
+- [x] xrpl-py WebSocket client (AsyncWebsocketClient)
+- [x] xrpl-py HTTP client (AsyncJsonRpcClient)
+- [x] Dual protocol support (WebSocket + HTTP)
+
+**WebSocket Streams (5 total):**
+- [x] Ledger stream (instant ledger close notifications)
+- [x] Server stream (state changes, load factor updates)
+- [x] Peer status stream (peer connections/disconnections)
+- [x] Validations stream (real-time validation tracking)
+- [x] Consensus stream (consensus performance metrics)
+
+**HTTP Polling:**
+- [x] server_info (5s interval - performance metrics)
+- [x] peers (60s interval - peer details)
+- [x] server_state (5min interval - database accounting)
+
+**Filesystem Monitoring:**
+- [x] Database size tracking (db/nudb every 5 minutes)
+- [x] Volume mount integration (/var/lib/rippled)
+
+**Metrics & Storage:**
+- [x] All 43 v2.0 metrics supported (100% parity)
+- [x] VictoriaMetrics write API integration
+- [x] Counter persistence (recovered from VictoriaMetrics on restart)
+- [x] Metrics validation (tested against live rippled node)
+
+**Dashboard & Visualization:**
+- [x] Grafana dashboard created (xrpl-validator-main.json)
+- [x] Provisioning system (auto-import dashboards)
+- [x] VictoriaMetrics datasource configuration
+- [x] Real-time panel UX (41 panels with fixed 5m time ranges)
+- [x] Time override labels hidden (clean panel titles)
+
+**Alerting:**
+- [x] 10 alert rules provisioned (3 Critical P0, 4 Performance P1, 3 Network P2)
+- [x] Multi-channel notifications (Email, Discord, Slack, Teams, Telegram, PagerDuty, Webhooks)
+- [x] Auto-provisioned alert rules on installation
+
+**Documentation:**
+- [x] README.md (comprehensive overview with v2.0 comparison)
+- [x] FAQ.md (frequently asked questions, server states, same-host requirement)
+- [x] METRICS.md (complete metrics reference)
+- [x] INSTALLATION.md (installation guide)
+- [x] V2_VS_V3_COMPARISON.md (detailed comparison guide)
+- [x] RIPPLED-CONFIG.md (rippled configuration guide)
+- [x] DOCKER.md (Docker deployment guide)
+- [x] DOCKER_INSTALL.md (Docker installation troubleshooting)
+
+**Installation:**
+- [x] Installation script (install.sh)
+- [x] Docker Compose configuration
+- [x] Port conflict detection
+- [x] Email configuration
+- [x] Auto-provisioning of Grafana
+
+---
+
+### In Progress 🚧
+
+**Current Focus:**
+- Documentation review and refinement
+
+---
+
+### Pending ⏳
+
+**Pre-Release Tasks:**
+- [ ] Migration script from v2.0 (optional - clean install recommended)
+- [ ] Formal testing suite (pytest, integration tests)
+- [ ] Performance benchmarking
+- [ ] Beta testing with validator operators
+
+**Future Enhancements (v3.1+):**
+- [ ] Multi-validator support
+- [ ] Custom alert rules
+- [ ] Mobile-responsive dashboards
+- [ ] Historical data comparison
+- [ ] Remote deployment option (skip db monitoring)
+
+---
+
+## Technical Architecture
+
+### Technology Stack
+
+| Component | Technology | Purpose |
+|-----------|-----------|---------|
+| **Monitor** | Python 3.8+ (async/await) | Event-driven monitoring |
+| **XRPL Client** | xrpl-py 4.3+ | Official XRPL library |
+| **Database** | VictoriaMetrics | Time-series metrics storage |
+| **Dashboards** | Grafana 10+ | Visualization and alerting |
+| **Container** | Docker Compose | Service orchestration |
+
+### Metrics Coverage
+
+**Total: 43 metrics** (100% v2.0 parity)
+
+| Category | Metrics | Source |
+|----------|---------|--------|
+| Node State | 4 | WebSocket `server` stream |
+| Ledger | 5 | WebSocket `ledger` stream |
+| Peer | 7 | WebSocket `peer_status` + HTTP `peers` |
+| Performance | 4 | HTTP `server_info` |
+| Transaction | 1 | WebSocket `ledger` stream |
+| Validation | 11 | WebSocket `validations` stream |
+| DB State Accounting | 2 | HTTP `server_state` |
+| System | 3 | HTTP `server_info` + local tracking |
+| Database | 2 | HTTP `server_state` |
+| Counters | 3 | Local event tracking |
+| Info | 1 | HTTP `server_state` |
+
+**WebSocket Coverage:** 51-63% of metrics from real-time streams
+
+---
+
+## Key Improvements Over v2.0
+
+| Aspect | v2.0 | v3.0 | Improvement |
+|--------|------|------|-------------|
+| **HTTP Requests** | 42/min | 3.2/min | ⬇️ 92% reduction |
+| **Latency** | 3-6 seconds | 0s (instant) | ✅ Real-time |
+| **Code Complexity** | Manual JSON | xrpl-py classes | ✅ 60% less code |
+| **Database** | 2 (SQLite + Prometheus) | 1 (VictoriaMetrics) | ✅ Single database |
+| **RAM Usage** | ~609 MB | ~729 MB | +120 MB (negligible) |
+| **Disk Usage (30d)** | 9.5 GB | 70 MB | ⬇️ **99% reduction** |
+| **Maintenance** | We maintain | XRPL team (xrpl-py) | ✅ Lower burden |
+| **Deployment** | Mixed (filesystem + Docker) | Fully containerized | ✅ `docker compose` only |
+| **WebSocket** | None | 5 streams | 🎉 Real-time event streams |
+| **Type Safety** | None | Full type hints | 🎉 Better IDE support |
+| **Alerting** | None | 10 auto-provisioned rules | 🎉 Built-in monitoring |
+| **Alert Channels** | None | 6+ channels | 🎉 Multi-channel notifications |
+| **Counter Persistence** | None | Recovered from VictoriaMetrics | 🎉 No data loss on restart |
+
+---
+
+## Dashboard Enhancements
+
+### Real-time Panel Configuration
+
+**41 total panels** with fixed 5-minute time ranges:
+
+**26 Stat Panels:**
+- System: Disk Total, Disk Remaining, Server Uptime, CPU Cores, RAM Total, SWAP Total
+- Validator: State, Uptime, Validation Rate, Release Version, Pubkey
+- Ledger: Current Ledger, Ledger Age, Ledgers Per Minute, XRP Fees
+- Performance: Validations Sent, Load Factor, Peer Latency
+- Database: Ledger DB, Ledger NuDB
+- Agreements: 1h and 24h panels (6 total)
+
+**15 Gauge Panels:**
+- Validator: Proposers, Quorum, Consensus, Job Queue
+- Peers: Total Peers, Inbound Peers, Outbound Peers, Insane Peers, Peer Disconnects
+- Performance: Transaction Rate, CPU Busy, Sys Load, RAM Used, SWAP Used, Root FS Used
+
+**UX Benefits:**
+- Users can select any time range (5m, 1h, 24h, 7d) for time series graphs
+- All real-time panels always show current values with fastest refresh
+- No "Last 5 minutes" labels covering panel titles
+- No more switching back to 5m to see current state
+
+---
+
+## Next Steps
+
+1. **Documentation Review** (In Progress)
+   - Review all documentation for accuracy
+   - Ensure installation instructions are clear
+   - Validate all cross-references
+
+2. **Testing Phase**
+   - Create formal test suite
+   - Integration testing
+   - Performance benchmarking
+
+3. **Beta Release**
+   - Announce to XRPL validator community
+   - Gather feedback
+   - Iterate based on user input
+
+4. **Official v3.0 Release**
+   - Final documentation polish
+   - Release notes
+   - Migration guide for v2.0 users
+
+---
+
+## Known Issues
+
+None currently tracked.
+
+---
+
+## Notes for Future Sessions
+
+### Important Reminders:
+
+1. **GitHub Workflow:** All changes should be committed and pushed to GitHub immediately for review
+2. **Dashboard Backups:** Latest known good backup is `dashboards/xrpl-validator-main.json.backup-last-known-good-20251112-000539`
+3. **Documentation:** FAQ includes server states reference and same-host requirement explanation
+4. **Panel Configuration:** 41 panels (26 stat + 15 gauge) have fixed 5m time ranges with hidden labels
+
+### Recent Changes:
+
+- Server states table added to FAQ with cross-reference from README
+- Comparison table reorganized (Deployment moved to improvements section)
+- Same-host requirement explained in detail in FAQ
+- Dashboard UX enhanced with fixed time ranges on all real-time panels
+
+### Git History:
+
+Most recent commits:
+- `f27b2e6` - feat(dashboard): Add fixed 5m time range to real-time gauge panels
+- `e5d4110` - fix(dashboard): Hide time override labels to preserve panel titles
+- `b00f8c0` - feat(dashboard): Add fixed 5m time range to real-time stat panels
+- `27f7522` - docs: Add FAQ link to same-host requirement in Quick Start
+- `a7f7252` - docs: Add detailed FAQ explaining same-host requirement
+- `ad13f32` - docs: Move Deployment to improvements section in comparison table
+- `102f4f4` - docs: Add server states reference table to FAQ
+
+---
+
+## Time Tracking
+
+**Estimated Total Hours on v3.0:** ~60-80 hours
+
+**Breakdown by Phase:**
+
+1. **Planning & Architecture (v3 planning phase):** ~15-20 hours
+   - Technology validation (xrpl-py, VictoriaMetrics)
+   - Architecture design decisions
+   - Metrics parity analysis
+
+2. **Core Development:** ~25-30 hours
+   - Project setup
+   - WebSocket stream implementation (5 streams)
+   - HTTP polling implementation
+   - Metrics collection and VictoriaMetrics integration
+   - Counter persistence
+   - Error handling and reconnection logic
+
+3. **Dashboard & Alerting:** ~8-10 hours
+   - Grafana dashboard creation
+   - Provisioning system
+   - Alert rules configuration
+   - Multi-channel notification setup
+   - Dashboard UX improvements (time ranges, labels)
+
+4. **Documentation:** ~8-10 hours
+   - README.md comprehensive rewrite
+   - FAQ.md creation
+   - METRICS.md reference
+   - V2_VS_V3_COMPARISON.md
+   - RIPPLED-CONFIG.md
+   - DOCKER.md and DOCKER_INSTALL.md
+   - Installation guide
+
+5. **Testing & Refinement:** ~4-6 hours
+   - Live testing against rippled node
+   - Bug fixes and improvements
+   - Performance optimization
+   - UX refinements
+
+---
+
+**Built with care for the XRPL validator community** 🛡️
