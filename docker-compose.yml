@@ -11,6 +11,12 @@ services:
       - '--storageDataPath=/victoria-metrics-data'
       - '--retentionPeriod=30d'
       - '--httpListenAddr=:8428'
+      # Memory optimization flags
+      - '--memory.allowedBytes=256MB'
+      - '--search.maxMemoryPerQuery=50MB'
+      - '--storage.cacheSizeIndexDBIndexBlocks=32MB'
+      - '--storage.cacheSizeIndexDBDataBlocks=32MB'
+      - '--storage.cacheSizeStorageTSID=32MB'
     restart: unless-stopped
     networks:
       - xrpl-monitor-network
