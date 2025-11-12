@@ -26,7 +26,7 @@ services:
     image: grafana/grafana:latest
     container_name: xrpl-monitor-grafana
     ports:
-      - "3003:3000"
+      - "3000:3000"
     volumes:
       - grafana_data:/var/lib/grafana
       # Mount entire provisioning directory (datasources, dashboards, alerting)

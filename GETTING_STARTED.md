@@ -199,7 +199,9 @@ docker compose ps
 ### 3. Verify Services
 
 **VictoriaMetrics:** http://localhost:8428
-**Grafana:** http://localhost:3003 (admin/admin)
+**Grafana:** http://localhost:3000 (admin/admin)
+
+**Note:** If default ports are in use, the installer will prompt for alternatives.
 
 ### 4. Start Coding!
 

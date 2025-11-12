@@ -79,7 +79,126 @@ echo -e "${BLUE}  Configuration${NC}"
 echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
 echo ""
 
-# Prompt for email address
+# ==============================================================================
+# Port Configuration Functions
+# ==============================================================================
+
+# Function to check if a port is available
+check_port() {
+    local port=$1
+    if command -v lsof &> /dev/null; then
+        lsof -i :"$port" > /dev/null 2>&1
+        return $?
+    elif command -v netstat &> /dev/null; then
+        netstat -tuln | grep -q ":$port "
+        return $?
+    elif command -v ss &> /dev/null; then
+        ss -tuln | grep -q ":$port "
+        return $?
+    else
+        print_warning "No port checking tool found (lsof, netstat, or ss). Skipping port conflict detection."
+        return 1  # Assume port is available
+    fi
+}
+
+# Function to find next available port starting from default
+find_available_port() {
+    local default_port=$1
+    local current_port=$default_port
+
+    while check_port "$current_port"; do
+        ((current_port++))
+        if [ "$current_port" -gt $((default_port + 100)) ]; then
+            print_error "Could not find available port after checking 100 ports from $default_port"
+            exit 1
+        fi
+    done
+
+    echo "$current_port"
+}
+
+# Function to prompt for port with conflict detection
+prompt_for_port() {
+    local service_name=$1
+    local default_port=$2
+    local suggested_port
+    local user_port
+    local final_port
+
+    # Check if default port is available
+    if check_port "$default_port"; then
+        suggested_port=$(find_available_port "$default_port")
+        print_warning "Port $default_port is in use. Next available: $suggested_port"
+    else
+        suggested_port=$default_port
+    fi
+
+    while true; do
+        read -p "$service_name port [$suggested_port]: " user_port
+        user_port=${user_port:-$suggested_port}
+
+        # Validate port number
+        if ! [[ "$user_port" =~ ^[0-9]+$ ]] || [ "$user_port" -lt 1024 ] || [ "$user_port" -gt 65535 ]; then
+            print_error "Invalid port number. Please enter a port between 1024 and 65535."
+            continue
+        fi
+
+        # Check if user's port is available
+        if check_port "$user_port"; then
+            alternative_port=$(find_available_port "$user_port")
+            print_warning "Port $user_port is in use. Suggested alternative: $alternative_port (conflict-free)"
+            suggested_port=$alternative_port
+            continue
+        fi
+
+        final_port=$user_port
+        break
+    done
+
+    echo "$final_port"
+}
+
+# ==============================================================================
+# Port Configuration
+# ==============================================================================
+
+echo -e "${YELLOW}Port Configuration${NC}"
+echo "Configure ports for dashboard services."
+echo "Defaults will be used if port is available, or next available port suggested."
+echo ""
+
+# Grafana port (default: 3000)
+GRAFANA_PORT=$(prompt_for_port "Grafana" 3000)
+print_status "Grafana port: $GRAFANA_PORT"
+
+# VictoriaMetrics port (default: 8428)
+VICTORIA_PORT=$(prompt_for_port "VictoriaMetrics" 8428)
+print_status "VictoriaMetrics port: $VICTORIA_PORT"
+
+# Node Exporter port (default: 9103)
+NODE_EXPORTER_PORT=$(prompt_for_port "Node Exporter" 9103)
+print_status "Node Exporter port: $NODE_EXPORTER_PORT"
+
+echo ""
+print_info "Updating docker-compose.yml with selected ports..."
+
+# Update docker-compose.yml with selected ports
+# Grafana
+sed -i "s/\"[0-9]*:3000\"/\"$GRAFANA_PORT:3000\"/" docker-compose.yml
+
+# VictoriaMetrics
+sed -i "s/- \"[0-9]*:8428\"/- \"$VICTORIA_PORT:8428\"/" docker-compose.yml
+
+# Node Exporter
+sed -i "s/--web.listen-address=:[0-9]*/--web.listen-address=:$NODE_EXPORTER_PORT/" docker-compose.yml
+
+print_status "Ports configured successfully"
+echo ""
+
+# ==============================================================================
+# Email Configuration
+# ==============================================================================
+
 echo -e "${YELLOW}Email Configuration for Alerts${NC}"
 echo "Enter your email address to receive validator alerts:"
 read -p "Email: " ALERT_EMAIL
@@ -153,8 +272,8 @@ echo ""
 print_status "XRPL Monitor is now running"
 echo ""
 echo -e "${BLUE}Access your dashboard:${NC}"
-echo "  Grafana:          http://localhost:3003"
-echo "  VictoriaMetrics:  http://localhost:8428"
+echo "  Grafana:          http://localhost:$GRAFANA_PORT"
+echo "  VictoriaMetrics:  http://localhost:$VICTORIA_PORT"
 echo ""
 echo -e "${BLUE}Default Grafana credentials:${NC}"
 echo "  Username: admin"

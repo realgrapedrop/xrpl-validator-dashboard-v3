@@ -188,7 +188,9 @@ sudo ./install.sh
 docker compose ps
 ```
 
-The dashboard will be available at: **http://localhost:3003**
+The dashboard will be available at: **http://localhost:3000**
+
+**Note:** If port 3000 is already in use (e.g., running v2.0), the installer will automatically detect the conflict and suggest the next available port.
 
 Default Grafana credentials:
 - Username: `admin`
