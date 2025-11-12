@@ -156,7 +156,7 @@ If you prefer technical accuracy over user expectations, see [METRICS.md](METRIC
 | **Disk Usage (30d)** | 9.5 GB | 70 MB | ⬇️ **99% reduction** |
 | **Maintenance** | We maintain | XRPL team (xrpl-py) | ✅ Lower burden |
 
-***Performance Analysis:** Real-world testing shows v3.0 uses **120 MB more RAM** (~20% increase) but delivers **9.43 GB less disk usage** (99% reduction). The minor RAM increase powers real-time WebSocket streams, event-driven architecture, and VictoriaMetrics' superior time-series compression. **The trade-off is worth it:** negligible RAM cost for massive disk savings, instant monitoring, 92% fewer API calls, and modern containerized infrastructure.
+***Performance Analysis:** v3.0 uses **120 MB more RAM** (~20% increase) because it powers real-time WebSocket streams, event-driven architecture, and VictoriaMetrics' superior time-series compression. In return, it delivers **9.43 GB less disk usage** (99% reduction). **The trade-off is worth it:** negligible RAM cost for massive disk savings, instant monitoring, 92% fewer API calls, and modern containerized infrastructure.
 
 ---
 
