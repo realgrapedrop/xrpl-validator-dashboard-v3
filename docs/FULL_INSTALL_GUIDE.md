@@ -1,0 +1,636 @@
+# XRPL Monitor - Complete Installation Guide
+
+**Version:** 3.0
+**Last Updated:** 2025-11-12
+
+This guide provides a comprehensive walkthrough of the XRPL Monitor installation process, including prerequisites, step-by-step instructions, and troubleshooting.
+
+---
+
+## Table of Contents
+
+1. [Prerequisites](#prerequisites)
+2. [Pre-Installation Checklist](#pre-installation-checklist)
+3. [Installation Steps](#installation-steps)
+4. [Installation Flow Diagram](#installation-flow-diagram)
+5. [What the Installer Does](#what-the-installer-does)
+6. [Post-Installation](#post-installation)
+7. [Troubleshooting](#troubleshooting)
+8. [Upgrade Instructions](#upgrade-instructions)
+
+---
+
+## Prerequisites
+
+### System Requirements
+
+| Requirement | Specification |
+|-------------|---------------|
+| **Operating System** | Ubuntu 20.04 LTS or later (required for auto-installation) |
+| **Docker** | Version 20.10+ |
+| **Docker Compose** | Version 2.0+ (auto-installed on Ubuntu if missing) |
+| **rippled** | Running locally on same machine |
+| **Admin Access** | rippled WebSocket admin API on port 6006 |
+| **Disk Space** | ~500 MB for container images, ~100 MB for 30-day metrics |
+| **Memory** | ~729 MB RAM for all services |
+
+### rippled Configuration Requirements
+
+XRPL Monitor requires:
+
+1. **WebSocket Admin API** enabled on port 6006 (default)
+2. **Admin access restricted to localhost** (`admin = 127.0.0.1` in rippled.cfg)
+3. **(Optional)** HTTP Admin API on port 5005 for fallback operations
+4. **Filesystem access** to `/var/lib/rippled` for database size metrics
+
+**Example rippled.cfg:**
+
+```ini
+[port_ws_admin_local]
+port = 6006
+ip = 127.0.0.1
+admin = 127.0.0.1
+protocol = ws
+```
+
+See [rippled Configuration Guide](RIPPLED-CONFIG.md) for detailed setup instructions.
+
+---
+
+## Pre-Installation Checklist
+
+Before running the installer, verify:
+
+- [ ] **Docker is installed** - Check with `docker --version`
+- [ ] **rippled is running** - Check with `rippled server_info`
+- [ ] **Admin API is enabled** - Check WebSocket on port 6006
+- [ ] **Same-host requirement** - XRPL Monitor must run on same machine as rippled
+- [ ] **Port availability** - Ports 3000 (Grafana), 8428 (VictoriaMetrics), 9103 (Node Exporter)
+- [ ] **Sudo access** - Installation requires sudo for Docker operations
+
+**Need to install Docker?** See [Docker Installation Guide](DOCKER_INSTALL.md).
+
+---
+
+## Installation Steps
+
+### Step 1: Clone Repository
+
+Clone the XRPL Monitor repository **on the same machine running rippled**:
+
+```bash
+# Clone from GitHub
+git clone https://github.com/realgrapedrop/xrpl-validator-dashboard-v3.git
+
+# Navigate to project directory
+cd xrpl-validator-dashboard-v3
+```
+
+**Why same machine?** The collector requires filesystem access to `/var/lib/rippled` for database size metrics. See [FAQ: Same-host requirement](FAQ.md#why-must-xrpl-monitor-run-on-the-same-machine-as-rippled) for details.
+
+### Step 2: Run Installer
+
+Execute the installation script with sudo:
+
+```bash
+sudo ./install.sh
+```
+
+**What happens next:**
+
+1. Installer checks for Docker (fails if not present)
+2. Installs Docker Compose if missing (Ubuntu only)
+3. Checks for port conflicts on 3000, 8428, 9103
+4. Prompts for Grafana port (accepts default or suggests next available)
+5. Prompts for email alert configuration (optional)
+6. Pulls container images from Docker Hub
+7. Starts all services
+8. Auto-provisions Grafana datasource, dashboard, and alerts
+9. Reports access URL and credentials
+
+**Installation time:** 2-5 minutes (depending on download speed)
+
+### Step 3: Verify Installation
+
+Check service status:
+
+```bash
+docker compose ps
+```
+
+**Expected output:**
+
+```
+NAME                          STATUS
+xrpl-monitor-collector        Up
+xrpl-monitor-grafana          Up (healthy)
+xrpl-monitor-node-exporter    Up
+xrpl-monitor-victoria-metrics Up
+xrpl-monitor-vmagent          Up
+```
+
+### Step 4: Access Dashboard
+
+Open your browser to:
+
+```
+http://localhost:3000
+```
+
+**Default credentials:**
+- Username: `admin`
+- Password: `admin`
+
+You'll be prompted to change the password on first login.
+
+---
+
+## Installation Flow Diagram
+
+The following diagram shows the complete installation flow from start to finish:
+
+```mermaid
+sequenceDiagram
+    actor User
+    box rgb(240, 240, 240) Ubuntu Server
+    participant Installer as install.sh
+    participant SystemOS as System OS
+    participant Docker
+    participant Monitor as XRPL Monitor<br/>[System Stack]
+    end
+    actor DockerHub as Docker Hub<br/>(Image Registry)
+
+    User->>SystemOS: git clone xrpl-validator-dashboard-v3
+    SystemOS-->>User: ✓ Repository cloned
+    User->>SystemOS: cd xrpl-validator-dashboard-v3
+    User->>Installer: Run sudo ./install.sh
+
+    rect rgb(255, 244, 225)
+    Note over Installer,SystemOS: Phase 1: Pre-Installation Checks
+    Installer->>SystemOS: Check Docker installed?
+    alt Docker not found
+        SystemOS-->>Installer: ❌ Not installed
+        Installer-->>User: Error: Install Docker first
+    else Docker found
+        SystemOS-->>Installer: ✓ Docker available
+        Installer->>SystemOS: Check Docker Compose?
+        alt Missing on Ubuntu
+            Installer->>SystemOS: Install Docker Compose
+            SystemOS-->>Installer: ✓ Installed
+        end
+        Installer->>SystemOS: Check ports 3000, 8428, 9103
+        alt Port conflict detected
+            Installer->>User: Suggest alternative port
+        end
+    end
+    end
+
+    rect rgb(230, 245, 255)
+    Note over Installer,User: Phase 2: Configuration
+    Installer->>User: Prompt for Grafana port
+    User-->>Installer: Enter port (or accept default)
+    Installer->>User: Configure email alerts? (optional)
+    User-->>Installer: Enter email or skip
+    Installer->>SystemOS: Create docker-compose.yml
+    end
+
+    rect rgb(225, 245, 225)
+    Note over Installer,DockerHub: Phase 3: Service Deployment
+    Installer->>Docker: Pull images from Docker Hub
+    Docker->>DockerHub: Request: grafana/grafana:12.1.1
+    DockerHub-->>Docker: ✓ Image downloaded
+    Docker->>DockerHub: Request: victoriametrics/victoria-metrics:v1.129.0
+    DockerHub-->>Docker: ✓ Image downloaded
+    Docker->>DockerHub: Request: victoriametrics/vmagent:v1.129.0
+    DockerHub-->>Docker: ✓ Image downloaded
+    Docker->>DockerHub: Request: prom/node-exporter:v1.8.2
+    DockerHub-->>Docker: ✓ Image downloaded
+    Docker-->>Installer: ✓ All images downloaded
+    Installer->>Docker: Build collector image (Python)
+    Docker-->>Installer: ✓ Collector built
+    Installer->>Docker: Create persistent volumes
+    Docker-->>Installer: ✓ Volumes created
+    Installer->>Docker: docker compose up -d
+    Docker-->>Installer: ✓ All services started
+    end
+
+    rect rgb(225, 235, 255)
+    Note over Installer,Monitor: Phase 4: Auto-Provisioning
+    Installer->>Monitor: Configure VictoriaMetrics datasource
+    Monitor-->>Installer: ✓ Datasource configured
+    Installer->>Monitor: Import main dashboard
+    Monitor-->>Installer: ✓ Dashboard imported
+    Installer->>Monitor: Provision 10 alert rules
+    Monitor-->>Installer: ✓ Alerts configured
+    end
+
+    rect rgb(225, 245, 225)
+    Note over Installer,User: Phase 5: Verification
+    Installer->>User: ✓ Grafana URL: http://localhost:port
+    Installer->>User: ✓ Credentials: admin/admin
+    Installer->>Docker: docker compose ps
+    Docker-->>Installer: Service status
+    Installer->>User: ✓ Installation complete (2-5 min)
+    end
+
+    rect rgb(240, 255, 240)
+    Note over User,Monitor: Access Dashboard
+    User->>Monitor: Open browser to http://localhost:port
+    Monitor-->>User: Login page
+    User->>Monitor: Enter admin/admin credentials
+    Monitor-->>User: ✓ XRPL Monitor Dashboard loaded
+    Note over User: Monitor your validator in real-time!
+    end
+```
+
+**System Stack Components:**
+
+The installer pulls the following tested container images from Docker Hub:
+
+- **Grafana** (v12.1.1) - Dashboard and visualization platform
+- **VictoriaMetrics** (v1.129.0) - Time-series database
+- **vmagent** (v1.129.0) - Metrics collection agent
+- **Node Exporter** (v1.8.2) - System metrics exporter
+- **Collector** (Python) - XRPL validator metrics collector (built locally)
+
+**NOTE:** The installer uses tested, production-ready versions of all components. For information on upgrading to newer versions, see [UPGRADE_GUIDE.md](UPGRADE_GUIDE.md).
+
+---
+
+## What the Installer Does
+
+### Phase 1: Pre-Installation Checks
+
+**Docker Verification:**
+- Checks if Docker is installed (`docker --version`)
+- **Fails installation** if Docker not found - must install manually
+- See [How to install Docker](DOCKER_INSTALL.md) for instructions
+
+**Docker Compose Setup:**
+- Checks for Docker Compose (`docker compose version`)
+- **Auto-installs** if missing on Ubuntu systems
+- On other distros, installation fails - install manually
+
+**Port Conflict Detection:**
+- Checks availability of default ports:
+  - 3000 (Grafana)
+  - 8428 (VictoriaMetrics)
+  - 9103 (Node Exporter)
+- Suggests next available port if conflict detected
+- **Smart logic:** If port 3000 occupied, suggests 3001, then 3002, etc.
+
+### Phase 2: Configuration
+
+**Grafana Port Selection:**
+```
+Grafana port [3000]:
+```
+- Press Enter to accept default
+- Or enter custom port number
+- Installer validates port availability
+- Auto-updates `docker-compose.yml` with selected port
+
+**Email Alert Configuration (Optional):**
+```
+Configure email alerts? [y/N]:
+```
+- Enter email address to receive alert notifications
+- Skip by pressing Enter or typing `n`
+- Supports Gmail, Outlook, custom SMTP servers
+- Configures Grafana notification channels automatically
+
+**File Generation:**
+- Creates `docker-compose.yml` with selected ports
+- Configures volume mounts: `/var/lib/rippled` → `/rippled-data` (read-only)
+- Sets up network configuration for service communication
+
+### Phase 3: Service Deployment
+
+**Container Image Pulls:**
+
+The installer pulls tested, production-ready images from Docker Hub:
+
+| Image | Version | Size | Purpose |
+|-------|---------|------|---------|
+| `grafana/grafana` | 12.1.1 | ~310 MB | Dashboard platform |
+| `victoriametrics/victoria-metrics` | v1.129.0 | ~18 MB | Time-series database |
+| `victoriametrics/vmagent` | v1.129.0 | ~17 MB | Metrics agent |
+| `prom/node-exporter` | v1.8.2 | ~10 MB | System metrics |
+
+**Collector Build:**
+- Builds Python collector image from local Dockerfile
+- Installs xrpl-py, aiohttp, and other dependencies
+- **Size:** ~150 MB
+
+**Volume Creation:**
+
+Persistent volumes for data retention:
+
+| Volume | Purpose | Typical Size (30d) |
+|--------|---------|-------------------|
+| `grafana-data` | Dashboards, users, settings | ~10 MB |
+| `victoria-metrics-data` | Time-series metrics | ~50-70 MB |
+
+**Service Startup:**
+```bash
+docker compose up -d
+```
+- Starts all 5 containers in background (`-d` flag)
+- Containers restart automatically on host reboot
+- Health checks ensure services are ready
+
+### Phase 4: Auto-Provisioning
+
+**Datasource Configuration:**
+- Adds VictoriaMetrics as Grafana datasource
+- URL: `http://victoria-metrics:8428`
+- No authentication required (internal network)
+
+**Dashboard Import:**
+- Imports main dashboard: `xrpl-validator-main.json`
+- Includes 60+ panels across 8 categories
+- Real-time panels use fixed 5-minute time ranges
+
+**Alert Rules Provisioning:**
+
+Auto-configures 10 alert rules across 3 priority levels:
+
+| Priority | Rules | Example |
+|----------|-------|---------|
+| **P0 (Critical)** | 3 | Validator offline, full unsync, amendment blocked |
+| **P1 (Performance)** | 4 | High load factor, peer issues, job queue |
+| **P2 (Network)** | 3 | Consensus warnings, proposal delays |
+
+**Notification Channels:**
+- Email (if configured during setup)
+- Webhook support for Discord, Slack, Teams, Telegram, PagerDuty
+
+### Phase 5: Verification
+
+**Access Information:**
+```
+✓ Installation complete!
+✓ Grafana URL: http://localhost:3000
+✓ Default credentials: admin/admin
+✓ Dashboard: XRPL Validator Main
+```
+
+**Service Status Check:**
+```bash
+docker compose ps
+```
+
+**Health Verification:**
+- Grafana health check: `http://localhost:3000/api/health`
+- VictoriaMetrics health: `http://localhost:8428/health`
+- Node Exporter metrics: `http://localhost:9103/metrics`
+
+---
+
+## What the Installer Does NOT Do
+
+Important limitations:
+
+- ❌ **Does not install Docker** - Must be pre-installed (see [DOCKER_INSTALL.md](DOCKER_INSTALL.md))
+- ❌ **Does not modify rippled configuration** - rippled admin API must already be enabled
+- ❌ **Does not require root access to rippled** - Only needs filesystem read access
+- ❌ **Does not interfere with v2.0** - Both versions can run side-by-side safely
+- ❌ **Does not import v2.0 historical data** - Clean installation with fresh metrics
+
+---
+
+## Post-Installation
+
+### Verify Metrics Collection
+
+1. **Check Collector Logs:**
+   ```bash
+   docker compose logs -f collector
+   ```
+
+   **Expected output:**
+   ```
+   INFO Starting XRPL Monitor v3.0
+   INFO Connected to rippled WebSocket (ws://host.docker.internal:6006)
+   INFO Subscribed to ledger stream
+   INFO Subscribed to server stream
+   INFO Subscribed to peer_status stream
+   INFO Subscribed to validations stream
+   INFO Subscribed to consensus stream
+   INFO Metrics written to VictoriaMetrics: 43 metrics
+   ```
+
+2. **Verify Dashboard Data:**
+   - Open Grafana: `http://localhost:3000`
+   - Navigate to "XRPL Validator Main" dashboard
+   - Check panels show data (may take 30-60 seconds for first metrics)
+
+3. **Test Alerts:**
+   - Navigate to Alerting → Alert rules
+   - Verify all 10 rules are provisioned
+   - Check notification channels are configured
+
+### Change Default Password
+
+**Important:** Change the default Grafana admin password immediately:
+
+1. Log in with `admin`/`admin`
+2. Grafana will prompt: "Change Password"
+3. Enter new password (minimum 8 characters)
+4. Click "Save"
+
+### Configure Additional Alerts (Optional)
+
+1. Navigate to Alerting → Notification channels
+2. Add Discord, Slack, Teams, or other channels
+3. Assign channels to alert rules
+4. Test notification delivery
+
+---
+
+## Troubleshooting
+
+### Installation Fails: Docker Not Found
+
+**Error:**
+```
+Error: Docker is not installed
+```
+
+**Solution:**
+1. Install Docker: See [DOCKER_INSTALL.md](DOCKER_INSTALL.md)
+2. Verify installation: `docker --version`
+3. Re-run installer: `sudo ./install.sh`
+
+### Port Already in Use
+
+**Error:**
+```
+Error: Port 3000 is already in use
+```
+
+**Solution:**
+The installer auto-detects this and suggests alternatives. Follow the prompts:
+```
+Grafana port [3001]:
+```
+
+**Manual override:**
+```bash
+# Edit docker-compose.yml after installation
+nano docker-compose.yml
+
+# Change Grafana ports section:
+ports:
+  - "3001:3000"  # Change 3001 to your preferred port
+
+# Restart services
+docker compose down
+docker compose up -d
+```
+
+### Collector Can't Connect to rippled
+
+**Error in logs:**
+```
+ERROR Failed to connect to rippled WebSocket
+```
+
+**Solution 1: Check rippled is running**
+```bash
+rippled server_info
+```
+
+**Solution 2: Verify admin API is enabled**
+```bash
+# Check rippled.cfg has:
+[port_ws_admin_local]
+port = 6006
+ip = 127.0.0.1
+admin = 127.0.0.1
+protocol = ws
+
+# Restart rippled after changes
+sudo systemctl restart rippled
+```
+
+**Solution 3: Check Docker network access**
+```bash
+# Test WebSocket access from container
+docker exec -it xrpl-monitor-collector bash
+curl -v http://host.docker.internal:6006
+```
+
+### Dashboard Shows No Data
+
+**Symptoms:** Panels show "No data" or empty graphs
+
+**Diagnosis:**
+```bash
+# Check collector is writing metrics
+docker compose logs collector | grep "Metrics written"
+
+# Check VictoriaMetrics is storing data
+curl http://localhost:8428/api/v1/labels
+```
+
+**Solution 1: Wait 60 seconds**
+- First metrics may take 30-60 seconds to appear
+
+**Solution 2: Restart collector**
+```bash
+docker compose restart collector
+```
+
+**Solution 3: Check datasource configuration**
+1. Grafana → Configuration → Data sources
+2. Click "VictoriaMetrics"
+3. Verify URL: `http://victoria-metrics:8428`
+4. Click "Save & test"
+
+### Permission Denied: /var/lib/rippled
+
+**Error:**
+```
+ERROR Permission denied accessing /var/lib/rippled
+```
+
+**Solution:**
+```bash
+# Grant read access to rippled data directory
+sudo chmod -R o+rx /var/lib/rippled
+
+# Restart collector
+docker compose restart collector
+```
+
+### Services Won't Start After Reboot
+
+**Symptoms:** Dashboard inaccessible after server restart
+
+**Solution:**
+```bash
+# Check service status
+docker compose ps
+
+# Restart all services
+cd /home/grapedrop/projects/xrpl-validator-dashboard-v3
+docker compose up -d
+```
+
+**Auto-start on boot:**
+```bash
+# Enable Docker service
+sudo systemctl enable docker
+
+# Services should auto-restart (configured in docker-compose.yml)
+```
+
+---
+
+## Upgrade Instructions
+
+### Upgrading XRPL Monitor
+
+To upgrade to a newer version of XRPL Monitor:
+
+```bash
+cd xrpl-validator-dashboard-v3
+
+# Pull latest changes
+git pull origin main
+
+# Rebuild and restart
+docker compose down
+docker compose build --no-cache collector
+docker compose up -d
+```
+
+### Upgrading System Components
+
+To upgrade Grafana, VictoriaMetrics, or other components, see [UPGRADE_GUIDE.md](UPGRADE_GUIDE.md) for detailed instructions.
+
+---
+
+## Next Steps
+
+- **Configure Alerts:** Set up Discord, Slack, or email notifications
+- **Explore Dashboards:** Navigate through all 60+ panels
+- **Enable Kiosk Mode:** Display on TV or monitoring screen - see [FAQ: Kiosk Mode](FAQ.md#how-do-i-display-the-dashboard-in-full-screen-kiosk-mode)
+- **Customize Dashboards:** Add custom panels or modify existing ones
+- **Review Metrics:** See [METRICS.md](METRICS.md) for complete metrics reference
+
+---
+
+## Getting Help
+
+If you encounter issues not covered in this guide:
+
+1. **Check FAQ:** [docs/FAQ.md](FAQ.md)
+2. **Review Logs:** `docker compose logs -f`
+3. **GitHub Issues:** [Report an issue](https://github.com/realgrapedrop/xrpl-validator-dashboard-v3/issues)
+4. **XRPL Discord:** `#validators` channel
+
+---
+
+**Installation complete!** Your XRPL validator is now monitored in real-time with WebSocket streams, comprehensive metrics, and automated alerting. 🎉

@@ -211,6 +211,8 @@ Default Grafana credentials:
 - Username: `admin`
 - Password: `admin` (change on first login)
 
+**📖 For detailed installation instructions, troubleshooting, and component versions, see [Complete Installation Guide](docs/FULL_INSTALL_GUIDE.md)**
+
 ---
 
 ## 🔄 Migration from v2.0

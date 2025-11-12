@@ -136,149 +136,43 @@ The guide includes:
 
 ### What does the installer do?
 
-The `install.sh` script automates the complete setup of XRPL Monitor v3.0 from dependency checks to service deployment.
+The XRPL Monitor installer is a fully automated script that sets up the complete monitoring stack in 2-5 minutes. It handles everything from pre-flight checks to dashboard provisioning.
 
-**System Stack Components:**
-- **Grafana** (v12.1.1) - Dashboard and visualization platform
-- **VictoriaMetrics** (v1.129.0) - Time-series database
-- **vmagent** (v1.129.0) - Metrics collection agent
-- **Node Exporter** (v1.8.2) - System metrics exporter
-- **Collector** (Python) - XRPL validator metrics collector
+**Quick Summary:**
 
-**NOTE:** The installer uses pinned versions of all container images to ensure stability. These are tested, production-ready versions pulled from Docker Hub. See [docs/UPGRADE_GUIDE.md](UPGRADE_GUIDE.md) for information on upgrading components.
+The installer performs five main phases:
 
-**Installation Flow:**
+1. **Pre-Installation Checks** - Verifies Docker is installed, checks port availability, installs Docker Compose if needed
+2. **Configuration** - Prompts for Grafana port and optional email alerts
+3. **Service Deployment** - Pulls container images from Docker Hub, creates volumes, starts all services
+4. **Auto-Provisioning** - Configures datasource, imports dashboard, provisions 10 alert rules
+5. **Verification** - Reports access URL, credentials, and service status
 
-```mermaid
-sequenceDiagram
-    actor User
-    box rgb(240, 240, 240) Ubuntu Server
-    participant Installer as install.sh
-    participant System
-    participant Docker
-    participant Monitor as XRPL Monitor<br/>[System Stack]
-    end
-    actor DockerHub as Docker Hub<br/>(Image Registry)
-
-    User->>Installer: Run sudo ./install.sh
-
-    rect rgb(255, 244, 225)
-    Note over Installer,System: Phase 1: Pre-Installation Checks
-    Installer->>System: Check Docker installed?
-    alt Docker not found
-        System-->>Installer: ❌ Not installed
-        Installer-->>User: Error: Install Docker first
-    else Docker found
-        System-->>Installer: ✓ Docker available
-        Installer->>System: Check Docker Compose?
-        alt Missing on Ubuntu
-            Installer->>System: Install Docker Compose
-            System-->>Installer: ✓ Installed
-        end
-        Installer->>System: Check ports 3000, 8428, 9103
-        alt Port conflict detected
-            Installer->>User: Suggest alternative port
-        end
-    end
-    end
-
-    rect rgb(230, 245, 255)
-    Note over Installer,User: Phase 2: Configuration
-    Installer->>User: Prompt for Grafana port
-    User-->>Installer: Enter port (or accept default)
-    Installer->>User: Configure email alerts? (optional)
-    User-->>Installer: Enter email or skip
-    Installer->>System: Create docker-compose.yml
-    end
-
-    rect rgb(225, 245, 225)
-    Note over Installer,DockerHub: Phase 3: Service Deployment
-    Installer->>Docker: Pull images from Docker Hub
-    Docker->>DockerHub: Request: grafana/grafana:12.1.1
-    DockerHub-->>Docker: ✓ Image downloaded
-    Docker->>DockerHub: Request: victoriametrics/victoria-metrics:v1.129.0
-    DockerHub-->>Docker: ✓ Image downloaded
-    Docker->>DockerHub: Request: victoriametrics/vmagent:v1.129.0
-    DockerHub-->>Docker: ✓ Image downloaded
-    Docker->>DockerHub: Request: prom/node-exporter:v1.8.2
-    DockerHub-->>Docker: ✓ Image downloaded
-    Docker-->>Installer: ✓ All images downloaded
-    Installer->>Docker: Create persistent volumes
-    Docker-->>Installer: ✓ Volumes created
-    Installer->>Docker: docker compose up -d
-    Docker-->>Installer: ✓ All services started
-    end
-
-    rect rgb(225, 235, 255)
-    Note over Installer,Monitor: Phase 4: Auto-Provisioning
-    Installer->>Monitor: Configure VictoriaMetrics datasource
-    Monitor-->>Installer: ✓ Datasource configured
-    Installer->>Monitor: Import main dashboard
-    Monitor-->>Installer: ✓ Dashboard imported
-    Installer->>Monitor: Provision 10 alert rules
-    Monitor-->>Installer: ✓ Alerts configured
-    end
-
-    rect rgb(225, 245, 225)
-    Note over Installer,User: Phase 5: Verification
-    Installer->>User: ✓ Grafana URL: http://localhost:port
-    Installer->>User: ✓ Credentials: admin/admin
-    Installer->>Docker: docker compose ps
-    Docker-->>Installer: Service status
-    Installer->>User: ✓ Installation complete (2-5 min)
-    end
-
-    rect rgb(240, 255, 240)
-    Note over User,Monitor: Access Dashboard
-    User->>Monitor: Open browser to http://localhost:port
-    Monitor-->>User: Login page
-    User->>Monitor: Enter admin/admin credentials
-    Monitor-->>User: ✓ XRPL Monitor Dashboard loaded
-    Note over User: Monitor your validator in real-time!
-    end
-```
-
-**What happens during installation:**
-
-The installer performs five main phases: **Pre-Installation Checks** (Docker verification, port conflict detection), **Configuration** (user prompts for ports and email), **Service Deployment** (image pulls, volume creation, container startup), **Auto-Provisioning** (Grafana datasource, dashboard, alerts), and **Verification** (display access URL and service status).
-
-**Detailed Steps:**
-
-**1. Pre-Installation Checks:**
-- Verifies Docker is installed (fails if not present - see [How do I install Docker?](#how-do-i-install-docker-if-its-not-already-installed))
-- Installs Docker Compose if missing (Ubuntu only)
-- Checks for port conflicts on 3000 (Grafana), 8428 (VictoriaMetrics), 9103 (Node Exporter)
-- Suggests alternative ports if defaults are occupied
-
-**2. Configuration:**
-- Prompts for Grafana port (default: 3000, or next available)
-- Prompts for email configuration for alert notifications (optional)
-- Creates `docker-compose.yml` with your selected ports
-- No modification to rippled configuration required
-
-**3. Service Deployment:**
-- Pulls Docker images: Grafana, VictoriaMetrics, vmagent, Node Exporter, Collector (Python)
-- Creates Docker volumes for persistent data storage
-- Starts all services with `docker compose up -d`
-
-**4. Auto-Provisioning:**
-- Configures VictoriaMetrics datasource in Grafana
-- Imports main validator dashboard (`xrpl-validator-main.json`)
-- Provisions 10 alert rules (3 Critical P0, 4 Performance P1, 3 Network P2)
-- Sets up email/webhook notification channels if configured
-
-**5. Verification:**
-- Reports Grafana URL: `http://localhost:<port>`
-- Default credentials: `admin`/`admin` (change on first login)
-- Displays service status: `docker compose ps`
+**What you need before installing:**
+- Ubuntu 20.04 LTS or later
+- Docker installed (see [How do I install Docker?](#how-do-i-install-docker-if-its-not-already-installed))
+- rippled running locally with admin API enabled
+- Sudo access
 
 **What the installer does NOT do:**
-- Does not modify rippled configuration
 - Does not install Docker (must be pre-installed)
-- Does not require root access to rippled (filesystem access only)
-- Does not change any existing monitoring setups (v2.0 runs alongside v3.0 safely)
+- Does not modify rippled configuration
+- Does not require root access to rippled (filesystem read-only)
+- Does not interfere with existing v2.0 installations
 
-**Installation Time:** Typically 2-5 minutes depending on image download speed.
+**Installation time:** 2-5 minutes (depending on download speed)
+
+**For complete step-by-step instructions, installation flow diagram, and troubleshooting, see:**
+
+📖 **[Complete Installation Guide](FULL_INSTALL_GUIDE.md)**
+
+The full guide includes:
+- Detailed prerequisite checklist
+- Visual installation flow diagram with GitHub clone step
+- Phase-by-phase breakdown of what happens
+- Troubleshooting for common issues
+- Post-installation verification steps
+- Component upgrade instructions
 
 ### What if port 3000 is already in use?
 
