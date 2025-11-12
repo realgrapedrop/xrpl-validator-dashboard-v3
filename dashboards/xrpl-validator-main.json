@@ -1185,7 +1185,7 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "dtdhms"
         },
         "overrides": []
       },
@@ -1206,14 +1206,14 @@
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "uptime",
+          "fields": "",
           "values": false
         },
         "showPercentChange": false,
         "text": {
           "valueSize": 26
         },
-        "textMode": "name",
+        "textMode": "value",
         "wideLayout": true
       },
       "pluginVersion": "12.1.1",
@@ -1224,9 +1224,9 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
-          "expr": "xrpl_validator_uptime_formatted",
+          "expr": "xrpl_validator_uptime_seconds",
           "instant": false,
-          "legendFormat": "{{uptime}}",
+          "legendFormat": "",
           "range": true,
           "refId": "A"
         }
