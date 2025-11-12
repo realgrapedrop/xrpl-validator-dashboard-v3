@@ -1185,7 +1185,7 @@
               }
             ]
           },
-          "unit": "dthms"
+          "unit": "dtdhms"
         },
         "overrides": []
       },
