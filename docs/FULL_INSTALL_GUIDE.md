@@ -298,6 +298,8 @@ Configure email alerts? [y/N]:
 - Supports Gmail, Outlook, custom SMTP servers
 - Configures Grafana notification channels automatically
 
+**NOTE:** Email alerts require SMTP credentials (username/password) to send notifications. These credentials are stored in `docker-compose.yml` and used by Grafana to authenticate with your email provider. If you're uncomfortable storing email credentials, consider using **webhooks** instead - they don't require credentials but do need a webhook URL endpoint (e.g., Discord webhook, Slack incoming webhook, or custom webhook receiver). You can configure webhooks after installation via Grafana's Contact Points settings.
+
 **File Generation:**
 - Creates `docker-compose.yml` with selected ports
 - Configures volume mounts: `/var/lib/rippled` → `/rippled-data` (read-only)
