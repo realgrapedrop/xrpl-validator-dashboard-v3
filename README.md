@@ -38,11 +38,13 @@ v3.0 is a **complete architectural rewrite** featuring:
 │                                                                │
 │  ┌──────────────────┐         ┌────────────────────┐           │
 │  │ Grafana          │         │ VictoriaMetrics    │           │
-│  │ :3000            │◄────────│ :8428              │           │
+│  │                  │◄────────│                    │           │
 │  └──────────────────┘         └────────────────────┘           │
-│                                          ▲                     │
-│                                          │ writes metrics      │
-│  ┌───────────────────────────────────────┴──────────┐          │
+│           ▲                              ▲                     │
+│           │ HTTP :3000                   │ HTTP :8428          │
+│           │ (Web UI)                     │ POST /api/v1/import │
+│           │                              │                     │
+│  ┌────────┴──────────────────────────────┴──────────┐          │
 │  │ Collector (Python app - xrpl-py)                 │          │
 │  │                                                  │          │
 │  │                                                  │          │
@@ -61,20 +63,27 @@ v3.0 is a **complete architectural rewrite** featuring:
 │             │                      │                           │
 │  ┌──────────┴──────────┐   ┌───────┴─────────────┐             │
 │  │ vmagent             │   │ Node Exporter       │             │
-│  │ (scrapes :9103)     │──►│ :9103               │             │
+│  │                     │──►│                     │             │
 │  └─────────────────────┘   └─────────────────────┘             │
+│                  │                    │                        │
+│                  │ HTTP :9103         │ HTTP :9103             │
+│                  │ (scrapes metrics)  │ (exposes /metrics)     │
+│                  └────────────────────┘                        │
 │                                                                │
 └──────────┬─────────────────────┬──────────────────┬────────────┘
            │                     │                  │
            │ WebSocket :6006     │ HTTP :5005       │ Volume mount
-           ▼                     ▼                  ▼ /var/lib/rippled
+           │ (subscribe/listen)  │ (polling)        │ /var/lib/rippled
+           ▼                     ▼                  ▼
       ┌──────────────────────────────────────────────────┐
       │  rippled (External)                              │
-      │  :6006 (WebSocket Admin API)                     │
-      │  :5005 (HTTP Admin API)                          │
+      │                                                  │
+      │  WebSocket Admin API + HTTP JSON-RPC API         │
       │  /var/lib/rippled (data → /rippled-data in ctr)  │
       └──────────────────────────────────────────────────┘
 ```
+
+**For detailed architecture documentation, see [Architecture Overview](docs/architecture/OVERVIEW.md)**
 
 ### Technology Stack
 
