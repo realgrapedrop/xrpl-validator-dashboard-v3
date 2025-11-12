@@ -558,8 +558,9 @@ class HTTPPoller:
             peer_disconnects = server_info.get('peer_disconnects', 0)
             peer_disconnects_resources = server_info.get('peer_disconnects_resources', 0)
 
-            # Uptime
-            uptime = server_info.get('uptime', 0)
+            # Uptime (round to nearest minute for cleaner dashboard display)
+            uptime_raw = server_info.get('uptime', 0)
+            uptime = round(uptime_raw / 60) * 60  # Round to nearest minute
             uptime_formatted = format_uptime(uptime)
 
             # Server state duration (microseconds → seconds)
