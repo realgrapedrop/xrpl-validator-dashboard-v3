@@ -152,13 +152,13 @@ The `install.sh` script automates the complete setup of XRPL Monitor v3.0 from d
 ```mermaid
 sequenceDiagram
     actor User
-    actor DockerHub as Docker Hub<br/>(Image Registry)
     box rgb(240, 240, 240) Ubuntu Server
     participant Installer as install.sh
     participant System
     participant Docker
     participant Monitor as XRPL Monitor<br/>[System Stack]
     end
+    actor DockerHub as Docker Hub<br/>(Image Registry)
 
     User->>Installer: Run sudo ./install.sh
 
