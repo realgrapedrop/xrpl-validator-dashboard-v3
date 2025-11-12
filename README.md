@@ -149,6 +149,9 @@ If you prefer technical accuracy over user expectations, see [METRICS.md](METRIC
 | **HTTP Requests** | 42/min | 3.2/min | ⬇️ 92% reduction |
 | **Latency** | 3-6 seconds | 0s (instant) | ✅ Real-time |
 | **WebSocket** | Not used | 5 streams | ✅ New capability |
+| **Alerting** | None | 10 auto-provisioned rules | ✅ Built-in monitoring |
+| **Alert Channels** | None | 6+ (Email, Discord, Slack, Teams, Telegram, PagerDuty, webhooks) | ✅ Multi-channel notifications |
+| **Deployment** | Mixed (filesystem + Docker) | Fully containerized | ✅ `docker compose` only |
 | **Code Complexity** | Manual JSON | xrpl-py classes | ✅ 60% less code |
 | **Type Safety** | None | Full type hints | ✅ Better IDE support |
 | **Database** | 2 (SQLite + Prometheus) | 1 (VictoriaMetrics) | ✅ Single database |
