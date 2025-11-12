@@ -131,6 +131,9 @@ XRPL Monitor is a complete architectural rewrite of the XRPL Validator Dashboard
 - [ ] Performance benchmarking
 - [ ] Beta testing with validator operators
 
+**Documentation Tasks:**
+- [ ] Add FAQ entry: How to hide Grafana top menu/navigation bars for full-screen monitoring
+
 **Future Enhancements (v3.1+):**
 - [ ] Multi-validator support
 - [ ] Custom alert rules
