@@ -19,6 +19,10 @@
    - Cross-referenced FAQ from README Quick Start section
    - Added Mermaid sequence diagram to "What does the installer do?" FAQ
    - Enhanced installer diagram with Ubuntu box grouping and dashboard access flow
+   - Added kiosk mode FAQ entry with URL parameter and keyboard shortcut methods
+   - Enhanced installer section with System Stack Components list and Docker Hub actor
+   - Added pinned versions NOTE with link to UPGRADE_GUIDE.md
+   - Renamed Grafana to "XRPL Monitor [System Stack]" in installer diagram
    - All changes committed and pushed to GitHub
 
 2. **Dashboard UX Improvements**
@@ -40,6 +44,9 @@
 - `0e392dc` - docs: Add Mermaid flowchart to installer FAQ entry
 - `fe2d2a7` - docs: Convert installer diagram to compact sequence diagram
 - `6bcb63a` - docs: Add Ubuntu box and dashboard access flow to sequence diagram
+- `2e0af74` - docs: Add kiosk mode FAQ entry with full-screen display instructions
+- `4413ee1` - docs: Mark kiosk mode documentation task as complete
+- `a734b37` - docs: Update installer diagram with Docker Hub source and system stack details
 
 ---
 
@@ -279,18 +286,21 @@ None currently tracked.
 - Same-host requirement explained in detail in FAQ
 - Dashboard UX enhanced with fixed time ranges on all real-time panels
 - Installer FAQ enhanced with Mermaid sequence diagram showing complete installation flow
+- Kiosk mode documentation added with URL parameter and keyboard shortcuts
+- Installer diagram enhanced with Docker Hub actor and System Stack Components list
+- Pinned versions strategy documented with link to UPGRADE_GUIDE.md
 
 ### Git History:
 
 Most recent commits:
+- `a734b37` - docs: Update installer diagram with Docker Hub source and system stack details
+- `4413ee1` - docs: Mark kiosk mode documentation task as complete
+- `2e0af74` - docs: Add kiosk mode FAQ entry with full-screen display instructions
 - `6bcb63a` - docs: Add Ubuntu box and dashboard access flow to sequence diagram
 - `fe2d2a7` - docs: Convert installer diagram to compact sequence diagram
 - `0e392dc` - docs: Add Mermaid flowchart to installer FAQ entry
 - `f27b2e6` - feat(dashboard): Add fixed 5m time range to real-time gauge panels
 - `e5d4110` - fix(dashboard): Hide time override labels to preserve panel titles
-- `b00f8c0` - feat(dashboard): Add fixed 5m time range to real-time stat panels
-- `27f7522` - docs: Add FAQ link to same-host requirement in Quick Start
-- `a7f7252` - docs: Add detailed FAQ explaining same-host requirement
 
 ---
 
