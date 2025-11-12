@@ -178,8 +178,8 @@ See [rippled Configuration Guide](RIPPLED-CONFIG.md) for detailed setup instruct
 
 ```bash
 # Clone repository
-git clone https://github.com/YOUR_USERNAME/xrpl-validator-dashboard-v4.git
-cd xrpl-validator-dashboard-v4
+git clone https://github.com/realgrapedrop/xrpl-validator-dashboard.git
+cd xrpl-validator-dashboard
 
 # Run installer
 sudo ./install.sh
@@ -248,7 +248,7 @@ This project follows semantic versioning:
 
 - **v1.0** - Original dashboard (basic monitoring)
 - **v2.0** - Current stable release (SQLite + Prometheus, HTTP polling)
-  - Repository: [xrpl-validator-dashboard](https://github.com/YOUR_USERNAME/xrpl-validator-dashboard)
+  - Repository: [xrpl-validator-dashboard](https://github.com/realgrapedrop/xrpl-validator-dashboard)
   - Status: Maintenance mode (bug fixes only)
 - **v3 planning phase** - Architecture analysis and technology validation
   - Location: `/home/grapedrop/projects/xrpl-validator-dashboard-v3`
@@ -272,8 +272,8 @@ Contributions welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
 ```bash
 # Clone repository
-git clone https://github.com/YOUR_USERNAME/xrpl-validator-dashboard-v4.git
-cd xrpl-validator-dashboard-v4
+git clone https://github.com/realgrapedrop/xrpl-validator-dashboard.git
+cd xrpl-validator-dashboard
 
 # Create virtual environment
 python3 -m venv .venv
@@ -310,8 +310,8 @@ MIT License - see [LICENSE](LICENSE) for details
 
 ## 📞 Support
 
-- **Issues:** [GitHub Issues](https://github.com/YOUR_USERNAME/xrpl-validator-dashboard-v4/issues)
-- **Discussions:** [GitHub Discussions](https://github.com/YOUR_USERNAME/xrpl-validator-dashboard-v4/discussions)
+- **Issues:** [GitHub Issues](https://github.com/realgrapedrop/xrpl-validator-dashboard/issues)
+- **Discussions:** [GitHub Discussions](https://github.com/realgrapedrop/xrpl-validator-dashboard/discussions)
 - **XRPL Discord:** `#validators` channel
 
 ---
