@@ -142,8 +142,8 @@ This is expected and occurs for several technical reasons:
 - **XRPScan:** Records what the broader network observes (may miss some validations due to network conditions)
 
 **4. Restart Effects**
-- **XRPL Monitor:** Counters reset on collector restart
-- **XRPScan:** Maintains continuous history
+- **XRPL Monitor:** Counters persist across restarts (recovered from VictoriaMetrics)
+- **XRPScan:** Maintains continuous history from multiple network observers
 
 **Which is more accurate for YOUR validator?**
 - **XRPL Monitor** gives you the ground truth of what your validator is actually producing
@@ -226,9 +226,9 @@ The Collector uses two methods depending on the metric:
 - 30-day retention by default (configurable)
 
 **Known Limitations:**
-- Brief gaps possible during collector restart (~2-5 seconds)
+- Brief data collection gap during collector restart (~2-5 seconds)
 - Filesystem metrics lag by up to 5 minutes (polling interval)
-- Validation counters reset on collector restart (this is by design for sliding windows)
+- Validation counters and sliding windows are recovered from VictoriaMetrics on restart (no reset)
 
 ---
 
