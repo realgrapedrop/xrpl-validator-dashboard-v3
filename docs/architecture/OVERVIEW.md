@@ -17,263 +17,353 @@ v3.0 is built on three core principles:
 ## High-Level Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────────────┐
-│                    XRPL Validator Node (rippled)                    │
-│                                                                      │
-│  ┌──────────────────────┐           ┌───────────────────────────┐  │
-│  │  WebSocket API       │           │  HTTP JSON-RPC API        │  │
-│  │  Port: 6006          │           │  Port: 5005               │  │
-│  │                      │           │                           │  │
-│  │  Streams:            │           │  Methods:                 │  │
-│  │  • ledger            │           │  • server_info            │  │
-│  │  • server            │           │  • peers                  │  │
-│  │  • peer_status       │           │  • server_state           │  │
-│  │  • consensus         │           │                           │  │
-│  │  • validations       │           │                           │  │
-│  └──────────────────────┘           └───────────────────────────┘  │
-└─────────────────────────────────────────────────────────────────────┘
-                  │                                  │
-                  │                                  │
-                  ▼                                  ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│              XRPL Validator Dashboard v3.0 (Python)                 │
-│                                                                      │
-│  ┌───────────────────────────────────────────────────────────────┐  │
-│  │                    Monitor (async_monitor.py)                 │  │
-│  │                                                               │  │
-│  │  Main async event loop coordinating all monitoring tasks     │  │
-│  └───────────────────────────────────────────────────────────────┘  │
-│                                                                      │
-│  ┌─────────────────────────┐     ┌──────────────────────────────┐  │
-│  │  WebSocket Handler      │     │  HTTP Poller                 │  │
-│  │  (websocket_handler.py) │     │  (http_poller.py)            │  │
-│  │                         │     │                              │  │
-│  │  Uses xrpl-py:          │     │  Uses xrpl-py:               │  │
-│  │  AsyncWebsocketClient   │     │  AsyncJsonRpcClient          │  │
-│  │                         │     │  GenericRequest              │  │
-│  │  Subscribes once,       │     │                              │  │
-│  │  receives events        │     │  Polls periodically:         │  │
-│  │  continuously           │     │  • server_info (30s)         │  │
-│  │                         │     │  • peers (60s)               │  │
-│  │  Event types:           │     │  • server_state (5min)       │  │
-│  │  • ledgerClosed         │     │                              │  │
-│  │  • serverStatus         │     │  Provides metrics not        │  │
-│  │  • peerStatusChange     │     │  available in streams        │  │
-│  │  • consensusPhase       │     │                              │  │
-│  │  • validationReceived   │     │                              │  │
-│  └─────────────────────────┘     └──────────────────────────────┘  │
-│                  │                            │                      │
-│                  └────────────┬───────────────┘                      │
-│                               ▼                                      │
-│                  ┌────────────────────────┐                          │
-│                  │   Event Processor      │                          │
-│                  │  (event_processor.py)  │                          │
-│                  │                        │                          │
-│                  │  • Parse events        │                          │
-│                  │  • Calculate metrics   │                          │
-│                  │  • Detect anomalies    │                          │
-│                  │  • Trigger alerts      │                          │
-│                  └────────────────────────┘                          │
-│                               │                                      │
-│                               ▼                                      │
-│                  ┌────────────────────────┐                          │
-│                  │  VictoriaMetrics       │                          │
-│                  │  Client                │                          │
-│                  │  (victoria_client.py)  │                          │
-│                  │                        │                          │
-│                  │  • Format metrics      │                          │
-│                  │  • Batch writes        │                          │
-│                  │  • Handle errors       │                          │
-│                  └────────────────────────┘                          │
-└─────────────────────────────────────────────────────────────────────┘
-                               │
-                               ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│                      VictoriaMetrics (Docker)                       │
-│                                                                      │
-│  Time-series database storing all metrics                           │
-│  • PromQL query interface                                           │
-│  • 30-day retention                                                 │
-│  • Automatic compression (7x better than Prometheus)                │
-│  • HTTP API on port 8428                                            │
-└─────────────────────────────────────────────────────────────────────┘
-                               │
-                               ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│                         Grafana (Docker)                            │
-│                                                                      │
-│  Visualization and alerting platform                                │
-│  • Pre-configured VictoriaMetrics datasource                        │
-│  • Auto-provisioned dashboards                                      │
-│  • Email alert rules                                                │
-│  • Web UI on port 3000                                              │
-└─────────────────────────────────────────────────────────────────────┘
+┌────────────────────────────────────────────────────────────────────────┐
+│                     XRPL Validator Node (rippled)                      │
+│                                                                         │
+│  ┌──────────────────────┐           ┌───────────────────────────┐     │
+│  │  WebSocket API       │           │  HTTP JSON-RPC API        │     │
+│  │  Port: 6006          │           │  Port: 5005               │     │
+│  │                      │           │                           │     │
+│  │  Streams:            │           │  Methods:                 │     │
+│  │  • ledger            │           │  • server_info            │     │
+│  │  • server            │           │  • peers                  │     │
+│  │  • validations       │           │  • server_state           │     │
+│  └──────────────────────┘           └───────────────────────────┘     │
+└────────────────────────────────────────────────────────────────────────┘
+         ▲                                      ▲
+         │ subscribe + listen                   │ poll (5s, 60s, 5min)
+         │ (persistent connection)              │ (periodic HTTP requests)
+         │                                      │
+┌────────┴──────────────────────────────────────┴────────────────────────┐
+│          XRPL Monitor - Collector (Python Container)                   │
+│                                                                         │
+│  ┌──────────────────────────────────────────────────────────────────┐  │
+│  │                    main.py (Orchestrator)                        │  │
+│  │                                                                  │  │
+│  │  • Initializes all clients and handlers                         │  │
+│  │  • Manages async event loop                                     │  │
+│  │  • Coordinates WebSocket + HTTP data collection                 │  │
+│  │  • Handles graceful shutdown                                    │  │
+│  └──────────────────────────────────────────────────────────────────┘  │
+│                               │                                         │
+│            ┌──────────────────┼──────────────────┐                     │
+│            │                  │                  │                     │
+│            ▼                  ▼                  ▼                     │
+│  ┌─────────────────┐  ┌─────────────────┐  ┌────────────────────┐    │
+│  │ XRPLWebSocket   │  │  HTTPPoller     │  │  Event Handlers    │    │
+│  │ Client          │  │                 │  │                    │    │
+│  │                 │  │  Polls:         │  │  • LedgerHandler   │    │
+│  │ (xrpl-py        │  │  • server_info  │  │  • ServerHandler   │    │
+│  │  WebSocket)     │  │    (5s)         │  │  • Validations     │    │
+│  │                 │  │  • peers (60s)  │  │    Handler         │    │
+│  │ Listens to:     │  │  • server_state │  │                    │    │
+│  │ • ledger        │  │    (5min)       │  │  Parse events,     │    │
+│  │ • server        │  │                 │  │  extract metrics   │    │
+│  │ • validations   │  │  (xrpl-py HTTP) │  │                    │    │
+│  └─────────────────┘  └─────────────────┘  └────────────────────┘    │
+│            │                  │                  │                     │
+│            └──────────────────┼──────────────────┘                     │
+│                               │                                        │
+│                               ▼                                        │
+│                  ┌────────────────────────┐                            │
+│                  │  VictoriaMetrics       │                            │
+│                  │  Client                │                            │
+│                  │                        │                            │
+│                  │  • Format metrics      │                            │
+│                  │  • Batch writes        │                            │
+│                  │  • HTTP POST           │                            │
+│                  └────────────────────────┘                            │
+└─────────────────────────────────┬──────────────────────────────────────┘
+                                  │
+                                  │ writes metrics (HTTP POST)
+                                  │ /api/v1/import/prometheus
+                                  ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                      VictoriaMetrics (Docker)                          │
+│                                                                         │
+│  Time-series database storing all metrics                              │
+│  • PromQL query interface                                              │
+│  • 30-day retention                                                    │
+│  • Automatic compression (7x better than Prometheus)                   │
+│  • HTTP API on port 8428                                               │
+└─────────────────────────────────┬───────────────────────────────────────┘
+                                  │
+                                  │ queries metrics (PromQL)
+                                  │ /api/v1/query
+                                  ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                         Grafana (Docker)                               │
+│                                                                         │
+│  Visualization and alerting platform                                   │
+│  • Pre-configured VictoriaMetrics datasource                           │
+│  • Auto-provisioned dashboards                                         │
+│  • Email alert rules                                                   │
+│  • Web UI on port 3000                                                 │
+└─────────────────────────────────────────────────────────────────────────┘
 ```
+
+---
+
+## Data Flow - Detailed
+
+### 1. WebSocket Flow (Real-Time Events)
+
+```
+rippled WebSocket API
+         │
+         │ 1. Collector opens WebSocket connection
+         │    (XRPLWebSocketClient.connect())
+         ▼
+rippled accepts connection
+         │
+         │ 2. Collector sends Subscribe request
+         │    (streams: ledger, server, validations)
+         ▼
+rippled acknowledges subscription
+         │
+         │ 3. rippled pushes events as they occur
+         │    • ledgerClosed (every 3-5 seconds)
+         │    • serverStatus (on state changes)
+         │    • validationReceived (real-time)
+         ▼
+XRPLWebSocketClient receives event
+         │
+         │ 4. Routes to appropriate handler
+         ▼
+Event Handler processes event
+         │
+         │ 5. Extracts metrics from event data
+         ▼
+VictoriaMetrics Client formats + batches
+         │
+         │ 6. HTTP POST to VictoriaMetrics
+         ▼
+VictoriaMetrics stores time-series data
+```
+
+**Latency:** 0-100ms from rippled event to VictoriaMetrics storage
+
+---
+
+### 2. HTTP Polling Flow (Supplementary Metrics)
+
+```
+Timer triggers (5s, 60s, or 5min)
+         │
+         │ 1. HTTPPoller initiates HTTP request
+         ▼
+HTTP POST to rippled JSON-RPC API
+         │
+         │ 2. rippled processes request
+         │    (server_info, peers, or server_state)
+         ▼
+rippled returns JSON response
+         │
+         │ 3. HTTPPoller receives response
+         ▼
+HTTPPoller extracts metrics
+         │
+         │ 4. Converts to Prometheus format
+         ▼
+VictoriaMetrics Client formats + batches
+         │
+         │ 5. HTTP POST to VictoriaMetrics
+         ▼
+VictoriaMetrics stores time-series data
+```
+
+**Latency:** 10-50ms per HTTP request + polling interval
 
 ---
 
 ## Component Details
 
-### 1. Monitor (async_monitor.py)
+### 1. main.py (Orchestrator)
 
-**Role:** Main orchestrator
+**Role:** Main coordinator and entry point
 
 **Responsibilities:**
-- Initialize xrpl-py clients (WebSocket and HTTP)
-- Start WebSocket subscription task
-- Start HTTP polling tasks (30s, 60s, 5min intervals)
+- Load configuration from environment variables
+- Initialize VictoriaMetrics client
+- Initialize XRPL WebSocket client
+- Initialize XRPL HTTP client (wrapped in HTTPPoller)
+- Create event handlers (Ledger, Server, Validations)
+- Subscribe to WebSocket streams
+- Start HTTP polling tasks
+- Route incoming WebSocket messages to handlers
 - Coordinate graceful shutdown
 - Handle top-level errors
 
 **Key Features:**
 - Fully async using asyncio
-- Runs multiple tasks concurrently
-- Automatic reconnection on failures
+- Runs multiple tasks concurrently (WebSocket listener + 3 HTTP pollers)
+- Automatic reconnection on WebSocket failures
 - Signal handling (SIGTERM, SIGINT)
+- Background uptime metric updater
 
-**Pseudo-code:**
+**Flow:**
 ```python
 async def main():
-    # Initialize clients
-    ws_client = AsyncWebsocketClient(ws_url)
-    http_client = AsyncJsonRpcClient(http_url)
-    vm_client = VictoriaMetricsClient(vm_url)
+    # 1. Initialize clients
+    victoria_client = VictoriaMetricsClient(vm_url)
+    xrpl_client = XRPLWebSocketClient(ws_url, http_url)
 
-    # Start concurrent tasks
-    await asyncio.gather(
-        websocket_handler.listen(ws_client, vm_client),
-        http_poller.poll_30s(http_client, vm_client),
-        http_poller.poll_60s(http_client, vm_client),
-        http_poller.poll_5min(http_client, vm_client)
-    )
+    # 2. Connect to rippled
+    await xrpl_client.connect()
+
+    # 3. Initialize handlers
+    ledger_handler = LedgerHandler(victoria_client)
+    server_handler = ServerHandler(victoria_client)
+    validations_handler = ValidationsHandler(victoria_client)
+
+    # 4. Subscribe to WebSocket streams
+    await xrpl_client.subscribe(streams=["ledger", "server", "validations"])
+
+    # 5. Set up message routing
+    handlers = {
+        'ledgerClosed': ledger_handler.handle,
+        'serverStatus': server_handler.handle,
+        'validationReceived': validations_handler.handle
+    }
+
+    # 6. Start HTTP poller (background tasks)
+    http_poller = HTTPPoller(xrpl_client, victoria_client)
+    await http_poller.start()
+
+    # 7. Listen for WebSocket events (blocks until shutdown)
+    await xrpl_client.listen(handlers)
 ```
 
 ---
 
-### 2. WebSocket Handler (websocket_handler.py)
+### 2. XRPLWebSocketClient (src/clients/xrpl_client.py)
 
-**Role:** Real-time event processing
+**Role:** WebSocket connection manager
 
 **Responsibilities:**
-- Subscribe to 5 WebSocket streams
-- Process incoming events
-- Extract metrics from events
-- Write to VictoriaMetrics
-- Handle stream-specific logic
+- Maintain persistent WebSocket connection to rippled
+- Send Subscribe requests
+- Receive and route incoming events
+- Handle reconnection on disconnect
+- Provide connection health monitoring
 
-**Streams Handled:**
+**Uses xrpl-py:**
+- `AsyncWebsocketClient` - Official XRPL Python WebSocket client
+- Type-safe request/response models
 
-| Stream | Event Type | Metrics Extracted |
-|--------|-----------|-------------------|
-| `ledger` | ledgerClosed | ledger_sequence, ledger_age, base_fee, reserves, txn_count |
-| `server` | serverStatus | server_state, load_factor (if available) |
-| `peer_status` | peerStatusChange | peer_connect/disconnect events |
-| `consensus` | consensusPhase | validation_quorum, proposers, converge_time (if available) |
-| `validations` | validationReceived | validation tracking, agreement rates |
-
-**Key Features:**
-- Non-blocking async iteration
-- Auto-reconnect on disconnect
-- Event type routing
-- Error isolation (one stream failure doesn't crash others)
-
-**Pseudo-code:**
+**Key Methods:**
 ```python
-async def listen(ws_client, vm_client):
-    async with ws_client as client:
-        # Subscribe to all streams
-        await client.send(Subscribe(
-            streams=[
-                StreamParameter.LEDGER,
-                StreamParameter.SERVER,
-                StreamParameter.PEER_STATUS,
-                StreamParameter.CONSENSUS,
-                StreamParameter.VALIDATIONS
-            ]
-        ))
+async def connect() -> bool:
+    """Open WebSocket connection to rippled"""
 
-        # Process events forever
-        async for message in client:
-            msg_type = message.get("type")
+async def subscribe(streams: List[str]):
+    """Subscribe to WebSocket streams"""
 
-            if msg_type == "ledgerClosed":
-                await handle_ledger_event(message, vm_client)
-            elif msg_type == "serverStatus":
-                await handle_server_event(message, vm_client)
-            elif msg_type == "peerStatusChange":
-                await handle_peer_event(message, vm_client)
-            # ... etc
+async def listen(handlers: Dict[str, Callable]):
+    """Listen for events and route to handlers"""
+    # async for message in self.client:
+    #     msg_type = message.get("type")
+    #     if msg_type in handlers:
+    #         await handlers[msg_type](message)
+
+async def disconnect():
+    """Close WebSocket connection"""
 ```
 
 ---
 
-### 3. HTTP Poller (http_poller.py)
+### 3. HTTPPoller (src/monitor/http_poller.py)
 
-**Role:** Supplementary metric collection
+**Role:** Periodic metric collection via HTTP JSON-RPC
 
 **Responsibilities:**
-- Poll HTTP API at scheduled intervals
+- Poll rippled HTTP API at scheduled intervals
 - Collect metrics not available in WebSocket streams
-- Write to VictoriaMetrics
-- Handle polling errors
+- Write metrics to VictoriaMetrics
+- Handle polling errors gracefully
 
 **Polling Schedule:**
 
-| Method | Interval | Metrics |
-|--------|----------|---------|
-| `server_info` | 30s | io_latency, load_factor, validation_quorum, proposers, uptime, peer_disconnects |
-| `peers` | 60s | peer_inbound, peer_outbound, peer_insane, peer_latency_p90 |
-| `server_state` | 5min | state_accounting, database_sizes, initial_sync_duration |
+| Method | Interval | Metrics Collected |
+|--------|----------|-------------------|
+| `server_info` | 5 seconds | io_latency, load_factor, validation_quorum, proposers, uptime, peer_disconnects |
+| `peers` | 60 seconds | peer_inbound, peer_outbound, peer_insane, peer_latency_p90 |
+| `server_state` | 5 minutes | state_accounting, database_sizes |
 | `server_state` | Startup | server_info (build_version, node_size, pubkey_validator) |
 
-**Key Features:**
-- Independent polling loops (failures isolated)
-- Exponential backoff on errors
-- Metric caching to avoid duplicate writes
-- Graceful degradation
+**Uses xrpl-py:**
+- `AsyncJsonRpcClient` - Official XRPL Python HTTP client
+- `ServerInfo`, `Peers`, `ServerState` - Type-safe request models
 
-**Pseudo-code:**
+**Key Methods:**
 ```python
-async def poll_30s(http_client, vm_client):
-    while True:
-        try:
-            response = await http_client.request(ServerInfo())
-            metrics = extract_server_info_metrics(response.result)
-            await vm_client.write(metrics)
-        except Exception as e:
-            log_error(e)
+async def start(shutdown_event):
+    """Start all polling tasks"""
+    await asyncio.gather(
+        self._poll_server_info(shutdown_event),  # Every 5s
+        self._poll_peers(shutdown_event),         # Every 60s
+        self._poll_server_state(shutdown_event)   # Every 5min
+    )
 
-        await asyncio.sleep(30)
+async def _poll_server_info(shutdown_event):
+    """Poll server_info every 5 seconds"""
+    while not shutdown_event.is_set():
+        response = await self.http_client.request(ServerInfo())
+        metrics = extract_metrics(response)
+        await self.victoria_client.write(metrics)
+        await asyncio.sleep(5)
 ```
 
 ---
 
-### 4. Event Processor (event_processor.py)
+### 4. Event Handlers
 
-**Role:** Metrics calculation and analysis
+**Role:** Parse WebSocket events and extract metrics
 
-**Responsibilities:**
-- Parse WebSocket and HTTP events
-- Calculate derived metrics (e.g., transaction rate)
-- Track state changes
-- Detect anomalies
-- Trigger alerts
+**Components:**
 
-**Processing Pipeline:**
+#### LedgerHandler (src/handlers/ledger_handler.py)
+- Handles `ledgerClosed` events
+- Extracts: ledger_sequence, ledger_age, base_fee, reserves, txn_count
+- Calculates: transaction_rate (txn_count / ledger_interval)
+
+#### ServerHandler (src/handlers/server_handler.py)
+- Handles `serverStatus` events
+- Extracts: server_state, load_factor (if present)
+- Tracks state transitions
+
+#### ValidationsHandler (src/handlers/validations_handler.py)
+- Handles `validationReceived` events
+- Tracks validation agreement rates
+- Compares validation ledger hashes with closed ledger hashes
+- Calculates 1h and 24h agreement rates
+- Filters our validator's validations (if configured)
+
+**Common Pattern:**
+```python
+class LedgerHandler:
+    def __init__(self, victoria_client):
+        self.victoria_client = victoria_client
+
+    async def handle(self, event: dict):
+        """Process ledgerClosed event"""
+        # 1. Extract data from event
+        ledger_index = event.get("ledger_index")
+        ledger_time = event.get("ledger_time")
+        txn_count = event.get("txn_count")
+
+        # 2. Calculate derived metrics
+        metrics = self._extract_metrics(event)
+
+        # 3. Write to VictoriaMetrics
+        await self.victoria_client.write(metrics)
 ```
-Event → Validate → Extract → Calculate → Format → Write
-```
-
-**Example Calculations:**
-- **Transaction Rate:** txn_count / ledger_interval (from ledger stream)
-- **Validation Agreement Rate:** validations_matched / validations_total (from validations stream)
-- **Peer Count:** Track +1/-1 from peer_status events (cross-check with server_info)
 
 ---
 
-### 5. VictoriaMetrics Client (victoria_client.py)
+### 5. VictoriaMetrics Client (src/clients/victoria_client.py)
 
-**Role:** Database interface
+**Role:** Database interface and metrics writer
 
 **Responsibilities:**
 - Format metrics in Prometheus exposition format
@@ -293,54 +383,19 @@ xrpl_server_state_value{state="proposing"} 6 1699564800000
 - Automatic timestamp handling
 - Label support
 - Error retry with exponential backoff
+- HTTP POST to `/api/v1/import/prometheus`
 
----
+**Key Methods:**
+```python
+async def write_metric(metric: str, flush_immediately=False):
+    """Add metric to batch queue"""
 
-### 6. XRPL Client Wrapper (xrpl_client.py)
+async def flush():
+    """Flush all pending metrics to VictoriaMetrics"""
 
-**Role:** xrpl-py abstraction
-
-**Responsibilities:**
-- Wrap AsyncWebsocketClient and AsyncJsonRpcClient
-- Handle connection management
-- Provide convenience methods
-- Centralize error handling
-
-**Why Wrapper?**
-- Easier to mock for testing
-- Consistent error handling
-- Connection pooling (if needed later)
-- Easier to swap xrpl-py version
-
----
-
-## Data Flow
-
-### Real-Time Event Flow (WebSocket)
-
+async def health_check() -> bool:
+    """Check if VictoriaMetrics is healthy"""
 ```
-rippled WebSocket → Subscribe → Event Stream → Parse Event → Extract Metrics
-                                                                    ↓
-                                                            VictoriaMetrics
-                                                                    ↓
-                                                                 Grafana
-```
-
-**Latency:** ~0-100ms from rippled event to VictoriaMetrics write
-
----
-
-### Supplementary Polling Flow (HTTP)
-
-```
-Timer (30s/60s/5min) → HTTP Request → Parse Response → Extract Metrics
-                                                              ↓
-                                                      VictoriaMetrics
-                                                              ↓
-                                                           Grafana
-```
-
-**Latency:** 10-50ms per HTTP request + polling interval
 
 ---
 
@@ -379,9 +434,9 @@ Timer (30s/60s/5min) → HTTP Request → Parse Response → Extract Metrics
 
 ```yaml
 services:
-  monitor:
-    # Python monitoring application
-    # Connects to rippled on host network
+  collector:
+    # Python monitoring application (main.py)
+    # Connects to rippled via host network
     # Writes to VictoriaMetrics
 
   victoria-metrics:
@@ -396,14 +451,15 @@ services:
 ```
 
 **Network:**
-- Monitor → rippled (host network or bridge)
-- Monitor → VictoriaMetrics (Docker network)
+- Collector → rippled (host network - localhost)
+- Collector → VictoriaMetrics (Docker network)
 - Grafana → VictoriaMetrics (Docker network)
 - User → Grafana (exposed port 3000)
 
 **Volumes:**
 - `victoria_data` - Persistent metrics storage
 - `grafana_data` - Dashboard and config storage
+- `/var/lib/rippled` - Mounted read-only for database size monitoring
 
 ---
 
@@ -439,13 +495,13 @@ services:
 **xrpl-py client initialization failure:**
 - Log error
 - Exit with non-zero code
-- Systemd/Docker will restart
+- Docker will restart container
 
 ---
 
 ## Performance Characteristics
 
-### Resource Usage (Estimated)
+### Resource Usage
 
 | Resource | v2.0 | v3.0 | Improvement |
 |----------|------|------|-------------|
@@ -460,32 +516,11 @@ services:
 **WebSocket events:**
 - Ledger closes: ~20-30/min (every 3-5 seconds)
 - Server status: Variable (state changes)
-- Peer status: Variable (connect/disconnect)
-- Consensus: ~20-30/min (per ledger)
 - Validations: ~1,500-3,000/min (50-100 per ledger)
 
 **Total event rate:** ~1,500-3,500 events/min
 
 **VictoriaMetrics writes:** ~1-2 writes/second (batched)
-
----
-
-## Scalability
-
-### Current Scale
-- **Single validator** monitoring
-- **43 metrics** tracked
-- **~3,500 events/min** processed
-
-### Future Scale (v4.1+)
-- **Multiple validators** (10-100)
-- **430-4,300 metrics** (43 per validator)
-- **35,000-350,000 events/min**
-
-**Scalability Strategy:**
-- Async Python can handle this load easily
-- VictoriaMetrics can handle millions of samples/sec
-- May need to shard VictoriaMetrics if >1000 validators
 
 ---
 
@@ -496,12 +531,13 @@ services:
 **WebSocket (port 6006):**
 - Should only accept localhost connections
 - No authentication by default (secured by firewall)
+- Configured via `admin = 127.0.0.1` in rippled.cfg
 
 **HTTP Admin API (port 5005):**
 - Should only accept localhost connections
 - No authentication by default (secured by firewall)
 
-**Recommendation:** Use Docker host network mode or restrict to localhost only
+**Recommendation:** Collector uses host network mode to access localhost:6006 and localhost:5005
 
 ### Grafana
 
@@ -518,76 +554,30 @@ services:
 
 **Recommendations:**
 - Not exposed to internet (Docker internal network)
-- Only Grafana and monitor can access
+- Only Grafana and collector can access
 - Optional: Add auth proxy if needed
 
 ---
 
-## Monitoring the Monitor
+## Scalability
 
-### Health Checks
+### Current Scale
+- **Single validator** monitoring
+- **43 metrics** tracked
+- **~3,500 events/min** processed
 
-**Monitor process:**
-- Systemd watchdog (if using systemd)
-- Docker health check (if using Docker)
-- Logs to stdout/stderr
+### Future Scale (v3.1+)
+- **Multiple validators** (10-100)
+- **430-4,300 metrics** (43 per validator)
+- **35,000-350,000 events/min**
 
-**VictoriaMetrics:**
-- HTTP health endpoint: `http://localhost:8428/health`
-- Grafana datasource health check
-
-**Grafana:**
-- HTTP health endpoint: `http://localhost:3000/api/health`
-
-### Alerting on Monitor Failures
-
-**Grafana alert:**
-- "Monitor offline" - No new metrics in 60 seconds
-- "VictoriaMetrics down" - Datasource health check fails
-- "WebSocket disconnected" - No ledger events in 30 seconds
+**Scalability Strategy:**
+- Async Python can handle this load easily
+- VictoriaMetrics can handle millions of samples/sec
+- May need to shard VictoriaMetrics if >1000 validators
 
 ---
 
-## Testing Strategy
-
-### Unit Tests
-- Test event parsing logic
-- Test metric calculations
-- Test error handling
-- Mock xrpl-py clients
-
-### Integration Tests
-- Test with real rippled (devnet/testnet)
-- Verify all 43 metrics collected
-- Test WebSocket reconnection
-- Test HTTP polling fallback
-
-### Load Tests
-- Simulate high-volume validation stream
-- Verify no memory leaks
-- Verify VictoriaMetrics write performance
-
----
-
-## Future Architecture Enhancements
-
-### v4.1: Multi-Validator Support
-- Monitor multiple validators from single dashboard
-- Aggregate metrics across validators
-- Comparative dashboards
-
-### v4.2: Distributed Deployment
-- Monitor instances on different servers
-- Centralized VictoriaMetrics
-- Federation support
-
-### v4.3: Plugin System
-- Custom metric collectors
-- Custom alert handlers
-- Custom exporters
-
----
-
-**Document Version:** 1.0
-**Date:** 2025-11-09
-**Status:** Initial architecture design
+**Document Version:** 2.0
+**Date:** 2025-11-12
+**Status:** Code-validated architecture with corrected data flows
