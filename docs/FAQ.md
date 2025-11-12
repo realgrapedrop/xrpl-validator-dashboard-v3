@@ -505,55 +505,55 @@ The Collector is the heart of XRPL Monitor - a Python application that gathers m
 **Architecture Overview:**
 
 ```
-┌─────────────────────────────────────────────┐
-│  Collector (Python asyncio)                 │
-│                                             │
-│  ┌────────────────────────────────────┐    │
-│  │  WebSocket Manager                 │    │
-│  │  • Maintains connection to rippled │    │
-│  │  • Auto-reconnects on disconnect   │    │
-│  │  • Subscribes to 5 streams:        │    │
-│  │    - ledger (instant notifications)│    │
-│  │    - server (state changes)        │    │
-│  │    - peer_status (peer events)     │    │
-│  │    - validations (real-time)       │    │
-│  │    - consensus (performance)       │    │
-│  └────────────────────────────────────┘    │
-│                                             │
-│  ┌────────────────────────────────────┐    │
-│  │  HTTP Poller                       │    │
-│  │  • server_info (every 5s)          │    │
-│  │  • peers (every 60s)               │    │
-│  │  • server_state (every 5min)       │    │
-│  └────────────────────────────────────┘    │
-│                                             │
-│  ┌────────────────────────────────────┐    │
-│  │  Filesystem Monitor                │    │
-│  │  • Reads /var/lib/rippled/db size  │    │
-│  │  • Reads /var/lib/rippled/nudb size│    │
-│  │  • Updates every 5 minutes         │    │
-│  └────────────────────────────────────┘    │
-│                                             │
-│  ┌────────────────────────────────────┐    │
-│  │  Metrics Processor                 │    │
-│  │  • Calculates validation windows   │    │
-│  │  • Tracks sliding counters         │    │
-│  │  • Formats data for VictoriaMetrics│    │
-│  └────────────────────────────────────┘    │
-│                                             │
-│  ┌────────────────────────────────────┐    │
-│  │  VictoriaMetrics Writer            │    │
-│  │  • Batches metrics for efficiency  │    │
-│  │  • Writes to VM HTTP API           │    │
-│  │  • Handles write failures          │    │
-│  └────────────────────────────────────┘    │
-└─────────────────────────────────────────────┘
-              │
-              ▼
-     ┌─────────────────┐
-     │ VictoriaMetrics │
-     │   (Storage)     │
-     └─────────────────┘
+┌──────────────────────────────────────────┐
+│  Collector (Python asyncio)              │
+│                                          │
+│  ┌────────────────────────────────────┐  │
+│  │  WebSocket Manager                 │  │
+│  │  • Maintains connection to rippled │  │
+│  │  • Auto-reconnects on disconnect   │  │
+│  │  • Subscribes to 5 streams:        │  │
+│  │    - ledger (instant notifications)│  │
+│  │    - server (state changes)        │  │
+│  │    - peer_status (peer events)     │  │
+│  │    - validations (real-time)       │  │
+│  │    - consensus (performance)       │  │
+│  └────────────────────────────────────┘  │
+│                                          │
+│  ┌────────────────────────────────────┐  │
+│  │  HTTP Poller                       │  │
+│  │  • server_info (every 5s)          │  │
+│  │  • peers (every 60s)               │  │
+│  │  • server_state (every 5min)       │  │
+│  └────────────────────────────────────┘  │
+│                                          │
+│  ┌────────────────────────────────────┐  │
+│  │  Filesystem Monitor                │  │
+│  │  • Reads /var/lib/rippled/db size  │  │
+│  │  • Reads /var/lib/rippled/nudb size│  │
+│  │  • Updates every 5 minutes         │  │
+│  └────────────────────────────────────┘  │
+│                                          │
+│  ┌────────────────────────────────────┐  │
+│  │  Metrics Processor                 │  │
+│  │  • Calculates validation windows   │  │
+│  │  • Tracks sliding counters         │  │
+│  │  • Formats data for VictoriaMetrics│  │
+│  └────────────────────────────────────┘  │
+│                                          │
+│  ┌────────────────────────────────────┐  │
+│  │  VictoriaMetrics Writer            │  │
+│  │  • Batches metrics for efficiency  │  │
+│  │  • Writes to VM HTTP API           │  │
+│  │  • Handles write failures          │  │
+│  └────────────────────────────────────┘  │
+└──────────────────────────────────────────┘
+                      │
+                      ▼
+              ┌─────────────────┐
+              │ VictoriaMetrics │
+              │   (Storage)     │
+              └─────────────────┘
 ```
 
 **Event Flow Example:**
