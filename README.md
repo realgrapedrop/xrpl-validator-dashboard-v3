@@ -201,6 +201,9 @@ sudo ./install.sh
 
 # Check status
 docker compose ps
+
+# Or use cleaner formatted output
+docker ps -a --format "table {{.Names}}\t{{.Image}}\t{{.Status}}" | grep xrpl-monitor
 ```
 
 The dashboard will be available at: **http://localhost:3000**

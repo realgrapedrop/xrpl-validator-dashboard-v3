@@ -124,9 +124,26 @@ docker compose ps
 NAME                          STATUS
 xrpl-monitor-collector        Up
 xrpl-monitor-grafana          Up (healthy)
-xrpl-monitor-node-exporter    Up
+xrpl-monitor-node-exporter    Up (healthy)
 xrpl-monitor-victoria-metrics Up
 xrpl-monitor-vmagent          Up
+```
+
+**For cleaner output, use this formatted command:**
+
+```bash
+docker ps -a --format "table {{.Names}}\t{{.Image}}\t{{.Status}}" | grep xrpl-monitor
+```
+
+**Example output:**
+
+```
+NAMES                        IMAGE                             STATUS
+xrpl-monitor-grafana         grafana/grafana:latest            Up 14 hours
+xrpl-monitor-collector       xrpl-validator-dashboard-v3       Up 25 hours
+xrpl-monitor-vmagent         victoriametrics/vmagent:latest    Up 44 hours
+xrpl-monitor-node-exporter   prom/node-exporter:v1.8.2         Up 44 hours (healthy)
+xrpl-monitor-victoria        victoriametrics/victoria-metrics  Up 14 hours
 ```
 
 ### Step 4: Access Dashboard
