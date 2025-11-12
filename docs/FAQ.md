@@ -10,6 +10,7 @@
 - [What are the system requirements?](#what-are-the-system-requirements)
 - [Why must XRPL Monitor run on the same machine as rippled?](#why-must-xrpl-monitor-run-on-the-same-machine-as-rippled)
 - [How do I install Docker if it's not already installed?](#how-do-i-install-docker-if-its-not-already-installed)
+- [What does the installer do?](#what-does-the-installer-do)
 - [What if port 3000 is already in use?](#what-if-port-3000-is-already-in-use)
 - [Can I run v2.0 and v3.0 side by side?](#can-i-run-v20-and-v30-side-by-side)
 - [How do I upgrade from v2.0 to v3.0?](#how-do-i-upgrade-from-v20-to-v30)
@@ -26,6 +27,7 @@
 - [Why use the official xrpl-py Python library?](#why-use-the-official-xrpl-py-python-library)
 - [Why use VictoriaMetrics database?](#why-use-victoriametrics-database)
 - [How does the Collector work?](#how-does-the-collector-work)
+- [What are vmagent and Node Exporter?](#what-are-vmagent-and-node-exporter)
 - [Why is the entire stack running in Docker?](#why-is-the-entire-stack-running-in-docker)
 - [Are all system components open source and license-free?](#are-all-system-components-open-source-and-license-free)
 - [What does this dashboard solve?](#what-does-this-dashboard-solve)
@@ -33,6 +35,8 @@
 
 ### [Configuration & Operations](#configuration--operations)
 - [How do I configure email/webhook alerts?](#how-do-i-configure-emailwebhook-alerts)
+- [How do I change my Grafana password?](#how-do-i-change-my-grafana-password)
+- [What happens if I don't enable HTTP API?](#what-happens-if-i-dont-enable-http-api)
 - [Can I monitor multiple validators?](#can-i-monitor-multiple-validators)
 - [How long is historical data retained?](#how-long-is-historical-data-retained)
 - [What happens if my rippled node goes down?](#what-happens-if-my-rippled-node-goes-down)
@@ -128,6 +132,46 @@ The guide includes:
 - Post-installation verification steps
 
 **Note:** Docker Compose IS auto-installed by the XRPL Monitor installer on Ubuntu systems.
+
+### What does the installer do?
+
+The `install.sh` script automates the complete setup of XRPL Monitor v3.0. Here's what happens when you run it:
+
+**1. Pre-Installation Checks:**
+- Verifies Docker is installed (fails if not present - see [How do I install Docker?](#how-do-i-install-docker-if-its-not-already-installed))
+- Installs Docker Compose if missing (Ubuntu only)
+- Checks for port conflicts on 3000 (Grafana), 8428 (VictoriaMetrics), 9103 (Node Exporter)
+- Suggests alternative ports if defaults are occupied
+
+**2. Configuration:**
+- Prompts for Grafana port (default: 3000, or next available)
+- Prompts for email configuration for alert notifications (optional)
+- Creates `docker-compose.yml` with your selected ports
+- No modification to rippled configuration required
+
+**3. Service Deployment:**
+- Pulls Docker images: Grafana, VictoriaMetrics, vmagent, Node Exporter, Collector (Python)
+- Creates Docker volumes for persistent data storage
+- Starts all services with `docker compose up -d`
+
+**4. Auto-Provisioning:**
+- Configures VictoriaMetrics datasource in Grafana
+- Imports main validator dashboard (`xrpl-validator-main.json`)
+- Provisions 10 alert rules (3 Critical P0, 4 Performance P1, 3 Network P2)
+- Sets up email/webhook notification channels if configured
+
+**5. Verification:**
+- Reports Grafana URL: `http://localhost:<port>`
+- Default credentials: `admin`/`admin` (change on first login)
+- Displays service status: `docker compose ps`
+
+**What the installer does NOT do:**
+- Does not modify rippled configuration
+- Does not install Docker (must be pre-installed)
+- Does not require root access to rippled (filesystem access only)
+- Does not change any existing monitoring setups (v2.0 runs alongside v3.0 safely)
+
+**Installation Time:** Typically 2-5 minutes depending on image download speed.
 
 ### What if port 3000 is already in use?
 
@@ -642,6 +686,90 @@ docker compose logs collector | grep "Wrote.*metrics"
 
 **Bottom Line:** The Collector is a lightweight, event-driven monitoring agent that efficiently bridges rippled's APIs with VictoriaMetrics' storage, providing real-time visibility into your validator's health with minimal resource overhead.
 
+### What are vmagent and Node Exporter?
+
+These are two infrastructure components that provide **system-level monitoring** (CPU, RAM, disk, network) alongside the Collector's **validator-specific monitoring** (ledgers, validations, consensus).
+
+**Node Exporter** - System Metrics Exporter
+
+**What it does:**
+- Collects host system metrics from the underlying Linux OS
+- Exposes metrics on port 9103 in Prometheus format
+- Metrics include: CPU usage, RAM usage, SWAP usage, disk space, disk I/O, network traffic, system load, uptime
+
+**Why we need it:**
+- The Collector focuses on validator metrics (ledgers, validations, consensus)
+- Node Exporter provides OS-level context: "Is high load factor caused by CPU saturation?"
+- Enables correlation: validator performance vs system resource usage
+
+**What it doesn't do:**
+- Does not access rippled (no WebSocket/HTTP connections)
+- Does not write to VictoriaMetrics (read-only exporter)
+- Does not modify system configuration
+
+**vmagent** - Metrics Collection Agent
+
+**What it does:**
+- Scrapes Node Exporter's HTTP endpoint (`:9103/metrics`) every 10 seconds
+- Transforms Prometheus metrics to VictoriaMetrics format
+- Writes system metrics to VictoriaMetrics database
+
+**Why we need it:**
+- VictoriaMetrics doesn't have built-in scraping (unlike Prometheus)
+- Acts as a lightweight scraper specifically designed for VictoriaMetrics
+- Handles the "pull model" for system metrics (vs Collector's "push model" for validator metrics)
+
+**Architecture Diagram:**
+
+See the complete system architecture diagram in the [System Architecture section](#how-does-the-collector-work) above.
+
+**Key Points:**
+```
+Node Exporter (exports) → vmagent (scrapes) → VictoriaMetrics (stores) → Grafana (visualizes)
+     ↓                                               ↑
+System metrics                          Collector writes validator metrics
+```
+
+**Docker Configuration:**
+
+Both components are auto-deployed during installation:
+- No manual configuration required
+- Pre-configured ports and scrape intervals
+- Automatically connected to VictoriaMetrics
+- Included in `docker compose ps` status check
+
+**Resource Usage:**
+- Node Exporter: ~10 MB RAM
+- vmagent: ~50 MB RAM
+- Combined CPU: <1%
+- Network: ~0.5 KB/s (local scraping)
+
+**Monitoring These Components:**
+```bash
+# Check status
+docker compose ps
+
+# View vmagent logs
+docker compose logs vmagent
+
+# View Node Exporter logs
+docker compose logs node-exporter
+
+# Verify scraping is working
+curl http://localhost:9103/metrics | head -20
+```
+
+**Common Questions:**
+
+**Q: Can I disable system monitoring and only monitor validator metrics?**
+A: No, the system metrics provide critical context for validator performance troubleshooting.
+
+**Q: Why not use Prometheus instead of vmagent?**
+A: vmagent is lightweight (~50 MB) compared to Prometheus (~200 MB) and designed specifically for VictoriaMetrics.
+
+**Q: Do these components require configuration?**
+A: No, they're auto-configured during installation with optimal settings.
+
 ### Why is the entire stack running in Docker?
 
 Docker provides critical advantages for validator monitoring:
@@ -869,6 +997,125 @@ Alerts are auto-configured! You just need to add your notification channel:
 - 3 Network (P2): Amendment voting changes, consensus delays, UNL health
 
 See `config/grafana/provisioning/alerting/rules.yaml` for full details.
+
+### How do I change my Grafana password?
+
+You can change your Grafana admin password using either the Web UI or the command line.
+
+**Method 1: Web UI (Recommended)**
+
+1. Log in to Grafana: `http://localhost:3000` (or your custom port)
+2. Click on your profile icon in the bottom left
+3. Select **"Profile"**
+4. Click **"Change Password"**
+5. Enter your current password and new password
+6. Click **"Change Password"**
+
+**Method 2: Command Line**
+
+Reset the admin password directly via Docker:
+
+```bash
+# Set a new password
+docker exec grafana grafana-cli admin reset-admin-password YOUR_NEW_PASSWORD
+
+# Restart Grafana to apply changes
+docker compose restart grafana
+```
+
+**Method 3: Environment Variable (Fresh Install)**
+
+Before first login, you can set a custom admin password in `docker-compose.yml`:
+
+```yaml
+services:
+  grafana:
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=your-secure-password
+```
+
+Then restart:
+```bash
+docker compose down
+docker compose up -d
+```
+
+**Note:** Grafana will prompt you to change the default password (`admin`/`admin`) on first login.
+
+**Forgot your password?**
+
+Use Method 2 (Command Line) to reset without needing the old password.
+
+**Security Best Practices:**
+- Change default password immediately after installation
+- Use a strong password (12+ characters, mixed case, numbers, symbols)
+- Consider enabling two-factor authentication (2FA) in Grafana settings
+- Restrict Grafana port access via firewall if not accessed remotely
+
+### What happens if I don't enable HTTP API?
+
+XRPL Monitor v3.0 can run in **WebSocket-only mode**, but you'll lose ~5-10% of metrics that are only available via HTTP polling.
+
+**What Still Works (WebSocket Streams):**
+
+✅ **Real-time metrics (95% coverage):**
+- Ledger closes (instant notifications)
+- Server state changes (full, proposing, syncing)
+- Peer connections/disconnections
+- Validation tracking (agreements, missed)
+- Consensus performance
+
+✅ **All critical monitoring:**
+- Your validator's state (proposing, full, syncing)
+- Ledger synchronization status
+- Validation participation rate
+- Network consensus health
+
+**What You'll Lose (HTTP Polling Metrics):**
+
+❌ **server_info (5s polling) - 4 metrics:**
+- Load factor
+- Server uptime
+- Validation quorum
+- Job queue depth
+
+❌ **peers (60s polling) - 3 metrics:**
+- Peer latency averages
+- Peer sanity status
+- Detailed peer connection info
+
+❌ **server_state (5min polling) - 2 metrics:**
+- State accounting data
+- Internal state transitions
+
+**Impact Assessment:**
+
+| Severity | Impact | Affected Metrics |
+|----------|--------|------------------|
+| **Low** | Most dashboards work | 9 of 43 metrics missing |
+| **Medium** | Missing performance context | No load factor, peer latency |
+| **High** | Database monitoring still works | Filesystem access unaffected |
+
+**Dashboard Behavior:**
+
+Panels showing HTTP-only metrics will display "No Data":
+- Load Factor gauge (Performance row)
+- Job Queue gauge (Validator row)
+- Peer Latency stat panel (Peers row)
+
+**Why You Might Run WebSocket-Only:**
+
+1. **Security Hardening:** HTTP admin API disabled by design
+2. **Network Restrictions:** Only WebSocket port exposed
+3. **Minimal Attack Surface:** Fewer open ports
+
+**Recommendation:**
+
+Enable both WebSocket (6006) and HTTP (5005) APIs for complete metric coverage. If you must choose one, **WebSocket is more important** - it provides real-time critical metrics.
+
+**Configuration:**
+
+See [rippled Configuration Guide](RIPPLED-CONFIG.md) for details on enabling both APIs.
 
 ### Can I monitor multiple validators?
 
