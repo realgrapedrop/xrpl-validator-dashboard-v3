@@ -188,7 +188,7 @@ sudo ./install.sh
 docker compose ps
 ```
 
-The dashboard will be available at: **http://localhost:3000**
+The dashboard will be available at: **http://localhost:3003**
 
 Default Grafana credentials:
 - Username: `admin`
