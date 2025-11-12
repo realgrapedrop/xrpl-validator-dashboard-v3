@@ -185,7 +185,7 @@ If you prefer technical accuracy over user expectations, see [METRICS.md](METRIC
 - rippled WebSocket admin API on port 6006 with `admin = 127.0.0.1` configured
 - (Optional) rippled HTTP admin API on port 5005
 
-See [rippled Configuration Guide](RIPPLED-CONFIG.md) for detailed setup instructions and example configurations.
+See [rippled Configuration Guide](docs/RIPPLED-CONFIG.md) for detailed setup instructions and example configurations.
 
 ### Quick Start
 
@@ -249,11 +249,11 @@ See [MIGRATION.md](docs/guides/MIGRATION.md) for detailed migration guide.
 
 - **[FAQ](docs/FAQ.md)** - Frequently asked questions
 - **[v2.0 vs v3.0 Comparison](docs/V2_VS_V3_COMPARISON.md)** - Comprehensive comparison guide
-- [rippled Configuration Guide](RIPPLED-CONFIG.md) - Admin access setup and example configs
-- [Docker Deployment Guide](DOCKER.md) - Containerized deployment options
+- [rippled Configuration Guide](docs/RIPPLED-CONFIG.md) - Admin access setup and example configs
+- [Docker Deployment Guide](docs/DOCKER.md) - Containerized deployment options
 - [Architecture Overview](docs/architecture/OVERVIEW.md)
-- [Installation Guide](INSTALLATION.md)
-- [Metrics Reference](METRICS.md)
+- [Installation Guide](docs/INSTALLATION.md)
+- [Metrics Reference](docs/METRICS.md)
 - [Troubleshooting](docs/guides/TROUBLESHOOTING.md)
 
 ---
@@ -282,7 +282,7 @@ This project follows semantic versioning:
 
 ## 🤝 Contributing
 
-Contributions welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+Contributions welcome! Please read [CONTRIBUTING.md](docs/CONTRIBUTING.md) first.
 
 ### Development Setup
 
