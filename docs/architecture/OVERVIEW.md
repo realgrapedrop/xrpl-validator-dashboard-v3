@@ -29,12 +29,12 @@ v3.0 is built on three core principles:
           │  │  • validations       │           │  • server_state           │      │
           │  └──────────────────────┘           └───────────────────────────┘      │
           └────────────────────────────────────────────────────────────────────────┘
-       ▲           ▲                                      ▲
-       │           │ WebSocket :6006                      │ HTTP :5005
-       │           │ subscribe + listen                   │ poll (5s, 60s, 5min)
-       │           │ (persistent connection)              │ (HTTP POST requests)
-       │           │                                      │
-       │  ┌────────┴──────────────────────────────────────┴────────────────────────┐
+                 ▲    ▲                                      ▲
+ WebSocket :6006 │    │ WebSocket :6006                      │ HTTP :5005
+poll (uptime 5s) │    │ subscribe + listen                   │ poll (5s, 60s, 5min)
+       ┌─────────┘    │ (persistent connection)              │ (HTTP POST requests)
+       │              │                                      │
+       │  ┌───────────┴──────────────────────────────────────┴─────────────────────┐
        │  │          XRPL Monitor - Collector (Python Container)                   │
        │  │                                                                        │
        │  │  ┌──────────────────────────────────────────────────────────────────┐  │
