@@ -94,13 +94,13 @@ v3.0 is built on three core principles:
 ┌─────────────────────────────────┴───────────────────────────────────────┐
 │     XRPL Monitor - Uptime Exporter (Python Container)                   │
 │                                                                         │
-│  • WebSocket connection to rippled (:6006)                               │
+│  • WebSocket connection to rippled (:6006)                              │
 │  • Fetch uptime every 5s via server_state command                       │
 │  • Format as "1d:18h:15m" (floor to minute, with colons)                │
 │  • Export as Prometheus gauge with formatted label                      │
 │  • Expose metrics on :9102/metrics                                      │
 │  • Clear old time series to prevent metric proliferation                │
-└────────────────────────────────────────────────────────────────────────┘
+└─────────────────────────────────────────────────────────────────────────┘
                                   │
                                   │ HTTP :8428
                                   │ POST /api/v1/query
