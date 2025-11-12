@@ -1163,28 +1163,21 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "fixedColor": "green",
+            "mode": "fixed"
           },
           "decimals": 0,
-          "fieldMinMax": false,
           "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
-                "value": 0
-              },
-              {
-                "color": "#EAB839",
-                "value": 0.17
-              },
-              {
                 "color": "green",
-                "value": 1
+                "value": null
               }
             ]
-          }
+          },
+          "unit": "none"
         },
         "overrides": []
       },
@@ -1196,7 +1189,7 @@
       },
       "id": 369,
       "options": {
-        "colorMode": "none",
+        "colorMode": "value",
         "graphMode": "none",
         "justifyMode": "auto",
         "orientation": "auto",
@@ -1224,10 +1217,10 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
-          "expr": "topk(1, xrpl_validator_uptime_formatted) by (uptime)",
-          "instant": false,
+          "expr": "topk(1, xrpl_rippled_uptime_formatted)",
+          "instant": true,
           "legendFormat": "{{uptime}}",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],

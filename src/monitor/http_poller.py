@@ -56,7 +56,7 @@ def format_uptime(seconds: int) -> str:
         parts.append(f"{hours}h")
     parts.append(f"{minutes}m")  # Always show minutes
 
-    return " ".join(parts)
+    return ":".join(parts)
 
 
 def discover_nudb_path() -> Optional[str]:
@@ -591,7 +591,7 @@ class HTTPPoller:
                 create_gauge("xrpl_io_latency_ms", io_latency_ms, timestamp=timestamp_ms),
                 create_gauge("xrpl_consensus_converge_time_seconds", converge_time_s, timestamp=timestamp_ms),
                 create_gauge("xrpl_validator_uptime_seconds", uptime, timestamp=timestamp_ms),
-                create_info("xrpl_validator_uptime_formatted", {"uptime": uptime_formatted}, timestamp=timestamp_ms),
+                create_info("xrpl_validator_uptime_info", {"pretty": uptime_formatted}, timestamp=timestamp_ms),
                 create_gauge("xrpl_server_state_duration_seconds", server_state_duration_s, timestamp=timestamp_ms),
                 create_gauge("xrpl_validation_quorum", validation_quorum, timestamp=timestamp_ms),
                 create_gauge("xrpl_proposers", proposers, timestamp=timestamp_ms),
