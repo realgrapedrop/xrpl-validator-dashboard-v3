@@ -86,7 +86,7 @@ v3.0 is built on three core principles:
 │  • PromQL query interface                                               │
 │  • 30-day retention                                                     │
 │  • Automatic compression (7x better than Prometheus)                    │
-└─────────────────────────────────┬───────────────────────────────────────┘
+└─────────────────────────────────────────────────────────────────────────┘
                                   ▲
                                   │ Scraped by vmagent (HTTP :9102)
                                   │ Prometheus format
