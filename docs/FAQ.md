@@ -139,9 +139,9 @@ The guide includes:
 The `install.sh` script automates the complete setup of XRPL Monitor v3.0 from dependency checks to service deployment.
 
 **System Stack Components:**
-- **Grafana** (v10.2.2) - Dashboard and visualization platform
-- **VictoriaMetrics** (v1.93.5) - Time-series database
-- **vmagent** (v1.93.5) - Metrics collection agent
+- **Grafana** (v12.1.1) - Dashboard and visualization platform
+- **VictoriaMetrics** (v1.129.0) - Time-series database
+- **vmagent** (v1.129.0) - Metrics collection agent
 - **Node Exporter** (v1.8.2) - System metrics exporter
 - **Collector** (Python) - XRPL validator metrics collector
 
@@ -194,11 +194,11 @@ sequenceDiagram
     rect rgb(225, 245, 225)
     Note over Installer,DockerHub: Phase 3: Service Deployment
     Installer->>Docker: Pull images from Docker Hub
-    Docker->>DockerHub: Request: grafana/grafana:10.2.2
+    Docker->>DockerHub: Request: grafana/grafana:12.1.1
     DockerHub-->>Docker: ✓ Image downloaded
-    Docker->>DockerHub: Request: victoriametrics/victoria-metrics:v1.93.5
+    Docker->>DockerHub: Request: victoriametrics/victoria-metrics:v1.129.0
     DockerHub-->>Docker: ✓ Image downloaded
-    Docker->>DockerHub: Request: victoriametrics/vmagent:v1.93.5
+    Docker->>DockerHub: Request: victoriametrics/vmagent:v1.129.0
     DockerHub-->>Docker: ✓ Image downloaded
     Docker->>DockerHub: Request: prom/node-exporter:v1.8.2
     DockerHub-->>Docker: ✓ Image downloaded
