@@ -1196,7 +1196,7 @@
       },
       "id": 369,
       "options": {
-        "colorMode": "value",
+        "colorMode": "none",
         "graphMode": "none",
         "justifyMode": "auto",
         "orientation": "auto",
@@ -1210,9 +1210,10 @@
         },
         "showPercentChange": false,
         "text": {
+          "titleSize": 14,
           "valueSize": 26
         },
-        "textMode": "name",
+        "textMode": "value_and_name",
         "wideLayout": true
       },
       "pluginVersion": "12.1.1",
