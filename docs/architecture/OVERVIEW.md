@@ -16,13 +16,14 @@ v3.0 is built on three core principles:
 
 ## High-Level Architecture
 
+### ASCII Diagram
+
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
 │                     XRPL Validator Node (rippled)                      │
 │                                                                         │
 │  ┌──────────────────────┐           ┌───────────────────────────┐     │
 │  │  WebSocket API       │           │  HTTP JSON-RPC API        │     │
-│  │  Port: 6006          │           │  Port: 5005               │     │
 │  │                      │           │                           │     │
 │  │  Streams:            │           │  Methods:                 │     │
 │  │  • ledger            │           │  • server_info            │     │
@@ -31,8 +32,9 @@ v3.0 is built on three core principles:
 │  └──────────────────────┘           └───────────────────────────┘     │
 └────────────────────────────────────────────────────────────────────────┘
          ▲                                      ▲
+         │ WebSocket :6006                      │ HTTP :5005
          │ subscribe + listen                   │ poll (5s, 60s, 5min)
-         │ (persistent connection)              │ (periodic HTTP requests)
+         │ (persistent connection)              │ (HTTP POST requests)
          │                                      │
 ┌────────┴──────────────────────────────────────┴────────────────────────┐
 │          XRPL Monitor - Collector (Python Container)                   │
@@ -75,8 +77,9 @@ v3.0 is built on three core principles:
 │                  └────────────────────────┘                            │
 └─────────────────────────────────┬──────────────────────────────────────┘
                                   │
-                                  │ writes metrics (HTTP POST)
-                                  │ /api/v1/import/prometheus
+                                  │ HTTP :8428
+                                  │ POST /api/v1/import/prometheus
+                                  │ (Prometheus exposition format)
                                   ▼
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                      VictoriaMetrics (Docker)                          │
@@ -85,11 +88,11 @@ v3.0 is built on three core principles:
 │  • PromQL query interface                                              │
 │  • 30-day retention                                                    │
 │  • Automatic compression (7x better than Prometheus)                   │
-│  • HTTP API on port 8428                                               │
 └─────────────────────────────────┬───────────────────────────────────────┘
                                   │
-                                  │ queries metrics (PromQL)
-                                  │ /api/v1/query
+                                  │ HTTP :8428
+                                  │ POST /api/v1/query
+                                  │ (PromQL queries)
                                   ▼
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                         Grafana (Docker)                               │
@@ -98,8 +101,69 @@ v3.0 is built on three core principles:
 │  • Pre-configured VictoriaMetrics datasource                           │
 │  • Auto-provisioned dashboards                                         │
 │  • Email alert rules                                                   │
-│  • Web UI on port 3000                                                 │
 └─────────────────────────────────────────────────────────────────────────┘
+                                  │
+                                  │ HTTP :3000
+                                  │ (Web UI)
+                                  ▼
+                              [User Browser]
+```
+
+### Mermaid Diagram (Interactive)
+
+```mermaid
+graph TB
+    subgraph rippled["XRPL Validator Node (rippled)"]
+        WS["WebSocket API<br/>Streams:<br/>• ledger<br/>• server<br/>• validations"]
+        HTTP["HTTP JSON-RPC API<br/>Methods:<br/>• server_info<br/>• peers<br/>• server_state"]
+    end
+
+    subgraph collector["XRPL Monitor - Collector (Python Container)"]
+        MAIN["main.py<br/>(Orchestrator)<br/><br/>• Initializes clients/handlers<br/>• Manages async event loop<br/>• Coordinates data collection"]
+
+        subgraph components["Components"]
+            WSC["XRPLWebSocket Client<br/>(xrpl-py WebSocket)<br/><br/>Listens to:<br/>• ledger<br/>• server<br/>• validations"]
+            POLLER["HTTPPoller<br/>(xrpl-py HTTP)<br/><br/>Polls:<br/>• server_info (5s)<br/>• peers (60s)<br/>• server_state (5min)"]
+            HANDLERS["Event Handlers<br/><br/>• LedgerHandler<br/>• ServerHandler<br/>• ValidationsHandler<br/><br/>Parse events,<br/>extract metrics"]
+        end
+
+        VMC["VictoriaMetrics Client<br/><br/>• Format metrics<br/>• Batch writes<br/>• HTTP POST"]
+    end
+
+    VM["VictoriaMetrics (Docker)<br/><br/>Time-series database<br/>• PromQL query interface<br/>• 30-day retention<br/>• Automatic compression"]
+
+    GRAFANA["Grafana (Docker)<br/><br/>Visualization platform<br/>• Pre-configured datasource<br/>• Auto-provisioned dashboards<br/>• Email alert rules"]
+
+    USER["User Browser"]
+
+    WS -.->|"WebSocket :6006<br/>subscribe + listen<br/>(persistent connection)"| WSC
+    HTTP -.->|"HTTP :5005<br/>poll (5s, 60s, 5min)<br/>(periodic POST requests)"| POLLER
+
+    MAIN --> WSC
+    MAIN --> POLLER
+    MAIN --> HANDLERS
+
+    WSC --> HANDLERS
+    POLLER --> HANDLERS
+    HANDLERS --> VMC
+
+    VMC ==>|"HTTP :8428<br/>POST /api/v1/import/prometheus<br/>(Prometheus format)"| VM
+
+    VM ==>|"HTTP :8428<br/>POST /api/v1/query<br/>(PromQL queries)"| GRAFANA
+
+    GRAFANA ==>|"HTTP :3000<br/>(Web UI)"| USER
+
+    classDef rippled fill:#e1f5ff,stroke:#01579b,stroke-width:2px
+    classDef collector fill:#fff3e0,stroke:#e65100,stroke-width:2px
+    classDef database fill:#f3e5f5,stroke:#4a148c,stroke-width:2px
+    classDef viz fill:#e8f5e9,stroke:#1b5e20,stroke-width:2px
+    classDef user fill:#fce4ec,stroke:#880e4f,stroke-width:2px
+
+    class WS,HTTP rippled
+    class MAIN,WSC,POLLER,HANDLERS,VMC collector
+    class VM database
+    class GRAFANA viz
+    class USER user
 ```
 
 ---
