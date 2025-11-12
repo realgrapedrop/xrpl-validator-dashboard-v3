@@ -140,40 +140,72 @@ The `install.sh` script automates the complete setup of XRPL Monitor v3.0 from d
 **Installation Flow:**
 
 ```mermaid
-flowchart TD
-    Start([Run install.sh]) --> CheckDocker{Docker<br/>installed?}
-    CheckDocker -->|No| FailDocker[❌ Exit with error<br/>Install Docker first]
-    CheckDocker -->|Yes| CheckCompose{Docker Compose<br/>installed?}
+sequenceDiagram
+    actor User
+    participant Installer as install.sh
+    participant System
+    participant Docker
+    participant Grafana
 
-    CheckCompose -->|No Ubuntu| InstallCompose[Install Docker Compose]
-    CheckCompose -->|Yes| CheckPorts
-    InstallCompose --> CheckPorts
+    User->>Installer: Run sudo ./install.sh
 
-    CheckPorts[Check port availability<br/>3000, 8428, 9103] --> PortConflict{Ports<br/>available?}
-    PortConflict -->|Conflict| SuggestPorts[Suggest alternative ports]
-    PortConflict -->|Available| PromptUser
-    SuggestPorts --> PromptUser
+    rect rgb(255, 244, 225)
+    Note over Installer,System: Phase 1: Pre-Installation Checks
+    Installer->>System: Check Docker installed?
+    alt Docker not found
+        System-->>Installer: ❌ Not installed
+        Installer-->>User: Error: Install Docker first
+    else Docker found
+        System-->>Installer: ✓ Docker available
+        Installer->>System: Check Docker Compose?
+        alt Missing on Ubuntu
+            Installer->>System: Install Docker Compose
+            System-->>Installer: ✓ Installed
+        end
+        Installer->>System: Check ports 3000, 8428, 9103
+        alt Port conflict detected
+            Installer->>User: Suggest alternative port
+        end
+    end
+    end
 
-    PromptUser[Prompt for:<br/>• Grafana port<br/>• Email config optional] --> CreateConfig[Create docker-compose.yml<br/>with selected ports]
+    rect rgb(230, 245, 255)
+    Note over Installer,User: Phase 2: Configuration
+    Installer->>User: Prompt for Grafana port
+    User-->>Installer: Enter port (or accept default)
+    Installer->>User: Configure email alerts? (optional)
+    User-->>Installer: Enter email or skip
+    Installer->>System: Create docker-compose.yml
+    end
 
-    CreateConfig --> PullImages[Pull Docker images:<br/>• Grafana<br/>• VictoriaMetrics<br/>• vmagent<br/>• Node Exporter<br/>• Collector]
+    rect rgb(225, 245, 225)
+    Note over Installer,Docker: Phase 3: Service Deployment
+    Installer->>Docker: Pull images (Grafana, VictoriaMetrics, etc.)
+    Docker-->>Installer: ✓ Images downloaded
+    Installer->>Docker: Create persistent volumes
+    Docker-->>Installer: ✓ Volumes created
+    Installer->>Docker: docker compose up -d
+    Docker-->>Installer: ✓ All services started
+    end
 
-    PullImages --> CreateVolumes[Create Docker volumes<br/>for persistent data]
+    rect rgb(225, 235, 255)
+    Note over Installer,Grafana: Phase 4: Auto-Provisioning
+    Installer->>Grafana: Configure VictoriaMetrics datasource
+    Grafana-->>Installer: ✓ Datasource configured
+    Installer->>Grafana: Import main dashboard
+    Grafana-->>Installer: ✓ Dashboard imported
+    Installer->>Grafana: Provision 10 alert rules
+    Grafana-->>Installer: ✓ Alerts configured
+    end
 
-    CreateVolumes --> StartServices[Start services<br/>docker compose up -d]
-
-    StartServices --> Provision[Auto-provision Grafana:<br/>• VictoriaMetrics datasource<br/>• Main dashboard<br/>• 10 alert rules<br/>• Email/webhook channels]
-
-    Provision --> Verify[Display:<br/>• Grafana URL<br/>• Default credentials<br/>• Service status]
-
-    Verify --> Success([✅ Installation Complete<br/>2-5 minutes total])
-
-    style Start fill:#e1f5e1
-    style Success fill:#e1f5e1
-    style FailDocker fill:#ffe1e1
-    style CheckDocker fill:#fff4e1
-    style PortConflict fill:#fff4e1
-    style Provision fill:#e1f0ff
+    rect rgb(225, 245, 225)
+    Note over Installer,User: Phase 5: Verification
+    Installer->>User: ✓ Grafana URL: http://localhost:port
+    Installer->>User: ✓ Credentials: admin/admin
+    Installer->>Docker: docker compose ps
+    Docker-->>Installer: Service status
+    Installer->>User: ✓ Installation complete (2-5 min)
+    end
 ```
 
 **What happens during installation:**
