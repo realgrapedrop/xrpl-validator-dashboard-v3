@@ -163,12 +163,12 @@ If you prefer technical accuracy over user expectations, see [METRICS.md](METRIC
 | **RAM Usage** | ~609 MB | ~729 MB | +120 MB (negligible)* |
 | **Disk Usage (30d)** | 9.5 GB | 70 MB | ⬇️ **99% reduction** |
 | **Maintenance** | We maintain | XRPL team (xrpl-py) | ✅ Lower burden |
+| **Deployment** | Mixed (filesystem + Docker) | Fully containerized | ✅ `docker compose` only |
 | **WebSocket** | None | 5 streams | 🎉 Real-time event streams |
 | **Type Safety** | None | Full type hints | 🎉 Better IDE support & type checking |
 | **Alerting** | None | 10 auto-provisioned rules | 🎉 Built-in monitoring |
 | **Alert Channels** | None | 6+ (Email, Discord, Slack, Teams, Telegram, PagerDuty, webhooks) | 🎉 Multi-channel notifications |
 | **Counter Persistence** | None | Recovered from VictoriaMetrics | 🎉 No data loss on restart |
-| **Deployment** | Mixed (filesystem + Docker) | Fully containerized | 🎉 `docker compose` only |
 
 ***Performance Analysis:** v3.0 uses **120 MB more RAM** (~20% increase) because it powers real-time WebSocket streams, event-driven architecture, and VictoriaMetrics' superior time-series compression. In return, it delivers **9.43 GB less disk usage** (99% reduction). **The trade-off is worth it:** negligible RAM cost for massive disk savings, instant monitoring, 92% fewer API calls, and modern containerized infrastructure.
 
