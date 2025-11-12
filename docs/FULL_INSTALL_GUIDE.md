@@ -158,9 +158,12 @@ sequenceDiagram
     participant Docker
     participant Monitor as XRPL Monitor<br/>[System Stack]
     end
+    actor GitHub as GitHub<br/>(Source Code)
     actor DockerHub as Docker Hub<br/>(Image Registry)
 
     User->>SystemOS: git clone xrpl-validator-dashboard-v3
+    SystemOS->>GitHub: Request repository
+    GitHub-->>SystemOS: ✓ Repository files downloaded
     SystemOS-->>User: ✓ Repository cloned
     User->>SystemOS: cd xrpl-validator-dashboard-v3
     User->>Installer: Run sudo ./install.sh
