@@ -115,8 +115,8 @@ RIPPLED_DOCKER_CONTAINER=rippledvalidator
 **For Native rippled** (rippled on host):
 ```bash
 # .env
-RIPPLED_WS_URL=ws://host.docker.internal:6006
-RIPPLED_HTTP_URL=http://host.docker.internal:5005
+RIPPLED_WS_URL=ws://localhost:6006
+RIPPLED_HTTP_URL=http://localhost:5005
 # Leave RIPPLED_DOCKER_CONTAINER commented out
 ```
 
@@ -310,12 +310,15 @@ RIPPLED_DATA_PATH=/var/lib/rippled
 RIPPLED_WS_URL=ws://rippledvalidator:6006
 ```
 
-**For native rippled**: Use host gateway
+**For native rippled**: Use localhost (works on all platforms)
 ```bash
-# Linux:
+# Recommended (works everywhere):
+RIPPLED_WS_URL=ws://localhost:6006
+
+# Alternative for Linux if localhost doesn't work:
 RIPPLED_WS_URL=ws://172.17.0.1:6006
 
-# macOS/Windows:
+# Alternative for macOS/Windows with Docker Desktop:
 RIPPLED_WS_URL=ws://host.docker.internal:6006
 ```
 

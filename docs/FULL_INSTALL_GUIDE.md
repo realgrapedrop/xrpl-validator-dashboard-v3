@@ -412,7 +412,7 @@ Important limitations:
    **Expected output:**
    ```
    INFO Starting XRPL Monitor v3.0
-   INFO Connected to rippled WebSocket (ws://host.docker.internal:6006)
+   INFO Connected to rippled WebSocket (ws://localhost:6006)
    INFO Subscribed to ledger stream
    INFO Subscribed to server stream
    INFO Subscribed to peer_status stream
