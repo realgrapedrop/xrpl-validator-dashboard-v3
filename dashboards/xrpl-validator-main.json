@@ -714,7 +714,8 @@
         }
       ],
       "title": "Disk Total",
-      "type": "stat"
+      "type": "stat",
+      "timeFrom": "5m"
     },
     {
       "datasource": {
@@ -805,7 +806,8 @@
         }
       ],
       "title": "Disk Remaining",
-      "type": "stat"
+      "type": "stat",
+      "timeFrom": "5m"
     },
     {
       "datasource": {
@@ -890,7 +892,8 @@
         }
       ],
       "title": "Server Uptime",
-      "type": "stat"
+      "type": "stat",
+      "timeFrom": "5m"
     },
     {
       "datasource": {
@@ -969,7 +972,8 @@
         }
       ],
       "title": "CPU Cores",
-      "type": "stat"
+      "type": "stat",
+      "timeFrom": "5m"
     },
     {
       "datasource": {
@@ -1054,7 +1058,8 @@
         }
       ],
       "title": "RAM Total",
-      "type": "stat"
+      "type": "stat",
+      "timeFrom": "5m"
     },
     {
       "datasource": {
@@ -1139,7 +1144,8 @@
         }
       ],
       "title": "SWAP Total",
-      "type": "stat"
+      "type": "stat",
+      "timeFrom": "5m"
     },
     {
       "collapsed": false,
@@ -1232,7 +1238,8 @@
         }
       ],
       "title": "Uptime",
-      "type": "stat"
+      "type": "stat",
+      "timeFrom": "5m"
     },
     {
       "datasource": {
@@ -1357,7 +1364,8 @@
         }
       ],
       "title": "State",
-      "type": "stat"
+      "type": "stat",
+      "timeFrom": "5m"
     },
     {
       "datasource": {
@@ -1437,7 +1445,8 @@
         }
       ],
       "title": "Validation Rate",
-      "type": "stat"
+      "type": "stat",
+      "timeFrom": "5m"
     },
     {
       "datasource": {
@@ -1521,7 +1530,8 @@
           }
         }
       ],
-      "type": "stat"
+      "type": "stat",
+      "timeFrom": "5m"
     },
     {
       "datasource": {
@@ -1607,7 +1617,8 @@
           }
         }
       ],
-      "type": "stat"
+      "type": "stat",
+      "timeFrom": "5m"
     },
     {
       "datasource": {
@@ -1707,7 +1718,8 @@
         }
       ],
       "title": "XRP Fees",
-      "type": "stat"
+      "type": "stat",
+      "timeFrom": "5m"
     },
     {
       "datasource": {
@@ -1780,7 +1792,8 @@
         }
       ],
       "title": "Current Ledger",
-      "type": "stat"
+      "type": "stat",
+      "timeFrom": "5m"
     },
     {
       "datasource": {
@@ -1865,7 +1878,8 @@
         }
       ],
       "title": "Ledger Age",
-      "type": "stat"
+      "type": "stat",
+      "timeFrom": "5m"
     },
     {
       "datasource": {
@@ -1950,7 +1964,8 @@
         }
       ],
       "title": "Ledgers Per Minute",
-      "type": "stat"
+      "type": "stat",
+      "timeFrom": "5m"
     },
     {
       "datasource": {
@@ -2022,7 +2037,8 @@
         }
       ],
       "title": "Validations Sent",
-      "type": "stat"
+      "type": "stat",
+      "timeFrom": "5m"
     },
     {
       "datasource": {
@@ -2117,7 +2133,8 @@
             "seriesCountMax": 0
           }
         }
-      ]
+      ],
+      "timeFrom": "5m"
     },
     {
       "datasource": {
@@ -2212,7 +2229,8 @@
             "seriesCountMax": 0
           }
         }
-      ]
+      ],
+      "timeFrom": "5m"
     },
     {
       "datasource": {
@@ -2293,7 +2311,8 @@
         }
       ],
       "title": "Ledger DB",
-      "type": "stat"
+      "type": "stat",
+      "timeFrom": "5m"
     },
     {
       "datasource": {
@@ -2374,7 +2393,8 @@
         }
       ],
       "title": "Ledger NuDB",
-      "type": "stat"
+      "type": "stat",
+      "timeFrom": "5m"
     },
     {
       "datasource": {
