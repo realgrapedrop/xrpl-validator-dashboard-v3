@@ -1185,7 +1185,8 @@
               }
             ]
           },
-          "unit": "dtdhms"
+          "unit": "s",
+          "decimals": 0
         },
         "overrides": []
       },
@@ -1225,9 +1226,9 @@
           },
           "editorMode": "code",
           "expr": "xrpl_validator_uptime_seconds",
-          "instant": true,
+          "instant": false,
           "legendFormat": "",
-          "range": false,
+          "range": true,
           "refId": "A"
         }
       ],
