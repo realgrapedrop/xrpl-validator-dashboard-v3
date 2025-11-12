@@ -319,7 +319,7 @@ MIT License - see [LICENSE](LICENSE) for details
 - [x] Filesystem monitoring (db/nudb size tracking)
 - [x] Grafana dashboard creation and provisioning
 - [x] Alert rules provisioning (10 rules auto-configured)
-- [x] Email alert infrastructure (requires user SMTP configuration)
+- [x] Multi-channel alert notifications (Email, Discord, Slack, Teams, Telegram, PagerDuty, Webhooks)
 - [ ] Migration script from v2.0 (optional - clean install recommended)
 - [x] Installation scripts
 - [x] Documentation (README, METRICS, INSTALLATION, COMPARISON)
