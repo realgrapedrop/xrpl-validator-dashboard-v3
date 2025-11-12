@@ -125,6 +125,24 @@ See [MIGRATION.md](guides/MIGRATION.md) for detailed migration guide.
 
 ## Metrics & Accuracy
 
+### What are the rippled server states?
+
+rippled nodes progress through these states during operation:
+
+| State | Number | Description |
+|-------|--------|-------------|
+| **disconnected** | 0 | Not connected to the network |
+| **connected** | 1 | Connected to network, starting sync |
+| **syncing** | 2 | Downloading ledger history |
+| **tracking** | 3 | Following the network, not fully synced |
+| **full** | 4 | Fully synced, participating in consensus |
+| **validating** | 5 | (Legacy) Publishing validations (deprecated) |
+| **proposing** | 6 | UNL member with active proposal rights |
+
+**Note:** During active consensus, validators rapidly flip between state 4 (`full`) and state 6 (`proposing`). The Grafana dashboard maps both states to "PROPOSING" to reflect consensus reality. See [README: Server State Display](../README.md#⚠️-important-note-server-state-display) for details.
+
+For complete technical details, see the [official XRPL documentation](https://xrpl.org/docs/references).
+
 ### Why don't Agreements/Missed counts match xrpscan.com exactly?
 
 This is expected and occurs for several technical reasons:

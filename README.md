@@ -144,6 +144,8 @@ v3.0 is a **complete architectural rewrite** featuring:
 - `validating` (state 5): Legacy state, deprecated
 - `proposing` (state 6): Reserved for UNL members with active proposal rights
 
+For a complete reference of all 7 rippled server states, see [FAQ: Server States](docs/FAQ.md#what-are-the-rippled-server-states).
+
 If you prefer technical accuracy over user expectations, see [METRICS.md](METRICS.md#understanding-state-4-full-vs-proposing) for instructions to change the display back to "FULL".
 
 ---
