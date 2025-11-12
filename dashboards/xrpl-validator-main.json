@@ -276,7 +276,9 @@
         }
       ],
       "title": "CPU Busy",
-      "type": "gauge"
+      "type": "gauge",
+      "timeFrom": "5m",
+      "hideTimeOverride": true
     },
     {
       "datasource": {
@@ -366,7 +368,9 @@
         }
       ],
       "title": "Sys Load",
-      "type": "gauge"
+      "type": "gauge",
+      "timeFrom": "5m",
+      "hideTimeOverride": true
     },
     {
       "datasource": {
@@ -446,7 +450,9 @@
         }
       ],
       "title": "RAM Used",
-      "type": "gauge"
+      "type": "gauge",
+      "timeFrom": "5m",
+      "hideTimeOverride": true
     },
     {
       "datasource": {
@@ -534,7 +540,9 @@
         }
       ],
       "title": "SWAP Used",
-      "type": "gauge"
+      "type": "gauge",
+      "timeFrom": "5m",
+      "hideTimeOverride": true
     },
     {
       "datasource": {
@@ -623,7 +631,9 @@
         }
       ],
       "title": "Root FS Used",
-      "type": "gauge"
+      "type": "gauge",
+      "timeFrom": "5m",
+      "hideTimeOverride": true
     },
     {
       "datasource": {
@@ -2715,7 +2725,9 @@
         }
       ],
       "title": "Total Peers",
-      "type": "gauge"
+      "type": "gauge",
+      "timeFrom": "5m",
+      "hideTimeOverride": true
     },
     {
       "datasource": {
@@ -2794,7 +2806,9 @@
         }
       ],
       "title": "Inbound Peers",
-      "type": "gauge"
+      "type": "gauge",
+      "timeFrom": "5m",
+      "hideTimeOverride": true
     },
     {
       "datasource": {
@@ -2873,7 +2887,9 @@
         }
       ],
       "title": "Outbound Peers",
-      "type": "gauge"
+      "type": "gauge",
+      "timeFrom": "5m",
+      "hideTimeOverride": true
     },
     {
       "datasource": {
@@ -2948,7 +2964,9 @@
         }
       ],
       "title": "Insane Peers",
-      "type": "gauge"
+      "type": "gauge",
+      "timeFrom": "5m",
+      "hideTimeOverride": true
     },
     {
       "datasource": {
@@ -3017,7 +3035,9 @@
         }
       ],
       "title": "Peer Disconnects",
-      "type": "gauge"
+      "type": "gauge",
+      "timeFrom": "5m",
+      "hideTimeOverride": true
     },
     {
       "datasource": {
@@ -3316,7 +3336,9 @@
         }
       ],
       "title": "Transaction Rate",
-      "type": "gauge"
+      "type": "gauge",
+      "timeFrom": "5m",
+      "hideTimeOverride": true
     },
     {
       "datasource": {
@@ -3394,7 +3416,9 @@
         }
       ],
       "title": "Proposers",
-      "type": "gauge"
+      "type": "gauge",
+      "timeFrom": "5m",
+      "hideTimeOverride": true
     },
     {
       "datasource": {
@@ -3472,7 +3496,9 @@
         }
       ],
       "title": "Quorum",
-      "type": "gauge"
+      "type": "gauge",
+      "timeFrom": "5m",
+      "hideTimeOverride": true
     },
     {
       "datasource": {
@@ -3552,7 +3578,9 @@
         }
       ],
       "title": "Consensus",
-      "type": "gauge"
+      "type": "gauge",
+      "timeFrom": "5m",
+      "hideTimeOverride": true
     },
     {
       "datasource": {
@@ -3626,7 +3654,9 @@
         }
       ],
       "title": "Job Queue",
-      "type": "gauge"
+      "type": "gauge",
+      "timeFrom": "5m",
+      "hideTimeOverride": true
     },
     {
       "datasource": {
