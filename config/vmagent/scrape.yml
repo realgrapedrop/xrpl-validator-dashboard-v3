@@ -1,5 +1,5 @@
 # vmagent scrape configuration
-# Scrapes node-exporter and pushes to VictoriaMetrics
+# Scrapes node-exporter and uptime-exporter and pushes to VictoriaMetrics
 
 global:
   scrape_interval: 15s
@@ -16,3 +16,12 @@ scrape_configs:
         labels:
           instance: 'xrpl-validator'
           job: 'node'
+
+  # Uptime Exporter - rippled uptime metrics
+  - job_name: 'uptime-exporter'
+    scrape_interval: 10s
+    static_configs:
+      - targets: ['localhost:9102']
+        labels:
+          instance: 'validator'
+          job: 'rippled-uptime'

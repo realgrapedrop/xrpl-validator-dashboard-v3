@@ -126,10 +126,10 @@
           "exemplar": false,
           "expr": "irate(node_pressure_cpu_waiting_seconds_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
           "format": "time_series",
-          "instant": false,
+          "instant": true,
           "intervalFactor": 1,
           "legendFormat": "CPU",
-          "range": true,
+          "range": false,
           "refId": "A",
           "step": 240
         },
@@ -143,10 +143,10 @@
           "expr": "irate(node_pressure_memory_waiting_seconds_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
           "format": "time_series",
           "hide": false,
-          "instant": false,
+          "instant": true,
           "intervalFactor": 1,
           "legendFormat": "Mem",
-          "range": true,
+          "range": false,
           "refId": "B",
           "step": 240
         },
@@ -160,10 +160,10 @@
           "expr": "irate(node_pressure_io_waiting_seconds_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
           "format": "time_series",
           "hide": false,
-          "instant": false,
+          "instant": true,
           "intervalFactor": 1,
           "legendFormat": "I/O",
-          "range": true,
+          "range": false,
           "refId": "C",
           "step": 240
         },
@@ -177,10 +177,10 @@
           "expr": "irate(node_pressure_irq_stalled_seconds_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
           "format": "time_series",
           "hide": false,
-          "instant": false,
+          "instant": true,
           "intervalFactor": 1,
           "legendFormat": "Irq",
-          "range": true,
+          "range": false,
           "refId": "D",
           "step": 240
         }
@@ -267,10 +267,10 @@
           "exemplar": false,
           "expr": "100 * (1 - avg(rate(node_cpu_seconds_total{mode=\"idle\", instance=\"$node\"}[$__rate_interval])))",
           "hide": false,
-          "instant": false,
+          "instant": true,
           "intervalFactor": 1,
           "legendFormat": "",
-          "range": true,
+          "range": false,
           "refId": "A",
           "step": 240
         }
@@ -358,9 +358,9 @@
           "expr": "scalar(node_load1{instance=\"$node\",job=\"$job\"}) * 100 / count(count(node_cpu_seconds_total{instance=\"$node\",job=\"$job\"}) by (cpu))",
           "format": "time_series",
           "hide": false,
-          "instant": false,
+          "instant": true,
           "intervalFactor": 1,
-          "range": true,
+          "range": false,
           "refId": "A",
           "step": 240
         }
@@ -438,9 +438,9 @@
           "expr": "(1 - (node_memory_MemAvailable_bytes{instance=\"$node\", job=\"$job\"} / node_memory_MemTotal_bytes{instance=\"$node\", job=\"$job\"})) * 100",
           "format": "time_series",
           "hide": false,
-          "instant": false,
+          "instant": true,
           "intervalFactor": 1,
-          "range": true,
+          "range": false,
           "refId": "B",
           "step": 240
         }
@@ -526,9 +526,9 @@
           "editorMode": "code",
           "exemplar": false,
           "expr": "((node_memory_SwapTotal_bytes{instance=\"$node\",job=\"$job\"} - node_memory_SwapFree_bytes{instance=\"$node\",job=\"$job\"}) / (node_memory_SwapTotal_bytes{instance=\"$node\",job=\"$job\"})) * 100",
-          "instant": false,
+          "instant": true,
           "intervalFactor": 1,
-          "range": true,
+          "range": false,
           "refId": "A",
           "step": 240
         }
@@ -615,9 +615,9 @@
           "exemplar": false,
           "expr": "(\n  (node_filesystem_size_bytes{instance=\"$node\", job=\"$job\", mountpoint=\"/\", fstype!=\"rootfs\"}\n   - node_filesystem_avail_bytes{instance=\"$node\", job=\"$job\", mountpoint=\"/\", fstype!=\"rootfs\"})\n  / node_filesystem_size_bytes{instance=\"$node\", job=\"$job\", mountpoint=\"/\", fstype!=\"rootfs\"}\n) * 100\n",
           "format": "time_series",
-          "instant": false,
+          "instant": true,
           "intervalFactor": 1,
-          "range": true,
+          "range": false,
           "refId": "A",
           "step": 240
         }
@@ -706,9 +706,9 @@
           "expr": "node_filesystem_size_bytes{instance=\"$node\",job=\"$job\",mountpoint=\"/\",fstype!=\"rootfs\"}",
           "format": "time_series",
           "hide": false,
-          "instant": false,
+          "instant": true,
           "intervalFactor": 1,
-          "range": true,
+          "range": false,
           "refId": "A",
           "step": 240
         }
@@ -797,9 +797,9 @@
           "expr": "node_filesystem_avail_bytes{instance=\"$node\",job=\"$job\",mountpoint=\"/\",fstype!~\"tmpfs|overlay|squashfs\"}",
           "format": "time_series",
           "hide": false,
-          "instant": false,
+          "instant": true,
           "intervalFactor": 1,
-          "range": true,
+          "range": false,
           "refId": "A",
           "step": 240
         }
@@ -882,9 +882,9 @@
           "editorMode": "code",
           "exemplar": false,
           "expr": "node_time_seconds{instance=\"$node\",job=\"$job\"} - node_boot_time_seconds{instance=\"$node\",job=\"$job\"}",
-          "instant": false,
+          "instant": true,
           "intervalFactor": 1,
-          "range": true,
+          "range": false,
           "refId": "A",
           "step": 240
         }
@@ -962,9 +962,9 @@
           "editorMode": "code",
           "exemplar": false,
           "expr": "count(count(node_cpu_seconds_total{instance=\"$node\",job=\"$job\"}) by (cpu))",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -982,6 +982,7 @@
           "color": {
             "mode": "thresholds"
           },
+          "decimals": 0,
           "mappings": [
             {
               "options": {
@@ -1045,9 +1046,9 @@
           "editorMode": "code",
           "exemplar": false,
           "expr": "node_memory_MemTotal_bytes{instance=\"$node\",job=\"$job\"}",
-          "instant": false,
+          "instant": true,
           "intervalFactor": 1,
-          "range": true,
+          "range": false,
           "refId": "A",
           "step": 240
         }
@@ -1066,6 +1067,7 @@
           "color": {
             "mode": "thresholds"
           },
+          "decimals": 0,
           "mappings": [
             {
               "options": {
@@ -1129,9 +1131,9 @@
           "editorMode": "code",
           "exemplar": false,
           "expr": "node_memory_SwapTotal_bytes{instance=\"$node\",job=\"$job\"}",
-          "instant": false,
+          "instant": true,
           "intervalFactor": 1,
-          "range": true,
+          "range": false,
           "refId": "A",
           "step": 240
         }
@@ -1161,28 +1163,21 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "fixedColor": "green",
+            "mode": "fixed"
           },
-          "fieldMinMax": false,
+          "decimals": 0,
           "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
-                "value": 0
-              },
-              {
-                "color": "#EAB839",
-                "value": 0.17
-              },
-              {
                 "color": "green",
-                "value": 1
+                "value": null
               }
             ]
           },
-                    "unit": "dtdhms"
+          "unit": "none"
         },
         "overrides": []
       },
@@ -1208,9 +1203,10 @@
         },
         "showPercentChange": false,
         "text": {
+          "titleSize": 14,
           "valueSize": 26
         },
-        "textMode": "value",
+        "textMode": "name",
         "wideLayout": true
       },
       "pluginVersion": "12.1.1",
@@ -1221,10 +1217,10 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
-          "expr": "xrpl_validator_uptime_seconds",
-          "instant": false,
-          "legendFormat": "",
-          "range": true,
+          "expr": "topk(1, xrpl_rippled_uptime_formatted)",
+          "instant": true,
+          "legendFormat": "{{uptime}}",
+          "range": false,
           "refId": "A"
         }
       ],
@@ -1499,9 +1495,9 @@
           "expr": "xrpl_validator_state_info{state=\"proposing\"}",
           "format": "table",
           "hide": false,
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -1583,9 +1579,9 @@
           "expr": "xrpl_validator_state_info",
           "format": "table",
           "hide": false,
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -1717,6 +1713,7 @@
           "color": {
             "mode": "thresholds"
           },
+          "decimals": 0,
           "mappings": [],
           "max": 100000000,
           "min": 0,
@@ -2031,6 +2028,7 @@
           "color": {
             "mode": "thresholds"
           },
+          "decimals": 0,
           "mappings": [],
           "max": 2,
           "min": 0,
@@ -2125,6 +2123,7 @@
           "color": {
             "mode": "thresholds"
           },
+          "decimals": 0,
           "mappings": [],
           "max": 1000,
           "min": 0,
@@ -2381,6 +2380,7 @@
           "color": {
             "mode": "thresholds"
           },
+          "decimals": 0,
           "mappings": [],
           "max": 100,
           "min": 0,
@@ -2460,6 +2460,7 @@
           "color": {
             "mode": "thresholds"
           },
+          "decimals": 0,
           "mappings": [],
           "thresholds": {
             "mode": "absolute",
@@ -2529,6 +2530,7 @@
           "color": {
             "mode": "thresholds"
           },
+          "decimals": 0,
           "mappings": [],
           "min": 0,
           "thresholds": {
@@ -2599,6 +2601,7 @@
           "color": {
             "mode": "thresholds"
           },
+          "decimals": 0,
           "mappings": [],
           "max": 100,
           "min": 0,
@@ -2678,6 +2681,7 @@
           "color": {
             "mode": "thresholds"
           },
+          "decimals": 0,
           "mappings": [],
           "max": 50,
           "min": 0,
@@ -2756,6 +2760,7 @@
           "color": {
             "mode": "thresholds"
           },
+          "decimals": 0,
           "mappings": [],
           "max": 50,
           "min": 0,
@@ -2834,6 +2839,7 @@
           "color": {
             "mode": "thresholds"
           },
+          "decimals": 0,
           "mappings": [],
           "max": 50,
           "min": 0,
@@ -2977,6 +2983,7 @@
           "color": {
             "mode": "thresholds"
           },
+          "decimals": 0,
           "mappings": [],
           "max": 100,
           "min": 0,
@@ -3195,6 +3202,7 @@
           "color": {
             "mode": "thresholds"
           },
+          "decimals": 0,
           "mappings": [],
           "max": 1000,
           "min": 0,
@@ -3618,6 +3626,7 @@
               "mode": "off"
             }
           },
+          "decimals": 0,
           "mappings": [],
           "max": 100,
           "thresholds": {
@@ -16835,6 +16844,7 @@
               "color": {
                 "mode": "thresholds"
               },
+              "decimals": 0,
               "fieldMinMax": false,
               "links": [],
               "mappings": [],
@@ -16913,6 +16923,7 @@
               "color": {
                 "mode": "thresholds"
               },
+              "decimals": 0,
               "links": [],
               "mappings": [],
               "min": 0,

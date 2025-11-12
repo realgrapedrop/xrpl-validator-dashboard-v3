@@ -26,7 +26,7 @@ services:
     image: grafana/grafana:latest
     container_name: xrpl-monitor-grafana
     ports:
-      - "3000:3000"
+      - "3003:3000"
     volumes:
       - grafana_data:/var/lib/grafana
       # Mount entire provisioning directory (datasources, dashboards, alerting)
@@ -73,6 +73,30 @@ services:
       timeout: 10s
       retries: 3
 
+  # Uptime Exporter - rippled uptime metrics
+  uptime-exporter:
+    image: xrpl-validator-dashboard-v3
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: xrpl-monitor-uptime-exporter
+    command: ["python", "-m", "src.exporters.uptime_exporter"]
+    environment:
+      - XRPL_WS_URL=${RIPPLED_WS_URL:-ws://localhost:6006}
+      - SCRAPE_INTERVAL=5
+      - EXPORTER_PORT=9102
+      - INSTANCE_LABEL=validator
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    restart: unless-stopped
+    network_mode: "host"
+    cpus: "0.1"
+    mem_limit: "64m"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:9102/metrics"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
   # vmagent - Scrapes node-exporter and pushes to VictoriaMetrics
   vmagent:
     image: victoriametrics/vmagent:latest
@@ -82,11 +106,12 @@ services:
       - vmagent_data:/vmagentdata
     command:
       - '-promscrape.config=/etc/vmagent/scrape.yml'
-      - '-remoteWrite.url=http://localhost:8428/api/v1/write'
+      - '-remoteWrite.url=http://victoria-metrics:8428/api/v1/write'
     restart: unless-stopped
     depends_on:
       - victoria-metrics
       - node-exporter
+      - uptime-exporter
     network_mode: "host"
 
   # Collector - Python metrics collection application

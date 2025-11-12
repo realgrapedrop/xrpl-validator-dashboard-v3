@@ -1,0 +1,11 @@
+apiVersion: 1
+
+folders:
+  - uid: af3s82tfr6ghsb
+    title: Network Monitoring
+
+  - uid: bf3rvspe2vwg0c
+    title: Critical Monitoring
+
+  - uid: bf3s82ted8hkwb
+    title: Performance Monitoring

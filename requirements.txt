@@ -20,3 +20,4 @@ typing-extensions>=4.13.0
 
 # System metrics (optional, for monitor self-monitoring)
 psutil>=5.9.0
+prometheus-client==0.20.0

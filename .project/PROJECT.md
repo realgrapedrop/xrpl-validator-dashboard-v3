@@ -225,7 +225,13 @@ Stability & Release Prep:
 **Decision 7: Use different ports than v2.0**
 - Date: 2025-11-09
 - Rationale: Allow side-by-side running during development/migration
-- Ports: Grafana 3001 (not 3000), VictoriaMetrics 8428 (different from Prometheus 9090)
+- Ports:
+  - **Grafana: 3003** (not 3000 - reserved for grafana-dev, 3001 for grafana-prod)
+  - VictoriaMetrics: 8428 (different from Prometheus 9090)
+- **Important:** Development environment uses port 3003, NOT 3000
+  - Port 3000: grafana-dev (do not touch)
+  - Port 3001: grafana-prod (do not touch)
+  - Port 3003: xrpl-monitor-grafana (this project)
 
 ---
 
@@ -443,7 +449,7 @@ Location: `docs/`
 ### Manual Testing
 - Local Docker rippled (ws://localhost:6006, http://localhost:5005)
 - VictoriaMetrics UI (http://localhost:8428)
-- Grafana UI (http://localhost:3001)
+- Grafana UI (http://localhost:3003) **← Development environment port**
 
 ### Production Testing
 - OCI compute instance with native rippled
