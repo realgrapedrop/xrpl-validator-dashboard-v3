@@ -115,27 +115,10 @@ sudo ./install.sh
 Check service status:
 
 ```bash
-docker compose ps
-```
-
-**Expected output:**
-
-```
-NAME                          STATUS
-xrpl-monitor-collector        Up
-xrpl-monitor-grafana          Up (healthy)
-xrpl-monitor-node-exporter    Up (healthy)
-xrpl-monitor-victoria-metrics Up
-xrpl-monitor-vmagent          Up
-```
-
-**For cleaner output, use this formatted command:**
-
-```bash
 docker ps -a --format "table {{.Names}}\t{{.Image}}\t{{.Status}}" | grep xrpl-monitor
 ```
 
-**Example output:**
+**Expected output:**
 
 ```
 NAMES                        IMAGE                             STATUS
