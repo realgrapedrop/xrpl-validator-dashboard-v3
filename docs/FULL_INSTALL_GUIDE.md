@@ -151,6 +151,7 @@ The following diagram shows the complete installation flow from start to finish:
 
 ```mermaid
 sequenceDiagram
+    autonumber
     actor User
     box rgb(240, 240, 240) Ubuntu Server
     participant Installer as install.sh
@@ -194,52 +195,46 @@ sequenceDiagram
     User-->>Installer: Enter port (or accept default)
     Installer->>User: Configure email alerts? (optional)
     User-->>Installer: Enter email or skip
-    Installer->>SystemOS: Create docker-compose.yml
+    Installer->>SystemOS: Update docker-compose.yml with ports
+    Installer->>SystemOS: Configure alert email (if provided)
+    Installer->>SystemOS: Create/verify .env file
     end
 
     rect rgb(225, 245, 225)
     Note over Installer,DockerHub: Phase 3: Service Deployment
-    Installer->>Docker: Pull images from Docker Hub
-    Docker->>DockerHub: Request: grafana/grafana:12.1.1
-    DockerHub-->>Docker: ✓ Image downloaded
-    Docker->>DockerHub: Request: victoriametrics/victoria-metrics:v1.129.0
-    DockerHub-->>Docker: ✓ Image downloaded
-    Docker->>DockerHub: Request: victoriametrics/vmagent:v1.129.0
-    DockerHub-->>Docker: ✓ Image downloaded
-    Docker->>DockerHub: Request: prom/node-exporter:v1.8.2
-    DockerHub-->>Docker: ✓ Image downloaded
-    Docker-->>Installer: ✓ All images downloaded
-    Installer->>Docker: Build collector image (Python)
-    Docker-->>Installer: ✓ Collector built
-    Installer->>Docker: Create persistent volumes
-    Docker-->>Installer: ✓ Volumes created
+    Installer->>Docker: docker compose build
+    Docker->>DockerHub: Pull base images (grafana, victoria, vmagent, node-exporter)
+    DockerHub-->>Docker: ✓ Images downloaded
+    Docker->>Docker: Build collector image (Python)
+    Docker-->>Installer: ✓ All images ready
     Installer->>Docker: docker compose up -d
-    Docker-->>Installer: ✓ All services started
+    Docker->>Docker: Create persistent volumes
+    Docker->>Monitor: Start all containers (5 services)
+    Monitor-->>Docker: ✓ Services started
+    Docker-->>Installer: ✓ All services running
     end
 
     rect rgb(225, 235, 255)
-    Note over Installer,Monitor: Phase 4: Auto-Provisioning
-    Installer->>Monitor: Configure VictoriaMetrics datasource
-    Monitor-->>Installer: ✓ Datasource configured
-    Installer->>Monitor: Import main dashboard
-    Monitor-->>Installer: ✓ Dashboard imported
-    Installer->>Monitor: Provision 10 alert rules
-    Monitor-->>Installer: ✓ Alerts configured
+    Note over Monitor: Phase 4: Auto-Provisioning (Grafana startup)
+    Note over Monitor: Datasource auto-configured via provisioning
+    Note over Monitor: Dashboard auto-imported via provisioning
+    Note over Monitor: 10 alert rules auto-provisioned
+    Note over Monitor: ✓ Grafana fully configured
     end
 
     rect rgb(225, 245, 225)
-    Note over Installer,User: Phase 5: Verification
-    Installer->>User: ✓ Grafana URL: http://localhost:port
-    Installer->>User: ✓ Credentials: admin/admin
+    Note over Installer,User: Phase 5: Verification & Completion
     Installer->>Docker: docker compose ps
     Docker-->>Installer: Service status
+    Installer->>User: ✓ Grafana URL: http://localhost:port
+    Installer->>User: ✓ Credentials: admin/admin
     Installer->>User: ✓ Installation complete (2-5 min)
     end
 
     rect rgb(240, 255, 240)
     Note over User,Monitor: Access Dashboard
     User->>Monitor: Open browser to http://localhost:port
-    Monitor-->>User: Login page
+    Monitor-->>User: Grafana login page
     User->>Monitor: Enter admin/admin credentials
     Monitor-->>User: ✓ XRPL Monitor Dashboard loaded
     Note over User: Monitor your validator in real-time!
