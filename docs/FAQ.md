@@ -39,6 +39,45 @@
 
 **IMPORTANT:** The dashboard must be installed on the **same machine** as your rippled validator. The collector requires filesystem access to `/var/lib/rippled` for database size metrics.
 
+### Why must XRPL Monitor run on the same machine as rippled?
+
+XRPL Monitor requires **filesystem access** to your rippled validator's data directory for database size monitoring.
+
+**Technical Requirements:**
+
+The Collector needs to read:
+- `/var/lib/rippled/db/` - RocksDB database size
+- `/var/lib/rippled/nudb/` - NuDB database size
+
+These metrics are collected every 5 minutes via direct filesystem access, which is not available through rippled's WebSocket or HTTP APIs.
+
+**Remote Deployment Challenges:**
+
+Running XRPL Monitor remotely would require:
+
+1. **Network Configuration:**
+   - Opening firewall rules for rippled's admin API ports (6006 WebSocket, 5005 HTTP)
+   - Configuring rippled to accept remote admin connections
+   - Implementing secure transport (VPN, SSH tunnels, or TLS)
+
+2. **Security Considerations:**
+   - Exposing admin APIs to network increases attack surface
+   - Admin APIs have full node control (stop, reload config, etc.)
+   - Requires advanced security expertise to implement safely
+
+3. **Database Monitoring:**
+   - Filesystem metrics would not be available remotely
+   - Dashboard would lose db/nudb size tracking capabilities
+
+**Future Enhancement:**
+
+A future version (v3.1+) may add an optional configuration to:
+- Skip database size monitoring (disable filesystem access requirement)
+- Allow remote deployment for WebSocket/HTTP metrics only
+- Trade complete metric coverage for deployment flexibility
+
+For now, **same-host deployment** is recommended for complete monitoring coverage with minimal security risk.
+
 ### How do I install Docker if it's not already installed?
 
 The installer checks for Docker but does not auto-install it. You must install Docker manually before running the installer.
