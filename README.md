@@ -189,7 +189,7 @@ See [rippled Configuration Guide](RIPPLED-CONFIG.md) for detailed setup instruct
 
 ### Quick Start
 
-**IMPORTANT:** The dashboard must be installed on the **same machine** as your rippled validator. The collector requires filesystem access to `/var/lib/rippled` for database size metrics.
+**IMPORTANT:** The dashboard must be installed on the **same machine** as your rippled validator. The collector requires filesystem access to `/var/lib/rippled` for database size metrics. See [FAQ: Why same-host requirement?](docs/FAQ.md#why-must-xrpl-monitor-run-on-the-same-machine-as-rippled) for details.
 
 ```bash
 # Clone repository (on the same machine running rippled)
