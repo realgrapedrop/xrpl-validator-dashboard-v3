@@ -24,6 +24,8 @@ v3.0 is a **complete architectural rewrite** featuring:
 - 💾 **Lower Resource Usage** - 26-35% less RAM, 66-76% less disk
 - 📈 **Enhanced Monitoring** - Network validation tracking, consensus performance, peer events
 
+**📖 [Frequently Asked Questions (FAQ)](docs/FAQ.md)** - Common questions and answers
+
 ---
 
 ## 📋 System Architecture
@@ -167,7 +169,9 @@ If you prefer technical accuracy over user expectations, see [METRICS.md](METRIC
 
 ### Prerequisites
 
-- Docker & Docker Compose
+- **Ubuntu 20.04 LTS or later** (required for auto-installation)
+- **Docker** (installer checks for presence)
+- **Docker Compose** (auto-installed on Ubuntu if not present)
 - XRPL validator node (rippled) running locally
 - rippled WebSocket admin API on port 6006 with `admin = 127.0.0.1` configured
 - (Optional) rippled HTTP admin API on port 5005
@@ -232,6 +236,7 @@ See [MIGRATION.md](docs/guides/MIGRATION.md) for detailed migration guide.
 
 ## 📖 Documentation
 
+- **[FAQ](docs/FAQ.md)** - Frequently asked questions
 - **[v2.0 vs v3.0 Comparison](docs/V2_VS_V3_COMPARISON.md)** - Comprehensive comparison guide
 - [rippled Configuration Guide](RIPPLED-CONFIG.md) - Admin access setup and example configs
 - [Docker Deployment Guide](DOCKER.md) - Containerized deployment options

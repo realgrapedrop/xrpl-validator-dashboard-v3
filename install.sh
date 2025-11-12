@@ -57,13 +57,53 @@ if ! command -v docker &> /dev/null; then
 fi
 print_status "Docker is installed"
 
-# Check for Docker Compose
-if ! command -v docker compose &> /dev/null && ! command -v docker-compose &> /dev/null; then
-    print_error "Docker Compose is not installed. Please install Docker Compose first:"
+# Check OS and version
+print_info "Checking operating system..."
+if [ -f /etc/os-release ]; then
+    . /etc/os-release
+    OS_ID=$ID
+    OS_VERSION=$VERSION_ID
+else
+    print_error "Cannot detect operating system"
+    exit 1
+fi
+
+# Require Ubuntu 20.04 or later
+if [ "$OS_ID" != "ubuntu" ]; then
+    print_error "This installer requires Ubuntu 20.04 LTS or later"
+    print_info "Detected OS: $OS_ID"
+    print_info "For other Linux distributions, please install Docker Compose manually:"
     echo "  https://docs.docker.com/compose/install/"
     exit 1
 fi
-print_status "Docker Compose is installed"
+
+# Check Ubuntu version (require 20.04+)
+VERSION_MAJOR="${OS_VERSION%%.*}"
+if [ "$VERSION_MAJOR" -lt 20 ]; then
+    print_error "Ubuntu 20.04 LTS or later is required"
+    print_info "Your version: Ubuntu $OS_VERSION"
+    print_info "Please upgrade your system or install Docker Compose manually"
+    exit 1
+fi
+
+print_status "Operating system: Ubuntu $OS_VERSION"
+
+# Check for Docker Compose (auto-install if missing on Ubuntu)
+if ! command -v docker compose &> /dev/null && ! command -v docker-compose &> /dev/null; then
+    print_warning "Docker Compose not found. Installing..."
+    print_info "Running: sudo apt-get update && sudo apt-get install -y docker-compose-plugin"
+
+    if sudo apt-get update && sudo apt-get install -y docker-compose-plugin; then
+        print_status "Docker Compose installed successfully"
+    else
+        print_error "Failed to install Docker Compose"
+        print_info "Please install manually:"
+        echo "  sudo apt-get install docker-compose-plugin"
+        exit 1
+    fi
+else
+    print_status "Docker Compose is installed"
+fi
 
 # Check if user is in docker group
 if ! groups | grep -q docker; then
