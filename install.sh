@@ -259,13 +259,23 @@ echo ""
 # ==============================================================================
 
 echo -e "${YELLOW}Email Configuration for Alerts${NC}"
-echo "Enter your email address to receive validator alerts:"
+echo "Email alerts require SMTP credentials (stored in docker-compose.yml)."
+echo "Alternative: Configure webhooks after installation (Discord, Slack, etc.) - no credentials needed."
+echo ""
+echo "Enter your email address to receive validator alerts (or press Enter to skip):"
 read -p "Email: " ALERT_EMAIL
 
-# Validate email format
-if [[ ! "$ALERT_EMAIL" =~ ^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$ ]]; then
-    print_error "Invalid email address format"
-    exit 1
+# Allow empty email (skip configuration)
+if [ -z "$ALERT_EMAIL" ]; then
+    print_info "Email configuration skipped. You can configure webhooks after installation."
+    print_info "See config/grafana/provisioning/README.md for webhook setup."
+    ALERT_EMAIL="changeme@example.com"  # Placeholder that won't send emails
+else
+    # Validate email format
+    if [[ ! "$ALERT_EMAIL" =~ ^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$ ]]; then
+        print_error "Invalid email address format"
+        exit 1
+    fi
 fi
 
 print_status "Email configured: $ALERT_EMAIL"

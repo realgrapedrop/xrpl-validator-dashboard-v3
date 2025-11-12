@@ -102,7 +102,7 @@ sudo ./install.sh
 2. Installs Docker Compose if missing (Ubuntu only)
 3. Checks for port conflicts on 3000, 8428, 9103
 4. Prompts for Grafana port (accepts default or suggests next available)
-5. Prompts for email alert configuration (optional)
+5. Prompts for email alert configuration (optional - see [Email Alert Configuration NOTE](#phase-2-configuration))
 6. Pulls container images from Docker Hub
 7. Starts all services
 8. Auto-provisions Grafana datasource, dashboard, and alerts
