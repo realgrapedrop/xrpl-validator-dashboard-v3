@@ -21,7 +21,7 @@ v3.0 is a **complete architectural rewrite** featuring:
 - 📊 **VictoriaMetrics** - Single time-series database (replaces SQLite + Prometheus)
 - 🔄 **Event-Driven Architecture** - Async Python with WebSocket subscriptions
 - 📉 **92% Fewer HTTP Requests** - From 42/min to 3.2/min
-- 💾 **Lower Resource Usage** - 26-35% less RAM, 66-76% less disk
+- 💾 **99% Less Disk Usage** - 70 MB vs 9.5 GB (30-day retention)
 - 📈 **Enhanced Monitoring** - Network validation tracking, consensus performance, peer events
 
 **📖 [Frequently Asked Questions (FAQ)](docs/FAQ.md)** - Common questions and answers
@@ -146,7 +146,7 @@ v3.0 is a **complete architectural rewrite** featuring:
 
 For a complete reference of all 7 rippled server states, see [FAQ: Server States](docs/FAQ.md#what-are-the-rippled-server-states).
 
-If you prefer technical accuracy over user expectations, see [METRICS.md](METRICS.md#understanding-state-4-full-vs-proposing) for instructions to change the display back to "FULL".
+If you prefer technical accuracy over user expectations, see [METRICS.md](docs/METRICS.md#understanding-state-4-full-vs-proposing) for instructions to change the display back to "FULL".
 
 ---
 
@@ -193,8 +193,8 @@ See [rippled Configuration Guide](docs/RIPPLED-CONFIG.md) for detailed setup ins
 
 ```bash
 # Clone repository (on the same machine running rippled)
-git clone https://github.com/realgrapedrop/xrpl-validator-dashboard.git
-cd xrpl-validator-dashboard
+git clone https://github.com/realgrapedrop/xrpl-validator-dashboard-v3.git
+cd xrpl-validator-dashboard-v3
 
 # Run installer
 sudo ./install.sh
@@ -215,46 +215,39 @@ Default Grafana credentials:
 
 ## 🔄 Migration from v2.0
 
-**Important:** v4.0 is a complete rewrite and **cannot upgrade in-place** from v2.0.
+**Important:** v3.0 is a complete rewrite and **cannot upgrade in-place** from v2.0. A clean installation is recommended.
 
-### Migration Steps
+### Recommended Migration Path
 
-1. **Backup v2.0 data** (optional - if you want historical data)
-   ```bash
-   cd /path/to/v2.0
-   ./scripts/export_data.sh  # Export historical metrics
-   ```
+1. **Run v2.0 and v3.0 side-by-side** (recommended for testing)
+   - v2.0 runs on port 3000 by default
+   - v3.0 installer will auto-detect port conflict and suggest port 3001
+   - Test v3.0 for 24-48 hours to ensure all metrics are correct
+   - See [FAQ: Can I run v2.0 and v3.0 side by side?](docs/FAQ.md#can-i-run-v20-and-v30-side-by-side)
 
-2. **Uninstall v2.0**
+2. **Stop v2.0 when satisfied with v3.0**
    ```bash
    cd /path/to/v2.0
    sudo ./uninstall.sh
    ```
 
-3. **Install v4.0**
-   ```bash
-   cd /path/to/v4.0
-   sudo ./install.sh
-   ```
+3. **Optionally reconfigure v3.0 to use port 3000**
+   - Edit `docker-compose.yml` and change Grafana port mapping
+   - Restart: `docker compose down && docker compose up -d`
 
-4. **Reconfigure Grafana dashboards**
-   - v4.0 uses VictoriaMetrics datasource (auto-provisioned)
-   - Dashboards are auto-imported during installation
-
-See [MIGRATION.md](docs/guides/MIGRATION.md) for detailed migration guide.
+**Note:** Historical data from v2.0 cannot be imported into v3.0 due to different database architectures (SQLite/Prometheus vs VictoriaMetrics). A migration script is planned for a future release but is not currently available.
 
 ---
 
 ## 📖 Documentation
 
-- **[FAQ](docs/FAQ.md)** - Frequently asked questions
+- **[FAQ](docs/FAQ.md)** - Frequently asked questions and troubleshooting
 - **[v2.0 vs v3.0 Comparison](docs/V2_VS_V3_COMPARISON.md)** - Comprehensive comparison guide
 - [rippled Configuration Guide](docs/RIPPLED-CONFIG.md) - Admin access setup and example configs
 - [Docker Deployment Guide](docs/DOCKER.md) - Containerized deployment options
-- [Architecture Overview](docs/architecture/OVERVIEW.md)
-- [Installation Guide](docs/INSTALLATION.md)
-- [Metrics Reference](docs/METRICS.md)
-- [Troubleshooting](docs/guides/TROUBLESHOOTING.md)
+- [Architecture Overview](docs/architecture/OVERVIEW.md) - Technical architecture and design decisions
+- [Installation Guide](docs/INSTALLATION.md) - Detailed installation instructions
+- [Metrics Reference](docs/METRICS.md) - Complete metrics documentation
 
 ---
 
@@ -288,8 +281,8 @@ Contributions welcome! Please read [CONTRIBUTING.md](docs/CONTRIBUTING.md) first
 
 ```bash
 # Clone repository
-git clone https://github.com/realgrapedrop/xrpl-validator-dashboard.git
-cd xrpl-validator-dashboard
+git clone https://github.com/realgrapedrop/xrpl-validator-dashboard-v3.git
+cd xrpl-validator-dashboard-v3
 
 # Create virtual environment
 python3 -m venv .venv
@@ -326,8 +319,8 @@ MIT License - see [LICENSE](LICENSE) for details
 
 ## 📞 Support
 
-- **Issues:** [GitHub Issues](https://github.com/realgrapedrop/xrpl-validator-dashboard/issues)
-- **Discussions:** [GitHub Discussions](https://github.com/realgrapedrop/xrpl-validator-dashboard/discussions)
+- **Issues:** [GitHub Issues](https://github.com/realgrapedrop/xrpl-validator-dashboard-v3/issues)
+- **Discussions:** [GitHub Discussions](https://github.com/realgrapedrop/xrpl-validator-dashboard-v3/discussions)
 - **XRPL Discord:** `#validators` channel
 
 ---
