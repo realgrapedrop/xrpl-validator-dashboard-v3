@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Peer event tracking
 - Type-safe Python code with full type hints
 - Comprehensive architecture documentation
+- **Dedicated uptime exporter** (src/exporters/uptime_exporter.py) - Lightweight WebSocket-based exporter that formats uptime as "1d:18h:15m" for clean Grafana display
 
 ### Changed
 - HTTP polling reduced by 92% (42/min → 3.2/min)

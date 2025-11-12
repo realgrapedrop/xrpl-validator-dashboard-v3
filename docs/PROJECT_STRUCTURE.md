@@ -48,6 +48,9 @@ xrpl-validator-dashboard-v4/
 │   ├── alerts/
 │   │   ├── __init__.py
 │   │   └── alerter.py          # Alert handling (future)
+│   ├── exporters/
+│   │   ├── __init__.py
+│   │   └── uptime_exporter.py  # Dedicated uptime metrics exporter
 │   └── utils/
 │       ├── __init__.py
 │       ├── config.py            # Configuration loader (future)

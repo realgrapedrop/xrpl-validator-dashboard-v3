@@ -321,6 +321,56 @@ async def _poll_server_info(shutdown_event):
 
 ---
 
+### 3.5. Uptime Exporter (src/exporters/uptime_exporter.py)
+
+**Role:** Dedicated lightweight exporter for formatted uptime metrics
+
+**Responsibilities:**
+- Maintain persistent WebSocket connection to rippled
+- Fetch uptime every 5 seconds via `server_state` command
+- Format uptime as human-readable string (e.g., "1d:18h:15m")
+- Export formatted uptime as Prometheus metric with label
+- Clear old time series to prevent metric proliferation
+
+**Why a Separate Exporter:**
+The uptime metric needs special handling for Grafana display. The formatted string
+(e.g., "1d:18h:15m") is stored as a Prometheus label on a gauge metric, allowing
+Grafana to display the text directly instead of trying to format raw seconds.
+
+**Metrics Exported:**
+- `xrpl_rippled_uptime_seconds{instance="validator"}` - Raw uptime in seconds
+- `xrpl_rippled_uptime_formatted{instance="validator",uptime="1d:18h:15m"}` - Formatted uptime with value always set to 1
+
+**Format Details:**
+- Time is floored to the current minute (not rounded) to prevent bouncing
+- Format: "Xd:Xh:Xm" with colons as separators
+- No seconds component (prevents constant updates)
+- Updates every 60 seconds when minute changes
+
+**Key Methods:**
+```python
+async def fetch_uptime_seconds(client: AsyncWebsocketClient) -> int:
+    """Fetch uptime from rippled via WebSocket"""
+    request = ServerState()
+    response = await client.request(request)
+    return response.result["state"]["uptime"]
+
+def format_uptime(seconds: int) -> str:
+    """Format uptime seconds as 'Xd:Xh:Xm' (no seconds, with colons)"""
+    days = seconds // 86400
+    hours = (seconds % 86400) // 3600
+    minutes = (seconds % 3600) // 60
+    return ":".join(parts)  # e.g., "1d:18h:15m"
+```
+
+**Deployment:**
+- Runs as separate Docker container (xrpl-monitor-uptime-exporter)
+- Exposes Prometheus metrics on port 9102
+- Scraped by vmagent every 5 seconds
+- Uses minimal resources (WebSocket only, no HTTP polling)
+
+---
+
 ### 4. Event Handlers
 
 **Role:** Parse WebSocket events and extract metrics
