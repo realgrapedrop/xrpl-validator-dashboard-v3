@@ -19,15 +19,15 @@ v3.0 is built on three core principles:
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
 │                     XRPL Validator Node (rippled)                      │
-│                                                                         │
-│  ┌──────────────────────┐           ┌───────────────────────────┐     │
-│  │  WebSocket API       │           │  HTTP JSON-RPC API        │     │
-│  │                      │           │                           │     │
-│  │  Streams:            │           │  Methods:                 │     │
-│  │  • ledger            │           │  • server_info            │     │
-│  │  • server            │           │  • peers                  │     │
-│  │  • validations       │           │  • server_state           │     │
-│  └──────────────────────┘           └───────────────────────────┘     │
+│                                                                        │
+│  ┌──────────────────────┐           ┌───────────────────────────┐      │
+│  │  WebSocket API       │           │  HTTP JSON-RPC API        │      │
+│  │                      │           │                           │      │
+│  │  Streams:            │           │  Methods:                 │      │
+│  │  • ledger            │           │  • server_info            │      │
+│  │  • server            │           │  • peers                  │      │
+│  │  • validations       │           │  • server_state           │      │
+│  └──────────────────────┘           └───────────────────────────┘      │
 └────────────────────────────────────────────────────────────────────────┘
          ▲                                      ▲
          │ WebSocket :6006                      │ HTTP :5005
@@ -36,56 +36,56 @@ v3.0 is built on three core principles:
          │                                      │
 ┌────────┴──────────────────────────────────────┴────────────────────────┐
 │          XRPL Monitor - Collector (Python Container)                   │
-│                                                                         │
+│                                                                        │
 │  ┌──────────────────────────────────────────────────────────────────┐  │
 │  │                    main.py (Orchestrator)                        │  │
 │  │                                                                  │  │
-│  │  • Initializes all clients and handlers                         │  │
-│  │  • Manages async event loop                                     │  │
-│  │  • Coordinates WebSocket + HTTP data collection                 │  │
-│  │  • Handles graceful shutdown                                    │  │
+│  │  • Initializes all clients and handlers                          │  │
+│  │  • Manages async event loop                                      │  │
+│  │  • Coordinates WebSocket + HTTP data collection                  │  │
+│  │  • Handles graceful shutdown                                     │  │
 │  └──────────────────────────────────────────────────────────────────┘  │
-│                               │                                         │
-│            ┌──────────────────┼──────────────────┐                     │
-│            │                  │                  │                     │
-│            ▼                  ▼                  ▼                     │
-│  ┌─────────────────┐  ┌─────────────────┐  ┌────────────────────┐    │
-│  │ XRPLWebSocket   │  │  HTTPPoller     │  │  Event Handlers    │    │
-│  │ Client          │  │                 │  │                    │    │
-│  │                 │  │  Polls:         │  │  • LedgerHandler   │    │
-│  │ (xrpl-py        │  │  • server_info  │  │  • ServerHandler   │    │
-│  │  WebSocket)     │  │    (5s)         │  │  • Validations     │    │
-│  │                 │  │  • peers (60s)  │  │    Handler         │    │
-│  │ Listens to:     │  │  • server_state │  │                    │    │
-│  │ • ledger        │  │    (5min)       │  │  Parse events,     │    │
-│  │ • server        │  │                 │  │  extract metrics   │    │
-│  │ • validations   │  │  (xrpl-py HTTP) │  │                    │    │
-│  └─────────────────┘  └─────────────────┘  └────────────────────┘    │
-│            │                  │                  │                     │
-│            └──────────────────┼──────────────────┘                     │
-│                               │                                        │
-│                               ▼                                        │
-│                  ┌────────────────────────┐                            │
-│                  │  VictoriaMetrics       │                            │
-│                  │  Client                │                            │
-│                  │                        │                            │
-│                  │  • Format metrics      │                            │
-│                  │  • Batch writes        │                            │
-│                  │  • HTTP POST           │                            │
-│                  └────────────────────────┘                            │
-└─────────────────────────────────┬──────────────────────────────────────┘
-                                  │
-                                  │ HTTP :8428
-                                  │ POST /api/v1/import/prometheus
-                                  │ (Prometheus exposition format)
-                                  ▼
+│                                 │                                      │
+│            ┌────────────────────┼─────────────────────┐                │
+│            │                    │                     │                │
+│            ▼                    ▼                     ▼                │
+│    ┌─────────────────┐  ┌─────────────────┐  ┌────────────────────┐    │
+│    │ XRPLWebSocket   │  │  HTTPPoller     │  │  Event Handlers    │    │
+│    │ Client          │  │                 │  │                    │    │
+│    │                 │  │  Polls:         │  │  • LedgerHandler   │    │
+│    │ (xrpl-py        │  │  • server_info  │  │  • ServerHandler   │    │
+│    │  WebSocket)     │  │    (5s)         │  │  • Validations     │    │
+│    │                 │  │  • peers (60s)  │  │    Handler         │    │
+│    │ Listens to:     │  │  • server_state │  │                    │    │
+│    │ • ledger        │  │    (5min)       │  │  Parse events,     │    │
+│    │ • server        │  │                 │  │  extract metrics   │    │
+│    │ • validations   │  │  (xrpl-py HTTP) │  │                    │    │
+│    └─────────────────┘  └─────────────────┘  └────────────────────┘    │
+│              │                   │                     │               │
+│              └───────────────────┼─────────────────────┘               │
+│                                  │                                     │
+│                                  ▼                                     │
+│                       ┌────────────────────────┐                       │
+│                       │  VictoriaMetrics       │                       │
+│                       │  Client                │                       │
+│                       │                        │                       │
+│                       │  • Format metrics      │                       │
+│                       │  • Batch writes        │                       │
+│                       │  • HTTP POST           │                       │
+│                       └────────────────────────┘                       │
+└────────────────────────────────────┬───────────────────────────────────┘
+                                     │
+                                     │ HTTP :8428
+                                     │ POST /api/v1/import/prometheus
+                                     │ (Prometheus exposition format)
+                                     ▼
 ┌─────────────────────────────────────────────────────────────────────────┐
-│                      VictoriaMetrics (Docker)                          │
+│                          VictoriaMetrics (Docker)                       │
 │                                                                         │
-│  Time-series database storing all metrics                              │
-│  • PromQL query interface                                              │
-│  • 30-day retention                                                    │
-│  • Automatic compression (7x better than Prometheus)                   │
+│  Time-series database storing all metrics                               │
+│  • PromQL query interface                                               │
+│  • 30-day retention                                                     │
+│  • Automatic compression (7x better than Prometheus)                    │
 └─────────────────────────────────┬───────────────────────────────────────┘
                                   │
                                   │ HTTP :8428
@@ -93,12 +93,12 @@ v3.0 is built on three core principles:
                                   │ (PromQL queries)
                                   ▼
 ┌─────────────────────────────────────────────────────────────────────────┐
-│                         Grafana (Docker)                               │
+│                         Grafana (Docker)                                │
 │                                                                         │
-│  Visualization and alerting platform                                   │
-│  • Pre-configured VictoriaMetrics datasource                           │
-│  • Auto-provisioned dashboards                                         │
-│  • Email alert rules                                                   │
+│  Visualization and alerting platform                                    │
+│  • Pre-configured VictoriaMetrics datasource                            │
+│  • Auto-provisioned dashboards                                          │
+│  • Email alert rules                                                    │
 └─────────────────────────────────────────────────────────────────────────┘
                                   │
                                   │ HTTP :3000
