@@ -274,7 +274,6 @@ This project follows semantic versioning:
   - xrpl-py integration (WebSocket + HTTP API)
   - VictoriaMetrics single database
   - Based on v3 planning and research
-  - **Note:** Developed in "v4" directory, renamed to "v3" at release for clean version progression
 
 ---
 
