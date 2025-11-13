@@ -173,7 +173,7 @@ For a complete reference of all 7 rippled server states, see [FAQ: Server States
 | **Type Safety** | None | Full type hints | 🆕 Better IDE support & type checking |
 | **Alerting** | None | 10 auto-provisioned rules | 🆕 Built-in monitoring |
 | **Alert Channels** | None | 6+ (Email, Discord, Slack, Teams, Telegram, PagerDuty, webhooks) | 🆕 Multi-channel notifications |
-| **Counter Persistence** | None | Recovered from VictoriaMetrics | 🆕 No data loss on restart |
+| **Counter Persistence** | None | Smart recovery with rippled restart detection | 🆕 No data loss on monitor restart |
 
 ***Performance Analysis:** v3.0 uses **120 MB more RAM** (~20% increase) because it powers real-time WebSocket streams, event-driven architecture, and VictoriaMetrics' superior time-series compression. In return, it delivers **9.43 GB less disk usage** (99% reduction). **The trade-off is worth it:** negligible RAM cost for massive disk savings, instant monitoring, 92% fewer API calls, and modern containerized infrastructure.
 

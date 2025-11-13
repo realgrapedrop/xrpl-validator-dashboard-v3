@@ -175,13 +175,14 @@ The dashboard is configured for **real-time monitoring** with 1-second refresh i
 - **Current Ledger** - Updates every 3-5 seconds as ledgers close
 - **Ledger Age** - Shows age of last validated ledger
 - **State panels** - Instant updates via WebSocket streams
-- **Validation metrics** - Real-time tracking of validator performance
+- **Validation metrics** - Real-time tracking with instant queries
+- **Validations Sent** - Smart counter tracks validations since rippled restart
 
 **Technical Details:**
 - Dashboard refresh rate: 1 second (configurable in Grafana UI)
-- Instant queries used for current state panels
+- Instant queries used for current state panels and validation metrics
 - Range queries used for time-series graphs
-- Metrics flushed immediately for ledger events
+- Metrics flushed immediately for ledger and validation events
 
 ### Dashboard Layout
 

@@ -539,7 +539,7 @@ Metrics removed in v3.0 (may return in future releases):
 - Integration with official xrpl-py library
 - VictoriaMetrics replaces SQLite + Prometheus
 - Docker Compose deployment
-- Validation metrics persistence across restarts
+- Smart validation counter with rippled restart detection
 - Automatic NuDB path discovery
 - 92% reduction in HTTP requests to rippled
 - 0-second latency for critical events
@@ -554,7 +554,7 @@ Metrics removed in v3.0 (may return in future releases):
 
 **New Features**:
 - Real-time WebSocket streams (5 concurrent)
-- Validation event persistence and recovery
+- Validation counter recovery from VictoriaMetrics on monitor restart
 - Docker deployment with host networking
 - Automatic NuDB path discovery
 - Grafana 12.1.1 with trendline visualizations
