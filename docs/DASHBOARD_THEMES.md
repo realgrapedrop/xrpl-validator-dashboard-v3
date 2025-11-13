@@ -82,7 +82,7 @@ Available themes:
 Select theme (1 or 2):
 ```
 
-After selecting a theme, Grafana will auto-reload the dashboard within 10 seconds. Simply refresh your browser to see the changes.
+After selecting a theme, wait 10 seconds for Grafana to reload the dashboard, then refresh your browser to see the changes.
 
 #### Manual Method
 
@@ -98,7 +98,7 @@ cp dashboards/xrpl-validator-dark-opaque.json \
    config/grafana/provisioning/dashboards/xrpl-validator-main.json
 ```
 
-Grafana will auto-reload the dashboard within 10 seconds (no restart needed).
+Wait 10 seconds for Grafana to reload the dashboard, then refresh your browser (no restart needed).
 
 ---
 

@@ -53,8 +53,8 @@ def main():
 
     print(f"✓ Switched to {theme_name} theme")
     print("")
-    print("Grafana will auto-reload the dashboard within 10 seconds.")
-    print("Refresh your browser to see the changes: http://localhost:3003/d/xrpl-validator-monitor-full")
+    print("Wait 10 seconds for Grafana to reload the dashboard, then refresh your browser.")
+    print("Dashboard URL: http://localhost:3003/d/xrpl-validator-monitor-full")
     print("")
 
 
