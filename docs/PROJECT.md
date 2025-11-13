@@ -294,6 +294,7 @@ XRPL Monitor is a complete architectural rewrite of the XRPL Validator Dashboard
 - [ ] Mobile-responsive dashboards
 - [ ] Historical data comparison
 - [ ] Remote deployment option (skip db monitoring)
+- [ ] Public production deployment with Cloudflare (see `.project/PRODUCTION-DEPLOYMENT-PLAN.md`)
 
 **Multi-Instance Architecture (Future Enhancement):**
 
