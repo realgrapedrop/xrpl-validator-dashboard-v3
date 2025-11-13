@@ -119,9 +119,8 @@
 **Commits Pushed:**
 - `1883d64` - Remove state 4→PROPOSING mapping workaround from documentation
 - `01d6b03` - Enable real-time validation metric updates with instant queries
-
-**Commits Pending:**
-- Smart validation counter implementation (code + docs + dashboard templates)
+- `f645b48` - Implement smart validation counter with rippled restart detection
+- `d0f4791` - Update active dashboard with Validations Sent panel description
 
 **Next Session Testing Plan:**
 - [ ] Set up OCI compute instance for testing
