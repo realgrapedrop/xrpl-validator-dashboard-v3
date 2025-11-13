@@ -2,6 +2,20 @@
 
 Complete reference for all metrics collected and displayed by XRPL Monitor.
 
+## Table of Contents
+
+- [Quick Reference](#quick-reference)
+- [Validation Metrics](#validation-metrics)
+- [Ledger Metrics](#ledger-metrics)
+- [Server Metrics](#server-metrics)
+- [Network Metrics](#network-metrics)
+- [Storage Metrics](#storage-metrics)
+- [DB State Accounting Metrics](#db-state-accounting-metrics)
+- [Performance Metrics](#performance-metrics)
+- [Understanding Metric Relationships](#understanding-metric-relationships)
+
+---
+
 ## Quick Reference
 
 All 43 metrics at a glance. For detailed explanations, see the sections below.
@@ -53,20 +67,6 @@ All 43 metrics at a glance. For detailed explanations, see the sections below.
 | `xrpl_pubkey_validator` | Info | Your validator public key |
 
 **Total: 43 metrics** tracking validation, ledger, server, network, storage, and performance.
-
----
-
-## Table of Contents
-
-- [Quick Reference](#quick-reference)
-- [Validation Metrics](#validation-metrics)
-- [Ledger Metrics](#ledger-metrics)
-- [Server Metrics](#server-metrics)
-- [Network Metrics](#network-metrics)
-- [Storage Metrics](#storage-metrics)
-- [DB State Accounting Metrics](#db-state-accounting-metrics)
-- [Performance Metrics](#performance-metrics)
-- [Understanding Metric Relationships](#understanding-metric-relationships)
 
 ---
 
