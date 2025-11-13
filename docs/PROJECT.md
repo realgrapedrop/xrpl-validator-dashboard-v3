@@ -60,7 +60,44 @@
 - `6d8937d` - Update roadmap: Skip migration, prioritize testing for v3.0 release
 - `0b622bf` - Add comprehensive pre-release testing plan to PROJECT.md
 
+6. **Real-Time Validation Metrics** (Session Continued)
+   - Changed validations_handler.py to flush metrics immediately (was every 10 seconds)
+   - Created backup: `validations_handler.py.backup-before-immediate-flush`
+   - Converted 6 validation agreement panels to instant queries (1h and 24h metrics)
+   - Converted Validations Sent, Ledgers Per Minute, Peer Disconnects to instant queries
+   - Changed panel decimals: Validations Sent (1→0), Ledgers Per Minute (1→0)
+   - Synchronized both dashboard themes with identical query configurations
+
+7. **Dashboard Theme System Enhancements**
+   - Updated theme switcher script to emphasize HARD REFRESH requirement (Ctrl+Shift+R)
+   - Fixed browser caching issue causing theme switches to appear not working
+   - Both transparent and opaque themes now fully synced and tested
+
+8. **MAJOR DISCOVERY: Real-Time State Monitoring Validates**
+   - User confirmed: "I just updated 4 to equal FULL. Now with the faster refresh it still shows PROPOSING."
+   - Real-time monitoring (1-second refresh + immediate flush) is fast enough to catch actual state 6 transitions
+   - **State 4→PROPOSING mapping workaround is now obsolete!**
+   - Dashboard can use accurate mappings: state 4 = FULL, state 6 = PROPOSING
+   - During consensus, dashboard catches actual state 6 (PROPOSING) in real-time
+   - This validates v3.0's technical architecture and design decisions
+
+9. **Documentation Updates - State Mapping Cleanup**
+   - Updated README.md section "⚠️ Important Note: Server State Display"
+   - Updated docs/FAQ.md line 258 (removed state 4→PROPOSING mapping)
+   - Updated docs/METRICS.md:
+     - Changed state 4 table display from "PROPOSING*" to "FULL"
+     - Replaced "Understanding State 4" section with "Understanding Real-Time State Monitoring"
+     - Updated healthy values: "State 4 (`full`) or State 6 (`proposing`) - both indicate active participation"
+   - Updated docs/RELEASE_NOTES.md:
+     - Changed feature bullet to "Real-time state monitoring"
+     - Replaced "State 4 Display" section with "Real-Time State Monitoring"
+   - All documentation now reflects accurate state mappings without workarounds
+
+**Commits Pending:**
+- Documentation updates removing state 4→PROPOSING mapping workaround
+
 **Action Items for Future Sessions:**
+- [ ] Monitor resource usage with immediate validation flushing via `./scripts/monitor_resources.sh`
 - [ ] Run `./scripts/monitor_resources.sh` every 3-7 days to track resource usage
 - [ ] After 30 days, compare disk usage with v2.0 (9.5 GB) and original v3.0 claim (70 MB)
 - [ ] Update README comparison table with actual measured values

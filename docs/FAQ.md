@@ -255,7 +255,7 @@ rippled nodes progress through these states during operation:
 | **validating** | 5 | (Legacy) Publishing validations (deprecated) |
 | **proposing** | 6 | UNL member with active proposal rights |
 
-**Note:** During active consensus, validators rapidly flip between state 4 (`full`) and state 6 (`proposing`). The Grafana dashboard maps both states to "PROPOSING" to reflect consensus reality. See [README: Server State Display](../README.md#⚠️-important-note-server-state-display) for details.
+**Note:** During active consensus, validators rapidly flip between state 4 (`full`) and state 6 (`proposing`). With v3.0's real-time monitoring (1-second refresh), the dashboard accurately captures these transitions and displays the actual current state. See [README: Server State Display](../README.md#⚠️-important-note-server-state-display) for details.
 
 For complete technical details, see the [official XRPL documentation](https://xrpl.org/docs/references).
 

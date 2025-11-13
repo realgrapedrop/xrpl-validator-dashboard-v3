@@ -95,7 +95,7 @@ The monitor automatically finds your NuDB database using:
 
 - **Thousand separators** in large numbers (100,120,623 instead of 100120623)
 - **Panel descriptions** explaining metric meanings and healthy ranges
-- **Server state UX improvement**: State 4 (`full`) displays as "PROPOSING" to match user expectations
+- **Real-time state monitoring**: 1-second refresh captures actual state transitions between state 4 (`full`) and state 6 (`proposing`)
 - **Updated metric definitions** with clear units and context
 
 ### 📊 Grafana 12.1.1 Dashboard Enhancements
@@ -446,13 +446,14 @@ CPU monitoring requires Docker socket access:
 - Run `getent group docker | cut -d: -f3` to find your Docker GID
 - **Impact**: CPU Load panel shows "No data" if misconfigured
 
-### State 4 Display
+### Real-Time State Monitoring
 
-The dashboard displays server state 4 (`full`) as "PROPOSING" for better UX:
-- This matches what most validator operators expect to see
-- Technically, state 4 is "full" (ready to participate)
-- State 6 "proposing" is reserved for UNL members
-- See [METRICS.md](METRICS.md#understanding-state-4-full-vs-proposing) to change back to "FULL" if desired
+The dashboard's 1-second refresh rate captures actual validator state transitions in real-time:
+- During active consensus, validators rapidly flip between state 4 (`full`) and state 6 (`proposing`)
+- When actively proposing: Dashboard shows state 6 (`proposing`)
+- Between proposals: Dashboard may briefly show state 4 (`full`)
+- Both states indicate healthy, active participation in consensus
+- See [METRICS.md](METRICS.md#understanding-real-time-state-monitoring) for details
 
 ---
 

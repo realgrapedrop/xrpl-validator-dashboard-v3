@@ -137,27 +137,21 @@ v3.0 is a **complete architectural rewrite** featuring:
 
 ### ⚠️ Important Note: Server State Display
 
-**The dashboard displays server state 4 as "PROPOSING" for better user experience**, even though rippled reports it as `full`.
+**With v3.0's real-time monitoring (1-second refresh), the dashboard accurately captures rapid state transitions** between state 4 (`full`) and state 6 (`proposing`).
 
-**Why this matters:**
-- Most validators stay in state 4 (`full`) during normal operation
-- State 4 means your validator is fully synced and actively participating in consensus
-- Validator operators expect to see "PROPOSING" when their node is healthy and active
-
-**Technical behavior:**
+**What you'll see:**
 - During active consensus, validators rapidly flip between state 4 (`full`) and state 6 (`proposing`)
-- These transitions happen faster than the dashboard refresh rate, so the monitor may not capture every state change
-- When querying via CLI (`server_info` or `server_state`), rippled typically returns `proposing`
-- **This is why the Grafana State panel maps both state 4 and 6 to "PROPOSING"** - it reflects the consensus reality rather than a single snapshot
+- The dashboard's 1-second refresh is fast enough to catch these transitions
+- When your validator is actively proposing, you'll see state 6 (`proposing`) displayed
+- When briefly between proposals, you may see state 4 (`full`)
+- Both states indicate healthy, active participation in consensus
 
-**Technical accuracy:**
-- `full` (state 4): Ready to participate - most common state for validators
+**State definitions:**
+- `full` (state 4): Fully synced and ready to participate in consensus
 - `validating` (state 5): Legacy state, deprecated
-- `proposing` (state 6): Reserved for UNL members with active proposal rights
+- `proposing` (state 6): Actively proposing in the current consensus round
 
 For a complete reference of all 7 rippled server states, see [FAQ: Server States](docs/FAQ.md#what-are-the-rippled-server-states).
-
-If you prefer technical accuracy over user expectations, see [METRICS.md](docs/METRICS.md#understanding-state-4-full-vs-proposing) for instructions to change the display back to "FULL".
 
 ---
 

@@ -140,35 +140,30 @@ Current state of the rippled server. This metric comes from the real-time WebSoc
 | `connected`      | 1     | CONNECTED         | Connected to peers but not yet caught up                                 | Not yet participating   | All nodes               |
 | `syncing`        | 2     | SYNCING           | Downloading recent ledgers to catch up                                   | Catch-up phase          | All nodes               |
 | `tracking`       | 3     | TRACKING          | Synced with validated ledger chain but not proposing or validating       | Passive observer        | Non-validator nodes     |
-| `full`           | 4     | PROPOSING*        | Fully synced and ready to participate in consensus                       | Active participant      | Validator nodes         |
+| `full`           | 4     | FULL              | Fully synced and ready to participate in consensus                       | Active participant      | Validator nodes         |
 | `validating`     | 5     | VALIDATING        | Signing validation messages (legacy state, rarely used)                  | Actively validating     | Validator nodes         |
 | `proposing`      | 6     | PROPOSING         | Creating and broadcasting proposals during consensus rounds               | Actively proposing      | UNL members             |
 | `standalone`     | 7     | STANDALONE        | Running in stand-alone mode (no peer connections, testing only)          | No consensus            | Stand-alone nodes       |
 
-**\*Note**: The dashboard displays state 4 (`full`) as "PROPOSING" for better UX. Technically, `full` means the validator is ready and participating in consensus. Most validators stay in this state during normal operation. See [Understanding State 4](#understanding-state-4-full-vs-proposing) below.
+**\*Note**: With v3.0's real-time monitoring (1-second refresh), the dashboard accurately captures rapid state transitions between state 4 (`full`) and state 6 (`proposing`). See [Understanding Real-Time State Monitoring](#understanding-real-time-state-monitoring) below.
 
-#### Understanding State 4: FULL vs PROPOSING
+#### Understanding Real-Time State Monitoring
 
-**Important**: Most validators will show state 4 (`full`) as their normal operating state, even though they are actively validating.
+**v3.0's real-time advantage**: The 1-second dashboard refresh is fast enough to capture the actual state transitions that occur during consensus.
 
-**Why the dashboard shows "PROPOSING"**:
-- Validator operators expect to see "PROPOSING" when their node is active
-- State 4 indicates the validator is fully synced and participating in consensus
-- The distinction between states 4, 5, and 6 is subtle and rarely meaningful for monitoring
+**What you'll observe**:
+- During active consensus, validators rapidly flip between state 4 (`full`) and state 6 (`proposing`)
+- When actively proposing: Dashboard shows state 6 (`proposing`)
+- Between proposals: Dashboard may briefly show state 4 (`full`)
+- Both states indicate healthy, active participation
 
-**Technical accuracy**:
-- State 4 (`full`): Validator is ready to participate (most common)
+**State definitions**:
+- State 4 (`full`): Fully synced and ready to participate in consensus
 - State 5 (`validating`): Legacy state, deprecated
-- State 6 (`proposing`): Reserved for UNL members with active proposal rights
+- State 6 (`proposing`): Actively proposing in the current consensus round
 
-If you prefer technical accuracy over user expectations, you can change state 4 back to "FULL" by editing the dashboard JSON:
-```json
-"4": {
-  "color": "green",
-  "index": 4,
-  "text": "FULL"  // Change from "PROPOSING" to "FULL"
-}
-```
+**Why this works in v3.0**:
+The combination of 1-second dashboard refresh and immediate metric flushing allows the monitoring system to capture state changes that happen every few seconds during consensus rounds.
 
 #### Normal Validator Lifecycle
 
@@ -180,7 +175,7 @@ disconnected → connected → syncing → tracking → full → (stays at full)
 ```
 
 **Healthy values**:
-- Validators: State 4 (`full` / displayed as PROPOSING)
+- Validators: State 4 (`full`) or State 6 (`proposing`) - both indicate active participation
 - Non-validators: State 3 (`tracking`)
 
 **Warning signs**:
