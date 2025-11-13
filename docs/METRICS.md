@@ -22,11 +22,14 @@ All 43 metrics at a glance. For detailed explanations, see the sections below.
 
 | Panel Name | Category | Explanation |
 |------------|----------|-------------|
+| **Activity Rates** | Performance | Activity and transaction processing rates over time |
+| **Agreement % Trend** | Validation | Trend graph of validation agreement percentage over time |
 | **Agreements (1h)** | Validation | How many validators agreed with your validations in the last hour |
 | **Agreements % (1h)** | Validation | Percentage of validators that agreed with your validations in the last hour |
 | **Agreements (24h)** | Validation | How many validators agreed with your validations in the last 24 hours |
 | **Agreements % (24h)** | Validation | Percentage of validators that agreed with your validations in the last 24 hours |
 | **Consensus** | Performance | Consensus health and performance metrics |
+| **Consensus Converge Time** | Performance | Time it takes to reach consensus (historical trend) |
 | **Current Ledger** | Ledger | Current validated ledger index (blockchain height) |
 | **Inbound Peers** | Network | Peers connecting TO your validator |
 | **Insane Peers** | Network | Peers with divergent ledger views |
@@ -37,9 +40,12 @@ All 43 metrics at a glance. For detailed explanations, see the sections below.
 | **Ledger NuDB** | Storage | NuDB key-value store disk usage |
 | **Ledgers Per Minute** | Ledger | How fast the XRPL network is closing ledgers (15-20/min normal) |
 | **Load Factor** | Server | Server load multiplier (1.0 = normal, >5 = high load) |
+| **Load Factor Over Time** | Server | Historical trend of server load factor |
 | **Missed (1h)** | Validation | Validation rounds YOUR validator missed in the last hour |
 | **Missed (24h)** | Validation | Validation rounds YOUR validator missed in the last 24 hours |
+| **Network TCP In / Out** | Network | TCP network traffic in and out |
 | **Outbound Peers** | Network | Peers your validator connects TO |
+| **Peer Count Over Time** | Network | Historical trend of peer connections |
 | **Peer Disconnects** | Network | Cumulative peer disconnections |
 | **Peer Latency** | Network | Average network latency to peers in milliseconds |
 | **Proposers** | Performance | Number of trusted validators proposing |
@@ -51,6 +57,7 @@ All 43 metrics at a glance. For detailed explanations, see the sections below.
 | **Transaction Rate** | Ledger | Transactions per second on the network |
 | **Uptime** | Server | Time since rippled started (displayed as Xd:Xh:Xm) |
 | **Validation Rate** | Validation | How many validations YOUR validator sends per minute (should match ledger rate) |
+| **Validator CPU Load** | Performance | CPU load of the rippled validator process |
 | **Validations Sent** | Validation | Validations sent by YOUR validator since rippled restarted (smart counter with restart detection) |
 | **XRP Fees** | Info | Network fee information |
 
