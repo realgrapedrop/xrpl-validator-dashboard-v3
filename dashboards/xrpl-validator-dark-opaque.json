@@ -1724,7 +1724,7 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "none"
         },
         "overrides": []
       },
@@ -20719,5 +20719,5 @@
   "timezone": "",
   "title": "XRPL Validator Dashboard - opaque",
   "uid": "xrpl-validator-monitor-full",
-  "version": 90
+  "version": 91
 }
