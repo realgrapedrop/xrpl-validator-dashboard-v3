@@ -86,3 +86,6 @@ docs/_build/
 # Coverage
 .coverage.*
 data/grafana-backups/
+
+# Backup files
+*.backup*
