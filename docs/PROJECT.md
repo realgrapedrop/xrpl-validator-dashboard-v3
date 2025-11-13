@@ -41,12 +41,30 @@
    - Updated README.md with theme system in features and documentation links
    - Updated roadmap: removed migration script, prioritized testing
 
+5. **Resource Usage Monitoring**
+   - Created automated monitoring script (`scripts/monitor_resources.sh`)
+   - Tracks RAM, CPU, and disk usage for all containers
+   - Logs timestamped reports to `logs/resource_monitoring.log`
+   - **Surprise Finding:** RAM usage DECREASED to ~594 MiB (was 729 MiB claim)
+     - 18% less RAM despite 1-second refresh and instant queries!
+   - Current metrics (2025-11-13):
+     - Total RAM: 593.57 MiB
+     - Total Disk: 88.22 MB (will grow over 30 days)
+   - Need to monitor for 30 days to get accurate disk usage comparison
+
 **Commits Pushed:**
 - `acad21c` - Reorganize dashboard layout into logical 4-row structure
 - `13bda42` - Add exit option to theme switcher script
 - `448d3ba` - Complete dashboard theme system with secure credential handling
 - `5a7a9b0` - Update documentation for real-time dashboard and theme switching
 - `6d8937d` - Update roadmap: Skip migration, prioritize testing for v3.0 release
+- `0b622bf` - Add comprehensive pre-release testing plan to PROJECT.md
+
+**Action Items for Future Sessions:**
+- [ ] Run `./scripts/monitor_resources.sh` every 3-7 days to track resource usage
+- [ ] After 30 days, compare disk usage with v2.0 (9.5 GB) and original v3.0 claim (70 MB)
+- [ ] Update README comparison table with actual measured values
+- [ ] Optional: Set up cron job to run monitoring script automatically
 
 ---
 
