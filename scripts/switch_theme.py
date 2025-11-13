@@ -29,15 +29,19 @@ def main():
     print("Available themes:")
     print("  1) Transparent - Panels with transparent backgrounds")
     print("  2) Opaque - Panels with solid dark backgrounds")
+    print("  3) Exit - Cancel theme switch")
     print("")
 
     try:
-        choice = input("Select theme (1 or 2): ").strip()
+        choice = input("Select theme (1, 2, or 3): ").strip()
     except (KeyboardInterrupt, EOFError):
         print("\nCancelled.")
         sys.exit(0)
 
-    if choice == "1":
+    if choice == "3":
+        print("\nExiting without changes.")
+        sys.exit(0)
+    elif choice == "1":
         print("")
         print("Switching to Transparent theme...")
         shutil.copy2(transparent_template, active_dashboard)
@@ -48,7 +52,7 @@ def main():
         shutil.copy2(opaque_template, active_dashboard)
         theme_name = "Opaque"
     else:
-        print("ERROR: Invalid choice. Please select 1 or 2.")
+        print("ERROR: Invalid choice. Please select 1, 2, or 3.")
         sys.exit(1)
 
     print(f"✓ Switched to {theme_name} theme")
