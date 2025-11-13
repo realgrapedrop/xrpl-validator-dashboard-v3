@@ -37,15 +37,15 @@ XRPL Monitor can run fully containerized using Docker Compose. This makes it per
 
 **Default Setup (Host Networking)**
 ```
-┌──────────────────────────────────────────────────────┐
-│                  Host Network                         │
+┌────────────────────────────────────────────────────┐
+│                  Host Network                      │
 │  ┌────────────┐  ┌────────────┐  ┌──────────────┐  │
 │  │ Collector  │─→│  Victoria  │←─│   Grafana    │  │
 │  │ (host net) │  │  Metrics   │  │ (Dashboard)  │  │
 │  └────────────┘  └────────────┘  └──────────────┘  │
-│       │ ↓                                             │
-│       │ ↓    Can access localhost (rippled)          │
-└───────│─↓─────────────────────────────────────────────┘
+│       │ ↓                                          │
+│       │ ↓    Can access localhost (rippled)        │
+└───────│─↓──────────────────────────────────────────┘
         │ ↓
     ┌───┴─↓──────────────┐
     │  Docker Socket    │  (for peer metrics)
@@ -56,22 +56,22 @@ XRPL Monitor can run fully containerized using Docker Compose. This makes it per
 
 **Rippled-In-A-Box Setup (Bridge Networking)**
 ```
-┌──────────────────────────────────────────────────────┐
-│              xrpl-monitor-network (bridge)                │
+┌────────────────────────────────────────────────────┐
+│              xrpl-monitor-network (bridge)         │
 │  ┌────────────┐  ┌────────────┐  ┌──────────────┐  │
 │  │ Collector  │─→│  Victoria  │←─│   Grafana    │  │
 │  │ (Python)   │  │  Metrics   │  │ (Dashboard)  │  │
 │  └────────────┘  └────────────┘  └──────────────┘  │
-│       │ ↓              │                              │
-│       │ ↓              │                              │
-│       │ ↓         ┌────┴──────┐                      │
-│       │ ↓         │  rippled  │  (in Docker)         │
-│       │ ↓         └───────────┘                      │
-└───────│─↓─────────────────────────────────────────────┘
+│       │ ↓              │                           │
+│       │ ↓              │                           │
+│       │ ↓         ┌────┴──────┐                    │
+│       │ ↓         │  rippled  │  (in Docker)       │
+│       │ ↓         └───────────┘                    │
+└───────│─↓──────────────────────────────────────────┘
         │ ↓
-    ┌───┴─↓──────────────┐
-    │  Docker Socket    │  (for peer metrics)
-    │  rippled Volume   │  (for NuDB metrics)
+    ┌───┴─↓────────────┐
+    │  Docker Socket   │  (for peer metrics)
+    │  rippled Volume  │  (for NuDB metrics)
     └──────────────────┘
 ```
 
