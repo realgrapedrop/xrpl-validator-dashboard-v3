@@ -22,8 +22,8 @@ All XRPL validator metrics at a glance. For detailed explanations, see the secti
 
 **Note:** The dashboard "XRPL Validator" row contains 40 monitoring panels. Some panels appear multiple times in different dashboard locations to show different time ranges (e.g., Transaction Rate and Validation Rate appear in both 1-hour and 24-hour views). The dashboard also includes additional system monitoring panels from Node Exporter that track server hardware (CPU, memory, disk, network).
 
-| # | Panel Name | Category | Panel-Type | Explanation |
-|---|------------|----------|------------|-------------|
+| # | Panel Name | Category | PanelType | Explanation |
+|---|------------|----------|-----------|-------------|
 | 1 | **Activity Rates** | Performance | Time Series | Activity and transaction processing rates over time |
 | 2 | **Agreement % Trend** | Validation | Time Series | Trend graph of validation agreement percentage over time |
 | 3 | **Agreements (1h)** | Validation | Stat | How many validators agreed with your validations in the last hour |
