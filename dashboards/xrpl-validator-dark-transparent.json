@@ -1203,7 +1203,7 @@
                 "4": {
                   "color": "green",
                   "index": 4,
-                  "text": "PROPOSING"
+                  "text": "FULL"
                 },
                 "5": {
                   "color": "green",
@@ -1737,7 +1737,7 @@
           "color": {
             "mode": "thresholds"
           },
-          "decimals": 1,
+          "decimals": 0,
           "mappings": [],
           "min": 0,
           "thresholds": {
@@ -1774,9 +1774,7 @@
           "values": false
         },
         "showPercentChange": false,
-        "text": {
-          "valueSize": 35
-        },
+        "text": {},
         "textMode": "auto",
         "wideLayout": false
       },
@@ -1788,10 +1786,11 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_validations_total",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -1810,7 +1809,7 @@
           "color": {
             "mode": "thresholds"
           },
-          "decimals": 1,
+          "decimals": 0,
           "mappings": [],
           "max": 20,
           "min": 0,
@@ -1860,9 +1859,7 @@
           "values": false
         },
         "showPercentChange": false,
-        "text": {
-          "valueSize": 35
-        },
+        "text": {},
         "textMode": "auto",
         "wideLayout": false
       },
@@ -1874,10 +1871,11 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "increase(xrpl_ledger_sequence[1m])",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -2206,8 +2204,8 @@
           "editorMode": "code",
           "exemplar": false,
           "expr": "rate(xrpl_peer_disconnects_total[5m])",
-          "instant": false,
-          "range": true,
+          "instant": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -2450,10 +2448,11 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_validation_agreement_pct_1h",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -2521,10 +2520,11 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_validation_agreements_1h",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -2593,10 +2593,11 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_validation_missed_1h",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -3087,10 +3088,11 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_validation_agreement_pct_24h",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -3157,10 +3159,11 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_validation_agreements_24h",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -3230,9 +3233,9 @@
           "editorMode": "code",
           "exemplar": false,
           "expr": "xrpl_validation_missed_24h",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -4706,7 +4709,6 @@
         }
       ],
       "title": "Peer Count Over Time",
-      "transparent": true,
       "type": "timeseries"
     },
     {
@@ -20768,7 +20770,7 @@
     ]
   },
   "timezone": "",
-  "title": "XRPL Validator Dashboard - Transparent",
+  "title": "XRPL Validator Dashboard - transparent",
   "uid": "xrpl-validator-monitor-full",
-  "version": 48
+  "version": 74
 }

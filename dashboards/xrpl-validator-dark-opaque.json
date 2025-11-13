@@ -2181,8 +2181,8 @@
           "editorMode": "code",
           "exemplar": false,
           "expr": "rate(xrpl_peer_disconnects_total[5m])",
-          "instant": false,
-          "range": true,
+          "instant": true,
+          "range": false,
           "refId": "A"
         }
       ],
