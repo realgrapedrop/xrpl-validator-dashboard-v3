@@ -217,6 +217,16 @@ Time since rippled server started.
 
 **What it measures**: Server uptime in seconds.
 
+**Dashboard Display Format**: The Uptime panel displays uptime in human-readable format following standard Linux/Unix conventions:
+
+- **Format**: `Xd:Xh:Xm` (days, hours, minutes - no seconds)
+- **Examples**:
+  - `5d:12h:30m` - 5 days, 12 hours, 30 minutes
+  - `45d:10h:32m` - 45 days, 10 hours, 32 minutes
+  - `365d:8h:15m` - 365 days, 8 hours, 15 minutes
+
+**No month conversion**: Following industry-standard practice (similar to Linux `uptime` command), days continue incrementing indefinitely without converting to months. This provides unambiguous measurement since months vary in length (28-31 days). A validator running continuously for a year will display `365d:Xh:Xm`.
+
 **Healthy values**: Continuously increasing
 
 **Warning signs**:
