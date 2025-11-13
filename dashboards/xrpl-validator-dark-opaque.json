@@ -1344,8 +1344,10 @@
             "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_validator_state_value",
-          "range": true,
+          "instant": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -1422,10 +1424,11 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "rate(xrpl_validations_total[5m]) * 60",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -1666,10 +1669,11 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_base_fee_xrp",
-          "instant": false,
+          "instant": true,
           "legendFormat": "Base Fee",
-          "range": true,
+          "range": false,
           "refId": "A"
         },
         {
@@ -1678,11 +1682,12 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_reserve_base_xrp",
           "hide": false,
-          "instant": false,
+          "instant": true,
           "legendFormat": "Reserve Base",
-          "range": true,
+          "range": false,
           "refId": "B"
         },
         {
@@ -1691,15 +1696,173 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_reserve_inc_xrp",
           "hide": false,
-          "instant": false,
+          "instant": true,
           "legendFormat": "Reserve Increment",
-          "range": true,
+          "range": false,
           "refId": "C"
         }
       ],
       "title": "XRP Fees",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_VICTORIAMETRICS}"
+      },
+      "description": "Total validations checked since monitor started. Resets on monitor restart.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 1,
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 0,
+        "y": 8
+      },
+      "id": 397,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 35
+        },
+        "textMode": "auto",
+        "wideLayout": false
+      },
+      "pluginVersion": "12.1.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_VICTORIAMETRICS}"
+          },
+          "editorMode": "code",
+          "expr": "xrpl_validations_total",
+          "instant": false,
+          "legendFormat": "__auto",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Validations Sent",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_VICTORIAMETRICS}"
+      },
+      "description": "How fast the XRPL network is closing ledgers (network-wide metric). Typically 15-20 ledgers/min. Compare with Validation Rate to monitor your participation.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 1,
+          "mappings": [],
+          "max": 20,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 4
+              },
+              {
+                "color": "#EAB839",
+                "value": 8
+              },
+              {
+                "color": "green",
+                "value": 9
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 3,
+        "y": 8
+      },
+      "id": 394,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 35
+        },
+        "textMode": "auto",
+        "wideLayout": false
+      },
+      "pluginVersion": "12.1.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_VICTORIAMETRICS}"
+          },
+          "editorMode": "code",
+          "expr": "increase(xrpl_ledger_sequence[1m])",
+          "instant": false,
+          "legendFormat": "__auto",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Ledgers Per Minute",
       "type": "stat"
     },
     {
@@ -1733,7 +1896,7 @@
       "gridPos": {
         "h": 4,
         "w": 3,
-        "x": 0,
+        "x": 6,
         "y": 8
       },
       "id": 353,
@@ -1819,7 +1982,7 @@
       "gridPos": {
         "h": 4,
         "w": 3,
-        "x": 3,
+        "x": 9,
         "y": 8
       },
       "id": 348,
@@ -1851,171 +2014,15 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_ledger_age_seconds",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
       "title": "Ledger Age",
-      "type": "stat"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${DS_VICTORIAMETRICS}"
-      },
-      "description": "How fast the XRPL network is closing ledgers (network-wide metric). Typically 15-20 ledgers/min. Compare with Validation Rate to monitor your participation.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "decimals": 1,
-          "mappings": [],
-          "max": 20,
-          "min": 0,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "red",
-                "value": 0
-              },
-              {
-                "color": "red",
-                "value": 4
-              },
-              {
-                "color": "#EAB839",
-                "value": 8
-              },
-              {
-                "color": "green",
-                "value": 9
-              }
-            ]
-          },
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 3,
-        "x": 6,
-        "y": 8
-      },
-      "id": 394,
-      "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "percentChangeColorMode": "standard",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showPercentChange": false,
-        "text": {
-          "valueSize": 35
-        },
-        "textMode": "auto",
-        "wideLayout": false
-      },
-      "pluginVersion": "12.1.1",
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${DS_VICTORIAMETRICS}"
-          },
-          "editorMode": "code",
-          "expr": "increase(xrpl_ledger_sequence[1m])",
-          "instant": false,
-          "legendFormat": "__auto",
-          "range": true,
-          "refId": "A"
-        }
-      ],
-      "title": "Ledgers Per Minute",
-      "type": "stat"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${DS_VICTORIAMETRICS}"
-      },
-      "description": "Total validations checked since monitor started. Resets on monitor restart.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "decimals": 1,
-          "mappings": [],
-          "min": 0,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": 0
-              }
-            ]
-          },
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 3,
-        "x": 9,
-        "y": 8
-      },
-      "id": 397,
-      "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "percentChangeColorMode": "standard",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showPercentChange": false,
-        "text": {
-          "valueSize": 35
-        },
-        "textMode": "auto",
-        "wideLayout": false
-      },
-      "pluginVersion": "12.1.1",
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${DS_VICTORIAMETRICS}"
-          },
-          "editorMode": "code",
-          "expr": "xrpl_validations_total",
-          "instant": false,
-          "legendFormat": "__auto",
-          "range": true,
-          "refId": "A"
-        }
-      ],
-      "title": "Validations Sent",
       "type": "stat"
     },
     {
@@ -2094,9 +2101,9 @@
           "editorMode": "code",
           "exemplar": false,
           "expr": "xrpl_load_factor",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -2188,10 +2195,11 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_peer_latency_p90_ms",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -2279,10 +2287,11 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_ledger_db_bytes",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -2360,10 +2369,11 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_ledger_nudb_bytes",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -2661,10 +2671,11 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_peer_count",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -2740,10 +2751,11 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_peers_inbound",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -2819,10 +2831,11 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_peers_outbound",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -2894,10 +2907,11 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_peers_insane",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -2966,7 +2980,11 @@
             "type": "prometheus",
             "uid": "${DS_VICTORIAMETRICS}"
           },
+          "editorMode": "code",
+          "exemplar": false,
           "expr": "rate(xrpl_peer_disconnects_total[5m])",
+          "instant": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -3181,6 +3199,7 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_validation_missed_24h",
           "instant": false,
           "legendFormat": "__auto",
@@ -3262,10 +3281,11 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_transaction_rate",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -3340,10 +3360,11 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_proposers",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -3498,10 +3519,11 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_consensus_converge_time_seconds",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -3572,10 +3594,11 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_jq_trans_overflow_total",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -3679,6 +3702,7 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_rippled_cpu_percent",
           "instant": false,
           "legendFormat": "Validator CPU load over time",
@@ -20564,7 +20588,7 @@
     }
   ],
   "preload": false,
-  "refresh": "1s",
+  "refresh": "auto",
   "schemaVersion": 41,
   "tags": [],
   "templating": {
@@ -20694,5 +20718,5 @@
   "timezone": "",
   "title": "XRPL Validator Dashboard",
   "uid": "xrpl-validator-monitor-full",
-  "version": 22
+  "version": 35
 }
