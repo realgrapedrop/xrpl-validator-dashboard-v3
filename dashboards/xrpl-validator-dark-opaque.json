@@ -1191,7 +1191,7 @@
                 "4": {
                   "color": "green",
                   "index": 4,
-                  "text": "PROPOSING"
+                  "text": "FULL"
                 },
                 "5": {
                   "color": "green",
@@ -2424,10 +2424,11 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_validation_agreement_pct_1h",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -2494,10 +2495,11 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_validation_agreements_1h",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -2565,10 +2567,11 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_validation_missed_1h",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -3053,10 +3056,11 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_validation_agreement_pct_24h",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -3122,10 +3126,11 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_validation_agreements_24h",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -3194,9 +3199,9 @@
           "editorMode": "code",
           "exemplar": false,
           "expr": "xrpl_validation_missed_24h",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -20718,5 +20723,5 @@
   "timezone": "",
   "title": "XRPL Validator Dashboard - opaque",
   "uid": "xrpl-validator-monitor-full",
-  "version": 50
+  "version": 63
 }

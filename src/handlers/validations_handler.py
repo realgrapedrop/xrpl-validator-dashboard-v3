@@ -356,10 +356,10 @@ class ValidationsHandler:
             # Prune old records outside time windows
             self._prune_old_records()
 
-            # Write metrics periodically
-            if current_time - self._last_metrics_write >= self._metrics_write_interval:
-                await self._write_metrics()
-                self._last_metrics_write = current_time
+            # Write metrics immediately for real-time dashboard updates
+            # This is safe since we only track OUR validator's validations (~every 3-5 seconds)
+            await self._write_metrics()
+            self._last_metrics_write = current_time
 
         except Exception as e:
             logger.error(f"Error handling validation event: {e}", exc_info=True)
