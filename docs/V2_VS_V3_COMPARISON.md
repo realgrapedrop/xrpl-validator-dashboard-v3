@@ -593,7 +593,7 @@ docker compose restart grafana
 | **Notification channels** | Custom | Email auto-configured | ⚠️ Re-configure Slack/Discord/etc |
 
 **Things that WILL work immediately:**
-- ✅ All 43 metrics (100% parity)
+- ✅ All 40 XRPL validator metrics
 - ✅ All monitoring capabilities
 - ✅ Same Grafana dashboards (auto-imported)
 - ✅ Alert rules (10 pre-configured)

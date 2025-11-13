@@ -930,7 +930,7 @@ Yes, with some important considerations:
 
 **Available Metrics:**
 - See [METRICS.md](../METRICS.md) for full list of available metrics
-- All 43 metrics are exposed in VictoriaMetrics
+- All 40 XRPL validator metrics are exposed in VictoriaMetrics
 - Query language: PromQL
 
 ---
@@ -1130,7 +1130,7 @@ XRPL Monitor v3.0 can run in **WebSocket-only mode**, but you'll lose ~5-10% of 
 
 | Severity | Impact | Affected Metrics |
 |----------|--------|------------------|
-| **Low** | Most dashboards work | 9 of 43 metrics missing |
+| **Low** | Most dashboards work | 9 of 40 metrics missing |
 | **Medium** | Missing performance context | No load factor, peer latency |
 | **High** | Database monitoring still works | Filesystem access unaffected |
 

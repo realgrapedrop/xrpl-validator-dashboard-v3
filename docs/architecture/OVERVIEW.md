@@ -634,12 +634,12 @@ services:
 
 ### Current Scale
 - **Single validator** monitoring
-- **43 metrics** tracked
+- **40 metrics** tracked
 - **~3,500 events/min** processed
 
 ### Future Scale (v3.1+)
 - **Multiple validators** (10-100)
-- **430-4,300 metrics** (43 per validator)
+- **400-4,000 metrics** (40 per validator)
 - **35,000-350,000 events/min**
 
 **Scalability Strategy:**
