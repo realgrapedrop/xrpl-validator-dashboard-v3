@@ -23,7 +23,9 @@ All 43 metrics at a glance. For detailed explanations, see the sections below.
 | Panel Name | Category | Explanation |
 |------------|----------|-------------|
 | **Agreements (1h)** | Validation | How many validators agreed with your validations in the last hour |
+| **Agreements % (1h)** | Validation | Percentage of validators that agreed with your validations in the last hour |
 | **Agreements (24h)** | Validation | How many validators agreed with your validations in the last 24 hours |
+| **Agreements % (24h)** | Validation | Percentage of validators that agreed with your validations in the last 24 hours |
 | **Consensus Converge Time** | Performance | Time to reach consensus in seconds |
 | **Current Ledger** | Ledger | Current validated ledger index (blockchain height) |
 | **Inbound Peers** | Network | Peers connecting TO your validator |
