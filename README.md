@@ -354,10 +354,12 @@ MIT License - see [LICENSE](LICENSE) for details
 - [x] Grafana dashboard creation and provisioning
 - [x] Alert rules provisioning (10 rules auto-configured)
 - [x] Multi-channel alert notifications (Email, Discord, Slack, Teams, Telegram, PagerDuty, Webhooks)
-- [ ] Migration script from v2.0 (optional - clean install recommended)
+- [x] Real-time dashboard updates (1-second refresh, instant queries)
+- [x] Dashboard theme system (transparent/opaque with instant switching)
 - [x] Installation scripts
-- [x] Documentation (README, METRICS, INSTALLATION, COMPARISON)
-- [ ] Formal testing suite (pytest, integration tests)
+- [x] Documentation (README, METRICS, INSTALLATION, COMPARISON, THEMES)
+- [ ] **Formal testing suite (pytest, integration tests) - HIGH PRIORITY**
+- [ ] Production deployment testing and validation
 
 ### v3.1.0 (Future)
 - [ ] Multi-validator support
