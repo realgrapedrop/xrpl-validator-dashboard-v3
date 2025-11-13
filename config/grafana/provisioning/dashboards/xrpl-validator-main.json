@@ -186,6 +186,7 @@
         }
       ],
       "title": "Pressure",
+      "transparent": true,
       "type": "bargauge"
     },
     {
@@ -276,6 +277,7 @@
         }
       ],
       "title": "CPU Busy",
+      "transparent": true,
       "type": "gauge"
     },
     {
@@ -366,6 +368,7 @@
         }
       ],
       "title": "Sys Load",
+      "transparent": true,
       "type": "gauge"
     },
     {
@@ -446,6 +449,7 @@
         }
       ],
       "title": "RAM Used",
+      "transparent": true,
       "type": "gauge"
     },
     {
@@ -534,6 +538,7 @@
         }
       ],
       "title": "SWAP Used",
+      "transparent": true,
       "type": "gauge"
     },
     {
@@ -623,6 +628,7 @@
         }
       ],
       "title": "Root FS Used",
+      "transparent": true,
       "type": "gauge"
     },
     {
@@ -714,6 +720,7 @@
         }
       ],
       "title": "Disk Total",
+      "transparent": true,
       "type": "stat"
     },
     {
@@ -805,6 +812,7 @@
         }
       ],
       "title": "Disk Remaining",
+      "transparent": true,
       "type": "stat"
     },
     {
@@ -890,6 +898,7 @@
         }
       ],
       "title": "Server Uptime",
+      "transparent": true,
       "type": "stat"
     },
     {
@@ -969,6 +978,7 @@
         }
       ],
       "title": "CPU Cores",
+      "transparent": true,
       "type": "stat"
     },
     {
@@ -1054,6 +1064,7 @@
         }
       ],
       "title": "RAM Total",
+      "transparent": true,
       "type": "stat"
     },
     {
@@ -1139,6 +1150,7 @@
         }
       ],
       "title": "SWAP Total",
+      "transparent": true,
       "type": "stat"
     },
     {
@@ -1279,6 +1291,7 @@
         }
       ],
       "title": "State",
+      "transparent": true,
       "type": "stat"
     },
     {
@@ -1352,6 +1365,7 @@
         }
       ],
       "title": "Uptime",
+      "transparent": true,
       "type": "stat"
     },
     {
@@ -1433,6 +1447,7 @@
         }
       ],
       "title": "Validation Rate",
+      "transparent": true,
       "type": "stat"
     },
     {
@@ -1517,6 +1532,7 @@
           }
         }
       ],
+      "transparent": true,
       "type": "stat"
     },
     {
@@ -1603,6 +1619,7 @@
           }
         }
       ],
+      "transparent": true,
       "type": "stat"
     },
     {
@@ -1706,6 +1723,7 @@
         }
       ],
       "title": "XRP Fees",
+      "transparent": true,
       "type": "stat"
     },
     {
@@ -1777,6 +1795,7 @@
         }
       ],
       "title": "Validations Sent",
+      "transparent": true,
       "type": "stat"
     },
     {
@@ -1861,6 +1880,7 @@
         }
       ],
       "title": "Ledgers Per Minute",
+      "transparent": true,
       "type": "stat"
     },
     {
@@ -1935,6 +1955,7 @@
         }
       ],
       "title": "Current Ledger",
+      "transparent": true,
       "type": "stat"
     },
     {
@@ -2016,6 +2037,7 @@
         }
       ],
       "title": "Ledger Age",
+      "transparent": true,
       "type": "gauge"
     },
     {
@@ -2111,6 +2133,7 @@
           }
         }
       ],
+      "transparent": true,
       "type": "stat"
     },
     {
@@ -2187,6 +2210,7 @@
         }
       ],
       "title": "Peer Disconnects",
+      "transparent": true,
       "type": "stat"
     },
     {
@@ -2269,6 +2293,7 @@
         }
       ],
       "title": "Ledger DB",
+      "transparent": true,
       "type": "stat"
     },
     {
@@ -2351,6 +2376,7 @@
         }
       ],
       "title": "Ledger NuDB",
+      "transparent": true,
       "type": "stat"
     },
     {
@@ -2432,6 +2458,7 @@
       ],
       "timeFrom": "1h",
       "title": "Agreements % (1h)",
+      "transparent": true,
       "type": "stat"
     },
     {
@@ -2503,6 +2530,7 @@
       ],
       "timeFrom": "1h",
       "title": "Agreements (1h)",
+      "transparent": true,
       "type": "stat"
     },
     {
@@ -2575,6 +2603,7 @@
       ],
       "timeFrom": "1h",
       "title": "Missed (1h)",
+      "transparent": true,
       "type": "stat"
     },
     {
@@ -2656,6 +2685,7 @@
         }
       ],
       "title": "Total Peers",
+      "transparent": true,
       "type": "gauge"
     },
     {
@@ -2736,6 +2766,7 @@
         }
       ],
       "title": "Outbound Peers",
+      "transparent": true,
       "type": "gauge"
     },
     {
@@ -2816,6 +2847,7 @@
         }
       ],
       "title": "Inbound Peers",
+      "transparent": true,
       "type": "gauge"
     },
     {
@@ -2892,6 +2924,7 @@
         }
       ],
       "title": "Insane Peers",
+      "transparent": true,
       "type": "gauge"
     },
     {
@@ -2983,6 +3016,7 @@
           }
         }
       ],
+      "transparent": true,
       "type": "gauge"
     },
     {
@@ -3064,6 +3098,7 @@
       ],
       "timeFrom": "24h",
       "title": "Agreements % (24h)",
+      "transparent": true,
       "type": "stat"
     },
     {
@@ -3134,6 +3169,7 @@
       ],
       "timeFrom": "24h",
       "title": "Agreements (24h)",
+      "transparent": true,
       "type": "stat"
     },
     {
@@ -3205,6 +3241,7 @@
       ],
       "timeFrom": "24h",
       "title": "Missed (24h)",
+      "transparent": true,
       "type": "stat"
     },
     {
@@ -3286,6 +3323,7 @@
         }
       ],
       "title": "Transaction Rate",
+      "transparent": true,
       "type": "gauge"
     },
     {
@@ -3365,6 +3403,7 @@
         }
       ],
       "title": "Proposers",
+      "transparent": true,
       "type": "gauge"
     },
     {
@@ -3443,6 +3482,7 @@
         }
       ],
       "title": "Quorum",
+      "transparent": true,
       "type": "gauge"
     },
     {
@@ -3524,6 +3564,7 @@
         }
       ],
       "title": "Consensus",
+      "transparent": true,
       "type": "gauge"
     },
     {
@@ -3599,6 +3640,7 @@
         }
       ],
       "title": "Job Queue",
+      "transparent": true,
       "type": "gauge"
     },
     {
@@ -3707,6 +3749,7 @@
         }
       ],
       "title": "Validator CPU Load",
+      "transparent": true,
       "type": "timeseries"
     },
     {
@@ -3850,6 +3893,7 @@
         }
       ],
       "title": "Network TCP In / Out",
+      "transparent": true,
       "type": "timeseries"
     },
     {
@@ -3952,6 +3996,7 @@
         }
       ],
       "title": "Activity Rates",
+      "transparent": true,
       "type": "timeseries"
     },
     {
@@ -4050,6 +4095,7 @@
         }
       ],
       "title": "Load Factor Over Time",
+      "transparent": true,
       "type": "timeseries"
     },
     {
@@ -4149,6 +4195,7 @@
         }
       ],
       "title": "Transaction Rate",
+      "transparent": true,
       "type": "timeseries"
     },
     {
@@ -4257,6 +4304,7 @@
           }
         }
       ],
+      "transparent": true,
       "type": "timeseries"
     },
     {
@@ -4366,6 +4414,7 @@
           }
         }
       ],
+      "transparent": true,
       "type": "timeseries"
     },
     {
@@ -4464,6 +4513,7 @@
         }
       ],
       "title": "Validation Rate",
+      "transparent": true,
       "type": "timeseries"
     },
     {
@@ -4563,6 +4613,7 @@
         }
       ],
       "title": "Consensus Converge Time",
+      "transparent": true,
       "type": "timeseries"
     },
     {
@@ -20719,7 +20770,7 @@
     ]
   },
   "timezone": "",
-  "title": "XRPL Validator Dashboard - opaque",
+  "title": "XRPL Validator Dashboard - transparent",
   "uid": "xrpl-validator-monitor-full",
-  "version": 76
+  "version": 74
 }
