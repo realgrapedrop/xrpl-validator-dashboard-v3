@@ -12,6 +12,14 @@
 
 ---
 
+## 📊 Dashboard Preview
+
+![XRPL Validator Dashboard](images/dashboard-preview.png)
+
+*Real-time monitoring of XRPL validator performance with 40 metrics covering validation, consensus, network health, and server state. Features instant WebSocket updates, 1-second dashboard refresh, and smart validation counter with rippled restart detection.*
+
+---
+
 ## 🚀 What's New in v3.0
 
 v3.0 is a **complete architectural rewrite** featuring:
