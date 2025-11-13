@@ -1719,7 +1719,7 @@
           "color": {
             "mode": "thresholds"
           },
-          "decimals": 1,
+          "decimals": 0,
           "mappings": [],
           "min": 0,
           "thresholds": {
@@ -1756,9 +1756,7 @@
           "values": false
         },
         "showPercentChange": false,
-        "text": {
-          "valueSize": 35
-        },
+        "text": {},
         "textMode": "auto",
         "wideLayout": false
       },
@@ -1770,10 +1768,11 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_validations_total",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -1791,7 +1790,7 @@
           "color": {
             "mode": "thresholds"
           },
-          "decimals": 1,
+          "decimals": 0,
           "mappings": [],
           "max": 20,
           "min": 0,
@@ -1841,9 +1840,7 @@
           "values": false
         },
         "showPercentChange": false,
-        "text": {
-          "valueSize": 35
-        },
+        "text": {},
         "textMode": "auto",
         "wideLayout": false
       },
@@ -1855,10 +1852,11 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "increase(xrpl_ledger_sequence[1m])",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -20723,5 +20721,5 @@
   "timezone": "",
   "title": "XRPL Validator Dashboard - opaque",
   "uid": "xrpl-validator-monitor-full",
-  "version": 63
+  "version": 66
 }
