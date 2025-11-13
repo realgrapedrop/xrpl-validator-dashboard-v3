@@ -4,7 +4,10 @@ Switch between Grafana dashboard themes (transparent vs opaque).
 Cross-platform theme switcher for XRPL Validator Dashboard.
 """
 
+import getpass
+import json
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -44,21 +47,103 @@ def main():
     elif choice == "1":
         print("")
         print("Switching to Transparent theme...")
-        shutil.copy2(transparent_template, active_dashboard)
+        template_file = transparent_template
         theme_name = "Transparent"
     elif choice == "2":
         print("")
         print("Switching to Opaque theme...")
-        shutil.copy2(opaque_template, active_dashboard)
+        template_file = opaque_template
         theme_name = "Opaque"
     else:
         print("ERROR: Invalid choice. Please select 1, 2, or 3.")
         sys.exit(1)
 
-    print(f"✓ Switched to {theme_name} theme")
+    # Prompt for Grafana credentials
     print("")
-    print("Wait 10 seconds for Grafana to reload the dashboard, then refresh your browser.")
-    print("Dashboard URL: http://localhost:3003/d/xrpl-validator-monitor-full")
+    print("For real-time dashboard updates, please provide Grafana admin credentials.")
+    print("Note: Credentials are only used to push the dashboard change via API and are NOT saved.")
+    print("")
+
+    try:
+        grafana_user = input("Grafana username (default: admin): ").strip() or "admin"
+        grafana_password = getpass.getpass("Grafana password: ")
+
+        if not grafana_password:
+            print("ERROR: Password cannot be empty.")
+            sys.exit(1)
+    except (KeyboardInterrupt, EOFError):
+        print("\nCancelled.")
+        sys.exit(0)
+
+    # Copy to active dashboard file
+    shutil.copy2(template_file, active_dashboard)
+
+    # Also push to Grafana via API (since allowUiUpdates: true)
+    try:
+        # Load the dashboard JSON
+        with open(template_file, 'r') as f:
+            dashboard_json = json.load(f)
+
+        # Create the API payload
+        payload = {
+            "dashboard": dashboard_json,
+            "overwrite": True,
+            "message": f"Switched to {theme_name} theme"
+        }
+
+        # Write payload to temp file for curl
+        temp_payload = "/tmp/grafana-dashboard-payload.json"
+        with open(temp_payload, 'w') as f:
+            json.dump(payload, f)
+
+        # Push to Grafana API
+        result = subprocess.run(
+            [
+                "curl", "-s", "-u", f"{grafana_user}:{grafana_password}",
+                "-X", "POST",
+                "-H", "Content-Type: application/json",
+                "-d", f"@{temp_payload}",
+                "http://localhost:3003/api/dashboards/db"
+            ],
+            capture_output=True,
+            text=True
+        )
+
+        if result.returncode == 0:
+            try:
+                response = json.loads(result.stdout)
+                if response.get("status") == "success":
+                    print("")
+                    print(f"✓ Successfully switched to {theme_name} theme")
+                    print("")
+                    print("Refresh your browser to see the changes.")
+                    print(f"Dashboard URL: http://localhost:3003{response.get('url', '/d/xrpl-validator-monitor-full')}")
+                else:
+                    print("")
+                    print(f"⚠ API response: {result.stdout}")
+                    print("Files updated, but Grafana API update may have failed.")
+                    print("Try refreshing your browser in 10 seconds.")
+            except json.JSONDecodeError:
+                # Check if it's an auth error
+                if "Invalid username or password" in result.stdout:
+                    print("")
+                    print("ERROR: Invalid Grafana credentials.")
+                    print("Please verify your username and password have admin privileges.")
+                    sys.exit(1)
+                else:
+                    print("")
+                    print(f"⚠ Unexpected API response: {result.stdout}")
+                    print("Files updated. Try refreshing your browser in 10 seconds.")
+        else:
+            print("")
+            print("⚠ Failed to push to Grafana API")
+            print("Files updated. Wait 10 seconds and refresh your browser.")
+
+    except Exception as e:
+        print("")
+        print(f"⚠ Error pushing to Grafana API: {e}")
+        print("Files updated. Wait 10 seconds and refresh your browser.")
+
     print("")
 
 
