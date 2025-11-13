@@ -1765,10 +1765,11 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_ledger_sequence",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -20672,7 +20673,7 @@
     ]
   },
   "time": {
-    "from": "now-30m",
+    "from": "now-5m",
     "to": "now"
   },
   "timepicker": {
@@ -20693,5 +20694,5 @@
   "timezone": "",
   "title": "XRPL Validator Dashboard",
   "uid": "xrpl-validator-monitor-full",
-  "version": 2
+  "version": 22
 }
