@@ -20,7 +20,7 @@ Complete reference for all metrics collected and displayed by XRPL Monitor.
 
 All XRPL validator metrics at a glance. For detailed explanations, see the sections below.
 
-**Note:** This table covers the 40 XRPL validator monitoring panels (some panels like Transaction Rate and Validation Rate appear in multiple rows showing different time ranges). The dashboard also includes additional system metrics (CPU, memory, disk, network) from Node Exporter that monitor the server hardware your validator runs on.
+**Note:** The dashboard "XRPL Validator" row contains 40 monitoring panels. Some panels appear multiple times in different dashboard locations to show different time ranges (e.g., Transaction Rate and Validation Rate appear in both 1-hour and 24-hour views). The dashboard also includes additional system monitoring panels from Node Exporter that track server hardware (CPU, memory, disk, network).
 
 | Panel Name | Category | Explanation |
 |------------|----------|-------------|
@@ -30,7 +30,7 @@ All XRPL validator metrics at a glance. For detailed explanations, see the secti
 | **Agreements % (1h)** | Validation | Percentage of validators that agreed with your validations in the last hour |
 | **Agreements (24h)** | Validation | How many validators agreed with your validations in the last 24 hours |
 | **Agreements % (24h)** | Validation | Percentage of validators that agreed with your validations in the last 24 hours |
-| **Consensus** | Performance | Consensus health and performance metrics |
+| **Consensus** | Performance | Consensus health and performance metrics (24-hour view) |
 | **Consensus Converge Time** | Performance | Time it takes to reach consensus (historical trend) |
 | **Current Ledger** | Ledger | Current validated ledger index (blockchain height) |
 | **Inbound Peers** | Network | Peers connecting TO your validator |
@@ -46,7 +46,6 @@ All XRPL validator metrics at a glance. For detailed explanations, see the secti
 | **Missed (1h)** | Validation | Validation rounds YOUR validator missed in the last hour |
 | **Missed (24h)** | Validation | Validation rounds YOUR validator missed in the last 24 hours |
 | **Network TCP In / Out** | Network | TCP network traffic in and out |
-| **Network Traffic** | Network | Network bandwidth usage (bytes in/out) |
 | **Outbound Peers** | Network | Peers your validator connects TO |
 | **Peer Count Over Time** | Network | Historical trend of peer connections |
 | **Peer Disconnects** | Network | Cumulative peer disconnections |
@@ -57,14 +56,14 @@ All XRPL validator metrics at a glance. For detailed explanations, see the secti
 | **Release Version** | Server | rippled build version |
 | **State** | Server | Current rippled state (DISCONNECTED, FULL, PROPOSING, etc.) |
 | **Total Peers** | Network | Number of peer connections (healthy: 10-30) |
-| **Transaction Rate** | Ledger | Transactions per second on the network |
+| **Transaction Rate** | Ledger | Transactions per second on the network (appears in 1h and 24h rows) |
 | **Uptime** | Server | Time since rippled started (displayed as Xd:Xh:Xm) |
-| **Validation Rate** | Validation | How many validations YOUR validator sends per minute (should match ledger rate) |
+| **Validation Rate** | Validation | How many validations YOUR validator sends per minute (appears in 1h and 24h rows) |
 | **Validator CPU Load** | Performance | CPU load of the rippled validator process |
 | **Validations Sent** | Validation | Validations sent by YOUR validator since rippled restarted (smart counter with restart detection) |
 | **XRP Fees** | Info | Network fee information |
 
-**Total: 40 XRPL validator panels** tracking validation, ledger, server state, network connectivity, storage, and consensus performance.
+**Total: 40 panels** in the XRPL Validator dashboard row (37 unique panel names, with Transaction Rate and Validation Rate appearing twice for different time ranges).
 
 ---
 
