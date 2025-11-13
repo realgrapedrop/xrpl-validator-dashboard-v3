@@ -123,6 +123,71 @@ v3.0 is a **complete architectural rewrite** featuring:
 
 ---
 
+## 💻 Resource Requirements
+
+### Real-World Performance (Measured)
+
+Based on continuous operation on a production system monitoring an active XRPL validator:
+
+| Component | CPU | Memory | Disk (30d) | Notes |
+|-----------|-----|---------|------------|-------|
+| **VictoriaMetrics** | 5-6% | 328 MB | 43 MB | Time-series database, 30-day retention |
+| **Grafana** | 15-20% | 192 MB | - | Visualization (spikes during active viewing) |
+| **Collector** | 2-3% | 51 MB | - | Python app (WebSocket + HTTP polling) |
+| **vmagent** | <1% | 79 MB | - | Metrics scraper |
+| **Uptime Exporter** | <1% | 27 MB | - | rippled uptime tracking |
+| **Node Exporter** | <1% | 12 MB | - | System metrics |
+| **Total** | ~28% | ~689 MB | 43 MB | Entire monitoring stack |
+
+**Disk Growth Rate:**
+- **30 days:** 43 MB (measured)
+- **90 days:** ~129 MB (projected)
+- **1 year:** ~516 MB (projected)
+
+**Why So Efficient?**
+- VictoriaMetrics uses superior compression (99% better than v2.0's Prometheus)
+- Collector processes events in-memory before batch writes
+- WebSocket streams eliminate redundant HTTP polling
+- Smart deduplication and downsampling
+
+### Minimum Requirements
+
+| Resource | Minimum | Recommended | Notes |
+|----------|---------|-------------|-------|
+| **CPU** | 2 cores | 4+ cores | Additional headroom for rippled validator |
+| **RAM** | 2 GB | 4+ GB | Stack uses ~700 MB, leave room for rippled |
+| **Disk** | 500 MB | 5+ GB | 43 MB/month growth rate (30-day retention) |
+| **OS** | Ubuntu 20.04+ | Ubuntu 22.04+ LTS | Any Linux with Docker support |
+
+**Test Environment Specs:**
+- **CPU:** AMD EPYC 7443P 24-Core Processor
+- **RAM:** 92 GB (overkill - only 700 MB used by monitor)
+- **Disk:** NVMe SSD
+- **OS:** Ubuntu 22.04 LTS
+- **Load:** Monitoring active mainnet validator with ~50 peers
+
+⚠️ **Your mileage may vary** - Resource usage depends on:
+- Number of peers your validator connects to
+- Validation activity frequency
+- Dashboard refresh rate and active viewers
+- Query complexity and time ranges
+- Host system I/O performance
+
+### Resource Limits (Configured)
+
+The stack includes safe resource limits to prevent runaway containers:
+
+| Container | CPU Limit | Memory Limit | Purpose |
+|-----------|-----------|--------------|---------|
+| Node Exporter | 0.2 cores | 128 MB | System metrics collection |
+| Uptime Exporter | 0.1 cores | 128 MB | Uptime tracking |
+| VictoriaMetrics | - | 256 MB* | Query memory allocation |
+| Others | Unlimited | Unlimited | Dynamic based on workload |
+
+*VictoriaMetrics uses memory-mapped files, so actual resident memory (328 MB measured) may exceed configured limit. This is normal and expected behavior.
+
+---
+
 ## 📊 Metrics Coverage
 
 **XRPL Validator Metrics:** The dashboard displays **40 XRPL validator monitoring panels** covering all aspects of validator health and performance.
