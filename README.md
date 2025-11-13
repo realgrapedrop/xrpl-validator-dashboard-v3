@@ -179,10 +179,12 @@ The stack includes safe resource limits to prevent runaway containers:
 
 | Container | CPU Limit | Memory Limit | Purpose |
 |-----------|-----------|--------------|---------|
+| Grafana | 2.0 cores | 1 GB | Dashboard rendering and queries |
 | Node Exporter | 0.2 cores | 128 MB | System metrics collection |
 | Uptime Exporter | 0.1 cores | 128 MB | Uptime tracking |
 | VictoriaMetrics | - | 256 MB* | Query memory allocation |
-| Others | Unlimited | Unlimited | Dynamic based on workload |
+| Collector | Unlimited | Unlimited | Dynamic based on validator activity |
+| vmagent | Unlimited | Unlimited | Scrapes metrics from exporters |
 
 *VictoriaMetrics uses memory-mapped files, so actual resident memory (328 MB measured) may exceed configured limit. This is normal and expected behavior.
 

@@ -48,6 +48,8 @@ services:
       - victoria-metrics
     networks:
       - xrpl-monitor-network
+    cpus: "2.0"
+    mem_limit: "1g"
 
   # Node Exporter - System metrics collector
   node-exporter:
