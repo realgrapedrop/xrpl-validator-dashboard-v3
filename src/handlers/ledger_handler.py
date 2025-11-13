@@ -183,7 +183,8 @@ class LedgerHandler:
             ]
 
             # Write to VictoriaMetrics
-            await self.victoria_client.write_metrics(metrics, flush_immediately=False)
+            # Flush immediately for real-time ledger updates in dashboard
+            await self.victoria_client.write_metrics(metrics, flush_immediately=True)
 
             # Log every 10 ledgers
             if self._ledger_count % 10 == 0:
