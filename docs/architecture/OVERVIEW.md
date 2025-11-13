@@ -87,11 +87,11 @@ poll (uptime 5s) │    │ subscribe + listen                   │ poll (5s, 6
        │  │  • 30-day retention                                                     │
        │  │  • Automatic compression (7x better than Prometheus)                    │
        │  └─────────────────────────────────────────────────────────────────────────┘
-       │                                    ▲
-       │                                    │ Scraped by vmagent (HTTP :9102)
-       │                                    │ Prometheus format
-       │                                    │
-       │  ┌─────────────────────────────────┴───────────────────────────────────────┐
+       │                                      ▲
+       │                                      │ Scraped by vmagent (HTTP :9102)
+       │                                      │ Prometheus format
+       │                                      │
+       │  ┌───────────────────────────────────┴─────────────────────────────────────┐
        │  │     XRPL Monitor - Uptime Exporter (Python Container)                   │
        └──┤                                                                         │
           │  • WebSocket connection to rippled (:6006)                              │
@@ -101,11 +101,11 @@ poll (uptime 5s) │    │ subscribe + listen                   │ poll (5s, 6
           │  • Expose metrics on :9102/metrics                                      │
           │  • Clear old time series to prevent metric proliferation                │
           └─────────────────────────────────────────────────────────────────────────┘
-                                    │
-                                    │ HTTP :8428
-                                    │ POST /api/v1/query
-                                    │ (PromQL queries)
-                                    ▼
+                                             │
+                                             │ HTTP :8428
+                                             │ POST /api/v1/query
+                                             │ (PromQL queries)
+                                             ▼
           ┌─────────────────────────────────────────────────────────────────────────┐
           │                         Grafana (Docker)                                │
           │                                                                         │
@@ -114,11 +114,11 @@ poll (uptime 5s) │    │ subscribe + listen                   │ poll (5s, 6
           │  • Auto-provisioned dashboards                                          │
           │  • Email alert rules                                                    │
           └─────────────────────────────────────────────────────────────────────────┘
-                                    │
-                                    │ HTTP :3000
-                                    │ (Web UI)
-                                    ▼
-                                [User Browser]
+                                             │
+                                             │ HTTP :3000
+                                             │ (Web UI)
+                                             ▼
+                                       [User Browser]
 ```
 
 ---
