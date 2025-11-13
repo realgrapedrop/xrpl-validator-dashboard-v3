@@ -35,6 +35,7 @@ services:
       - GF_SECURITY_ADMIN_USER=admin
       - GF_SECURITY_ADMIN_PASSWORD=admin
       - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_DASHBOARDS_MIN_REFRESH_INTERVAL=1s
       - GF_INSTALL_PLUGINS=
       # Enable SMTP for email alerts (configure these in .env or here)
       # - GF_SMTP_ENABLED=true
