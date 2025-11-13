@@ -117,7 +117,7 @@ v3.0 is a **complete architectural rewrite** featuring:
 
 ## 📊 Metrics Coverage
 
-**XRPL Validator Metrics:** The dashboard displays **38 primary XRPL validator monitoring panels** covering all aspects of validator health and performance.
+**XRPL Validator Metrics:** The dashboard displays **40 XRPL validator monitoring panels** covering all aspects of validator health and performance.
 
 | Category | Panels | Source |
 |----------|--------|--------|
@@ -129,7 +129,7 @@ v3.0 is a **complete architectural rewrite** featuring:
 | **Performance** | 10 | HTTP `server_info` (5s) + WebSocket streams |
 | **Info** | 1 | HTTP `server_state` (startup) |
 
-**Total:** 38 XRPL validator panels with 51-63% from real-time WebSocket streams
+**Total:** 40 XRPL validator panels with 51-63% from real-time WebSocket streams
 
 **Additional Monitoring:** The dashboard also includes system metrics (CPU, memory, disk, network) from Node Exporter that monitor the physical/virtual server hardware your validator runs on.
 

@@ -20,7 +20,7 @@ Complete reference for all metrics collected and displayed by XRPL Monitor.
 
 All XRPL validator metrics at a glance. For detailed explanations, see the sections below.
 
-**Note:** This table covers the 38 primary XRPL validator monitoring panels. The dashboard also includes additional system metrics (CPU, memory, disk, network) from Node Exporter that monitor the server hardware your validator runs on.
+**Note:** This table covers the 40 XRPL validator monitoring panels (some panels like Transaction Rate and Validation Rate appear in multiple rows showing different time ranges). The dashboard also includes additional system metrics (CPU, memory, disk, network) from Node Exporter that monitor the server hardware your validator runs on.
 
 | Panel Name | Category | Explanation |
 |------------|----------|-------------|
@@ -46,6 +46,7 @@ All XRPL validator metrics at a glance. For detailed explanations, see the secti
 | **Missed (1h)** | Validation | Validation rounds YOUR validator missed in the last hour |
 | **Missed (24h)** | Validation | Validation rounds YOUR validator missed in the last 24 hours |
 | **Network TCP In / Out** | Network | TCP network traffic in and out |
+| **Network Traffic** | Network | Network bandwidth usage (bytes in/out) |
 | **Outbound Peers** | Network | Peers your validator connects TO |
 | **Peer Count Over Time** | Network | Historical trend of peer connections |
 | **Peer Disconnects** | Network | Cumulative peer disconnections |
@@ -63,7 +64,7 @@ All XRPL validator metrics at a glance. For detailed explanations, see the secti
 | **Validations Sent** | Validation | Validations sent by YOUR validator since rippled restarted (smart counter with restart detection) |
 | **XRP Fees** | Info | Network fee information |
 
-**Total: 38 XRPL validator panels** tracking validation, ledger, server state, network connectivity, storage, and consensus performance.
+**Total: 40 XRPL validator panels** tracking validation, ledger, server state, network connectivity, storage, and consensus performance.
 
 ---
 
