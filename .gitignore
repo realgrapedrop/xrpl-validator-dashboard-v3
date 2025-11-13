@@ -89,3 +89,4 @@ data/grafana-backups/
 
 # Backup files
 *.backup*
+docs/CLOUDFLARE-GUIDE-XRPL-MONITOR.md
