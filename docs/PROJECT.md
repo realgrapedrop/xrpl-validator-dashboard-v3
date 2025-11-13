@@ -8,9 +8,51 @@
 
 ## Current Development Session
 
-### Session Date: 2025-11-12
+### Session Date: 2025-11-13
 
 **Work Completed Today:**
+
+1. **Real-time Dashboard Improvements**
+   - Fixed Current Ledger panel to update every 3-5 seconds (was jumping by 8+ ledgers)
+   - Enabled 1-second dashboard refresh (added `GF_DASHBOARDS_MIN_REFRESH_INTERVAL=1s`)
+   - Changed ledger handler to flush metrics immediately (`flush_immediately=True`)
+   - Converted 16 panels from range to instant queries for real-time display
+   - Reorganized dashboard into 4 logical rows with clear information flow
+   - Changed Ledger Age and Peer Latency panels to gauge type with thresholds
+
+2. **Dashboard Theme System**
+   - Created fully transparent theme (all panels transparent)
+   - Created fully opaque theme (all panels with solid backgrounds)
+   - Built secure theme switcher script with credential prompting
+   - Implements instant API-based switching (no 10-second wait)
+   - Credentials never saved, only used for API call
+   - Fixed dashboard titles: "XRPL Validator Dashboard - Transparent/opaque"
+
+3. **Alert Folder Cleanup**
+   - Renamed alert folders from random UIDs to proper names:
+     - `af3s82tfr6ghsb` → `XRPL Validator Critical Alerts`
+     - `bf3rvspe2vwg0c` → `XRPL Validator Network Alerts`
+     - `bf3s82ted8hkwb` → `XRPL Validator Performance Alerts`
+
+4. **Documentation Updates**
+   - Updated DASHBOARD_THEMES.md with secure credential handling section
+   - Added instant theme switching documentation
+   - Added Dashboard Features section (real-time updates, 4-row layout)
+   - Updated README.md with theme system in features and documentation links
+   - Updated roadmap: removed migration script, prioritized testing
+
+**Commits Pushed:**
+- `acad21c` - Reorganize dashboard layout into logical 4-row structure
+- `13bda42` - Add exit option to theme switcher script
+- `448d3ba` - Complete dashboard theme system with secure credential handling
+- `5a7a9b0` - Update documentation for real-time dashboard and theme switching
+- `6d8937d` - Update roadmap: Skip migration, prioritize testing for v3.0 release
+
+---
+
+### Previous Session: 2025-11-12
+
+**Work Completed:**
 
 1. **Documentation Enhancements**
    - Added server states reference table to FAQ (7 states: disconnected through proposing)
@@ -354,6 +396,208 @@ Most recent commits:
    - Bug fixes and improvements
    - Performance optimization
    - UX refinements
+
+---
+
+## Pre-Release Testing Plan 🧪
+
+**Context:** v3.0 has received significant interest with 15,000+ views on announcement post and CEO-level inquiries. Production readiness is critical.
+
+**Priority:** HIGH - Required before public release
+
+### Phase 1: Comprehensive Testing Suite
+
+**Unit Tests:**
+- [ ] Ledger handler tests
+  - [ ] Ledger close event processing
+  - [ ] Ripple epoch to Unix timestamp conversion
+  - [ ] Transaction rate calculation
+  - [ ] Ledger hash buffer management
+- [ ] Validation handler tests
+  - [ ] Validation event processing
+  - [ ] Agreement percentage calculation
+  - [ ] Validation tracking (1h/24h windows)
+  - [ ] Validator public key matching
+- [ ] Peer handler tests
+  - [ ] Peer connection/disconnection events
+  - [ ] Peer metrics extraction
+  - [ ] Peer latency calculation
+- [ ] Server handler tests
+  - [ ] State change tracking
+  - [ ] Load factor monitoring
+  - [ ] Uptime calculation
+- [ ] Consensus handler tests
+  - [ ] Consensus event processing
+  - [ ] Proposer tracking
+  - [ ] Quorum metrics
+
+**Integration Tests:**
+- [ ] VictoriaMetrics client
+  - [ ] Metric writing (instant flush vs batched)
+  - [ ] Connection handling and retries
+  - [ ] Counter recovery on restart
+- [ ] WebSocket connections
+  - [ ] Connection establishment
+  - [ ] Reconnection logic (network failures)
+  - [ ] Stream subscription management
+  - [ ] Error handling (malformed messages)
+- [ ] HTTP polling
+  - [ ] Fallback behavior when WebSocket fails
+  - [ ] Retry logic with backoff
+  - [ ] Timeout handling
+- [ ] Filesystem monitoring
+  - [ ] NuDB size calculation
+  - [ ] Ledger DB size tracking
+  - [ ] Volume mount permissions
+
+### Phase 2: Production Validation
+
+**Fresh Install Testing:**
+- [ ] Clean Ubuntu 20.04 LTS install
+- [ ] Clean Ubuntu 22.04 LTS install
+- [ ] Clean Ubuntu 24.04 LTS install
+- [ ] Port conflict scenarios (3000/3003 conflicts)
+- [ ] Verify all containers start successfully
+- [ ] Verify dashboard loads and displays data
+- [ ] Test both theme installations (transparent/opaque)
+
+**Stability Testing:**
+- [ ] 24-hour continuous operation test
+- [ ] 48-hour continuous operation test
+- [ ] Monitor for memory leaks
+- [ ] Monitor for connection drops
+- [ ] Verify reconnection after rippled restart
+- [ ] Verify recovery after collector restart
+- [ ] Check log files for errors/warnings
+
+**Resource Usage Validation:**
+- [ ] Measure actual RAM usage over 24 hours
+- [ ] Measure disk usage over 7 days, 30 days
+- [ ] Verify claims: ~729 MB RAM, ~70 MB disk (30d)
+- [ ] CPU usage patterns (should be minimal)
+- [ ] Network bandwidth (WebSocket + HTTP)
+
+**Alert System Testing:**
+- [ ] Test all 10 alert rules trigger correctly:
+  - [ ] P0: State Transitions - Stuck Syncing
+  - [ ] P0: Validator Not Proposing
+  - [ ] P0: Validation Agreement Below 90%
+  - [ ] P1: High Load Factor
+  - [ ] P1: Memory Usage Critical
+  - [ ] P1: High IO Latency (Trending Up)
+  - [ ] P1: Peer Latency Degradation
+  - [ ] P2: Peer Count Low
+  - [ ] P2: Peer Disconnections High
+  - [ ] P2: Network Connectivity Issues
+- [ ] Test notification channels (if configured):
+  - [ ] Email (if SMTP configured)
+  - [ ] Discord webhook (if configured)
+  - [ ] Slack webhook (if configured)
+- [ ] Verify alert recovery notifications
+
+**Theme Switcher Testing:**
+- [ ] Test switching transparent → opaque
+- [ ] Test switching opaque → transparent
+- [ ] Test with correct credentials
+- [ ] Test with wrong password (should show error)
+- [ ] Test with wrong username (should show error)
+- [ ] Test exit option (option 3)
+- [ ] Test Ctrl+C cancellation
+- [ ] Verify instant switching (no 10s wait)
+- [ ] Verify dashboard refresh shows new theme
+
+### Phase 3: Documentation Review
+
+**Installation Guide Walkthrough:**
+- [ ] Follow FULL_INSTALL_GUIDE.md step-by-step
+- [ ] Verify all commands work as written
+- [ ] Check for missing prerequisites
+- [ ] Validate all URLs and links
+- [ ] Test troubleshooting steps
+
+**FAQ Completeness:**
+- [ ] Common installation issues covered?
+- [ ] Networking/firewall issues covered?
+- [ ] Performance tuning covered?
+- [ ] Alert configuration covered?
+- [ ] Theme switching covered?
+
+**Troubleshooting Section:**
+- [ ] Container won't start scenarios
+- [ ] Dashboard not loading scenarios
+- [ ] No metrics showing scenarios
+- [ ] WebSocket connection failures
+- [ ] Permission denied errors
+- [ ] Port conflict resolution
+
+### Phase 4: Edge Cases & Error Handling
+
+**Network Scenarios:**
+- [ ] rippled stops responding (WebSocket timeout)
+- [ ] rippled restarts mid-operation
+- [ ] Network partition between collector and rippled
+- [ ] Network partition between collector and VictoriaMetrics
+- [ ] Slow/unreliable network connection
+
+**Data Scenarios:**
+- [ ] Malformed WebSocket messages
+- [ ] Missing required fields in events
+- [ ] Invalid JSON responses from HTTP API
+- [ ] NuDB files not found/inaccessible
+- [ ] Permissions denied on /var/lib/rippled
+
+**Container Scenarios:**
+- [ ] Stop/start individual containers
+- [ ] Kill collector mid-stream (should reconnect)
+- [ ] Kill VictoriaMetrics (collector should queue/retry)
+- [ ] Kill Grafana (should not affect metric collection)
+- [ ] Docker daemon restart recovery
+
+### Testing Timeline
+
+**Estimated Time:** 3-5 days
+
+**Day 1:**
+- Set up pytest framework
+- Write unit tests for handlers
+- Write integration tests for VictoriaMetrics client
+
+**Day 2:**
+- Complete integration tests (WebSocket, HTTP, filesystem)
+- Begin fresh install testing on multiple Ubuntu versions
+- Start 48-hour stability test
+
+**Day 3:**
+- Resource usage validation
+- Alert system testing
+- Theme switcher edge cases
+
+**Day 4:**
+- Documentation walkthrough
+- Edge cases and error handling
+- Monitor 48-hour stability test
+
+**Day 5:**
+- Final validation and bug fixes
+- Review all test results
+- Mark any failing tests as known issues
+
+### Success Criteria
+
+**Must Pass Before Release:**
+✅ All unit tests pass (100%)
+✅ All integration tests pass (100%)
+✅ Fresh install works on Ubuntu 20.04, 22.04, 24.04
+✅ 48-hour stability test completes without crashes
+✅ Resource usage matches documented claims (±10%)
+✅ All P0/P1 alerts trigger correctly
+✅ Theme switcher works reliably
+✅ Documentation is complete and accurate
+
+**Nice to Have:**
+- 90%+ code coverage
+- All edge cases handled gracefully
+- Zero warnings in logs during normal operation
 
 ---
 
