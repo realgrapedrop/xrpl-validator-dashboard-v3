@@ -23,6 +23,8 @@ v3.0 is a **complete architectural rewrite** featuring:
 - 📉 **92% Fewer HTTP Requests** - From 42/min to 3.2/min
 - 💾 **99% Less Disk Usage** - 70 MB vs 9.5 GB (30-day retention)
 - 📈 **Enhanced Monitoring** - Network validation tracking, consensus performance, peer events
+- 🎨 **Dashboard Themes** - Transparent and opaque themes with instant switching
+- ⏱️ **1-Second Refresh** - Real-time dashboard updates for ledger tracking
 
 **📖 [Frequently Asked Questions (FAQ)](docs/FAQ.md)** - Common questions and answers
 
@@ -257,6 +259,7 @@ Default Grafana credentials:
 
 - **[FAQ](docs/FAQ.md)** - Frequently asked questions and troubleshooting
 - **[v2.0 vs v3.0 Comparison](docs/V2_VS_V3_COMPARISON.md)** - Comprehensive comparison guide
+- **[Dashboard Themes](docs/DASHBOARD_THEMES.md)** - Theme switching guide and customization
 - [rippled Configuration Guide](docs/RIPPLED-CONFIG.md) - Admin access setup and example configs
 - [Docker Deployment Guide](docs/DOCKER.md) - Containerized deployment options
 - [Architecture Overview](docs/architecture/OVERVIEW.md) - Technical architecture and design decisions

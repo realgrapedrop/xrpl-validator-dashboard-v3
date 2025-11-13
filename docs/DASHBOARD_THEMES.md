@@ -78,15 +78,38 @@ The script will prompt you to select a theme:
 Available themes:
   1) Transparent - Panels with transparent backgrounds
   2) Opaque - Panels with solid dark backgrounds
+  3) Exit - Cancel theme switch
 
-Select theme (1 or 2):
+Select theme (1, 2, or 3):
 ```
 
-After selecting a theme, wait 10 seconds for Grafana to reload the dashboard, then refresh your browser to see the changes.
+**Secure Credential Handling:**
 
-#### Manual Method
+After selecting a theme, you'll be prompted for Grafana admin credentials:
 
-To switch themes manually:
+```
+For real-time dashboard updates, please provide Grafana admin credentials.
+Note: Credentials are only used to push the dashboard change via API and are NOT saved.
+
+Grafana username (default: admin):
+Grafana password:
+```
+
+The script requires admin credentials to push the theme change via Grafana's API for instant updates. Your credentials are:
+- ✅ Only used for the API call
+- ✅ Never saved to disk or logged
+- ✅ Required to have Grafana admin privileges
+- ✅ Transmitted securely (password hidden while typing)
+
+**Instant Theme Switching:**
+
+After authentication, the theme will switch **immediately** in Grafana's database. Just refresh your browser to see the changes - no waiting required!
+
+#### Manual Method (Not Recommended)
+
+**Note:** The manual method is less reliable because Grafana's `allowUiUpdates: true` setting means it uses the database version rather than the provisioned file. The theme switcher script above is strongly recommended for consistent results.
+
+To switch themes manually (if the script is unavailable):
 
 ```bash
 # Switch to transparent theme
@@ -98,7 +121,7 @@ cp dashboards/xrpl-validator-dark-opaque.json \
    config/grafana/provisioning/dashboards/xrpl-validator-main.json
 ```
 
-Wait 10 seconds for Grafana to reload the dashboard, then refresh your browser (no restart needed).
+Wait 10+ seconds for Grafana to reload the dashboard, then refresh your browser multiple times. This method may not work consistently due to Grafana's provisioning behavior.
 
 ---
 
@@ -141,6 +164,43 @@ You can create your own custom themes by:
 
 ---
 
-**Default Theme:** Dark - Transparent (v4.0)
+---
 
-**Last Updated:** 2025-11-12
+## Dashboard Features
+
+### Real-Time Updates
+
+The dashboard is configured for **real-time monitoring** with 1-second refresh intervals:
+
+- **Current Ledger** - Updates every 3-5 seconds as ledgers close
+- **Ledger Age** - Shows age of last validated ledger
+- **State panels** - Instant updates via WebSocket streams
+- **Validation metrics** - Real-time tracking of validator performance
+
+**Technical Details:**
+- Dashboard refresh rate: 1 second (configurable in Grafana UI)
+- Instant queries used for current state panels
+- Range queries used for time-series graphs
+- Metrics flushed immediately for ledger events
+
+### Dashboard Layout
+
+The dashboard is organized into **4 logical rows**:
+
+**Row 1: Identity & Status**
+- State, Uptime, Validation Rate, Release Version, Validator Public Key, XRP Fees
+
+**Row 2: Ledger Metrics**
+- Validations Sent, Ledgers Per Minute, Current Ledger, Ledger Age, Load Factor, Peer Disconnects, Ledger DB, Ledger NuDB
+
+**Row 3: Short-term Performance (1 hour)**
+- Validation Agreements, Total Peers, Outbound/Inbound/Insane Peers, Peer Latency
+
+**Row 4: Long-term Performance (24 hours)**
+- Validation Agreements, Transaction Rate, Proposers, Quorum, Consensus Health, Job Queue
+
+---
+
+**Default Theme:** Dark - Transparent (v3.0)
+
+**Last Updated:** 2025-11-13
