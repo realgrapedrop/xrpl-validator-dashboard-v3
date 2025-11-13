@@ -56,14 +56,16 @@ All XRPL validator metrics at a glance. For detailed explanations, see the secti
 | **Release Version** | Server | rippled build version |
 | **State** | Server | Current rippled state (DISCONNECTED, FULL, PROPOSING, etc.) |
 | **Total Peers** | Network | Number of peer connections (healthy: 10-30) |
-| **Transaction Rate** | Ledger | Transactions per second on the network (appears in 1h and 24h rows) |
+| **Transaction Rate** (1h) | Ledger | Transactions per second on the network (1-hour view) |
+| **Transaction Rate** (24h) | Ledger | Transactions per second on the network (24-hour view) |
 | **Uptime** | Server | Time since rippled started (displayed as Xd:Xh:Xm) |
-| **Validation Rate** | Validation | How many validations YOUR validator sends per minute (appears in 1h and 24h rows) |
+| **Validation Rate** (1h) | Validation | How many validations YOUR validator sends per minute (1-hour view) |
+| **Validation Rate** (24h) | Validation | How many validations YOUR validator sends per minute (24-hour view) |
 | **Validator CPU Load** | Performance | CPU load of the rippled validator process |
 | **Validations Sent** | Validation | Validations sent by YOUR validator since rippled restarted (smart counter with restart detection) |
 | **XRP Fees** | Info | Network fee information |
 
-**Total: 40 panels** in the XRPL Validator dashboard row (37 unique panel names, with Transaction Rate and Validation Rate appearing twice for different time ranges).
+**Total: 40 panels** in the XRPL Validator dashboard row covering all aspects of validator monitoring.
 
 ---
 
