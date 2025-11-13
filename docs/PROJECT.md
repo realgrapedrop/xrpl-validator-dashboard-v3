@@ -289,11 +289,74 @@ XRPL Monitor is a complete architectural rewrite of the XRPL Validator Dashboard
   - Documented exit method (Esc key)
 
 **Future Enhancements (v3.1+):**
-- [ ] Multi-validator support
+- [ ] Multi-validator support (see architecture notes below)
 - [ ] Custom alert rules
 - [ ] Mobile-responsive dashboards
 - [ ] Historical data comparison
 - [ ] Remote deployment option (skip db monitoring)
+
+**Multi-Instance Architecture (Future Enhancement):**
+
+The current architecture supports running multiple XRPL Monitor instances on the same machine to monitor multiple validators simultaneously. This capability is proven by running dev and prod stacks side-by-side.
+
+**Key Design Principles:**
+- **Host networking** - All containers use `network_mode: host` for simplicity
+- **Port isolation** - Each instance uses unique, non-overlapping ports
+- **Shared components** - Node Exporter can be shared (system metrics)
+- **Independent data** - Each instance has separate VictoriaMetrics database
+- **Clear naming** - Container names include instance identifier (e.g., `-validator1`, `-validator2`)
+
+**Port Allocation Strategy:**
+```
+Instance 1 (Validator A):
+- Grafana:         localhost:3003
+- VictoriaMetrics: localhost:8428
+- Collector:       writes to VM on 8428
+
+Instance 2 (Validator B):
+- Grafana:         localhost:3004
+- VictoriaMetrics: localhost:8429
+- Collector:       writes to VM on 8429
+
+Instance N (Validator N):
+- Grafana:         localhost:300(2+N)
+- VictoriaMetrics: localhost:842(7+N)
+```
+
+**Directory Structure Example:**
+```
+/home/grapedrop/projects/
+├── xrpl-monitor-validator1/
+│   ├── compose/
+│   ├── data/
+│   └── provisioning/
+├── xrpl-monitor-validator2/
+│   ├── compose/
+│   ├── data/
+│   └── provisioning/
+└── xrpl-monitor-validatorN/
+    ├── compose/
+    ├── data/
+    └── provisioning/
+```
+
+**Benefits:**
+- ✅ Monitor multiple validators from single machine
+- ✅ Each validator gets isolated metrics storage
+- ✅ Independent start/stop/upgrade cycles
+- ✅ No port conflicts with careful planning
+- ✅ Scales to 5-10 validators per machine (resource dependent)
+
+**Resource Scaling:**
+- **Per instance**: ~70 MB disk + ~400 MB RAM
+- **5 validators**: ~350 MB disk + ~2 GB RAM
+- **10 validators**: ~700 MB disk + ~4 GB RAM
+
+**Implementation Notes:**
+- Each instance monitors a different rippled node (different host/port)
+- Container naming: `xrpl-monitor-{instance}-{service}`
+- Docker Compose project names must be unique per instance
+- Grafana root URLs must be unique (different subdomains or ports)
 
 ---
 

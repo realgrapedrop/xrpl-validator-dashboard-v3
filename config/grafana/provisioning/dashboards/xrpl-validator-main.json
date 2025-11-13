@@ -186,7 +186,6 @@
         }
       ],
       "title": "Pressure",
-      "transparent": true,
       "type": "bargauge"
     },
     {
@@ -277,7 +276,6 @@
         }
       ],
       "title": "CPU Busy",
-      "transparent": true,
       "type": "gauge"
     },
     {
@@ -368,7 +366,6 @@
         }
       ],
       "title": "Sys Load",
-      "transparent": true,
       "type": "gauge"
     },
     {
@@ -449,7 +446,6 @@
         }
       ],
       "title": "RAM Used",
-      "transparent": true,
       "type": "gauge"
     },
     {
@@ -538,7 +534,6 @@
         }
       ],
       "title": "SWAP Used",
-      "transparent": true,
       "type": "gauge"
     },
     {
@@ -628,7 +623,6 @@
         }
       ],
       "title": "Root FS Used",
-      "transparent": true,
       "type": "gauge"
     },
     {
@@ -720,7 +714,6 @@
         }
       ],
       "title": "Disk Total",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -812,7 +805,6 @@
         }
       ],
       "title": "Disk Remaining",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -898,7 +890,6 @@
         }
       ],
       "title": "Server Uptime",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -978,7 +969,6 @@
         }
       ],
       "title": "CPU Cores",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -1064,7 +1054,6 @@
         }
       ],
       "title": "RAM Total",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -1150,7 +1139,6 @@
         }
       ],
       "title": "SWAP Total",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -1165,6 +1153,79 @@
       "panels": [],
       "title": "XRPL Valdiator",
       "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_VICTORIAMETRICS}"
+      },
+      "description": "Time since your validator last started. Longer uptimes indicate stability. Restarts reset this counter.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "green",
+            "mode": "fixed"
+          },
+          "decimals": 0,
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 3,
+        "x": 0,
+        "y": 5
+      },
+      "id": 369,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {
+          "titleSize": 14,
+          "valueSize": 26
+        },
+        "textMode": "name",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.1.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_VICTORIAMETRICS}"
+          },
+          "editorMode": "code",
+          "expr": "topk(1, xrpl_rippled_uptime_formatted)",
+          "instant": true,
+          "legendFormat": "{{uptime}}",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Uptime",
+      "type": "stat"
     },
     {
       "datasource": {
@@ -1251,7 +1312,7 @@
       "gridPos": {
         "h": 3,
         "w": 3,
-        "x": 0,
+        "x": 3,
         "y": 5
       },
       "id": 384,
@@ -1291,7 +1352,6 @@
         }
       ],
       "title": "State",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -1299,107 +1359,26 @@
         "type": "prometheus",
         "uid": "${DS_VICTORIAMETRICS}"
       },
-      "description": "Time since your validator last started. Longer uptimes indicate stability. Restarts reset this counter.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "fixedColor": "green",
-            "mode": "fixed"
-          },
-          "decimals": 0,
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": 0
-              }
-            ]
-          },
-          "unit": "none"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 3,
-        "w": 3,
-        "x": 3,
-        "y": 5
-      },
-      "id": 369,
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "percentChangeColorMode": "standard",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 14,
-          "valueSize": 26
-        },
-        "textMode": "name",
-        "wideLayout": true
-      },
-      "pluginVersion": "12.1.1",
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${DS_VICTORIAMETRICS}"
-          },
-          "editorMode": "code",
-          "expr": "topk(1, xrpl_rippled_uptime_formatted)",
-          "instant": true,
-          "legendFormat": "{{uptime}}",
-          "range": false,
-          "refId": "A"
-        }
-      ],
-      "title": "Uptime",
-      "transparent": true,
-      "type": "stat"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${DS_VICTORIAMETRICS}"
-      },
-      "description": "How many validation messages YOUR validator publishes per minute. Should track closely with Ledgers Per Minute (~94%+). Lower values indicate missed validations.",
+      "description": "Latest validated ledger sequence number on the XRPL network. New ledgers close approximately every 3-4 seconds.",
       "fieldConfig": {
         "defaults": {
           "color": {
             "mode": "thresholds"
           },
+          "decimals": 0,
           "mappings": [],
-          "max": 100,
+          "max": 100000000,
           "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
-                "value": 0
-              },
-              {
-                "color": "yellow",
-                "value": 10
-              },
-              {
                 "color": "green",
-                "value": 12
+                "value": 0
               }
             ]
           },
-          "unit": "rpm"
+          "unit": "locale"
         },
         "overrides": []
       },
@@ -1409,7 +1388,7 @@
         "x": 6,
         "y": 5
       },
-      "id": 399,
+      "id": 353,
       "options": {
         "colorMode": "value",
         "graphMode": "area",
@@ -1425,7 +1404,7 @@
         },
         "showPercentChange": false,
         "text": {
-          "valueSize": 35
+          "valueSize": 25
         },
         "textMode": "auto",
         "wideLayout": true
@@ -1439,15 +1418,14 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "rate(xrpl_validations_total[5m]) * 60",
+          "expr": "xrpl_ledger_sequence",
           "instant": true,
           "legendFormat": "__auto",
           "range": false,
           "refId": "A"
         }
       ],
-      "title": "Validation Rate",
-      "transparent": true,
+      "title": "Current Ledger",
       "type": "stat"
     },
     {
@@ -1532,7 +1510,6 @@
           }
         }
       ],
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -1619,7 +1596,6 @@
           }
         }
       ],
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -1723,7 +1699,6 @@
         }
       ],
       "title": "XRP Fees",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -1731,7 +1706,7 @@
         "type": "prometheus",
         "uid": "${DS_VICTORIAMETRICS}"
       },
-      "description": "Total validations checked since monitor started. Resets on monitor restart.",
+      "description": "Total validations sent by this validator since rippled last restarted. Survives monitor restarts.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1749,7 +1724,7 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "locale"
         },
         "overrides": []
       },
@@ -1795,7 +1770,6 @@
         }
       ],
       "title": "Validations Sent",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -1880,7 +1854,6 @@
         }
       ],
       "title": "Ledgers Per Minute",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -1888,26 +1861,33 @@
         "type": "prometheus",
         "uid": "${DS_VICTORIAMETRICS}"
       },
-      "description": "Latest validated ledger sequence number on the XRPL network. New ledgers close approximately every 3-4 seconds.",
+      "description": "How many validation messages YOUR validator publishes per minute. Should track closely with Ledgers Per Minute (~94%+). Lower values indicate missed validations.",
       "fieldConfig": {
         "defaults": {
           "color": {
             "mode": "thresholds"
           },
-          "decimals": 0,
           "mappings": [],
-          "max": 100000000,
+          "max": 100,
           "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "red",
                 "value": 0
+              },
+              {
+                "color": "yellow",
+                "value": 10
+              },
+              {
+                "color": "green",
+                "value": 12
               }
             ]
           },
-          "unit": "locale"
+          "unit": "rpm"
         },
         "overrides": []
       },
@@ -1917,7 +1897,7 @@
         "x": 6,
         "y": 8
       },
-      "id": 353,
+      "id": 399,
       "options": {
         "colorMode": "value",
         "graphMode": "area",
@@ -1932,9 +1912,7 @@
           "values": false
         },
         "showPercentChange": false,
-        "text": {
-          "valueSize": 25
-        },
+        "text": {},
         "textMode": "auto",
         "wideLayout": true
       },
@@ -1947,15 +1925,14 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "xrpl_ledger_sequence",
+          "expr": "rate(xrpl_validations_total[5m]) * 60",
           "instant": true,
           "legendFormat": "__auto",
           "range": false,
           "refId": "A"
         }
       ],
-      "title": "Current Ledger",
-      "transparent": true,
+      "title": "Validation Rate",
       "type": "stat"
     },
     {
@@ -2037,7 +2014,6 @@
         }
       ],
       "title": "Ledger Age",
-      "transparent": true,
       "type": "gauge"
     },
     {
@@ -2133,7 +2109,6 @@
           }
         }
       ],
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -2210,7 +2185,6 @@
         }
       ],
       "title": "Peer Disconnects",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -2293,7 +2267,6 @@
         }
       ],
       "title": "Ledger DB",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -2376,7 +2349,6 @@
         }
       ],
       "title": "Ledger NuDB",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -2458,7 +2430,6 @@
       ],
       "timeFrom": "1h",
       "title": "Agreements % (1h)",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -2530,7 +2501,6 @@
       ],
       "timeFrom": "1h",
       "title": "Agreements (1h)",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -2603,7 +2573,6 @@
       ],
       "timeFrom": "1h",
       "title": "Missed (1h)",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -2685,7 +2654,6 @@
         }
       ],
       "title": "Total Peers",
-      "transparent": true,
       "type": "gauge"
     },
     {
@@ -2766,7 +2734,6 @@
         }
       ],
       "title": "Outbound Peers",
-      "transparent": true,
       "type": "gauge"
     },
     {
@@ -2847,7 +2814,6 @@
         }
       ],
       "title": "Inbound Peers",
-      "transparent": true,
       "type": "gauge"
     },
     {
@@ -2924,7 +2890,6 @@
         }
       ],
       "title": "Insane Peers",
-      "transparent": true,
       "type": "gauge"
     },
     {
@@ -3016,7 +2981,6 @@
           }
         }
       ],
-      "transparent": true,
       "type": "gauge"
     },
     {
@@ -3098,7 +3062,6 @@
       ],
       "timeFrom": "24h",
       "title": "Agreements % (24h)",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -3169,7 +3132,6 @@
       ],
       "timeFrom": "24h",
       "title": "Agreements (24h)",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -3241,7 +3203,6 @@
       ],
       "timeFrom": "24h",
       "title": "Missed (24h)",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -3323,7 +3284,6 @@
         }
       ],
       "title": "Transaction Rate",
-      "transparent": true,
       "type": "gauge"
     },
     {
@@ -3403,7 +3363,6 @@
         }
       ],
       "title": "Proposers",
-      "transparent": true,
       "type": "gauge"
     },
     {
@@ -3482,7 +3441,6 @@
         }
       ],
       "title": "Quorum",
-      "transparent": true,
       "type": "gauge"
     },
     {
@@ -3564,7 +3522,6 @@
         }
       ],
       "title": "Consensus",
-      "transparent": true,
       "type": "gauge"
     },
     {
@@ -3640,7 +3597,6 @@
         }
       ],
       "title": "Job Queue",
-      "transparent": true,
       "type": "gauge"
     },
     {
@@ -3749,7 +3705,6 @@
         }
       ],
       "title": "Validator CPU Load",
-      "transparent": true,
       "type": "timeseries"
     },
     {
@@ -3893,7 +3848,6 @@
         }
       ],
       "title": "Network TCP In / Out",
-      "transparent": true,
       "type": "timeseries"
     },
     {
@@ -3996,7 +3950,6 @@
         }
       ],
       "title": "Activity Rates",
-      "transparent": true,
       "type": "timeseries"
     },
     {
@@ -4095,7 +4048,6 @@
         }
       ],
       "title": "Load Factor Over Time",
-      "transparent": true,
       "type": "timeseries"
     },
     {
@@ -4195,7 +4147,6 @@
         }
       ],
       "title": "Transaction Rate",
-      "transparent": true,
       "type": "timeseries"
     },
     {
@@ -4304,7 +4255,6 @@
           }
         }
       ],
-      "transparent": true,
       "type": "timeseries"
     },
     {
@@ -4414,7 +4364,6 @@
           }
         }
       ],
-      "transparent": true,
       "type": "timeseries"
     },
     {
@@ -4513,7 +4462,6 @@
         }
       ],
       "title": "Validation Rate",
-      "transparent": true,
       "type": "timeseries"
     },
     {
@@ -4613,7 +4561,6 @@
         }
       ],
       "title": "Consensus Converge Time",
-      "transparent": true,
       "type": "timeseries"
     },
     {
@@ -20770,7 +20717,7 @@
     ]
   },
   "timezone": "",
-  "title": "XRPL Validator Dashboard - transparent",
+  "title": "XRPL Validator Dashboard - opaque",
   "uid": "xrpl-validator-monitor-full",
-  "version": 74
+  "version": 97
 }
