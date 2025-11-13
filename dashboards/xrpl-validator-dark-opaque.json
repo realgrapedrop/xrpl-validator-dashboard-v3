@@ -1359,33 +1359,26 @@
         "type": "prometheus",
         "uid": "${DS_VICTORIAMETRICS}"
       },
-      "description": "How many validation messages YOUR validator publishes per minute. Should track closely with Ledgers Per Minute (~94%+). Lower values indicate missed validations.",
+      "description": "Latest validated ledger sequence number on the XRPL network. New ledgers close approximately every 3-4 seconds.",
       "fieldConfig": {
         "defaults": {
           "color": {
             "mode": "thresholds"
           },
+          "decimals": 0,
           "mappings": [],
-          "max": 100,
+          "max": 100000000,
           "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
-                "value": 0
-              },
-              {
-                "color": "yellow",
-                "value": 10
-              },
-              {
                 "color": "green",
-                "value": 12
+                "value": 0
               }
             ]
           },
-          "unit": "rpm"
+          "unit": "locale"
         },
         "overrides": []
       },
@@ -1395,7 +1388,7 @@
         "x": 6,
         "y": 5
       },
-      "id": 399,
+      "id": 353,
       "options": {
         "colorMode": "value",
         "graphMode": "area",
@@ -1410,7 +1403,9 @@
           "values": false
         },
         "showPercentChange": false,
-        "text": {},
+        "text": {
+          "valueSize": 25
+        },
         "textMode": "auto",
         "wideLayout": true
       },
@@ -1423,14 +1418,14 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "rate(xrpl_validations_total[5m]) * 60",
+          "expr": "xrpl_ledger_sequence",
           "instant": true,
           "legendFormat": "__auto",
           "range": false,
           "refId": "A"
         }
       ],
-      "title": "Validation Rate",
+      "title": "Current Ledger",
       "type": "stat"
     },
     {
@@ -1866,26 +1861,33 @@
         "type": "prometheus",
         "uid": "${DS_VICTORIAMETRICS}"
       },
-      "description": "Latest validated ledger sequence number on the XRPL network. New ledgers close approximately every 3-4 seconds.",
+      "description": "How many validation messages YOUR validator publishes per minute. Should track closely with Ledgers Per Minute (~94%+). Lower values indicate missed validations.",
       "fieldConfig": {
         "defaults": {
           "color": {
             "mode": "thresholds"
           },
-          "decimals": 0,
           "mappings": [],
-          "max": 100000000,
+          "max": 100,
           "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "red",
                 "value": 0
+              },
+              {
+                "color": "yellow",
+                "value": 10
+              },
+              {
+                "color": "green",
+                "value": 12
               }
             ]
           },
-          "unit": "locale"
+          "unit": "rpm"
         },
         "overrides": []
       },
@@ -1895,7 +1897,7 @@
         "x": 6,
         "y": 8
       },
-      "id": 353,
+      "id": 399,
       "options": {
         "colorMode": "value",
         "graphMode": "area",
@@ -1910,9 +1912,7 @@
           "values": false
         },
         "showPercentChange": false,
-        "text": {
-          "valueSize": 25
-        },
+        "text": {},
         "textMode": "auto",
         "wideLayout": true
       },
@@ -1925,14 +1925,14 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "xrpl_ledger_sequence",
+          "expr": "rate(xrpl_validations_total[5m]) * 60",
           "instant": true,
           "legendFormat": "__auto",
           "range": false,
           "refId": "A"
         }
       ],
-      "title": "Current Ledger",
+      "title": "Validation Rate",
       "type": "stat"
     },
     {
@@ -20719,5 +20719,5 @@
   "timezone": "",
   "title": "XRPL Validator Dashboard - opaque",
   "uid": "xrpl-validator-monitor-full",
-  "version": 89
+  "version": 90
 }
