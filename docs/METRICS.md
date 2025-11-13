@@ -18,7 +18,9 @@ Complete reference for all metrics collected and displayed by XRPL Monitor.
 
 ## Quick Reference
 
-All 43 metrics at a glance. For detailed explanations, see the sections below.
+All XRPL validator metrics at a glance. For detailed explanations, see the sections below.
+
+**Note:** This table covers the 38 primary XRPL validator monitoring panels. The dashboard also includes additional system metrics (CPU, memory, disk, network) from Node Exporter that monitor the server hardware your validator runs on.
 
 | Panel Name | Category | Explanation |
 |------------|----------|-------------|
@@ -61,9 +63,7 @@ All 43 metrics at a glance. For detailed explanations, see the sections below.
 | **Validations Sent** | Validation | Validations sent by YOUR validator since rippled restarted (smart counter with restart detection) |
 | **XRP Fees** | Info | Network fee information |
 
-**Note:** Some metrics don't have dedicated dashboard panels but are used in calculations or graphs. The table above shows the primary panels visible on the dashboard.
-
-**Total: 43+ metrics** tracking validation, ledger, server, network, storage, and performance.
+**Total: 38 XRPL validator panels** tracking validation, ledger, server state, network connectivity, storage, and consensus performance.
 
 ---
 

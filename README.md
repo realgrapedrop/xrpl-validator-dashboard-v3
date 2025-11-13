@@ -117,23 +117,21 @@ v3.0 is a **complete architectural rewrite** featuring:
 
 ## 📊 Metrics Coverage
 
-**All 43 v2.0 metrics** are supported with 100% parity:
+**XRPL Validator Metrics:** The dashboard displays **38 primary XRPL validator monitoring panels** covering all aspects of validator health and performance.
 
-| Category | Metrics | Source |
-|----------|---------|--------|
-| **Node State** | 4 | WebSocket `server` stream (event-driven, ~3-10s) |
-| **Ledger** | 5 | WebSocket `ledger` stream (instant) |
-| **Peer** | 7 | WebSocket `peer_status` + HTTP `peers` (60s) |
-| **Performance** | 4 | HTTP `server_info` (5s polling) |
-| **Transaction** | 1 | WebSocket `ledger` stream (instant) |
-| **Validation** | 11 | WebSocket `validations` stream (real-time) |
-| **DB State Accounting** | 2 | HTTP `server_state` (5min polling) |
-| **System** | 3 | HTTP `server_info` (5s) + local tracking |
-| **Database** | 2 | HTTP `server_state` (5min polling) |
-| **Counters** | 3 | Local event tracking |
+| Category | Panels | Source |
+|----------|--------|--------|
+| **Validation** | 8 | WebSocket `validations` stream (real-time) + derived metrics |
+| **Ledger** | 4 | WebSocket `ledger` stream (instant) |
+| **Server State** | 6 | WebSocket `server` stream + HTTP `server_info` (5s) |
+| **Network** | 7 | WebSocket `peer_status` + HTTP `peers` (60s) |
+| **Storage** | 2 | HTTP `server_state` (5min polling) + filesystem |
+| **Performance** | 10 | HTTP `server_info` (5s) + WebSocket streams |
 | **Info** | 1 | HTTP `server_state` (startup) |
 
-**Total:** 43 metrics with 51-63% from real-time WebSocket streams
+**Total:** 38 XRPL validator panels with 51-63% from real-time WebSocket streams
+
+**Additional Monitoring:** The dashboard also includes system metrics (CPU, memory, disk, network) from Node Exporter that monitor the physical/virtual server hardware your validator runs on.
 
 ### ⚠️ Important Note: Server State Display
 
