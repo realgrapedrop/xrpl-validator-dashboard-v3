@@ -1731,7 +1731,7 @@
         "type": "prometheus",
         "uid": "${DS_VICTORIAMETRICS}"
       },
-      "description": "Total validations checked since monitor started. Resets on monitor restart.",
+      "description": "Total validations sent by this validator since rippled last restarted. Survives monitor restarts.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -20772,5 +20772,5 @@
   "timezone": "",
   "title": "XRPL Validator Dashboard - transparent",
   "uid": "xrpl-validator-monitor-full",
-  "version": 74
+  "version": 84
 }

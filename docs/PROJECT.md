@@ -93,8 +93,43 @@
      - Replaced "State 4 Display" section with "Real-Time State Monitoring"
    - All documentation now reflects accurate state mappings without workarounds
 
+10. **Smart Validation Counter with Rippled Restart Detection** (Session Continued - Late Evening)
+   - Implemented Option 3: Hybrid approach combining recovery + restart detection
+   - Added `_recover_validations_total_counter()` method in validations_handler.py
+   - Added `_try_recover_validations_counter()` helper method
+   - **Restart detection logic:**
+     - Queries rippled uptime from 5 minutes ago using VictoriaMetrics range query
+     - Compares with current rippled uptime
+     - If uptime decreased → rippled restarted → reset counter to 0
+     - If uptime increased → rippled still running → recover counter from VictoriaMetrics
+     - Uses 120-second tolerance for clock skew and uptime rounding
+   - **Testing:**
+     - Successfully tested monitor restart: counter recovered value of 12
+     - Log confirmed: "Rippled still running: uptime 187140s (was 186900s 300s ago)"
+     - Container rebuild required (code not volume-mounted)
+   - **Dashboard updates:**
+     - Updated "Validations Sent" panel description in both themes
+     - New description: "Total validations sent by this validator since rippled last restarted. Survives monitor restarts."
+     - Exported both opaque and transparent dashboard templates
+   - **Documentation:**
+     - Updated docs/METRICS.md with smart counter recovery explanation
+     - Added "How restart detection works" section
+     - Architecture docs reviewed (no updates needed - implementation detail)
+
+**Commits Pushed:**
+- `1883d64` - Remove state 4→PROPOSING mapping workaround from documentation
+- `01d6b03` - Enable real-time validation metric updates with instant queries
+
 **Commits Pending:**
-- Documentation updates removing state 4→PROPOSING mapping workaround
+- Smart validation counter implementation (code + docs + dashboard templates)
+
+**Next Session Testing Plan:**
+- [ ] Set up OCI compute instance for testing
+- [ ] Run full installation test on clean OCI compute
+- [ ] Test rippled restart detection by restarting rippled on OCI (non-production)
+- [ ] Verify counter resets to 0 on rippled restart
+- [ ] Verify counter survives monitor restarts
+- [ ] Document test results
 
 **Action Items for Future Sessions:**
 - [ ] Monitor resource usage with immediate validation flushing via `./scripts/monitor_resources.sh`

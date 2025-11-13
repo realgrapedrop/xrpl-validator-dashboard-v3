@@ -25,9 +25,17 @@ These metrics track your validator's participation in the XRPL consensus process
 **Unit**: Count
 **Source**: WebSocket validation stream
 
-Total number of validation messages published by YOUR validator since monitoring started.
+Total number of validation messages published by YOUR validator since rippled last restarted.
 
 **What it measures**: Each time your validator agrees with a proposed ledger, it publishes a validation message to the network. This counter increments with each validation.
+
+**Smart counter recovery** (v3.0+):
+- **Survives monitor restarts**: Counter value is recovered from VictoriaMetrics when the monitor restarts
+- **Resets on rippled restart**: Automatically detects when rippled restarts (via uptime monitoring) and resets counter to 0
+- **Tracks validator uptime**: Provides accurate count of validations since your validator node last restarted
+
+**How restart detection works**:
+The monitor compares rippled's current uptime with uptime from 5 minutes ago. If uptime decreased, rippled restarted and the counter resets. Otherwise, the counter recovers its last value from VictoriaMetrics.
 
 **Healthy values**: Continuously increasing, tracking the network ledger rate (~15-20/min).
 

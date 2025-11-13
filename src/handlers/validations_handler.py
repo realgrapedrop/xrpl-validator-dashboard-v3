@@ -112,7 +112,10 @@ class ValidationsHandler:
             # Step 1: Recover total validations checked counter (network-wide, not validator-specific)
             await self._recover_validations_checked_counter()
 
-            # Step 2: Recover validator-specific validation windows (requires validator key)
+            # Step 2: Recover validations_total counter with rippled restart detection
+            await self._recover_validations_total_counter()
+
+            # Step 3: Recover validator-specific validation windows (requires validator key)
             if not self.our_validator_key:
                 logger.info("Skipping validator validation window recovery: no validator key configured")
                 return
@@ -247,6 +250,145 @@ class ValidationsHandler:
 
         except Exception as e:
             logger.error(f"Error recovering validations checked counter: {e}", exc_info=True)
+
+    async def _recover_validations_total_counter(self):
+        """
+        Recover the validations sent counter from VictoriaMetrics with rippled restart detection
+
+        This method implements smart counter recovery:
+        1. Query rippled uptime from 5 minutes ago
+        2. Query current rippled uptime
+        3. If current < past → rippled restarted → reset counter to 0
+        4. If current >= past → rippled still running → restore counter value
+
+        This ensures the counter tracks "validations sent since rippled last restarted"
+        and survives monitor restarts without losing count.
+        """
+        try:
+            logger.info("Starting validations_total counter recovery with rippled restart detection...")
+
+            # Step 1: Query rippled uptime from 5 minutes ago (300 seconds)
+            # This serves as our "baseline" to detect if rippled restarted
+            lookback_seconds = 300
+            current_time = int(time.time())
+            past_time = current_time - lookback_seconds
+
+            past_uptime_result = await self.victoria_client.query_range(
+                query="xrpl_validator_uptime_seconds",
+                start=past_time,
+                end=current_time,
+                step="60s"  # Sample every minute (uptime changes every 60s due to rounding)
+            )
+
+            if not past_uptime_result or past_uptime_result.get('status') != 'success':
+                logger.info("No historical rippled uptime data (first run or insufficient data) - recovering counter")
+                # No historical data, just try to recover the counter
+                await self._try_recover_validations_counter()
+                return
+
+            # Parse past uptime
+            past_uptime_data = past_uptime_result.get('data', {})
+            past_uptime_results = past_uptime_data.get('result', [])
+
+            if not past_uptime_results:
+                logger.info("No historical rippled uptime data (first run or insufficient data) - recovering counter")
+                await self._try_recover_validations_counter()
+                return
+
+            # Get the oldest value from the range (first value in matrix)
+            past_values = past_uptime_results[0].get('values', [])
+            if not past_values:
+                logger.info("No historical rippled uptime data (first run or insufficient data) - recovering counter")
+                await self._try_recover_validations_counter()
+                return
+
+            # Format: [[timestamp, "value"], ...]
+            past_uptime = float(past_values[0][1])
+
+            # Step 2: Get current rippled uptime
+            current_uptime_result = await self.victoria_client.query("xrpl_validator_uptime_seconds")
+
+            if not current_uptime_result or current_uptime_result.get('status') != 'success':
+                logger.warning("Cannot determine current rippled uptime for restart detection - recovering counter")
+                await self._try_recover_validations_counter()
+                return
+
+            current_uptime_data = current_uptime_result.get('data', {})
+            current_uptime_results = current_uptime_data.get('result', [])
+
+            if not current_uptime_results:
+                logger.warning("Cannot determine current rippled uptime for restart detection - recovering counter")
+                await self._try_recover_validations_counter()
+                return
+
+            current_uptime_pair = current_uptime_results[0].get('value', [])
+            if len(current_uptime_pair) < 2:
+                logger.warning("Cannot determine current rippled uptime for restart detection - recovering counter")
+                await self._try_recover_validations_counter()
+                return
+
+            current_uptime = float(current_uptime_pair[1])
+
+            # Step 3: Compare uptimes to detect rippled restart
+            # Allow 120 second tolerance for clock skew and rounding (uptime is rounded to nearest minute)
+            uptime_tolerance = 120
+
+            if current_uptime < (past_uptime - uptime_tolerance):
+                # Uptime decreased significantly → rippled restarted
+                logger.info(
+                    f"Rippled restart detected: uptime decreased from {past_uptime:.0f}s to {current_uptime:.0f}s. "
+                    f"Resetting validations counter to 0."
+                )
+                self._validations_total = 0
+            else:
+                # Uptime same or increased → rippled still running, recover counter
+                logger.info(
+                    f"Rippled still running: uptime {current_uptime:.0f}s (was {past_uptime:.0f}s {lookback_seconds}s ago). "
+                    f"Recovering validations counter..."
+                )
+                await self._try_recover_validations_counter()
+
+        except Exception as e:
+            logger.error(f"Error in validations_total recovery with restart detection: {e}", exc_info=True)
+            logger.info("Falling back to basic recovery without restart detection")
+            # On error, try basic recovery anyway
+            await self._try_recover_validations_counter()
+
+    async def _try_recover_validations_counter(self):
+        """
+        Helper method to recover validations_total counter value from VictoriaMetrics
+
+        This is called when we determine rippled did NOT restart and we should
+        continue counting from the last known value.
+        """
+        try:
+            # Query the last value of the validations total counter
+            result = await self.victoria_client.query("xrpl_validations_total")
+
+            if not result or result.get('status') != 'success':
+                logger.info("No previous validations_total counter found in VictoriaMetrics (starting from 0)")
+                return
+
+            # Parse response
+            data = result.get('data', {})
+            results = data.get('result', [])
+
+            if not results:
+                logger.info("No previous validations_total counter found in VictoriaMetrics (starting from 0)")
+                return
+
+            # Get the value from the first result
+            # Format: {"metric": {...}, "value": [timestamp, "value_string"]}
+            value_pair = results[0].get('value', [])
+            if len(value_pair) >= 2:
+                recovered_value = int(float(value_pair[1]))
+                self._validations_total = recovered_value
+                logger.info(f"Recovered validations_total counter: {recovered_value:,}")
+            else:
+                logger.info("No previous validations_total counter found in VictoriaMetrics (starting from 0)")
+
+        except Exception as e:
+            logger.error(f"Error recovering validations_total counter: {e}", exc_info=True)
 
     async def handle(self, message: dict):
         """
