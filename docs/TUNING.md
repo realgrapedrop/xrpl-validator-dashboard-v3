@@ -1,0 +1,934 @@
+# Performance Tuning Guide
+
+**Optimize XRPL Validator Monitor for your specific hardware and workload**
+
+This guide covers resource tuning, performance optimization, and configuration adjustments to get the best performance from your monitoring stack.
+
+---
+
+## Table of Contents
+
+- [Quick Start](#quick-start)
+- [Resource Limits Tuning](#resource-limits-tuning)
+- [VictoriaMetrics Optimization](#victoriametrics-optimization)
+- [Grafana Performance](#grafana-performance)
+- [Collector Configuration](#collector-configuration)
+- [Disk I/O Optimization](#disk-io-optimization)
+- [Network Tuning](#network-tuning)
+- [Monitoring Your Monitor](#monitoring-your-monitor)
+- [Common Scenarios](#common-scenarios)
+- [Troubleshooting Performance Issues](#troubleshooting-performance-issues)
+
+---
+
+## Quick Start
+
+### Check Current Resource Usage
+
+```bash
+# View all container resource usage
+docker stats --no-stream | grep xrpl-monitor
+
+# Check specific container
+docker stats --no-stream xrpl-monitor-grafana
+
+# View disk usage
+docker exec xrpl-monitor-victoria du -sh /victoria-metrics-data
+```
+
+### Apply Tuning Changes
+
+After editing configuration files:
+
+```bash
+# For docker-compose.yml changes
+docker compose up -d
+
+# For environment variable changes
+docker compose restart <container-name>
+
+# To recreate a specific container
+docker compose up -d --force-recreate <container-name>
+```
+
+---
+
+## Resource Limits Tuning
+
+Resource limits prevent containers from consuming excessive resources and protect your rippled validator.
+
+### Configuration File
+
+**Edit:** `docker-compose.yml`
+
+### Default Limits (Baseline)
+
+These are the tested defaults that work well for most users:
+
+```yaml
+services:
+  # Grafana - Dashboard visualization
+  grafana:
+    cpus: "2.0"
+    mem_limit: "1g"
+
+  # Node Exporter - System metrics
+  node-exporter:
+    cpus: "0.2"
+    mem_limit: "128m"
+
+  # Uptime Exporter - rippled uptime
+  uptime-exporter:
+    cpus: "0.1"
+    mem_limit: "128m"
+
+  # VictoriaMetrics - Time-series database
+  victoria-metrics:
+    # Memory limits set via command args (see VictoriaMetrics section)
+    command:
+      - '--memory.allowedBytes=256MB'
+      - '--search.maxMemoryPerQuery=50MB'
+```
+
+### Tuning for Different Hardware
+
+#### Low-Resource Systems (2-4 GB RAM)
+
+If running on a small VPS or limited hardware:
+
+```yaml
+  grafana:
+    cpus: "1.0"          # Reduce to 1 core
+    mem_limit: "512m"    # Reduce to 512 MB
+
+  victoria-metrics:
+    command:
+      - '--memory.allowedBytes=128MB'      # Reduce cache
+      - '--search.maxMemoryPerQuery=25MB'  # Reduce query memory
+      - '--storage.cacheSizeIndexDBIndexBlocks=16MB'
+      - '--storage.cacheSizeIndexDBDataBlocks=16MB'
+```
+
+**Trade-off:** Slower query performance, less concurrent viewers
+
+#### High-Resource Systems (16+ GB RAM)
+
+If you have plenty of resources and want maximum performance:
+
+```yaml
+  grafana:
+    cpus: "4.0"          # Increase for multiple concurrent viewers
+    mem_limit: "2g"      # More memory for complex queries
+
+  victoria-metrics:
+    command:
+      - '--memory.allowedBytes=512MB'      # Larger cache
+      - '--search.maxMemoryPerQuery=100MB' # Support complex queries
+      - '--storage.cacheSizeIndexDBIndexBlocks=64MB'
+      - '--storage.cacheSizeIndexDBDataBlocks=64MB'
+```
+
+**Benefit:** Faster queries, more concurrent viewers, better caching
+
+#### Production Public Dashboards
+
+For public-facing deployments (like Cloudflare setup):
+
+```yaml
+  grafana:
+    cpus: "4.0"          # Handle traffic spikes
+    mem_limit: "4g"      # Large safety margin
+
+  victoria-metrics:
+    command:
+      - '--memory.allowedBytes=1GB'        # Large cache for frequent queries
+      - '--search.maxMemoryPerQuery=200MB' # Support heavy concurrent load
+```
+
+### CPU vs Memory Trade-offs
+
+| Resource | Low | Medium | High | Use Case |
+|----------|-----|--------|------|----------|
+| **Grafana CPU** | 1.0 | 2.0 | 4.0 | Single user / Dev / Production |
+| **Grafana RAM** | 512MB | 1GB | 2-4GB | Light / Normal / Heavy load |
+| **VM Memory** | 128MB | 256MB | 512MB-1GB | Small / Normal / Large dataset |
+
+### Apply Changes
+
+```bash
+# Edit docker-compose.yml with your desired limits
+nano docker-compose.yml
+
+# Recreate containers with new limits
+docker compose up -d
+
+# Verify new limits
+docker inspect xrpl-monitor-grafana | grep -A 5 "Memory\|Cpu"
+```
+
+---
+
+## VictoriaMetrics Optimization
+
+VictoriaMetrics is the time-series database - optimizing it improves query speed and reduces disk usage.
+
+### Configuration File
+
+**Edit:** `docker-compose.yml` under `victoria-metrics` service `command:` section
+
+### Key Parameters
+
+#### Data Retention
+
+```yaml
+- '--retentionPeriod=30d'  # How long to keep metrics
+```
+
+**Options:**
+- `7d` - One week (minimal disk usage)
+- `30d` - One month (default, balanced)
+- `90d` - Three months (better historical analysis)
+- `1y` - One year (maximum historical data)
+
+**Disk Impact:**
+- 30 days: ~43 MB
+- 90 days: ~129 MB
+- 1 year: ~516 MB
+
+**Recommendation:**
+- Development: 30d
+- Production: 90d-180d
+- Demo/Showcase: 90d-1y
+
+#### Memory Configuration
+
+```yaml
+# Total memory VictoriaMetrics can use
+- '--memory.allowedBytes=256MB'
+
+# Memory per query (prevents expensive queries from OOM)
+- '--search.maxMemoryPerQuery=50MB'
+```
+
+**Tuning Guide:**
+
+| System RAM | allowedBytes | maxMemoryPerQuery | Notes |
+|------------|--------------|-------------------|-------|
+| < 4 GB | 128MB | 25MB | Minimal |
+| 4-8 GB | 256MB | 50MB | Default |
+| 8-16 GB | 512MB | 100MB | Recommended |
+| 16+ GB | 1GB | 200MB | High performance |
+
+#### Cache Tuning
+
+```yaml
+# Index cache (faster label lookups)
+- '--storage.cacheSizeIndexDBIndexBlocks=32MB'
+- '--storage.cacheSizeIndexDBDataBlocks=32MB'
+
+# Time series ID cache (faster metric queries)
+- '--storage.cacheSizeStorageTSID=32MB'
+```
+
+**Performance Impact:**
+- Larger cache = faster queries, more memory
+- Smaller cache = slower queries, less memory
+
+**Recommendations:**
+
+| Performance Goal | Index Blocks | Data Blocks | TSID | Total Cache |
+|------------------|--------------|-------------|------|-------------|
+| Minimal | 16MB | 16MB | 16MB | 48MB |
+| Balanced | 32MB | 32MB | 32MB | 96MB |
+| Fast | 64MB | 64MB | 64MB | 192MB |
+| Maximum | 128MB | 128MB | 128MB | 384MB |
+
+### Example Configurations
+
+#### Minimal (Low-Resource VPS)
+
+```yaml
+victoria-metrics:
+  command:
+    - '--storageDataPath=/victoria-metrics-data'
+    - '--retentionPeriod=7d'
+    - '--httpListenAddr=:8428'
+    - '--memory.allowedBytes=128MB'
+    - '--search.maxMemoryPerQuery=25MB'
+    - '--storage.cacheSizeIndexDBIndexBlocks=16MB'
+    - '--storage.cacheSizeIndexDBDataBlocks=16MB'
+    - '--storage.cacheSizeStorageTSID=16MB'
+```
+
+#### Balanced (Default - Recommended)
+
+```yaml
+victoria-metrics:
+  command:
+    - '--storageDataPath=/victoria-metrics-data'
+    - '--retentionPeriod=30d'
+    - '--httpListenAddr=:8428'
+    - '--memory.allowedBytes=256MB'
+    - '--search.maxMemoryPerQuery=50MB'
+    - '--storage.cacheSizeIndexDBIndexBlocks=32MB'
+    - '--storage.cacheSizeIndexDBDataBlocks=32MB'
+    - '--storage.cacheSizeStorageTSID=32MB'
+```
+
+#### High-Performance (Production)
+
+```yaml
+victoria-metrics:
+  command:
+    - '--storageDataPath=/victoria-metrics-data'
+    - '--retentionPeriod=90d'
+    - '--httpListenAddr=:8428'
+    - '--memory.allowedBytes=512MB'
+    - '--search.maxMemoryPerQuery=100MB'
+    - '--storage.cacheSizeIndexDBIndexBlocks=64MB'
+    - '--storage.cacheSizeIndexDBDataBlocks=64MB'
+    - '--storage.cacheSizeStorageTSID=64MB'
+    - '--search.maxConcurrentRequests=16'
+    - '--search.maxQueueDuration=30s'
+```
+
+### Apply VictoriaMetrics Changes
+
+```bash
+# Edit docker-compose.yml
+nano docker-compose.yml
+
+# Restart VictoriaMetrics (queries will briefly pause)
+docker compose restart victoria-metrics
+
+# Verify settings
+docker logs xrpl-monitor-victoria | grep -E "memory|cache|retention"
+```
+
+---
+
+## Grafana Performance
+
+Grafana serves the dashboards - optimize for responsiveness and concurrent viewers.
+
+### Configuration Files
+
+- `docker-compose.yml` - Resource limits
+- Environment variables in `docker-compose.yml`
+
+### Resource Allocation
+
+```yaml
+grafana:
+  cpus: "2.0"      # CPU cores
+  mem_limit: "1g"  # Memory limit
+```
+
+**Tuning Guide:**
+
+| Use Case | CPU | Memory | Reasoning |
+|----------|-----|--------|-----------|
+| Single user (dev) | 1.0 | 512MB | Light load |
+| Normal usage | 2.0 | 1GB | Default, balanced |
+| Multiple viewers | 4.0 | 2GB | Concurrent users |
+| Public dashboard | 4.0 | 4GB | High traffic, safety margin |
+
+### Dashboard Refresh Rate
+
+**Edit:** Dashboard settings or `docker-compose.yml` environment
+
+```yaml
+environment:
+  - GF_DASHBOARDS_MIN_REFRESH_INTERVAL=1s  # Minimum allowed refresh rate
+```
+
+**Options:**
+- `1s` - Real-time monitoring (current default)
+- `5s` - Balanced (reduces query load)
+- `10s` - Conservative (minimal load)
+
+**Trade-off:**
+- Lower interval = more real-time, higher load
+- Higher interval = less load, delayed updates
+
+**Change in Dashboard:**
+1. Open dashboard
+2. Click time range picker (top right)
+3. Set "Refresh" to desired interval
+4. Save dashboard
+
+### Query Timeout
+
+```yaml
+environment:
+  - GF_DATAPROXY_TIMEOUT=90s           # Total query timeout
+  - GF_DATAPROXY_DIAL_TIMEOUT=10s      # Connection timeout
+  - GF_DATAPROXY_KEEP_ALIVE_SECONDS=120
+```
+
+**When to increase:**
+- Large time ranges (30d, 90d queries)
+- Complex aggregations
+- Timeout errors in Grafana
+
+**Recommendation:**
+- Default: 90s
+- Heavy queries: 120s-180s
+
+### Concurrent Connections
+
+```yaml
+environment:
+  - GF_DATAPROXY_MAX_CONNS_PER_HOST=256      # Max connections to data source
+  - GF_DATAPROXY_MAX_IDLE_CONNECTIONS=512    # Connection pool size
+```
+
+**When to increase:**
+- Multiple concurrent viewers
+- Many panels refreshing simultaneously
+- Public dashboards
+
+---
+
+## Collector Configuration
+
+The collector gathers metrics from rippled - adjust polling intervals based on your needs.
+
+### Configuration File
+
+**Edit:** `.env` file (environment variables)
+
+### Default Configuration
+
+```bash
+# rippled connection
+RIPPLED_WS_URL=ws://localhost:6006
+RIPPLED_HTTP_URL=http://localhost:5005
+
+# VictoriaMetrics endpoint
+VICTORIA_METRICS_URL=http://localhost:8428
+
+# Polling intervals (not directly configurable in current version)
+# HTTP polling: 5 seconds (server_info)
+# HTTP polling: 60 seconds (peers)
+# HTTP polling: 5 minutes (server_state, db size)
+# WebSocket: Real-time (instant event delivery)
+
+# Logging
+LOG_LEVEL=INFO
+```
+
+### Logging Levels
+
+```bash
+LOG_LEVEL=INFO  # Default, balanced
+```
+
+**Options:**
+- `DEBUG` - Verbose, useful for troubleshooting
+- `INFO` - Standard, recommended
+- `WARNING` - Minimal, only warnings/errors
+- `ERROR` - Critical only
+
+**Impact:**
+- `DEBUG` increases CPU/memory slightly due to logging overhead
+- `WARNING`/`ERROR` reduces log file size
+
+### Reduce Collector Load
+
+If collector is using too much CPU/memory:
+
+```yaml
+collector:
+  cpus: "0.5"      # Limit CPU usage
+  mem_limit: "128m" # Limit memory
+```
+
+**Trade-off:** May slow down metric processing during high validator activity
+
+---
+
+## Disk I/O Optimization
+
+Optimize disk performance for VictoriaMetrics data storage.
+
+### Use SSD Storage
+
+VictoriaMetrics benefits from fast disk I/O:
+
+```yaml
+victoria-metrics:
+  volumes:
+    - /mnt/ssd/victoria-data:/victoria-metrics-data  # Use SSD mount
+```
+
+**Performance Impact:**
+- HDD: ~100 IOPS
+- SSD: ~10,000+ IOPS
+- NVMe: ~100,000+ IOPS
+
+### Volume Driver Options
+
+```yaml
+volumes:
+  victoria_data:
+    name: xrpl-monitor-victoria-data
+    driver_opts:
+      type: none
+      o: bind
+      device: /mnt/fast-storage/victoria-data
+```
+
+### Filesystem Tuning
+
+For dedicated VictoriaMetrics disk:
+
+```bash
+# Mount with noatime (reduce write operations)
+sudo mount -o remount,noatime /mnt/victoria-data
+
+# Add to /etc/fstab for persistence
+/dev/sdX  /mnt/victoria-data  ext4  noatime,nodiratime  0  2
+```
+
+---
+
+## Network Tuning
+
+Optimize network performance for WebSocket and HTTP connections.
+
+### rippled Connection Limits
+
+If rippled is on the same host (recommended):
+
+```yaml
+collector:
+  network_mode: "host"  # Already configured - uses localhost
+```
+
+**Benefit:** Lowest latency, no Docker network overhead
+
+### Multiple Instances (Multi-Validator)
+
+See [Production Deployment Plan](../.project/PRODUCTION-DEPLOYMENT-PLAN.md) for port allocation strategy.
+
+---
+
+## Monitoring Your Monitor
+
+Track the performance of the monitoring stack itself.
+
+### Container Resource Usage
+
+```bash
+# Real-time stats
+docker stats
+
+# Specific container
+docker stats xrpl-monitor-grafana
+
+# Save stats to file
+docker stats --no-stream > monitor-stats.txt
+```
+
+### VictoriaMetrics Internal Metrics
+
+```bash
+# Query VM metrics endpoint
+curl -s http://localhost:8428/metrics | grep vm_
+
+# Key metrics to watch:
+curl -s http://localhost:8428/metrics | grep -E "vm_cache|vm_rows|vm_blocks"
+```
+
+**Important Metrics:**
+- `vm_cache_misses_total` - Cache effectiveness
+- `vm_slow_queries_total` - Queries exceeding timeout
+- `vm_rows` - Total data points stored
+
+### Grafana Performance
+
+Check Grafana's own metrics:
+
+```bash
+curl -s http://localhost:3003/metrics | grep grafana_
+```
+
+### Check Logs
+
+```bash
+# Grafana logs
+docker logs xrpl-monitor-grafana --tail 100
+
+# VictoriaMetrics logs
+docker logs xrpl-monitor-victoria --tail 100
+
+# Collector logs
+docker logs xrpl-monitor-collector --tail 100
+
+# All logs with timestamps
+docker compose logs --tail=100 --timestamps
+```
+
+---
+
+## Common Scenarios
+
+### Scenario 1: Dashboard is Slow to Load
+
+**Symptoms:**
+- Panels take 5+ seconds to load
+- "Query timeout" errors
+- Grafana using high CPU
+
+**Solutions:**
+
+1. **Increase Grafana resources:**
+   ```yaml
+   grafana:
+     cpus: "4.0"
+     mem_limit: "2g"
+   ```
+
+2. **Increase VictoriaMetrics cache:**
+   ```yaml
+   - '--storage.cacheSizeIndexDBIndexBlocks=64MB'
+   - '--storage.cacheSizeIndexDBDataBlocks=64MB'
+   ```
+
+3. **Reduce dashboard refresh rate:**
+   - Change from 1s to 5s or 10s
+
+4. **Optimize time ranges:**
+   - Use shorter time ranges when possible
+   - Avoid querying full retention period frequently
+
+### Scenario 2: High Memory Usage
+
+**Symptoms:**
+- Containers approaching memory limits
+- OOM (Out of Memory) kills
+- System swapping
+
+**Solutions:**
+
+1. **Check which container:**
+   ```bash
+   docker stats --no-stream | sort -k 4 -h
+   ```
+
+2. **If VictoriaMetrics:**
+   - Reduce retention: `--retentionPeriod=7d`
+   - Reduce cache sizes
+   - Reduce `--memory.allowedBytes`
+
+3. **If Grafana:**
+   - Increase memory limit (if available)
+   - Reduce concurrent viewers
+   - Simplify dashboard queries
+
+4. **If Collector:**
+   - Check for memory leaks: `docker logs xrpl-monitor-collector`
+   - Restart: `docker compose restart collector`
+
+### Scenario 3: Disk Filling Up
+
+**Symptoms:**
+- VictoriaMetrics data growing rapidly
+- Disk space warnings
+
+**Solutions:**
+
+1. **Check current usage:**
+   ```bash
+   docker exec xrpl-monitor-victoria du -sh /victoria-metrics-data
+   ```
+
+2. **Reduce retention:**
+   ```yaml
+   - '--retentionPeriod=7d'  # or 14d
+   ```
+
+3. **Force cleanup:**
+   ```bash
+   # This will remove old data immediately
+   docker compose restart victoria-metrics
+   ```
+
+### Scenario 4: Multiple Concurrent Viewers
+
+**Symptoms:**
+- Dashboard slow when multiple people viewing
+- High Grafana CPU
+
+**Solutions:**
+
+1. **Increase Grafana resources:**
+   ```yaml
+   grafana:
+     cpus: "4.0"
+     mem_limit: "4g"
+   ```
+
+2. **Increase connection limits:**
+   ```yaml
+   environment:
+     - GF_DATAPROXY_MAX_CONNS_PER_HOST=512
+     - GF_DATAPROXY_MAX_IDLE_CONNECTIONS=1024
+   ```
+
+3. **Increase VictoriaMetrics concurrency:**
+   ```yaml
+   - '--search.maxConcurrentRequests=32'
+   ```
+
+### Scenario 5: Running on Low-Resource VPS
+
+**Symptoms:**
+- Limited RAM (2-4 GB total)
+- Shared CPU
+
+**Solutions:**
+
+Use minimal configuration:
+
+```yaml
+# docker-compose.yml
+grafana:
+  cpus: "1.0"
+  mem_limit: "512m"
+
+victoria-metrics:
+  command:
+    - '--retentionPeriod=7d'
+    - '--memory.allowedBytes=128MB'
+    - '--search.maxMemoryPerQuery=25MB'
+    - '--storage.cacheSizeIndexDBIndexBlocks=16MB'
+    - '--storage.cacheSizeIndexDBDataBlocks=16MB'
+```
+
+---
+
+## Troubleshooting Performance Issues
+
+### Slow Queries
+
+**Diagnose:**
+```bash
+# Check VictoriaMetrics slow queries
+curl -s http://localhost:8428/metrics | grep vm_slow_queries_total
+```
+
+**Fix:**
+- Increase `--search.maxMemoryPerQuery`
+- Increase `--search.maxQueueDuration`
+- Reduce time range in dashboard
+- Simplify query (less aggregation)
+
+### High CPU Usage
+
+**Diagnose:**
+```bash
+docker stats --no-stream | sort -k 3 -h
+```
+
+**Fix:**
+- Identify culprit container
+- Increase CPU limit if needed
+- For Grafana: reduce refresh rate
+- For Collector: check for excessive logging
+
+### Memory Leaks
+
+**Diagnose:**
+```bash
+# Watch memory over time
+watch -n 5 'docker stats --no-stream | grep xrpl-monitor'
+```
+
+**Fix:**
+- Restart affected container
+- Check logs for errors
+- Report issue if persistent
+
+### Connection Timeouts
+
+**Diagnose:**
+```bash
+# Check Grafana logs
+docker logs xrpl-monitor-grafana | grep timeout
+
+# Check rippled connectivity
+curl http://localhost:5005
+```
+
+**Fix:**
+- Increase `GF_DATAPROXY_TIMEOUT`
+- Check rippled is running
+- Verify network connectivity
+
+---
+
+## Performance Tuning Checklist
+
+Use this checklist when tuning your deployment:
+
+### Initial Setup
+- [ ] Set appropriate retention period for your needs
+- [ ] Configure resource limits based on available hardware
+- [ ] Set dashboard refresh rate (1s/5s/10s)
+- [ ] Choose appropriate log level
+
+### After 24 Hours
+- [ ] Check disk usage growth rate
+- [ ] Monitor peak CPU usage
+- [ ] Check peak memory usage
+- [ ] Review slow query count
+
+### Weekly Maintenance
+- [ ] Review container logs for errors
+- [ ] Check disk space trends
+- [ ] Verify all health checks passing
+- [ ] Monitor cache hit rates
+
+### When Scaling Up
+- [ ] Increase Grafana CPU/memory for more viewers
+- [ ] Increase VictoriaMetrics cache for better performance
+- [ ] Consider longer retention for historical analysis
+- [ ] Add monitoring for the monitor (meta-monitoring)
+
+---
+
+## Configuration Templates
+
+### Minimal (< 4 GB RAM)
+
+```yaml
+# docker-compose.yml snippet
+grafana:
+  cpus: "1.0"
+  mem_limit: "512m"
+
+victoria-metrics:
+  command:
+    - '--storageDataPath=/victoria-metrics-data'
+    - '--retentionPeriod=7d'
+    - '--httpListenAddr=:8428'
+    - '--memory.allowedBytes=128MB'
+    - '--search.maxMemoryPerQuery=25MB'
+    - '--storage.cacheSizeIndexDBIndexBlocks=16MB'
+    - '--storage.cacheSizeIndexDBDataBlocks=16MB'
+    - '--storage.cacheSizeStorageTSID=16MB'
+
+uptime-exporter:
+  cpus: "0.1"
+  mem_limit: "64m"
+
+node-exporter:
+  cpus: "0.1"
+  mem_limit: "64m"
+```
+
+### Balanced (4-8 GB RAM) - Default
+
+```yaml
+# docker-compose.yml snippet
+grafana:
+  cpus: "2.0"
+  mem_limit: "1g"
+
+victoria-metrics:
+  command:
+    - '--storageDataPath=/victoria-metrics-data'
+    - '--retentionPeriod=30d'
+    - '--httpListenAddr=:8428'
+    - '--memory.allowedBytes=256MB'
+    - '--search.maxMemoryPerQuery=50MB'
+    - '--storage.cacheSizeIndexDBIndexBlocks=32MB'
+    - '--storage.cacheSizeIndexDBDataBlocks=32MB'
+    - '--storage.cacheSizeStorageTSID=32MB'
+
+uptime-exporter:
+  cpus: "0.1"
+  mem_limit: "128m"
+
+node-exporter:
+  cpus: "0.2"
+  mem_limit: "128m"
+```
+
+### High-Performance (16+ GB RAM)
+
+```yaml
+# docker-compose.yml snippet
+grafana:
+  cpus: "4.0"
+  mem_limit: "4g"
+  environment:
+    - GF_DATAPROXY_MAX_CONNS_PER_HOST=512
+    - GF_DATAPROXY_MAX_IDLE_CONNECTIONS=1024
+
+victoria-metrics:
+  command:
+    - '--storageDataPath=/victoria-metrics-data'
+    - '--retentionPeriod=90d'
+    - '--httpListenAddr=:8428'
+    - '--memory.allowedBytes=1GB'
+    - '--search.maxMemoryPerQuery=200MB'
+    - '--storage.cacheSizeIndexDBIndexBlocks=128MB'
+    - '--storage.cacheSizeIndexDBDataBlocks=128MB'
+    - '--storage.cacheSizeStorageTSID=128MB'
+    - '--search.maxConcurrentRequests=32'
+    - '--search.maxQueueDuration=30s'
+
+uptime-exporter:
+  cpus: "0.2"
+  mem_limit: "128m"
+
+node-exporter:
+  cpus: "0.2"
+  mem_limit: "128m"
+```
+
+---
+
+## Getting Help
+
+If you're experiencing performance issues:
+
+1. **Check logs first:**
+   ```bash
+   docker compose logs --tail=100
+   ```
+
+2. **Collect diagnostics:**
+   ```bash
+   docker stats --no-stream > stats.txt
+   docker compose logs > logs.txt
+   docker exec xrpl-monitor-victoria du -sh /victoria-metrics-data
+   ```
+
+3. **Review this guide's Common Scenarios section**
+
+4. **Check GitHub Issues:**
+   - [XRPL Monitor Issues](https://github.com/realgrapedrop/xrpl-validator-dashboard-v3/issues)
+
+5. **Create an issue with:**
+   - Your hardware specs
+   - Docker stats output
+   - Relevant logs
+   - Configuration changes you've made
+
+---
+
+## Additional Resources
+
+- [VictoriaMetrics Tuning Guide](https://docs.victoriametrics.com/#capacity-planning)
+- [Grafana Performance Tips](https://grafana.com/docs/grafana/latest/administration/performance/)
+- [Docker Resource Limits](https://docs.docker.com/config/containers/resource_constraints/)
+- [Production Deployment Plan](../.project/PRODUCTION-DEPLOYMENT-PLAN.md)
+
+---
+
+**Last Updated:** November 13, 2025
+**Tested With:** XRPL Validator Dashboard v3.0, VictoriaMetrics latest, Grafana 12.1.1

@@ -326,13 +326,19 @@ Default Grafana credentials:
 
 ## 📖 Documentation
 
+### Essential Guides
 - **[FAQ](docs/FAQ.md)** - Frequently asked questions and troubleshooting
+- **[Performance Tuning Guide](docs/TUNING.md)** - Optimize for your hardware and workload
 - **[v2.0 vs v3.0 Comparison](docs/V2_VS_V3_COMPARISON.md)** - Comprehensive comparison guide
 - **[Dashboard Themes](docs/DASHBOARD_THEMES.md)** - Theme switching guide and customization
+
+### Configuration & Deployment
 - [rippled Configuration Guide](docs/RIPPLED-CONFIG.md) - Admin access setup and example configs
 - [Docker Deployment Guide](docs/DOCKER.md) - Containerized deployment options
 - [Architecture Overview](docs/architecture/OVERVIEW.md) - Technical architecture and design decisions
 - [Installation Guide](docs/INSTALLATION.md) - Detailed installation instructions
+
+### Reference
 - [Metrics Reference](docs/METRICS.md) - Complete metrics documentation
 
 ---
