@@ -116,7 +116,10 @@ def main():
                     print("")
                     print(f"✓ Successfully switched to {theme_name} theme")
                     print("")
-                    print("Refresh your browser to see the changes.")
+                    print("IMPORTANT: Use HARD REFRESH to see changes:")
+                    print("  - Windows/Linux: Ctrl+Shift+R")
+                    print("  - Mac: Cmd+Shift+R")
+                    print("")
                     print(f"Dashboard URL: http://localhost:3003{response.get('url', '/d/xrpl-validator-monitor-full')}")
                 else:
                     print("")
