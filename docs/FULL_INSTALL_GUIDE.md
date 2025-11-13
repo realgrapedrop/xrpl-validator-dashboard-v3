@@ -31,8 +31,8 @@ This guide provides a comprehensive walkthrough of the XRPL Monitor installation
 | **Docker Compose** | Version 2.0+ (auto-installed on Ubuntu if missing) |
 | **rippled** | Running locally on same machine |
 | **Admin Access** | rippled WebSocket admin API on port 6006 |
-| **Disk Space** | ~500 MB for container images, ~100 MB for 30-day metrics |
-| **Memory** | ~729 MB RAM for all services |
+| **Disk Space** | ~500 MB for container images, ~70 MB for 30-day metrics |
+| **Memory** | ~729 MB RAM total (VictoriaMetrics ~400 MB, Monitor ~200 MB, Grafana ~130 MB) |
 
 ### rippled Configuration Requirements
 
@@ -321,7 +321,8 @@ The installer pulls tested, production-ready images from Docker Hub:
 **Collector Build:**
 - Builds Python collector image from local Dockerfile
 - Installs xrpl-py, aiohttp, and other dependencies
-- **Size:** ~150 MB
+- **Image size:** ~150 MB
+- **Runtime RAM:** ~200 MB
 
 **Volume Creation:**
 

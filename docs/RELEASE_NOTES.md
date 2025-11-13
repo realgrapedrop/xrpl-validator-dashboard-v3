@@ -271,11 +271,13 @@ LOG_LEVEL=INFO
 
 **Lower memory and disk footprint**:
 
-| Resource | v2.0 | v3.0 | Reduction |
-|----------|------|------|-----------|
-| **RAM** | 180-230 MB | 100-150 MB | 26-35% ⬇️ |
-| **Disk (30d)** | 611 MB - 2.1 GB | 200-500 MB | 66-76% ⬇️ |
-| **CPU** | ~1% | ~0.5-1% | Similar |
+| Resource | v2.0 (actual) | v3.0 (actual) | Change |
+|----------|---------------|---------------|--------|
+| **RAM** | ~609 MB | ~729 MB | +120 MB (+20%) ⬆️ |
+| **Disk (30d)** | ~9.5 GB | ~70 MB | -9.43 GB (-99%) ⬇️ |
+| **CPU** | <3% | <3% | Comparable |
+
+**Trade-off justified:** Minimal RAM increase powers real-time streams + VictoriaMetrics compression, delivering 99% disk savings.
 
 ---
 
@@ -571,8 +573,8 @@ Metrics removed in v3.0 (may return in future releases):
 **Performance**:
 - 92% fewer HTTP requests (42/min → 3.2/min)
 - 0s latency vs 3-6s in v2.0
-- 26-35% less RAM (180-230 MB → 100-150 MB)
-- 66-76% less disk (611 MB-2.1 GB → 200-500 MB)
+- 20% more RAM (~609 MB → ~729 MB) - justified by real-time streams
+- 99% less disk (~9.5 GB → ~70 MB for 30 days)
 
 ---
 

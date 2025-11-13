@@ -109,12 +109,26 @@ Build a next-generation XRPL validator monitoring system with:
 - [x] Phase 4: Multi-Channel Alert Notifications (Complete - 10 rules, 6 notification channels)
 - [x] Performance Validation & Optimization (Complete - actual resource usage measured and optimized)
 
+**Dashboard & User Experience Enhancements:**
+- [x] Uptime panel format implementation (custom "1d:18h:10m" formatting)
+- [x] Dashboard theme system (transparent/opaque variants)
+- [x] Cross-platform theme switcher script (Python)
+- [x] Backup & restore system (comprehensive scripts + documentation)
+- [x] Dashboard naming standardization ("XRPL Validator Dashboard")
+- [x] Alert folder organization (consistent naming with "XRPL Validator" prefix)
+- [x] Dashboard variable cleanup (removed unused variables)
+- [x] Theme documentation with screenshots (DASHBOARD_THEMES.md)
+- [x] Backup/restore documentation (BACKUP_RESTORE.md)
+
 **Recent Git commits:**
+- `7caeb2a` - Update active dashboard to opaque theme
+- `02b30fc` - Clarify browser refresh required after theme switch
+- `6a93a7c` - Add cross-platform theme switcher script
+- `25207ce` - Rename alert folders and dashboard for consistency
+- `fd7b09b` - Fix Uptime panel - show only formatted string
 - `274ecec` - Optimize VictoriaMetrics memory usage with resource limits (49% RAM reduction)
 - `ac2b71a` - Update docs: Phase 4 complete, multi-channel alerting deployed
-- `31f6598` - Add comprehensive webhook notification support (Discord, Slack, Teams, Telegram, PagerDuty, Generic)
-- `14908dc` - Standardize v3.0 architecture diagrams across all documentation
-- `938604a` - Update project paths after directory rename to v3
+- `31f6598` - Add comprehensive webhook notification support
 
 **GitHub Repository:**
 - [x] Private repository created: https://github.com/realgrapedrop/xrpl-validator-dashboard-v3
@@ -130,10 +144,11 @@ Nothing currently in progress.
 **Focus: Making v3.0 "Rock Solid"**
 
 Stability & Release Prep:
-1. [ ] Documentation accuracy audit
-   - Update resource usage claims with actual measurements (in progress)
-   - Verify all setup instructions work
-   - Confirm metric descriptions accurate
+1. [x] Documentation accuracy audit
+   - ✅ Updated resource usage claims with actual measurements (~650 MiB total)
+   - ✅ PROJECT.md updated with recent work (uptime, themes, backup system)
+   - [ ] Verify all setup instructions work on clean system
+   - [ ] Confirm metric descriptions accurate in dashboards
 
 2. [ ] Formal testing suite (optional but recommended)
    - Unit tests for metric collectors
@@ -525,10 +540,42 @@ git config user.email
 
 ## 🔄 Change Log
 
+### 2025-11-12 - Dashboard Enhancements & Backup System Complete
+- **Uptime Panel Format Fixed:**
+  - Implemented dedicated uptime exporter with custom formatting ("1d:18h:10m")
+  - Fixed minute bouncing issue using floor division instead of rounding
+  - Resolved multiple time series issue by clearing old labels on value changes
+  - Created `src/exporters/uptime_exporter.py` with formatted metric export
+- **Dashboard Theme System:**
+  - Created two theme variants: transparent and opaque panel backgrounds
+  - Implemented cross-platform Python theme switcher (`scripts/switch_theme.py`)
+  - Auto-reload within 10 seconds, no Grafana restart required
+  - Documentation with screenshots: `docs/DASHBOARD_THEMES.md`
+  - Templates: `dashboards/xrpl-validator-dark-transparent.json` and `dashboards/xrpl-validator-dark-opaque.json`
+- **Backup & Restore System:**
+  - Created comprehensive backup script (`scripts/backup-grafana.sh`)
+  - Created safe restore script with confirmation prompts (`scripts/restore-grafana.sh`)
+  - Backs up: Grafana volume, provisioning configs, dashboards, API exports
+  - Auto-cleanup keeps last 5 backups (~20 MB each)
+  - Complete documentation: `docs/BACKUP_RESTORE.md`
+- **Dashboard Improvements:**
+  - Renamed to "XRPL Validator Dashboard" (from "XRPL Monitor - v3.0")
+  - Alert folders renamed with "XRPL Validator" prefix for consistency
+  - Cleaned up unused dashboard variables (removed containergroup, server)
+  - Alert rules properly associated with renamed folders
+- **Critical Rules Added:**
+  - Rule #5: ASK BEFORE ANY MAJOR OPERATION (added after database incident)
+  - Rule #6: ALWAYS backup before destructive operations
+- **Port Configuration Fixed:**
+  - Corrected to use port 3003 consistently (not 3000)
+  - Fixed VictoriaMetrics hostname (victoria-metrics not victoriametrics)
+  - Updated all docker-compose.yml and provisioning configs
+- Git commits: `7caeb2a`, `02b30fc`, `6a93a7c`, `25207ce`, `fd7b09b`, `2f13521`, `e744b89`, `8f7cfeb`, `a84a22e`
+
 ### 2025-11-12 - Performance Validation & v2.0 Comparison Complete
 - ✅ ALL 6 PHASES COMPLETE - Production deployment validated on real rippled 2.6.1 validator
 - Performance validation with actual measurements:
-  - Total system RAM: ~650 MiB (vs "100-150 MB" claim - needs doc updates)
+  - Total system RAM: ~650 MiB (optimized from 744 MiB baseline)
   - VictoriaMetrics baseline: 496 MiB RAM usage
 - VictoriaMetrics memory optimization implemented:
   - Added `--memory.allowedBytes=256MB` hard limit

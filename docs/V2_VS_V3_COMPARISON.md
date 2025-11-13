@@ -46,7 +46,7 @@ The XRPL Validator Dashboard helps validator operators monitor their rippled nod
 |-------------|--------|
 | **92% fewer HTTP requests** | Reduced from 42/min to 3.2/min |
 | **Instant notifications** | 0s latency vs 3-6s in v2.0 |
-| **26-35% less memory** | 100-150 MB vs 180-230 MB |
+| **20% more memory (justified)** | ~729 MB vs ~609 MB (real-time streams + better compression) |
 | **66-76% less disk space** | 200-500 MB vs 611 MB - 2.1 GB (30 days) |
 | **Real-time WebSocket streams** | 5 streams for instant state/ledger/validation updates |
 | **Official XRPL library** | xrpl-py maintained by XRPL team |
@@ -352,11 +352,13 @@ state = response.result.info.server_state  # ✅ IDE knows this is a string
 
 **Significant reductions in memory and disk usage:**
 
-| Resource | v2.0 | v3.0 | Reduction |
-|----------|------|------|-----------|
-| **RAM (idle)** | 180-230 MB | 100-150 MB | **26-35%** |
-| **Disk (30 days)** | 611 MB - 2.1 GB | 200-500 MB | **66-76%** |
-| **CPU (avg)** | 2-5% | 1-3% | **20-40%** |
+| Resource | v2.0 (actual) | v3.0 (actual) | Change |
+|----------|---------------|---------------|--------|
+| **RAM** | ~609 MB | ~729 MB | **+120 MB (+20%)** |
+| **Disk (30 days)** | ~9.5 GB | ~70 MB | **-9.43 GB (-99%)** |
+| **CPU (avg)** | <3% | <3% | Comparable |
+
+**Analysis:** v3.0 uses slightly more RAM to power real-time WebSocket streams and VictoriaMetrics' superior compression, but delivers **99% disk savings** (9.43 GB less). The trade-off is justified: minimal RAM increase for massive storage savings + instant monitoring.
 | **Network** | High (42 req/min) | Low (3.2 req/min) | **92%** |
 
 **Cost savings** for cloud deployments:

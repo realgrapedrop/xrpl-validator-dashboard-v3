@@ -572,13 +572,15 @@ services:
 
 ### Resource Usage
 
-| Resource | v2.0 | v3.0 | Improvement |
-|----------|------|------|-------------|
-| **CPU (idle)** | 2-5% | 1-3% | Lower |
-| **CPU (active)** | 5-15% | 3-10% | Lower |
-| **RAM** | 180-230 MB | 100-150 MB | 26-35% less |
-| **Disk (30d)** | 611 MB - 2.1 GB | 200-500 MB | 66-76% less |
+| Resource | v2.0 (actual) | v3.0 (actual) | Change |
+|----------|---------------|---------------|--------|
+| **CPU (idle)** | <3% | <3% | Comparable |
+| **CPU (active)** | <3% | <3% | Comparable |
+| **RAM** | ~609 MB | ~729 MB | +120 MB (+20%) |
+| **Disk (30d)** | ~9.5 GB | ~70 MB | -9.43 GB (-99%) |
 | **Network** | 42 req/min × 50KB ≈ 2 MB/min | 3.2 req/min × 50KB + WS ≈ 0.5 MB/min | 75% less |
+
+**Note:** v3.0 uses slightly more RAM to power real-time WebSocket streams and VictoriaMetrics' superior compression, delivering 99% disk savings in return.
 
 ### Throughput
 

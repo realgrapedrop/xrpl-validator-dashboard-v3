@@ -348,9 +348,9 @@ The Dockerized collector collects all metrics:
 
 Docker adds minimal overhead:
 - **CPU**: <1% additional overhead
-- **Memory**: Collector uses ~100-150 MB
+- **Memory**: Total system ~729 MB (VictoriaMetrics ~400 MB, Monitor ~200 MB, Grafana ~130 MB)
 - **Network**: Minimal (local bridge)
-- **Storage**: Image ~300 MB, logs negligible
+- **Storage**: Images ~300 MB, 30-day metrics ~70 MB
 
 ## Security
 
