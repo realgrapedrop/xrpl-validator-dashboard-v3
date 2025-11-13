@@ -63,6 +63,29 @@ The selected theme will be copied to `config/grafana/provisioning/dashboards/xrp
 
 ### After Installation
 
+#### Recommended: Using the Theme Switcher Script
+
+The easiest way to switch themes is using the interactive theme switcher:
+
+```bash
+python3 scripts/switch_theme.py
+```
+
+The script will prompt you to select a theme:
+```
+=== XRPL Validator Dashboard Theme Switcher ===
+
+Available themes:
+  1) Transparent - Panels with transparent backgrounds
+  2) Opaque - Panels with solid dark backgrounds
+
+Select theme (1 or 2):
+```
+
+After selecting a theme, Grafana will auto-reload the dashboard within 10 seconds. Simply refresh your browser to see the changes.
+
+#### Manual Method
+
 To switch themes manually:
 
 ```bash
@@ -73,12 +96,9 @@ cp dashboards/xrpl-validator-dark-transparent.json \
 # Switch to opaque theme
 cp dashboards/xrpl-validator-dark-opaque.json \
    config/grafana/provisioning/dashboards/xrpl-validator-main.json
-
-# Restart Grafana to apply changes
-docker compose restart grafana
 ```
 
-Or wait 10 seconds for Grafana to auto-reload the dashboard (if `updateIntervalSeconds` is enabled in provisioning config).
+Grafana will auto-reload the dashboard within 10 seconds (no restart needed).
 
 ---
 
