@@ -129,15 +129,17 @@ v3.0 is a **complete architectural rewrite** featuring:
 
 | Category | Panels | Source |
 |----------|--------|--------|
-| **Validation** | 8 | WebSocket `validations` stream (real-time) + derived metrics |
-| **Ledger** | 4 | WebSocket `ledger` stream (instant) |
-| **Server State** | 6 | WebSocket `server` stream + HTTP `server_info` (5s) |
-| **Network** | 7 | WebSocket `peer_status` + HTTP `peers` (60s) |
+| **Validation** | 10 | WebSocket `validations` stream (real-time) + derived metrics |
+| **Performance** | 8 | HTTP `server_info` (5s) + WebSocket streams |
+| **Network** | 8 | WebSocket `peer_status` + HTTP `peers` (60s) |
+| **Server** | 6 | WebSocket `server` stream + HTTP `server_info` (5s) |
+| **Ledger** | 5 | WebSocket `ledger` stream (instant) |
 | **Storage** | 2 | HTTP `server_state` (5min polling) + filesystem |
-| **Performance** | 10 | HTTP `server_info` (5s) + WebSocket streams |
 | **Info** | 1 | HTTP `server_state` (startup) |
 
 **Total:** 40 XRPL validator panels with 51-63% from real-time WebSocket streams
+
+**📋 [Complete Metrics Reference](docs/METRICS.md)** - Full list of all 40 metrics with descriptions, panel types, and categories
 
 **Additional Monitoring:** The dashboard also includes system metrics (CPU, memory, disk, network) from Node Exporter that monitor the physical/virtual server hardware your validator runs on.
 
