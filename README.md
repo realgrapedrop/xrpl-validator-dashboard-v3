@@ -99,11 +99,12 @@ v3.0 is a **complete architectural rewrite** featuring:
 
 | Component | Technology | Purpose |
 |-----------|-----------|---------|
-| **Monitor** | Python 3.8+ (async/await) | Event-driven monitoring |
+| **Monitor** | Python 3.12+ (async/await) | Event-driven monitoring |
 | **XRPL Client** | xrpl-py 4.3+ | Official XRPL library |
-| **Database** | VictoriaMetrics | Time-series metrics storage |
-| **Dashboards** | Grafana 10+ | Visualization and alerting |
-| **Container** | Docker Compose | Service orchestration |
+| **Database** | VictoriaMetrics v1.105+ | Time-series metrics storage |
+| **Dashboards** | Grafana 12+ | Visualization and alerting |
+| **System Metrics** | Node Exporter v1.8+ | Host system monitoring |
+| **Container** | Docker Compose 2.0+ | Service orchestration |
 
 ### Key Benefits
 
