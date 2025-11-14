@@ -139,7 +139,7 @@ Based on continuous operation on a production system monitoring an active XRPL v
 | **Node Exporter** | v1.8.2 | <1% | 12 MB | - | System metrics |
 | **Total** | - | **~3%** | **~666 MB** | **92 MB** | Entire monitoring stack (optimized) |
 
-**NOTE:** Performance metrics measured on production hardware (see Test Environment Specs below). Results may vary on different hardware - slower CPUs or systems with less RAM may show higher resource usage. These numbers represent steady-state operation after 3+ days of continuous monitoring.
+**NOTE:** Performance metrics measured on production hardware ([see Test Environment Specs](#test-environment-specs)). Results may vary on different hardware - slower CPUs or systems with less RAM may show higher resource usage. These numbers represent steady-state operation after 3+ days of continuous monitoring.
 
 **Disk Growth Rate:**
 - **30 days:** 43 MB (measured)
