@@ -209,9 +209,59 @@ If validation history recovery is needed in the future, better approaches:
 
 ---
 
+---
+
+## Agreement Gauge Recovery (2025-11-14)
+
+### The Problem
+
+After the validation_event cardinality fix, users reported frustration with dashboard behavior on collector restart:
+- Agreements (1h) panel would reset to 0
+- Missed (1h) panel would reset to 0
+- Agreements (24h) panel would reset to 0
+- Missed (24h) panel would reset to 0
+
+These panels would then "count up again" over the next 1-24 hours as new validation events arrived.
+
+### The Solution
+
+Implemented **agreement gauge recovery** following the same pattern as "Validations Sent" counter recovery:
+
+**How it works:**
+1. On collector restart, query VictoriaMetrics for last known gauge values:
+   - `xrpl_validation_agreements_1h`
+   - `xrpl_validation_missed_1h`
+   - `xrpl_validation_agreements_24h`
+   - `xrpl_validation_missed_24h`
+
+2. Write these values back to VictoriaMetrics immediately
+3. Dashboard shows last known values instead of zero
+4. As new validation events arrive, gauges update normally from recovered state
+
+**Code Location:**
+`src/handlers/validations_handler.py` - Lines 254-320 (`_recover_agreement_gauges()`)
+
+**Benefits:**
+- ✅ Zero user frustration - panels maintain state across restarts
+- ✅ No memory issues - simple single-value queries (4 queries total)
+- ✅ Reuses proven recovery pattern from validations_total counter
+- ✅ Values continue from where they left off
+- ✅ Automatic recovery on every collector restart
+
+**Example Recovery Log:**
+```
+2025-11-14 14:23:01 - INFO - Recovered 1h agreements: 11
+2025-11-14 14:23:01 - INFO - Recovered 1h missed: 0
+2025-11-14 14:23:01 - INFO - Recovered 24h agreements: 11
+2025-11-14 14:23:01 - INFO - Recovered 24h missed: 0
+2025-11-14 14:23:01 - INFO - Agreement gauge recovery complete: 4/4 metrics restored
+```
+
+---
+
 ## Related Files
 
-- `src/handlers/validations_handler.py` - Metric creation
+- `src/handlers/validations_handler.py` - Metric creation and gauge recovery
 - `docs/PERFORMANCE_REPORT.md` - VictoriaMetrics optimization
 - `.github/` - (Future) Add cardinality monitoring alerts
 

@@ -115,7 +115,10 @@ class ValidationsHandler:
             # Step 2: Recover validations_total counter with rippled restart detection
             await self._recover_validations_total_counter()
 
-            # Step 3: Recover validator-specific validation windows (requires validator key)
+            # Step 3: Recover agreement/missed gauges (1h and 24h windows)
+            await self._recover_agreement_gauges()
+
+            # Step 4: Recover validator-specific validation windows (requires validator key)
             if not self.our_validator_key:
                 logger.info("Skipping validator validation window recovery: no validator key configured")
                 return
@@ -250,6 +253,74 @@ class ValidationsHandler:
 
         except Exception as e:
             logger.error(f"Error recovering validations checked counter: {e}", exc_info=True)
+
+    async def _recover_agreement_gauges(self):
+        """
+        Recover validation agreement/missed gauges from VictoriaMetrics
+
+        Queries the most recent values of the 1h and 24h agreement/missed metrics
+        and writes them back to VictoriaMetrics. This prevents the dashboard panels
+        from resetting to zero on collector restart, eliminating user frustration
+        with metrics that need to "count up again" over the window period.
+
+        Metrics recovered:
+        - xrpl_validation_agreements_1h: Number of agreements in last hour
+        - xrpl_validation_missed_1h: Number of missed validations in last hour
+        - xrpl_validation_agreements_24h: Number of agreements in last 24 hours
+        - xrpl_validation_missed_24h: Number of missed validations in last 24 hours
+
+        As new validation events arrive, these gauges will update normally.
+        The recovery just provides continuity across collector restarts.
+        """
+        metrics_to_recover = {
+            "xrpl_validation_agreements_1h": "1h agreements",
+            "xrpl_validation_missed_1h": "1h missed",
+            "xrpl_validation_agreements_24h": "24h agreements",
+            "xrpl_validation_missed_24h": "24h missed"
+        }
+
+        recovered_count = 0
+
+        for metric_name, display_name in metrics_to_recover.items():
+            try:
+                # Query the last value of this gauge
+                result = await self.victoria_client.query(metric_name)
+
+                if not result or result.get('status') != 'success':
+                    logger.info(f"No previous {display_name} gauge found (will start fresh)")
+                    continue
+
+                # Parse response
+                data = result.get('data', {})
+                results = data.get('result', [])
+
+                if not results:
+                    logger.info(f"No previous {display_name} gauge found (will start fresh)")
+                    continue
+
+                # Get the value from the first result
+                # Format: {"metric": {...}, "value": [timestamp, "value_string"]}
+                value_pair = results[0].get('value', [])
+                if len(value_pair) >= 2:
+                    recovered_value = int(float(value_pair[1]))
+
+                    # Write the recovered value back to VictoriaMetrics
+                    # This makes it immediately visible on the dashboard
+                    metric = create_gauge(metric_name, recovered_value)
+                    await self.victoria_client.write_metrics([metric])
+
+                    logger.info(f"Recovered {display_name}: {recovered_value}")
+                    recovered_count += 1
+                else:
+                    logger.info(f"No previous {display_name} gauge found (will start fresh)")
+
+            except Exception as e:
+                logger.error(f"Error recovering {display_name} gauge: {e}", exc_info=True)
+
+        if recovered_count > 0:
+            logger.info(f"Agreement gauge recovery complete: {recovered_count}/4 metrics restored")
+        else:
+            logger.info("No previous agreement gauges found (fresh start)")
 
     async def _recover_validations_total_counter(self):
         """
