@@ -268,6 +268,8 @@ class ValidationsHandler:
         - xrpl_validation_missed_1h: Number of missed validations in last hour
         - xrpl_validation_agreements_24h: Number of agreements in last 24 hours
         - xrpl_validation_missed_24h: Number of missed validations in last 24 hours
+        - xrpl_validation_agreement_pct_1h: Agreement percentage (calculated from counts)
+        - xrpl_validation_agreement_pct_24h: Agreement percentage (calculated from counts)
 
         As new validation events arrive, these gauges will update normally.
         The recovery just provides continuity across collector restarts.
@@ -279,6 +281,8 @@ class ValidationsHandler:
             "xrpl_validation_missed_24h": "24h missed"
         }
 
+        # Store recovered values for percentage calculation
+        recovered_values = {}
         recovered_count = 0
 
         for metric_name, display_name in metrics_to_recover.items():
@@ -304,6 +308,9 @@ class ValidationsHandler:
                 if len(value_pair) >= 2:
                     recovered_value = int(float(value_pair[1]))
 
+                    # Store for percentage calculation
+                    recovered_values[metric_name] = recovered_value
+
                     # Write the recovered value back to VictoriaMetrics
                     # This makes it immediately visible on the dashboard
                     metric = create_gauge(metric_name, recovered_value)
@@ -317,8 +324,37 @@ class ValidationsHandler:
             except Exception as e:
                 logger.error(f"Error recovering {display_name} gauge: {e}", exc_info=True)
 
+        # Calculate and write agreement percentages from recovered counts
         if recovered_count > 0:
-            logger.info(f"Agreement gauge recovery complete: {recovered_count}/4 metrics restored")
+            try:
+                # Calculate 1h percentage
+                agreements_1h = recovered_values.get("xrpl_validation_agreements_1h", 0)
+                missed_1h = recovered_values.get("xrpl_validation_missed_1h", 0)
+                total_1h = agreements_1h + missed_1h
+
+                if total_1h > 0:
+                    pct_1h = (agreements_1h / total_1h) * 100
+                    metric_pct_1h = create_gauge("xrpl_validation_agreement_pct_1h", pct_1h)
+                    await self.victoria_client.write_metrics([metric_pct_1h])
+                    logger.info(f"Recovered 1h agreement %: {pct_1h:.2f}%")
+                    recovered_count += 1
+
+                # Calculate 24h percentage
+                agreements_24h = recovered_values.get("xrpl_validation_agreements_24h", 0)
+                missed_24h = recovered_values.get("xrpl_validation_missed_24h", 0)
+                total_24h = agreements_24h + missed_24h
+
+                if total_24h > 0:
+                    pct_24h = (agreements_24h / total_24h) * 100
+                    metric_pct_24h = create_gauge("xrpl_validation_agreement_pct_24h", pct_24h)
+                    await self.victoria_client.write_metrics([metric_pct_24h])
+                    logger.info(f"Recovered 24h agreement %: {pct_24h:.2f}%")
+                    recovered_count += 1
+
+            except Exception as e:
+                logger.error(f"Error calculating agreement percentages: {e}", exc_info=True)
+
+            logger.info(f"Agreement gauge recovery complete: {recovered_count}/6 metrics restored")
         else:
             logger.info("No previous agreement gauges found (fresh start)")
 
