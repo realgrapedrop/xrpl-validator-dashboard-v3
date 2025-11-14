@@ -137,6 +137,13 @@
 **Script:** `scripts/install.sh`
 
 **Features:**
+- [ ] **System Requirements Check** (PRIORITY)
+  - [ ] Check CPU cores (minimum 2, recommended 4+)
+  - [ ] Check available RAM (minimum 2GB, recommended 4GB+)
+  - [ ] Check available disk space (minimum 500MB, recommended 5GB+)
+  - [ ] Check OS version (Ubuntu 20.04+, 22.04+, 24.04)
+  - [ ] If requirements not met: Display warning, show resource requirements section from README, ask to continue anyway
+  - [ ] Link to README.md "Resource Requirements" section
 - [ ] Ubuntu version detection (24.04, 22.04)
 - [ ] Auto-detect if Docker is installed
 - [ ] Prompt to install Docker if missing (with option to skip)
@@ -147,6 +154,7 @@
 - [ ] Interactive `.env` configuration wizard
 - [ ] Validate database paths and permissions
 - [ ] Test connectivity to rippled (WebSocket and HTTP)
+- [ ] **Verify docker-compose.yml has optimized defaults** (512MB VM cache, 64MB cache blocks)
 - [ ] Pull Docker images
 - [ ] Start monitoring stack
 - [ ] Verify metrics collection

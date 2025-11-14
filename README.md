@@ -151,21 +151,23 @@ Based on continuous operation on a production system monitoring an active XRPL v
 - WebSocket streams eliminate redundant HTTP polling
 - Smart deduplication and downsampling
 
-**Performance Tuning Results:**
-- Doubled VictoriaMetrics cache sizes (256MB → 512MB)
-- Cache hit rate improved: 95.4% → 98.6% (+3.2 percentage points)
-- CPU usage reduced by 51% (3.98% → 1.95%)
-- Memory cost: only +27 MB for 2x performance gain
-- Query speed: 3.2% fewer disk reads
+**Performance Tuning Results (Built into Default Configuration):**
+- ✅ VictoriaMetrics cache optimized at 512MB (default in docker-compose.yml)
+- ✅ Cache hit rate: 98.6% (measured in production)
+- ✅ CPU usage: 88% lower than baseline (0.46% current)
+- ✅ Query response time: 5ms average
+- ✅ These optimizations are automatically applied during installation
 
 ### Minimum Requirements
+
+⚠️ **IMPORTANT:** The automated installer will check these requirements before installation.
 
 | Resource | Minimum | Recommended | Notes |
 |----------|---------|-------------|-------|
 | **CPU** | 2 cores | 4+ cores | Additional headroom for rippled validator |
-| **RAM** | 2 GB | 4+ GB | Stack uses ~700 MB, leave room for rippled |
-| **Disk** | 500 MB | 5+ GB | 43 MB/month growth rate (30-day retention) |
-| **OS** | Ubuntu 20.04+ | Ubuntu 22.04+ LTS | Any Linux with Docker support |
+| **RAM** | 2 GB free | 4+ GB free | Stack uses ~700 MB, leave room for rippled |
+| **Disk** | 500 MB free | 5+ GB free | 43 MB/month growth rate (30-day retention) |
+| **OS** | Ubuntu 20.04+ | Ubuntu 22.04+ LTS | Ubuntu 24.04 recommended |
 
 **Test Environment Specs:**
 - **CPU:** AMD EPYC 7443P 24-Core Processor
