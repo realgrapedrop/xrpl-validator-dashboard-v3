@@ -572,7 +572,7 @@ The default installation (host networking) works for 95% of users. However, if y
    - Verify all 10 rules are provisioned
    - Check notification channels are configured
 
-📊 **Understanding Your Metrics:**
+### 📊 Understanding Your Metrics
 
 The XRPL Monitor collects 40+ metrics across 8 categories. To understand what each metric measures and how it's calculated, see:
 
