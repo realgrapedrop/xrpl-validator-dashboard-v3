@@ -1525,9 +1525,9 @@
           },
           "links": [
             {
+              "targetBlank": true,
               "title": "View on XRPScan",
-              "url": "https://xrpscan.com/validator/${__data.fields.pubkey_validator}",
-              "targetBlank": true
+              "url": "https://xrpscan.com/validator/${__data.fields.pubkey_validator}"
             }
           ],
           "mappings": [],
@@ -3440,10 +3440,11 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_validation_quorum",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -3676,7 +3677,7 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 6,
+        "h": 7,
         "w": 8,
         "x": 0,
         "y": 20
@@ -3798,7 +3799,7 @@
         ]
       },
       "gridPos": {
-        "h": 6,
+        "h": 7,
         "w": 8,
         "x": 8,
         "y": 20
@@ -3916,7 +3917,7 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 6,
+        "h": 7,
         "w": 8,
         "x": 16,
         "y": 20
@@ -4024,7 +4025,7 @@
         "h": 5,
         "w": 24,
         "x": 0,
-        "y": 26
+        "y": 27
       },
       "id": 393,
       "options": {
@@ -4123,7 +4124,7 @@
         "h": 5,
         "w": 8,
         "x": 0,
-        "y": 31
+        "y": 32
       },
       "id": 389,
       "options": {
@@ -4221,7 +4222,7 @@
         "h": 5,
         "w": 8,
         "x": 8,
-        "y": 31
+        "y": 32
       },
       "id": 388,
       "options": {
@@ -4330,7 +4331,7 @@
         "h": 5,
         "w": 8,
         "x": 16,
-        "y": 31
+        "y": 32
       },
       "id": 392,
       "options": {
@@ -4435,10 +4436,10 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 5,
+        "h": 6,
         "w": 8,
         "x": 0,
-        "y": 36
+        "y": 37
       },
       "id": 387,
       "options": {
@@ -4534,10 +4535,10 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 5,
+        "h": 6,
         "w": 8,
         "x": 8,
-        "y": 36
+        "y": 37
       },
       "id": 391,
       "options": {
@@ -4629,10 +4630,10 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 5,
+        "h": 6,
         "w": 8,
         "x": 16,
-        "y": 36
+        "y": 37
       },
       "id": 386,
       "options": {
@@ -4671,7 +4672,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 41
+        "y": 43
       },
       "id": 263,
       "panels": [
@@ -5390,7 +5391,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 42
+        "y": 44
       },
       "id": 265,
       "panels": [
@@ -7360,7 +7361,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 43
+        "y": 45
       },
       "id": 266,
       "panels": [
@@ -9326,7 +9327,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 44
+        "y": 46
       },
       "id": 267,
       "panels": [
@@ -9890,7 +9891,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 45
+        "y": 47
       },
       "id": 293,
       "panels": [
@@ -10683,7 +10684,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 46
+        "y": 48
       },
       "id": 312,
       "panels": [
@@ -11562,7 +11563,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 47
+        "y": 49
       },
       "id": 269,
       "panels": [
@@ -12428,7 +12429,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 48
+        "y": 50
       },
       "id": 304,
       "panels": [
@@ -12975,7 +12976,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 49
+        "y": 51
       },
       "id": 296,
       "panels": [
@@ -13540,7 +13541,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 50
+        "y": 52
       },
       "id": 270,
       "panels": [
@@ -14781,7 +14782,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 51
+        "y": 53
       },
       "id": 271,
       "panels": [
@@ -15269,7 +15270,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 52
+        "y": 54
       },
       "id": 272,
       "panels": [
@@ -17026,7 +17027,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 53
+        "y": 55
       },
       "id": 273,
       "panels": [
@@ -18168,7 +18169,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 54
+        "y": 56
       },
       "id": 274,
       "panels": [
@@ -19929,7 +19930,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 55
+        "y": 57
       },
       "id": 279,
       "panels": [
@@ -20596,7 +20597,7 @@
     }
   ],
   "preload": false,
-  "refresh": "5s",
+  "refresh": "auto",
   "schemaVersion": 41,
   "tags": [],
   "templating": {
@@ -20705,7 +20706,7 @@
     ]
   },
   "time": {
-    "from": "now-5m",
+    "from": "now-24h",
     "to": "now"
   },
   "timepicker": {
@@ -20726,5 +20727,5 @@
   "timezone": "",
   "title": "XRPL Validator Dashboard - opaque",
   "uid": "xrpl-validator-monitor-full",
-  "version": 117
+  "version": 125
 }
