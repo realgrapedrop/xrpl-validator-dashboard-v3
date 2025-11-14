@@ -129,15 +129,17 @@ v3.0 is a **complete architectural rewrite** featuring:
 
 Based on continuous operation on a production system monitoring an active XRPL validator:
 
-| Component | CPU | Memory | Disk (30d) | Notes |
-|-----------|-----|---------|------------|-------|
-| **VictoriaMetrics** | 2% | 353 MB | 43 MB | Time-series database, 30-day retention, optimized cache |
-| **Grafana** | 15-20% | 132 MB | - | Visualization (spikes during active viewing) |
-| **Collector** | 2-3% | 51 MB | - | Python app (WebSocket + HTTP polling) |
-| **vmagent** | <1% | 79 MB | - | Metrics scraper |
-| **Uptime Exporter** | <1% | 27 MB | - | rippled uptime tracking |
-| **Node Exporter** | <1% | 12 MB | - | System metrics |
-| **Total** | ~22% | ~654 MB | 43 MB | Entire monitoring stack (optimized) |
+| Component | Version | CPU | Memory | Disk (30d) | Notes |
+|-----------|---------|-----|---------|------------|-------|
+| **VictoriaMetrics** | v1.105.0 | 0.46% | 384 MB | 40.5 MB | Time-series database, 30-day retention, optimized cache |
+| **Grafana** | 12.1.1 | 0.40% | 124 MB | 51 MB | Visualization (minimal during non-active viewing) |
+| **Collector** | 3.0.0 | 2.04% | 40 MB | - | Python app (WebSocket + HTTP polling) |
+| **vmagent** | v1.105.0 | <1% | 79 MB | - | Metrics scraper |
+| **Uptime Exporter** | 3.0.0 | <1% | 27 MB | - | rippled uptime tracking |
+| **Node Exporter** | v1.8.2 | <1% | 12 MB | - | System metrics |
+| **Total** | - | **~3%** | **~666 MB** | **92 MB** | Entire monitoring stack (optimized) |
+
+**NOTE:** Performance metrics measured on production hardware (see Test Environment Specs below). Results may vary on different hardware - slower CPUs or systems with less RAM may show higher resource usage. These numbers represent steady-state operation after 3+ days of continuous monitoring.
 
 **Disk Growth Rate:**
 - **30 days:** 43 MB (measured)
@@ -169,12 +171,23 @@ Based on continuous operation on a production system monitoring an active XRPL v
 | **Disk** | 500 MB free | 5+ GB free | 43 MB/month growth rate (30-day retention) |
 | **OS** | Ubuntu 20.04+ | Ubuntu 22.04+ LTS | Ubuntu 24.04 recommended |
 
-**Test Environment Specs:**
-- **CPU:** AMD EPYC 7443P 24-Core Processor
-- **RAM:** 92 GB (overkill - only 700 MB used by monitor)
-- **Disk:** NVMe SSD
-- **OS:** Ubuntu 22.04 LTS
-- **Load:** Monitoring active mainnet validator with ~50 peers
+### Test Environment Specs
+
+Performance metrics above were measured on the following hardware:
+
+| Component | Specification | Notes |
+|-----------|--------------|-------|
+| **CPU** | AMD EPYC 7443P 24-Core Processor | High-end server CPU - slower CPUs will show higher % usage |
+| **RAM** | 92 GB total (64 GB free) | Plenty of headroom - monitoring uses <1% of total |
+| **Disk** | NVMe SSD | Fast storage - HDDs may show slightly higher I/O wait |
+| **OS** | Ubuntu 22.04 LTS | Kernel 5.15.x, Docker 24.x |
+| **Network** | 1 Gbps | Monitoring active mainnet validator with ~50 peers |
+| **Uptime** | 47 days | Metrics represent steady-state operation |
+
+**Performance on Different Hardware:**
+- **Budget VPS (2 cores, 4GB RAM):** Expect 5-10% CPU, 700-800 MB RAM - still very efficient
+- **Mid-range Server (8 cores, 16GB RAM):** Expect 1-2% CPU, similar RAM usage
+- **High-end Server (24+ cores, 64GB+ RAM):** Metrics shown above (sub-1% CPU)
 
 ⚠️ **Your mileage may vary** - Resource usage depends on:
 - Number of peers your validator connects to
