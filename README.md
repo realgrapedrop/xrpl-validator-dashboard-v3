@@ -132,13 +132,13 @@ Based on continuous operation on a production system monitoring an active XRPL v
 
 | Component | Version | CPU | Memory | Disk (30d) | Notes |
 |-----------|---------|-----|---------|------------|-------|
-| **VictoriaMetrics** | v1.105.0 | 0.46% | 384 MB | 40.5 MB | Time-series database, 30-day retention, optimized cache |
-| **Grafana** | 12.1.1 | 0.40% | 124 MB | 51 MB | Visualization (minimal during non-active viewing) |
-| **Collector** | 3.0.0 | 2.04% | 40 MB | - | Python app (WebSocket + HTTP polling) |
+| **VictoriaMetrics** | v1.105.0 | 2.90% | 402 MB | 43 MB | Time-series database, 30-day retention |
+| **Grafana** | 12.1.1 | 21.72% | 128 MB | 51 MB | Visualization with 1s refresh rate |
+| **Collector** | 3.0.0 | 0.09% | 34 MB | - | Python app (WebSocket + HTTP polling) |
 | **vmagent** | v1.105.0 | <1% | 79 MB | - | Metrics scraper |
 | **Uptime Exporter** | 3.0.0 | <1% | 27 MB | - | rippled uptime tracking |
 | **Node Exporter** | v1.8.2 | <1% | 12 MB | - | System metrics |
-| **Total** | - | **~3%** | **~666 MB** | **92 MB** | Entire monitoring stack (optimized) |
+| **Total** | - | **~25%** | **~682 MB** | **94 MB** | Entire monitoring stack |
 
 **NOTE:** Performance metrics measured on production hardware ([see Test Environment Specs](#test-environment-specs)). Results may vary on different hardware - slower CPUs or systems with less RAM may show higher resource usage. These numbers represent steady-state operation after 3+ days of continuous monitoring.
 
@@ -149,17 +149,10 @@ Based on continuous operation on a production system monitoring an active XRPL v
 
 **Why So Efficient?**
 - VictoriaMetrics uses superior compression (99% better than v2.0's Prometheus)
-- Optimized cache configuration: 51% lower CPU, 98.6% cache hit rate
 - Collector processes events in-memory before batch writes
 - WebSocket streams eliminate redundant HTTP polling
 - Smart deduplication and downsampling
-
-**Performance Tuning Results (Built into Default Configuration):**
-- ✅ VictoriaMetrics cache optimized at 512MB (default in docker-compose.yml)
-- ✅ Cache hit rate: 98.6% (measured in production)
-- ✅ CPU usage: 88% lower than baseline (0.46% current)
-- ✅ Query response time: 5ms average
-- ✅ These optimizations are automatically applied during installation
+- Optimized metric cardinality (fixed, predictable resource usage)
 
 ### Minimum Requirements
 
