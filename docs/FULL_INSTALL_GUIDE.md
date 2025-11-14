@@ -571,6 +571,25 @@ The default installation (host networking) works for 95% of users. However, if y
    - Verify all 10 rules are provisioned
    - Check notification channels are configured
 
+📊 **Understanding Your Metrics:**
+
+The XRPL Monitor collects 40+ metrics across 8 categories. To understand what each metric measures and how it's calculated, see:
+
+**[XRPL Monitor Metrics Reference (METRICS.md)](METRICS.md)** - Complete documentation of:
+- **Validation Metrics** - Agreement rate, missed validations, proposing status
+- **Ledger Metrics** - Ledger sequence, close time, transaction counts
+- **Server State Metrics** - Server state, uptime, build version
+- **Performance Metrics** - Load factor, IO latency, job queue sizes
+- **Network Metrics** - Peer counts, connectivity, message rates
+- **Database Metrics** - NuDB size, cache statistics
+- **Consensus Metrics** - Proposal tracking, phase timing
+- **System Metrics** - CPU, memory, disk usage
+
+**Quick reference:**
+- Real-time metrics update every 1-5 seconds (WebSocket streams)
+- Polled metrics update every 30-300 seconds (HTTP API)
+- Historical data retained for 30 days (configurable in docker-compose.yml)
+
 ### Change Default Password
 
 **Important:** Change the default Grafana admin password immediately:
