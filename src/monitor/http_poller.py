@@ -580,9 +580,10 @@ class HTTPPoller:
             }
             state_value = STATE_VALUES.get(server_state, 0)
 
-            # Build version and pubkey for Release/Pubkey panels
+            # Build version and pubkeys for Release/Pubkey panels
             build_version = server_info.get('build_version', 'unknown')
             pubkey_node = server_info.get('pubkey_node', '')
+            pubkey_validator = server_info.get('pubkey_validator', '')
 
             # Prepare metrics
             metrics = [
@@ -605,7 +606,8 @@ class HTTPPoller:
                 create_info("xrpl_validator_state_info", {
                     "state": server_state,
                     "build_version": build_version,
-                    "pubkey_node": pubkey_node
+                    "pubkey_node": pubkey_node,
+                    "pubkey_validator": pubkey_validator
                 }, timestamp=timestamp_ms),
                 create_gauge("xrpl_time_in_current_state_seconds", server_state_duration_s, timestamp=timestamp_ms)
             ]

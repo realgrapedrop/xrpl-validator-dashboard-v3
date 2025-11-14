@@ -1275,17 +1275,17 @@
                   "text": "TRACKING"
                 },
                 "4": {
-                  "color": "green",
+                  "color": "dark-green",
                   "index": 4,
                   "text": "FULL"
                 },
                 "5": {
-                  "color": "green",
+                  "color": "semi-dark-green",
                   "index": 5,
                   "text": "VALIDATING"
                 },
                 "6": {
-                  "color": "light-green",
+                  "color": "green",
                   "index": 6,
                   "text": "PROPOSING"
                 }
@@ -1604,9 +1604,9 @@
           "options": {
             "include": {
               "names": [
-                "Value",
                 "Time",
-                "pubkey_node"
+                "Value",
+                "pubkey_validator"
               ]
             }
           }
@@ -20640,7 +20640,7 @@
     }
   ],
   "preload": false,
-  "refresh": "auto",
+  "refresh": "5s",
   "schemaVersion": 41,
   "tags": [],
   "templating": {
@@ -20770,5 +20770,5 @@
   "timezone": "",
   "title": "XRPL Validator Dashboard - transparent",
   "uid": "xrpl-validator-monitor-full",
-  "version": 94
+  "version": 115
 }

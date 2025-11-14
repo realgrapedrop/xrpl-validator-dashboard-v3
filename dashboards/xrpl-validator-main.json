@@ -113,7 +113,6 @@
         "showUnfilled": true,
         "sizing": "auto",
         "text": {},
-        "transparent": true,
         "valueMode": "color"
       },
       "pluginVersion": "12.1.1",
@@ -187,7 +186,6 @@
         }
       ],
       "title": "Pressure",
-      "transparent": true,
       "type": "bargauge"
     },
     {
@@ -256,8 +254,7 @@
         },
         "showThresholdLabels": false,
         "showThresholdMarkers": true,
-        "sizing": "auto",
-        "transparent": true
+        "sizing": "auto"
       },
       "pluginVersion": "12.1.1",
       "targets": [
@@ -279,7 +276,6 @@
         }
       ],
       "title": "CPU Busy",
-      "transparent": true,
       "type": "gauge"
     },
     {
@@ -348,8 +344,7 @@
         },
         "showThresholdLabels": false,
         "showThresholdMarkers": true,
-        "sizing": "auto",
-        "transparent": true
+        "sizing": "auto"
       },
       "pluginVersion": "12.1.1",
       "targets": [
@@ -371,7 +366,6 @@
         }
       ],
       "title": "Sys Load",
-      "transparent": true,
       "type": "gauge"
     },
     {
@@ -430,8 +424,7 @@
         },
         "showThresholdLabels": false,
         "showThresholdMarkers": true,
-        "sizing": "auto",
-        "transparent": true
+        "sizing": "auto"
       },
       "pluginVersion": "12.1.1",
       "targets": [
@@ -453,7 +446,6 @@
         }
       ],
       "title": "RAM Used",
-      "transparent": true,
       "type": "gauge"
     },
     {
@@ -522,8 +514,7 @@
         },
         "showThresholdLabels": false,
         "showThresholdMarkers": true,
-        "sizing": "auto",
-        "transparent": true
+        "sizing": "auto"
       },
       "pluginVersion": "12.1.1",
       "targets": [
@@ -543,7 +534,6 @@
         }
       ],
       "title": "SWAP Used",
-      "transparent": true,
       "type": "gauge"
     },
     {
@@ -612,8 +602,7 @@
         },
         "showThresholdLabels": false,
         "showThresholdMarkers": true,
-        "sizing": "auto",
-        "transparent": true
+        "sizing": "auto"
       },
       "pluginVersion": "12.1.1",
       "targets": [
@@ -634,7 +623,6 @@
         }
       ],
       "title": "Root FS Used",
-      "transparent": true,
       "type": "gauge"
     },
     {
@@ -704,7 +692,6 @@
         },
         "showPercentChange": false,
         "textMode": "auto",
-        "transparent": true,
         "wideLayout": true
       },
       "pluginVersion": "12.1.1",
@@ -727,7 +714,6 @@
         }
       ],
       "title": "Disk Total",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -797,7 +783,6 @@
         },
         "showPercentChange": false,
         "textMode": "auto",
-        "transparent": true,
         "wideLayout": true
       },
       "pluginVersion": "12.1.1",
@@ -820,7 +805,6 @@
         }
       ],
       "title": "Disk Remaining",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -886,7 +870,6 @@
         },
         "showPercentChange": false,
         "textMode": "auto",
-        "transparent": true,
         "wideLayout": true
       },
       "pluginVersion": "12.1.1",
@@ -907,7 +890,6 @@
         }
       ],
       "title": "Server Uptime",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -968,7 +950,6 @@
         },
         "showPercentChange": false,
         "textMode": "auto",
-        "transparent": true,
         "wideLayout": true
       },
       "pluginVersion": "12.1.1",
@@ -988,7 +969,6 @@
         }
       ],
       "title": "CPU Cores",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -1054,7 +1034,6 @@
         },
         "showPercentChange": false,
         "textMode": "auto",
-        "transparent": true,
         "wideLayout": true
       },
       "pluginVersion": "12.1.1",
@@ -1075,7 +1054,6 @@
         }
       ],
       "title": "RAM Total",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -1141,7 +1119,6 @@
         },
         "showPercentChange": false,
         "textMode": "auto",
-        "transparent": true,
         "wideLayout": true
       },
       "pluginVersion": "12.1.1",
@@ -1162,7 +1139,6 @@
         }
       ],
       "title": "SWAP Total",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -1231,7 +1207,6 @@
           "valueSize": 26
         },
         "textMode": "name",
-        "transparent": true,
         "wideLayout": true
       },
       "pluginVersion": "12.1.1",
@@ -1250,7 +1225,6 @@
         }
       ],
       "title": "Uptime",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -1288,17 +1262,17 @@
                   "text": "TRACKING"
                 },
                 "4": {
-                  "color": "green",
+                  "color": "dark-green",
                   "index": 4,
-                  "text": "PROPOSING"
+                  "text": "FULL"
                 },
                 "5": {
-                  "color": "green",
+                  "color": "semi-dark-green",
                   "index": 5,
                   "text": "VALIDATING"
                 },
                 "6": {
-                  "color": "light-green",
+                  "color": "green",
                   "index": 6,
                   "text": "PROPOSING"
                 }
@@ -1326,7 +1300,7 @@
                 "value": 5
               },
               {
-                "color": "light-green",
+                "color": "green",
                 "value": 6
               }
             ]
@@ -1360,7 +1334,6 @@
           "valueSize": 25
         },
         "textMode": "auto",
-        "transparent": true,
         "wideLayout": true
       },
       "pluginVersion": "12.1.1",
@@ -1371,13 +1344,14 @@
             "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_validator_state_value",
-          "range": true,
+          "instant": true,
+          "range": false,
           "refId": "A"
         }
       ],
       "title": "State",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -1385,33 +1359,26 @@
         "type": "prometheus",
         "uid": "${DS_VICTORIAMETRICS}"
       },
-      "description": "How many validation messages YOUR validator publishes per minute. Should track closely with Ledgers Per Minute (~94%+). Lower values indicate missed validations.",
+      "description": "Latest validated ledger sequence number on the XRPL network. New ledgers close approximately every 3-4 seconds.",
       "fieldConfig": {
         "defaults": {
           "color": {
             "mode": "thresholds"
           },
+          "decimals": 0,
           "mappings": [],
-          "max": 100,
+          "max": 100000000,
           "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
-                "value": 0
-              },
-              {
-                "color": "yellow",
-                "value": 10
-              },
-              {
                 "color": "green",
-                "value": 12
+                "value": 0
               }
             ]
           },
-          "unit": "rpm"
+          "unit": "locale"
         },
         "overrides": []
       },
@@ -1421,7 +1388,7 @@
         "x": 6,
         "y": 5
       },
-      "id": 399,
+      "id": 353,
       "options": {
         "colorMode": "value",
         "graphMode": "area",
@@ -1437,10 +1404,9 @@
         },
         "showPercentChange": false,
         "text": {
-          "valueSize": 35
+          "valueSize": 25
         },
         "textMode": "auto",
-        "transparent": true,
         "wideLayout": true
       },
       "pluginVersion": "12.1.1",
@@ -1451,15 +1417,15 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
-          "expr": "rate(xrpl_validations_total[5m]) * 60",
-          "instant": false,
+          "exemplar": false,
+          "expr": "xrpl_ledger_sequence",
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
-      "title": "Validation Rate",
-      "transparent": true,
+      "title": "Current Ledger",
       "type": "stat"
     },
     {
@@ -1511,7 +1477,6 @@
           "valueSize": 35
         },
         "textMode": "value",
-        "transparent": true,
         "wideLayout": true
       },
       "pluginVersion": "12.1.1",
@@ -1545,7 +1510,6 @@
           }
         }
       ],
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -1597,7 +1561,6 @@
           "valueSize": 12
         },
         "textMode": "name",
-        "transparent": true,
         "wideLayout": true
       },
       "pluginVersion": "12.1.1",
@@ -1625,15 +1588,14 @@
           "options": {
             "include": {
               "names": [
-                "Value",
                 "Time",
-                "pubkey_node"
+                "Value",
+                "pubkey_validator"
               ]
             }
           }
         }
       ],
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -1690,7 +1652,6 @@
           "valueSize": 28
         },
         "textMode": "value_and_name",
-        "transparent": true,
         "wideLayout": true
       },
       "pluginVersion": "12.1.1",
@@ -1701,10 +1662,11 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_base_fee_xrp",
-          "instant": false,
+          "instant": true,
           "legendFormat": "Base Fee",
-          "range": true,
+          "range": false,
           "refId": "A"
         },
         {
@@ -1713,11 +1675,12 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_reserve_base_xrp",
           "hide": false,
-          "instant": false,
+          "instant": true,
           "legendFormat": "Reserve Base",
-          "range": true,
+          "range": false,
           "refId": "B"
         },
         {
@@ -1726,16 +1689,16 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_reserve_inc_xrp",
           "hide": false,
-          "instant": false,
+          "instant": true,
           "legendFormat": "Reserve Increment",
-          "range": true,
+          "range": false,
           "refId": "C"
         }
       ],
       "title": "XRP Fees",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -1743,7 +1706,7 @@
         "type": "prometheus",
         "uid": "${DS_VICTORIAMETRICS}"
       },
-      "description": "Latest validated ledger sequence number on the XRPL network. New ledgers close approximately every 3-4 seconds.",
+      "description": "Total validations sent by this validator since rippled last restarted. Survives monitor restarts.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1751,7 +1714,6 @@
           },
           "decimals": 0,
           "mappings": [],
-          "max": 100000000,
           "min": 0,
           "thresholds": {
             "mode": "absolute",
@@ -1772,7 +1734,7 @@
         "x": 0,
         "y": 8
       },
-      "id": 353,
+      "id": 397,
       "options": {
         "colorMode": "value",
         "graphMode": "area",
@@ -1787,11 +1749,171 @@
           "values": false
         },
         "showPercentChange": false,
-        "text": {
-          "valueSize": 25
-        },
+        "text": {},
         "textMode": "auto",
-        "transparent": true,
+        "wideLayout": false
+      },
+      "pluginVersion": "12.1.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_VICTORIAMETRICS}"
+          },
+          "editorMode": "code",
+          "exemplar": false,
+          "expr": "xrpl_validations_total",
+          "instant": true,
+          "legendFormat": "__auto",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Validations Sent",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_VICTORIAMETRICS}"
+      },
+      "description": "How fast the XRPL network is closing ledgers (network-wide metric). Typically 15-20 ledgers/min. Compare with Validation Rate to monitor your participation.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0,
+          "mappings": [],
+          "max": 20,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 4
+              },
+              {
+                "color": "#EAB839",
+                "value": 8
+              },
+              {
+                "color": "green",
+                "value": 9
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 3,
+        "y": 8
+      },
+      "id": 394,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {},
+        "textMode": "auto",
+        "wideLayout": false
+      },
+      "pluginVersion": "12.1.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_VICTORIAMETRICS}"
+          },
+          "editorMode": "code",
+          "exemplar": false,
+          "expr": "increase(xrpl_ledger_sequence[1m])",
+          "instant": true,
+          "legendFormat": "__auto",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Ledgers Per Minute",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_VICTORIAMETRICS}"
+      },
+      "description": "How many validation messages YOUR validator publishes per minute. Should track closely with Ledgers Per Minute (~94%+). Lower values indicate missed validations.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": 0
+              },
+              {
+                "color": "yellow",
+                "value": 10
+              },
+              {
+                "color": "green",
+                "value": 12
+              }
+            ]
+          },
+          "unit": "rpm"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 6,
+        "y": 8
+      },
+      "id": 399,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {},
+        "textMode": "auto",
         "wideLayout": true
       },
       "pluginVersion": "12.1.1",
@@ -1802,15 +1924,15 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
-          "expr": "xrpl_ledger_sequence",
-          "instant": false,
+          "exemplar": false,
+          "expr": "rate(xrpl_validations_total[5m]) * 60",
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
-      "title": "Current Ledger",
-      "transparent": true,
+      "title": "Validation Rate",
       "type": "stat"
     },
     {
@@ -1856,16 +1978,14 @@
       "gridPos": {
         "h": 4,
         "w": 3,
-        "x": 3,
+        "x": 9,
         "y": 8
       },
       "id": 348,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "auto",
+        "minVizHeight": 75,
+        "minVizWidth": 75,
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -1873,13 +1993,9 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
-        "text": {
-          "valueSize": 35
-        },
-        "textMode": "auto",
-        "transparent": true,
-        "wideLayout": false
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto"
       },
       "pluginVersion": "12.1.1",
       "targets": [
@@ -1889,177 +2005,16 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_ledger_age_seconds",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
       "title": "Ledger Age",
-      "transparent": true,
-      "type": "stat"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${DS_VICTORIAMETRICS}"
-      },
-      "description": "How fast the XRPL network is closing ledgers (network-wide metric). Typically 15-20 ledgers/min. Compare with Validation Rate to monitor your participation.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "decimals": 1,
-          "mappings": [],
-          "max": 20,
-          "min": 0,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "red",
-                "value": 0
-              },
-              {
-                "color": "red",
-                "value": 4
-              },
-              {
-                "color": "#EAB839",
-                "value": 8
-              },
-              {
-                "color": "green",
-                "value": 9
-              }
-            ]
-          },
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 3,
-        "x": 6,
-        "y": 8
-      },
-      "id": 394,
-      "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "percentChangeColorMode": "standard",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showPercentChange": false,
-        "text": {
-          "valueSize": 35
-        },
-        "textMode": "auto",
-        "transparent": true,
-        "wideLayout": false
-      },
-      "pluginVersion": "12.1.1",
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${DS_VICTORIAMETRICS}"
-          },
-          "editorMode": "code",
-          "expr": "increase(xrpl_ledger_sequence[1m])",
-          "instant": false,
-          "legendFormat": "__auto",
-          "range": true,
-          "refId": "A"
-        }
-      ],
-      "title": "Ledgers Per Minute",
-      "transparent": true,
-      "type": "stat"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${DS_VICTORIAMETRICS}"
-      },
-      "description": "Total validations checked since monitor started. Resets on monitor restart.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "decimals": 1,
-          "mappings": [],
-          "min": 0,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": 0
-              }
-            ]
-          },
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 3,
-        "x": 9,
-        "y": 8
-      },
-      "id": 397,
-      "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "percentChangeColorMode": "standard",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showPercentChange": false,
-        "text": {
-          "valueSize": 35
-        },
-        "textMode": "auto",
-        "transparent": true,
-        "wideLayout": false
-      },
-      "pluginVersion": "12.1.1",
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${DS_VICTORIAMETRICS}"
-          },
-          "editorMode": "code",
-          "expr": "xrpl_validations_total",
-          "instant": false,
-          "legendFormat": "__auto",
-          "range": true,
-          "refId": "A"
-        }
-      ],
-      "title": "Validations Sent",
-      "transparent": true,
-      "type": "stat"
+      "type": "gauge"
     },
     {
       "datasource": {
@@ -2125,7 +2080,6 @@
           "valueSize": 35
         },
         "textMode": "auto",
-        "transparent": true,
         "wideLayout": true
       },
       "pluginVersion": "12.1.1",
@@ -2138,9 +2092,9 @@
           "editorMode": "code",
           "exemplar": false,
           "expr": "xrpl_load_factor",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
@@ -2155,7 +2109,6 @@
           }
         }
       ],
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -2163,16 +2116,14 @@
         "type": "prometheus",
         "uid": "${DS_VICTORIAMETRICS}"
       },
-      "description": "Network latency to connected peers in milliseconds. Shows the latency that 90% of peers experience or better. <200ms excellent, 200-350ms good, >350ms investigate. More reliable than average as it filters out slowest 10% outliers.",
+      "description": "Rate of peer disconnections per second. Some churn is normal, but high rates indicate network instability or connectivity issues.",
       "fieldConfig": {
         "defaults": {
           "color": {
             "mode": "thresholds"
           },
-          "decimals": 0,
+          "decimals": 3,
           "mappings": [],
-          "max": 1000,
-          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2181,20 +2132,16 @@
                 "value": 0
               },
               {
-                "color": "green",
-                "value": 400
-              },
-              {
-                "color": "#EAB839",
-                "value": 500
+                "color": "yellow",
+                "value": 0.1
               },
               {
                 "color": "red",
-                "value": 501
+                "value": 0.11
               }
             ]
           },
-          "unit": "ms"
+          "unit": "ops"
         },
         "overrides": []
       },
@@ -2204,7 +2151,7 @@
         "x": 15,
         "y": 8
       },
-      "id": 349,
+      "id": 390,
       "options": {
         "colorMode": "value",
         "graphMode": "area",
@@ -2219,12 +2166,8 @@
           "values": false
         },
         "showPercentChange": false,
-        "text": {
-          "valueSize": 35
-        },
         "textMode": "auto",
-        "transparent": true,
-        "wideLayout": false
+        "wideLayout": true
       },
       "pluginVersion": "12.1.1",
       "targets": [
@@ -2234,25 +2177,14 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
-          "expr": "xrpl_peer_latency_p90_ms",
-          "instant": false,
-          "legendFormat": "__auto",
-          "range": true,
+          "exemplar": false,
+          "expr": "rate(xrpl_peer_disconnects_total[5m])",
+          "instant": true,
+          "range": false,
           "refId": "A"
         }
       ],
-      "title": "Peer Latency",
-      "transformations": [
-        {
-          "id": "regression",
-          "options": {
-            "algorithm": "linear",
-            "order": 1,
-            "seriesCountMax": 0
-          }
-        }
-      ],
-      "transparent": true,
+      "title": "Peer Disconnects",
       "type": "stat"
     },
     {
@@ -2311,12 +2243,11 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": true,
+        "showPercentChange": false,
         "text": {
           "valueSize": 35
         },
         "textMode": "auto",
-        "transparent": true,
         "wideLayout": false
       },
       "pluginVersion": "12.1.1",
@@ -2327,15 +2258,15 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_ledger_db_bytes",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
       "title": "Ledger DB",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -2394,12 +2325,11 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": true,
+        "showPercentChange": false,
         "text": {
           "valueSize": 35
         },
         "textMode": "auto",
-        "transparent": true,
         "wideLayout": false
       },
       "pluginVersion": "12.1.1",
@@ -2410,15 +2340,15 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_ledger_nudb_bytes",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
       "title": "Ledger NuDB",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -2490,16 +2420,16 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_validation_agreement_pct_1h",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
       "timeFrom": "1h",
       "title": "Agreements % (1h)",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -2561,16 +2491,16 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_validation_agreements_1h",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
       "timeFrom": "1h",
       "title": "Agreements (1h)",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -2633,16 +2563,16 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_validation_missed_1h",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
       "timeFrom": "1h",
       "title": "Missed (1h)",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -2715,95 +2645,15 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_peer_count",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
       "title": "Total Peers",
-      "transparent": true,
-      "type": "gauge"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${DS_VICTORIAMETRICS}"
-      },
-      "description": "Peers that connected TO your validator. Higher inbound counts suggest your validator is well-connected and discoverable.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "decimals": 0,
-          "mappings": [],
-          "max": 50,
-          "min": 0,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "red",
-                "value": 0
-              },
-              {
-                "color": "red",
-                "value": 2
-              },
-              {
-                "color": "#EAB839",
-                "value": 5
-              },
-              {
-                "color": "green",
-                "value": 6
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 3,
-        "x": 12,
-        "y": 12
-      },
-      "id": 355,
-      "options": {
-        "minVizHeight": 75,
-        "minVizWidth": 75,
-        "orientation": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showThresholdLabels": false,
-        "showThresholdMarkers": true,
-        "sizing": "auto"
-      },
-      "pluginVersion": "12.1.1",
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${DS_VICTORIAMETRICS}"
-          },
-          "editorMode": "code",
-          "expr": "xrpl_peers_inbound",
-          "instant": false,
-          "legendFormat": "__auto",
-          "range": true,
-          "refId": "A"
-        }
-      ],
-      "title": "Inbound Peers",
-      "transparent": true,
       "type": "gauge"
     },
     {
@@ -2848,7 +2698,7 @@
       "gridPos": {
         "h": 4,
         "w": 3,
-        "x": 15,
+        "x": 12,
         "y": 12
       },
       "id": 354,
@@ -2875,15 +2725,95 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_peers_outbound",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
       "title": "Outbound Peers",
-      "transparent": true,
+      "type": "gauge"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_VICTORIAMETRICS}"
+      },
+      "description": "Peers that connected TO your validator. Higher inbound counts suggest your validator is well-connected and discoverable.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0,
+          "mappings": [],
+          "max": 50,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 2
+              },
+              {
+                "color": "#EAB839",
+                "value": 5
+              },
+              {
+                "color": "green",
+                "value": 6
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 15,
+        "y": 12
+      },
+      "id": 355,
+      "options": {
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto"
+      },
+      "pluginVersion": "12.1.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_VICTORIAMETRICS}"
+          },
+          "editorMode": "code",
+          "exemplar": false,
+          "expr": "xrpl_peers_inbound",
+          "instant": true,
+          "legendFormat": "__auto",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Inbound Peers",
       "type": "gauge"
     },
     {
@@ -2951,15 +2881,15 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_peers_insane",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
       "title": "Insane Peers",
-      "transparent": true,
       "type": "gauge"
     },
     {
@@ -2967,14 +2897,16 @@
         "type": "prometheus",
         "uid": "${DS_VICTORIAMETRICS}"
       },
-      "description": "Rate of peer disconnections per second. Some churn is normal, but high rates indicate network instability or connectivity issues.",
+      "description": "Network latency to connected peers in milliseconds. Shows the latency that 90% of peers experience or better. <200ms excellent, 200-350ms good, >350ms investigate. More reliable than average as it filters out slowest 10% outliers.",
       "fieldConfig": {
         "defaults": {
           "color": {
             "mode": "thresholds"
           },
-          "decimals": 3,
+          "decimals": 0,
           "mappings": [],
+          "max": 1000,
+          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2983,12 +2915,20 @@
                 "value": 0
               },
               {
+                "color": "green",
+                "value": 400
+              },
+              {
+                "color": "#EAB839",
+                "value": 500
+              },
+              {
                 "color": "red",
-                "value": 80
+                "value": 501
               }
             ]
           },
-          "unit": "ops"
+          "unit": "ms"
         },
         "overrides": []
       },
@@ -2998,7 +2938,7 @@
         "x": 21,
         "y": 12
       },
-      "id": 390,
+      "id": 349,
       "options": {
         "minVizHeight": 75,
         "minVizWidth": 75,
@@ -3012,10 +2952,7 @@
         },
         "showThresholdLabels": false,
         "showThresholdMarkers": true,
-        "sizing": "auto",
-        "text": {
-          "valueSize": 20
-        }
+        "sizing": "auto"
       },
       "pluginVersion": "12.1.1",
       "targets": [
@@ -3024,12 +2961,26 @@
             "type": "prometheus",
             "uid": "${DS_VICTORIAMETRICS}"
           },
-          "expr": "rate(xrpl_peer_disconnects_total[5m])",
+          "editorMode": "code",
+          "exemplar": false,
+          "expr": "xrpl_peer_latency_p90_ms",
+          "instant": true,
+          "legendFormat": "__auto",
+          "range": false,
           "refId": "A"
         }
       ],
-      "title": "Peer Disconnects",
-      "transparent": true,
+      "title": "Peer Latency",
+      "transformations": [
+        {
+          "id": "regression",
+          "options": {
+            "algorithm": "linear",
+            "order": 1,
+            "seriesCountMax": 0
+          }
+        }
+      ],
       "type": "gauge"
     },
     {
@@ -3101,16 +3052,16 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_validation_agreement_pct_24h",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
       "timeFrom": "24h",
       "title": "Agreements % (24h)",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -3171,16 +3122,16 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_validation_agreements_24h",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
       "timeFrom": "24h",
       "title": "Agreements (24h)",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -3242,16 +3193,16 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_validation_missed_24h",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
       "timeFrom": "24h",
       "title": "Missed (24h)",
-      "transparent": true,
       "type": "stat"
     },
     {
@@ -3324,15 +3275,15 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_transaction_rate",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
       "title": "Transaction Rate",
-      "transparent": true,
       "type": "gauge"
     },
     {
@@ -3403,15 +3354,15 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_proposers",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
       "title": "Proposers",
-      "transparent": true,
       "type": "gauge"
     },
     {
@@ -3490,7 +3441,6 @@
         }
       ],
       "title": "Quorum",
-      "transparent": true,
       "type": "gauge"
     },
     {
@@ -3563,15 +3513,15 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_consensus_converge_time_seconds",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
       "title": "Consensus",
-      "transparent": true,
       "type": "gauge"
     },
     {
@@ -3638,15 +3588,15 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_jq_trans_overflow_total",
-          "instant": false,
+          "instant": true,
           "legendFormat": "__auto",
-          "range": true,
+          "range": false,
           "refId": "A"
         }
       ],
       "title": "Job Queue",
-      "transparent": true,
       "type": "gauge"
     },
     {
@@ -3746,6 +3696,7 @@
             "uid": "${DS_VICTORIAMETRICS}"
           },
           "editorMode": "code",
+          "exemplar": false,
           "expr": "xrpl_rippled_cpu_percent",
           "instant": false,
           "legendFormat": "Validator CPU load over time",
@@ -3754,7 +3705,6 @@
         }
       ],
       "title": "Validator CPU Load",
-      "transparent": true,
       "type": "timeseries"
     },
     {
@@ -3898,7 +3848,6 @@
         }
       ],
       "title": "Network TCP In / Out",
-      "transparent": true,
       "type": "timeseries"
     },
     {
@@ -4001,7 +3950,6 @@
         }
       ],
       "title": "Activity Rates",
-      "transparent": true,
       "type": "timeseries"
     },
     {
@@ -4100,7 +4048,6 @@
         }
       ],
       "title": "Load Factor Over Time",
-      "transparent": true,
       "type": "timeseries"
     },
     {
@@ -4200,7 +4147,6 @@
         }
       ],
       "title": "Transaction Rate",
-      "transparent": true,
       "type": "timeseries"
     },
     {
@@ -4309,7 +4255,6 @@
           }
         }
       ],
-      "transparent": true,
       "type": "timeseries"
     },
     {
@@ -4419,7 +4364,6 @@
           }
         }
       ],
-      "transparent": true,
       "type": "timeseries"
     },
     {
@@ -4501,8 +4445,7 @@
           "hideZeros": false,
           "mode": "single",
           "sort": "none"
-        },
-        "transparent": true
+        }
       },
       "pluginVersion": "12.1.1",
       "targets": [
@@ -4519,7 +4462,6 @@
         }
       ],
       "title": "Validation Rate",
-      "transparent": true,
       "type": "timeseries"
     },
     {
@@ -4619,7 +4561,6 @@
         }
       ],
       "title": "Consensus Converge Time",
-      "transparent": true,
       "type": "timeseries"
     },
     {
@@ -4715,7 +4656,6 @@
         }
       ],
       "title": "Peer Count Over Time",
-      "transparent": true,
       "type": "timeseries"
     },
     {
@@ -18550,7 +18490,8 @@
                 "mode": "absolute",
                 "steps": [
                   {
-                    "color": "green"
+                    "color": "green",
+                    "value": 0
                   }
                 ]
               },
@@ -18595,7 +18536,7 @@
               "sort": "none"
             }
           },
-          "pluginVersion": "11.6.1",
+          "pluginVersion": "12.1.1",
           "targets": [
             {
               "datasource": {
@@ -18681,7 +18622,8 @@
                 "mode": "absolute",
                 "steps": [
                   {
-                    "color": "green"
+                    "color": "green",
+                    "value": 0
                   },
                   {
                     "color": "red",
@@ -18730,7 +18672,7 @@
               "sort": "none"
             }
           },
-          "pluginVersion": "11.6.1",
+          "pluginVersion": "12.1.1",
           "targets": [
             {
               "datasource": {
@@ -18817,7 +18759,8 @@
                 "mode": "absolute",
                 "steps": [
                   {
-                    "color": "green"
+                    "color": "green",
+                    "value": 0
                   }
                 ]
               },
@@ -18849,7 +18792,7 @@
               "sort": "none"
             }
           },
-          "pluginVersion": "11.6.1",
+          "pluginVersion": "12.1.1",
           "targets": [
             {
               "datasource": {
@@ -19027,7 +18970,8 @@
                 "mode": "absolute",
                 "steps": [
                   {
-                    "color": "green"
+                    "color": "green",
+                    "value": 0
                   },
                   {
                     "color": "red",
@@ -19063,7 +19007,7 @@
               "sort": "none"
             }
           },
-          "pluginVersion": "11.6.1",
+          "pluginVersion": "12.1.1",
           "targets": [
             {
               "datasource": {
@@ -20754,12 +20698,26 @@
     ]
   },
   "time": {
-    "from": "now-30m",
+    "from": "now-5m",
     "to": "now"
   },
-  "timepicker": {},
+  "timepicker": {
+    "refresh_intervals": [
+      "1s",
+      "5s",
+      "10s",
+      "30s",
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "1d"
+    ]
+  },
   "timezone": "",
-  "title": "XRPL Validator Dashboard",
+  "title": "XRPL Validator Dashboard - opaque",
   "uid": "xrpl-validator-monitor-full",
-  "version": 6
+  "version": 117
 }
