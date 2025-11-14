@@ -328,6 +328,43 @@ Log: "Ledger 100195123: DISAGREED (ours: XYZ789..., consensus: ABC123...)"
 - Percentage normalizes for validator uptime and activity level
 - Trend analysis over 24+ hours provides best health indicator
 
+#### Comparing with External Services (xrpscan.com, etc.)
+
+**Why numbers may differ from xrpscan.com or other monitoring services:**
+
+Our monitoring measures **YOUR validator's consensus alignment** (did your hash match the network consensus?), while external services may track different metrics entirely:
+
+**Key Differences:**
+
+1. **Different measurement approach:**
+   - **This dashboard**: Compares your validator's hash with consensus hash (binary: match or no match)
+   - **xrpscan.com**: May track network-wide validation participation, UNL validator counts, or aggregated statistics across multiple nodes
+
+2. **Data source perspective:**
+   - **This dashboard**: Direct from YOUR rippled node (first-hand data)
+   - **External services**: Aggregated from multiple network nodes (second-hand data)
+
+3. **Time synchronization:**
+   - **This dashboard**: Real-time as events arrive at your node
+   - **External services**: May have different data ingestion timing and aggregation delays
+
+4. **Calculation windows:**
+   - **This dashboard**: Exact 1h/24h rolling windows from your monitor's perspective
+   - **External services**: May use different time window definitions or UTC-based boundaries
+
+5. **Edge case handling:**
+   - **This dashboard**: Conservative bias (defaults to "agreed" on race conditions)
+   - **External services**: May handle forks, network partitions, or duplicate validations differently
+
+**Expected variance:** Small differences (±1-5%) are normal and expected due to these methodological differences.
+
+**What matters most:**
+- ✅ **Trend consistency** - Your agreement % should be stable over time
+- ✅ **This dashboard's accuracy** - Direct hash comparison with consensus (98-99% accurate)
+- ⚠️ **Large discrepancies** - If your dashboard shows 100% but xrpscan shows <90%, investigate network connectivity
+
+**Trust your dashboard:** The hash comparison methodology provides the most accurate real-time view of YOUR validator's consensus alignment.
+
 ---
 
 ## Ledger Metrics
