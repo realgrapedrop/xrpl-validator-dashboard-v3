@@ -11,16 +11,27 @@ This guide provides a comprehensive walkthrough of the XRPL Monitor installation
 
 1. [Prerequisites](#prerequisites)
 2. [Pre-Installation Checklist](#pre-installation-checklist)
+   - [Docker Installation](#need-to-install-docker-see-docker-installation-guide)
 3. [Installation Steps](#installation-steps)
 4. [Installation Flow Diagram](#installation-flow-diagram)
 5. [What the Installer Does](#what-the-installer-does)
-6. [Post-Installation](#post-installation)
+   - [Directory Structure](#directory-structure)
+6. [Advanced Deployment Scenarios](#advanced-deployment-scenarios)
+7. [Post-Installation](#post-installation)
    - [Verify Metrics Collection](#verify-metrics-collection)
    - [Change Default Password](#change-default-password)
+   - [Security Considerations](#security-considerations)
    - [Configure Additional Alerts](#configure-additional-alerts-optional)
    - [Performance Tuning](#performance-tuning-recommended)
-7. [Troubleshooting](#troubleshooting)
-8. [Upgrade Instructions](#upgrade-instructions)
+8. [Management](#management)
+   - [View Logs](#view-logs)
+   - [Stop Services](#stop-services)
+   - [Restart Services](#restart-services)
+   - [Update Configuration](#update-configuration)
+   - [Complete Removal](#complete-removal)
+9. [Troubleshooting](#troubleshooting)
+10. [Upgrade Instructions](#upgrade-instructions)
+11. [Next Steps](#next-steps)
 
 ---
 
@@ -391,6 +402,40 @@ docker compose ps
 - VictoriaMetrics health: `http://localhost:8428/health`
 - Node Exporter metrics: `http://localhost:9103/metrics`
 
+### Directory Structure
+
+After installation, your project directory will have the following structure:
+
+```
+xrpl-validator-dashboard-v3/
+├── install.sh                          # Automated installation script
+├── docker-compose.yml                  # Service definitions
+├── .env                                # Configuration (create from .env.example)
+├── config/
+│   ├── grafana/
+│   │   └── provisioning/
+│   │       ├── datasources/            # VictoriaMetrics datasource
+│   │       ├── dashboards/             # Dashboard configs and JSON
+│   │       └── alerting/               # Alert rules and contact points
+│   └── vmagent/                        # Metrics scraping config
+├── src/                                # Collector application
+│   ├── monitor/                        # Main monitoring code
+│   ├── exporters/                      # Custom exporters
+│   └── requirements.txt                # Python dependencies
+├── logs/                               # Application logs (auto-created)
+├── docs/                               # Documentation
+└── dashboards/                         # Dashboard JSON files
+```
+
+**Key Directories:**
+
+- **config/grafana/provisioning/** - All Grafana auto-configuration (datasources, dashboards, alerts)
+- **src/monitor/** - Python collector that connects to rippled WebSocket
+- **logs/** - Application logs (auto-created on first run)
+- **Docker volumes** (managed by Docker):
+  - `grafana-data` - Grafana settings, users, modified dashboards
+  - `victoria-metrics-data` - Time-series metrics storage
+
 ---
 
 ## What the Installer Does NOT Do
@@ -402,6 +447,25 @@ Important limitations:
 - ❌ **Does not require root access to rippled** - Only needs filesystem read access
 - ❌ **Does not interfere with v2.0** - Both versions can run side-by-side safely
 - ❌ **Does not import v2.0 historical data** - Clean installation with fresh metrics
+
+---
+
+## Advanced Deployment Scenarios
+
+The default installation uses Docker Compose with host networking and is suitable for most users. For advanced use cases, see:
+
+**[Docker Advanced Deployment Guide](DOCKER_ADVANCED_DEPLOYMENT.md)** - Covers:
+- **Architecture Options:** Host networking vs bridge networking
+- **Rippled-In-A-Box Integration:** All-in-one containerized stack
+- **Custom Configurations:** Volume mounts, environment variables, network setup
+- **Deployment Scenarios:** Native rippled, Docker rippled, turnkey deployments
+- **Troubleshooting:** Docker-specific connection and permission issues
+
+**When to use this guide:**
+- Building a Rippled-In-A-Box turnkey deployment
+- Running rippled in Docker alongside the monitor
+- Customizing Docker networking configuration
+- Understanding volume mounts and container architecture
 
 ---
 
@@ -444,6 +508,42 @@ Important limitations:
 2. Grafana will prompt: "Change Password"
 3. Enter new password (minimum 8 characters)
 4. Click "Save"
+
+### Security Considerations
+
+**Important security steps for production deployments:**
+
+1. **Change Grafana Password Immediately**
+   - Default credentials (`admin`/`admin`) are well-known
+   - Use strong password (minimum 12 characters, mixed case, numbers, symbols)
+   - Change on first login or via Grafana UI
+
+2. **Restrict Network Access**
+   - Port 3000 (Grafana) should not be exposed to public internet
+   - Use firewall rules or security groups to limit access
+   - Consider VPN or SSH tunnel for remote access
+
+3. **Use HTTPS in Production**
+   - Set up reverse proxy (Nginx, Caddy, Traefik) with TLS
+   - Obtain SSL certificate (Let's Encrypt recommended)
+   - Redirect all HTTP traffic to HTTPS
+
+4. **Secure SMTP Credentials**
+   - Never commit SMTP passwords to version control
+   - Use environment variables or Docker secrets
+   - For Gmail, use App Passwords, not account password
+   - Rotate credentials periodically
+
+5. **Review Alert Thresholds**
+   - Adjust based on your validator's normal operating parameters
+   - Test alerts in staging environment first
+   - Set appropriate notification schedules to avoid alert fatigue
+
+6. **Monitor Access Logs**
+   - Regularly check Grafana access logs for suspicious activity
+   - Enable Grafana audit logging for compliance
+
+**See Also:** [Production Deployment Plan](.project/PRODUCTION-DEPLOYMENT-PLAN.md) for Cloudflare Zero Trust setup and additional security measures.
 
 ### Configure Additional Alerts (Optional)
 
@@ -543,6 +643,77 @@ For comprehensive tuning instructions, configuration templates, and advanced opt
 - Common scenarios and solutions
 - Configuration templates for all system sizes
 - Troubleshooting performance issues
+
+---
+
+## Management
+
+### View Logs
+
+View logs for all services or specific containers:
+
+```bash
+# All services
+docker compose logs -f
+
+# Specific service
+docker compose logs -f collector  # Collector only
+docker compose logs -f grafana    # Grafana only
+docker compose logs -f victoria-metrics  # VictoriaMetrics only
+
+# Last 100 lines
+docker compose logs --tail=100 collector
+```
+
+### Stop Services
+
+Stop all services without removing containers:
+
+```bash
+docker compose stop
+```
+
+Services can be restarted later without losing data.
+
+### Restart Services
+
+Restart all services:
+
+```bash
+docker compose restart
+```
+
+Restart specific service:
+
+```bash
+docker compose restart grafana
+docker compose restart collector
+```
+
+### Update Configuration
+
+After modifying provisioning files or docker-compose.yml:
+
+```bash
+# If you changed provisioning files (dashboards, alerts, datasources)
+docker compose restart grafana
+
+# If you changed docker-compose.yml
+docker compose down
+docker compose up -d
+```
+
+### Complete Removal
+
+**WARNING:** This deletes all data including metrics history, dashboards, and settings.
+
+```bash
+# Stop and remove all containers, networks, and volumes
+docker compose down -v
+
+# Optional: Remove container images to free disk space
+docker rmi $(docker images | grep xrpl-monitor | awk '{print $3}')
+```
 
 ---
 
@@ -720,11 +891,67 @@ To upgrade Grafana, VictoriaMetrics, or other components, see [UPGRADE_GUIDE.md]
 
 ## Next Steps
 
-- **Configure Alerts:** Set up Discord, Slack, or email notifications
-- **Explore Dashboards:** Navigate through all 60+ panels
-- **Enable Kiosk Mode:** Display on TV or monitoring screen - see [FAQ: Kiosk Mode](FAQ.md#how-do-i-display-the-dashboard-in-full-screen-kiosk-mode)
-- **Customize Dashboards:** Add custom panels or modify existing ones
-- **Review Metrics:** See [METRICS.md](METRICS.md) for complete metrics reference
+After completing the installation, follow this recommended workflow:
+
+### Immediate Actions (First 24 Hours)
+
+1. **Monitor Dashboard for Baseline**
+   - Watch dashboard for 24-48 hours to establish normal operating parameters
+   - Note typical values for load factor, IO latency, peer counts
+   - This baseline helps with alert threshold tuning
+
+2. **Test Alert Delivery**
+   - Verify email notifications are working (if configured)
+   - Check Contact Points in Grafana → Alerting
+   - Use "Test" button to send test notifications
+
+3. **Review Default Thresholds**
+   - Check alert rules in Grafana → Alerting → Alert rules
+   - Adjust thresholds based on your validator's baseline
+   - Example: If your load factor typically runs at 5000, don't alert at 10000
+
+### Configuration Enhancements (Week 1)
+
+4. **Set Up Additional Notification Channels**
+   - Add Discord, Slack, Teams, or PagerDuty webhooks
+   - Configure notification policies for different severity levels
+   - Test each channel to ensure alerts are received
+
+5. **Configure SMTP for Email Delivery**
+   - Edit `docker-compose.yml` with SMTP settings
+   - For Gmail, use [App Password](https://support.google.com/accounts/answer/185833)
+   - Test email delivery from Grafana
+
+6. **Customize Alert Thresholds**
+   - Edit `config/grafana/provisioning/alerting/alert-rules.yaml`
+   - Adjust based on your validator's observed behavior
+   - Restart Grafana to apply changes: `docker compose restart grafana`
+
+### Long-Term Improvements (Ongoing)
+
+7. **Explore All Dashboard Panels**
+   - Navigate through all 60+ panels across 8 categories
+   - Understand what each metric measures
+   - See [METRICS.md](METRICS.md) for complete metrics reference
+
+8. **Enable Kiosk Mode** (Optional)
+   - Display dashboard on TV or monitoring screen
+   - See [FAQ: Kiosk Mode](FAQ.md#how-do-i-display-the-dashboard-in-full-screen-kiosk-mode)
+
+9. **Customize Dashboards** (Optional)
+   - Add custom panels for specific metrics
+   - Modify existing panels to fit your needs
+   - Create additional dashboards for different views
+
+10. **Performance Tuning** (If Needed)
+    - See [Performance Tuning Guide](TUNING.md) for optimization
+    - Adjust VictoriaMetrics cache based on available RAM
+    - Fine-tune Grafana refresh rates for your usage pattern
+
+11. **Consider Production Deployment**
+    - Review [Production Deployment Plan](.project/PRODUCTION-DEPLOYMENT-PLAN.md)
+    - Set up Cloudflare Zero Trust for secure public access
+    - Implement HTTPS with reverse proxy
 
 ---
 

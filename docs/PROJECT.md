@@ -254,7 +254,7 @@ XRPL Monitor is a complete architectural rewrite of the XRPL Validator Dashboard
 - [x] INSTALLATION.md (installation guide)
 - [x] V2_VS_V3_COMPARISON.md (detailed comparison guide)
 - [x] RIPPLED-CONFIG.md (rippled configuration guide)
-- [x] DOCKER.md (Docker deployment guide)
+- [x] DOCKER_ADVANCED_DEPLOYMENT.md (Docker deployment guide)
 - [x] DOCKER_INSTALL.md (Docker installation troubleshooting)
 
 **Installation:**
@@ -541,7 +541,7 @@ Most recent commits:
    - METRICS.md reference
    - V2_VS_V3_COMPARISON.md
    - RIPPLED-CONFIG.md
-   - DOCKER.md and DOCKER_INSTALL.md
+   - DOCKER_ADVANCED_DEPLOYMENT.md and DOCKER_INSTALL.md
    - Installation guide
 
 5. **Testing & Refinement:** ~4-6 hours

@@ -342,7 +342,7 @@ Default Grafana credentials:
 
 ### Configuration & Deployment
 - [rippled Configuration Guide](docs/RIPPLED-CONFIG.md) - Admin access setup and example configs
-- [Docker Deployment Guide](docs/DOCKER.md) - Containerized deployment options
+- [Docker Deployment Guide](docs/DOCKER_ADVANCED_DEPLOYMENT.md) - Containerized deployment options
 - [Architecture Overview](docs/architecture/OVERVIEW.md) - Technical architecture and design decisions
 - [Installation Guide](docs/INSTALLATION.md) - Detailed installation instructions
 
