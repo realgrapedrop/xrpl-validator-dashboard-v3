@@ -85,6 +85,29 @@ Before running the installer, verify:
 
 **Need to install Docker?** See [Docker Installation Guide](DOCKER_INSTALL.md).
 
+💡 **Common Questions:**
+
+<details>
+<summary><strong>Why must XRPL Monitor run on the same machine as rippled?</strong></summary>
+
+The collector requires:
+1. **Filesystem access** to `/var/lib/rippled` for database size metrics
+2. **Docker socket access** for fallback peer metrics
+3. **Localhost access** to rippled admin API (secured to 127.0.0.1)
+
+Remote monitoring is not supported in v3.0. See [FAQ: Same-host requirement](FAQ.md#why-must-xrpl-monitor-run-on-the-same-machine-as-rippled) for technical details.
+</details>
+
+<details>
+<summary><strong>Can I run v2.0 and v3.0 side by side?</strong></summary>
+
+Yes! Both versions can run simultaneously on different ports:
+- v2.0: Uses port 3000 by default
+- v3.0: Installer will detect port conflict and suggest 3001
+
+The installer handles port conflicts automatically. See [ARCHITECTURE_SIDE_BY_SIDE.md](ARCHITECTURE_SIDE_BY_SIDE.md) for multi-instance setup.
+</details>
+
 ---
 
 ## Installation Steps
@@ -124,6 +147,19 @@ sudo ./install.sh
 9. Reports access URL and credentials
 
 **Installation time:** 2-5 minutes (depending on download speed)
+
+💡 **Common Question:**
+
+<details>
+<summary><strong>What if port 3000 is already in use?</strong></summary>
+
+The installer automatically detects port conflicts and suggests alternatives:
+- If 3000 is occupied, it suggests 3001
+- If 3001 is occupied, it suggests 3002
+- And so on...
+
+You can also specify a custom port when prompted. The installer updates docker-compose.yml automatically.
+</details>
 
 ### Step 3: Verify Installation
 
@@ -452,20 +488,55 @@ Important limitations:
 
 ## Advanced Deployment Scenarios
 
-The default installation uses Docker Compose with host networking and is suitable for most users. For advanced use cases, see:
+The default installation uses Docker Compose with host networking and is suitable for most users.
 
-**[Docker Advanced Deployment Guide](DOCKER_ADVANCED_DEPLOYMENT.md)** - Covers:
-- **Architecture Options:** Host networking vs bridge networking
-- **Rippled-In-A-Box Integration:** All-in-one containerized stack
-- **Custom Configurations:** Volume mounts, environment variables, network setup
-- **Deployment Scenarios:** Native rippled, Docker rippled, turnkey deployments
-- **Troubleshooting:** Docker-specific connection and permission issues
+🔧 **Advanced Users:** Custom Docker Deployments
+
+<details>
+<summary><strong>Click to expand advanced deployment options</strong></summary>
+
+The default installation (host networking) works for 95% of users. However, if you're building custom deployments, see:
+
+**[Docker Advanced Deployment Guide](DOCKER_ADVANCED_DEPLOYMENT.md)** - Comprehensive guide covering:
+
+**Architecture Options:**
+- Host networking vs bridge networking
+- Container-to-container communication
+- Network isolation strategies
+
+**Rippled-In-A-Box Integration:**
+- All-in-one containerized stack
+- Turnkey deployment configuration
+- Volume sharing between containers
+
+**Custom Configurations:**
+- Volume mounts (Docker socket, rippled data)
+- Environment variables
+- Network setup and DNS resolution
+
+**Deployment Scenarios:**
+- Native rippled on host
+- Docker rippled in containers
+- Hybrid configurations
+
+**Docker-Specific Troubleshooting:**
+- Connection issues
+- Permission problems
+- Network access debugging
 
 **When to use this guide:**
-- Building a Rippled-In-A-Box turnkey deployment
-- Running rippled in Docker alongside the monitor
-- Customizing Docker networking configuration
-- Understanding volume mounts and container architecture
+- ✅ Building a Rippled-In-A-Box turnkey deployment
+- ✅ Running rippled in Docker alongside the monitor
+- ✅ Customizing Docker networking configuration
+- ✅ Understanding volume mounts and container architecture
+- ✅ Deploying in complex network environments
+
+**Not needed for:**
+- ❌ Standard installation (default host networking works)
+- ❌ Basic monitoring setup
+- ❌ Single-server deployments
+
+</details>
 
 ---
 
@@ -948,10 +1019,79 @@ After completing the installation, follow this recommended workflow:
     - Adjust VictoriaMetrics cache based on available RAM
     - Fine-tune Grafana refresh rates for your usage pattern
 
-11. **Consider Production Deployment**
+11. **🔧 Advanced: Backup & Restore Strategy**
+
+<details>
+<summary><strong>Protect your configuration and metrics</strong></summary>
+
+Set up regular backups to prevent data loss and enable disaster recovery.
+
+**What to backup:**
+- Grafana dashboards, users, and settings
+- VictoriaMetrics time-series data
+- Configuration files (docker-compose.yml, .env, provisioning files)
+
+**Quick backup command:**
+```bash
+./scripts/backup-grafana.sh
+```
+
+**See [Backup & Restore Guide](BACKUP_RESTORE.md)** for:
+- Automated backup scripts
+- Restoration procedures
+- Migration to new servers
+- Disaster recovery planning
+
+**Recommended schedule:**
+- Daily: Configuration files (small, critical)
+- Weekly: Full metrics backup
+- Before upgrades: Complete snapshot
+
+</details>
+
+12. **🔧 Advanced: Public Dashboard Deployment**
+
+<details>
+<summary><strong>Share your validator metrics securely</strong></summary>
+
+Make your dashboard publicly accessible without exposing your server to the internet.
+
+**Cloudflare Zero Trust Setup:**
+- No open ports required
+- TLS encryption automatic
+- Custom domain support
+- Access controls and authentication
+
+**Quick overview:**
+1. Create Cloudflare tunnel
+2. Point to local Grafana (localhost:3000)
+3. Configure public hostname
+4. Enable viewer authentication (optional)
+
+**See [Cloudflare Deployment Guide](CLOUDFLARE-GUIDE-XRPL-MONITOR.md)** for:
+- Step-by-step Cloudflare Tunnel setup
+- DNS configuration
+- Security best practices
+- Custom domain configuration
+- Troubleshooting common issues
+
+**Benefits:**
+- ✅ Zero exposed ports (secure by default)
+- ✅ Free TLS certificates
+- ✅ DDoS protection included
+- ✅ Global CDN performance
+- ✅ No VPS firewall changes needed
+
+**Example public dashboards:**
+- https://xrpl-monitor.example.com
+- https://validator.yourdomain.com
+
+</details>
+
+13. **Consider Production Deployment**
     - Review [Production Deployment Plan](.project/PRODUCTION-DEPLOYMENT-PLAN.md)
-    - Set up Cloudflare Zero Trust for secure public access
-    - Implement HTTPS with reverse proxy
+    - Implement monitoring best practices
+    - Set up alerting escalation policies
 
 ---
 
@@ -959,10 +1099,28 @@ After completing the installation, follow this recommended workflow:
 
 If you encounter issues not covered in this guide:
 
-1. **Check FAQ:** [docs/FAQ.md](FAQ.md)
+1. **Check FAQ:** [Frequently Asked Questions (FAQ.md)](FAQ.md)
+   - Installation & Setup questions
+   - Metrics & Accuracy questions
+   - Architecture & Technology deep-dives
+   - Troubleshooting common issues
+   - Performance optimization tips
+
 2. **Review Logs:** `docker compose logs -f`
-3. **GitHub Issues:** [Report an issue](https://github.com/realgrapedrop/xrpl-validator-dashboard-v3/issues)
-4. **XRPL Discord:** `#validators` channel
+   - Check specific service: `docker compose logs -f collector`
+   - See Management section above for log commands
+
+3. **Specialized Guides:**
+   - [Performance Tuning (TUNING.md)](TUNING.md) - Optimize your installation
+   - [Backup & Restore (BACKUP_RESTORE.md)](BACKUP_RESTORE.md) - Data protection
+   - [Cloudflare Deployment (CLOUDFLARE-GUIDE-XRPL-MONITOR.md)](CLOUDFLARE-GUIDE-XRPL-MONITOR.md) - Public access
+   - [Docker Advanced Deployment (DOCKER_ADVANCED_DEPLOYMENT.md)](DOCKER_ADVANCED_DEPLOYMENT.md) - Custom setups
+   - [Metrics Reference (METRICS.md)](METRICS.md) - Complete metrics documentation
+
+4. **Community Support:**
+   - **GitHub Issues:** [Report a bug or request a feature](https://github.com/realgrapedrop/xrpl-validator-dashboard-v3/issues)
+   - **XRPL Discord:** `#validators` channel
+   - **GitHub Discussions:** [Ask questions](https://github.com/realgrapedrop/xrpl-validator-dashboard-v3/discussions)
 
 ---
 
