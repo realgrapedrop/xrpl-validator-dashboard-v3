@@ -6,6 +6,7 @@ Complete reference for all metrics collected and displayed by XRPL Monitor.
 
 - [Quick Reference](#quick-reference)
 - [Validation Metrics](#validation-metrics)
+  - [How Agreements and Missed Validations Are Calculated](#-how-agreements-and-missed-validations-are-calculated)
 - [Ledger Metrics](#ledger-metrics)
 - [Server Metrics](#server-metrics)
 - [Network Metrics](#network-metrics)
@@ -130,6 +131,97 @@ Number of validation rounds YOUR validator missed in the last 1 hour or 24 hours
 **Warning signs**:
 - Consistently >10/hour → Performance or connectivity issues
 - Sudden spike → Temporary outage or sync problem
+
+---
+
+### 📊 How Agreements and Missed Validations Are Calculated
+
+Understanding how these critical metrics are calculated helps you interpret your validator's performance accurately.
+
+#### Agreement Calculation
+
+**What counts as an "agreement"?**
+
+When your validator publishes a validation for ledger sequence N with hash H:
+1. The monitor listens to the `validations` WebSocket stream
+2. It tracks all validation messages from the Unique Node List (UNL)
+3. For each validation with the **same ledger sequence (N)** and **same ledger hash (H)**, it counts as 1 agreement
+4. Agreements are counted within a **sliding time window** (1 hour or 24 hours)
+
+**Example:**
+```
+Your validator validates:    Ledger 12345, Hash 0xABC123
+Validator A validates:       Ledger 12345, Hash 0xABC123  ✅ Agreement
+Validator B validates:       Ledger 12345, Hash 0xABC123  ✅ Agreement
+Validator C validates:       Ledger 12345, Hash 0xDEF456  ❌ No agreement (different hash)
+Validator D validates:       Ledger 12346, Hash 0xABC123  ❌ No agreement (different sequence)
+
+Result: 2 agreements for this ledger
+```
+
+**Time Windows:**
+- **1h agreements**: Count of all agreements in the last 60 minutes
+- **24h agreements**: Count of all agreements in the last 24 hours
+- Values reset as old validations age out of the window
+
+**Expected values:**
+- Typical UNL size: 33-35 validators
+- Healthy agreement rate: 30-35 per ledger
+- If you see <20, your validator may be out of sync or isolated
+
+#### Missed Validation Calculation
+
+**What counts as a "missed" validation?**
+
+A missed validation occurs when:
+1. The network closes a ledger (you receive it via `ledger` stream)
+2. Your validator did NOT publish a validation for that ledger
+3. This is tracked by comparing network ledger count vs. your validation count
+
+**Calculation method:**
+```python
+# Simplified logic
+network_ledgers_seen = count of ledger_closed events received
+your_validations_sent = count of validation events from your pub_key
+
+missed_validations = network_ledgers_seen - your_validations_sent
+```
+
+**Time Windows:**
+- **1h missed**: Ledgers missed in the last 60 minutes
+- **24h missed**: Ledgers missed in the last 24 hours
+- Running counter that decrements as old misses age out
+
+**Why validations are missed:**
+- ⏱️ **Performance issues** - Load factor too high, slow disk I/O
+- 🔌 **Connectivity problems** - Network latency, peer disconnections
+- 🔄 **Syncing state** - Validator catching up after restart
+- 💾 **Resource constraints** - CPU/memory/disk saturation
+- 🐛 **Software bugs** - Rare rippled issues
+
+**Expected values:**
+- Healthy: 0-5 misses per hour (occasional misses are normal)
+- Warning: 10-20 misses per hour (investigate performance)
+- Critical: >20 misses per hour (immediate action required)
+
+#### Important Notes
+
+**Why don't my numbers match xrpscan.com exactly?**
+
+Differences are expected because:
+1. **Different data sources**: xrpscan aggregates from multiple nodes, you monitor from YOUR node's perspective
+2. **Time synchronization**: Slight differences in when validation messages arrive
+3. **Network propagation**: Your node may receive validations in different order
+4. **Calculation windows**: Exact 1h/24h windows may not align perfectly
+5. **Edge cases**: How fork situations and multiple validations for same ledger are handled
+
+**Typical variance**: ±1-3 agreements/misses is completely normal and expected.
+
+**What matters**: Trends over time, not exact numbers. Watch for:
+- ✅ Stable agreement rates (consistent 30-35)
+- ✅ Low missed counts (0-5 per hour)
+- ⚠️ Declining trends (investigate)
+- 🚨 Sudden spikes (immediate attention)
 
 ---
 
