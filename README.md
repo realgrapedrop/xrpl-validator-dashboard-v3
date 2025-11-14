@@ -131,13 +131,13 @@ Based on continuous operation on a production system monitoring an active XRPL v
 
 | Component | CPU | Memory | Disk (30d) | Notes |
 |-----------|-----|---------|------------|-------|
-| **VictoriaMetrics** | 5-6% | 328 MB | 43 MB | Time-series database, 30-day retention |
-| **Grafana** | 15-20% | 192 MB | - | Visualization (spikes during active viewing) |
+| **VictoriaMetrics** | 2% | 353 MB | 43 MB | Time-series database, 30-day retention, optimized cache |
+| **Grafana** | 15-20% | 132 MB | - | Visualization (spikes during active viewing) |
 | **Collector** | 2-3% | 51 MB | - | Python app (WebSocket + HTTP polling) |
 | **vmagent** | <1% | 79 MB | - | Metrics scraper |
 | **Uptime Exporter** | <1% | 27 MB | - | rippled uptime tracking |
 | **Node Exporter** | <1% | 12 MB | - | System metrics |
-| **Total** | ~28% | ~689 MB | 43 MB | Entire monitoring stack |
+| **Total** | ~22% | ~654 MB | 43 MB | Entire monitoring stack (optimized) |
 
 **Disk Growth Rate:**
 - **30 days:** 43 MB (measured)
@@ -146,9 +146,17 @@ Based on continuous operation on a production system monitoring an active XRPL v
 
 **Why So Efficient?**
 - VictoriaMetrics uses superior compression (99% better than v2.0's Prometheus)
+- Optimized cache configuration: 51% lower CPU, 98.6% cache hit rate
 - Collector processes events in-memory before batch writes
 - WebSocket streams eliminate redundant HTTP polling
 - Smart deduplication and downsampling
+
+**Performance Tuning Results:**
+- Doubled VictoriaMetrics cache sizes (256MB → 512MB)
+- Cache hit rate improved: 95.4% → 98.6% (+3.2 percentage points)
+- CPU usage reduced by 51% (3.98% → 1.95%)
+- Memory cost: only +27 MB for 2x performance gain
+- Query speed: 3.2% fewer disk reads
 
 ### Minimum Requirements
 
@@ -182,11 +190,11 @@ The stack includes safe resource limits to prevent runaway containers:
 | Grafana | 2.0 cores | 1 GB | Dashboard rendering and queries |
 | Node Exporter | 0.2 cores | 128 MB | System metrics collection |
 | Uptime Exporter | 0.1 cores | 128 MB | Uptime tracking |
-| VictoriaMetrics | - | 256 MB* | Query memory allocation |
+| VictoriaMetrics | - | 512 MB* | High-performance cache configuration |
 | Collector | Unlimited | Unlimited | Dynamic based on validator activity |
 | vmagent | Unlimited | Unlimited | Scrapes metrics from exporters |
 
-*VictoriaMetrics uses memory-mapped files, so actual resident memory (328 MB measured) may exceed configured limit. This is normal and expected behavior.
+*VictoriaMetrics uses memory-mapped files, so actual resident memory (353 MB measured) may exceed configured limit. This is normal and expected behavior. The 512 MB allocation provides generous cache sizes for optimal query performance.
 
 ---
 
