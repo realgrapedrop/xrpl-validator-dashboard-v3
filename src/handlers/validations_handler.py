@@ -553,11 +553,12 @@ class ValidationsHandler:
 
             # Write validation event with labels
             # Value: 1=agreed, 0=disagreed
+            # NOTE: ledger_index removed to prevent cardinality explosion
+            # (was creating 25k+ time series per day = 638M data points)
             metric = create_gauge(
                 "xrpl_validation_event",
                 1 if record.agreed else 0,
                 labels={
-                    "ledger_index": str(record.ledger_index),
                     "agreed": "true" if record.agreed else "false"
                 },
                 timestamp=timestamp_ms
