@@ -19,6 +19,7 @@ This guide provides a comprehensive walkthrough of the XRPL Monitor installation
 6. [Advanced Deployment Scenarios](#advanced-deployment-scenarios)
 7. [Post-Installation](#post-installation)
    - [Verify Metrics Collection](#verify-metrics-collection)
+   - [Understanding Your Metrics](#-understanding-your-metrics)
    - [Change Default Password](#change-default-password)
    - [Security Considerations](#security-considerations)
    - [Configure Additional Alerts](#configure-additional-alerts-optional)
