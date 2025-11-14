@@ -100,11 +100,23 @@ Continuous operation monitoring (1-hour test):
 
 ### Resource Comparison
 
-| Resource | v2.0 | v3.0 | Change |
-|----------|------|------|--------|
-| **Total CPU** | ~35-40% | ~25% | 30-40% lower |
-| **Total Memory** | ~1.2 GB | ~682 MB | 43% lower |
-| **Disk Growth** | 320 MB/day | 1.4 MB/day | 99.6% lower |
+| Resource | v2.0 | v3.0 Baseline | v3.0 Current | Change from v2.0 |
+|----------|------|---------------|--------------|------------------|
+| **Total CPU** | ~35-40% | ~25% | **~21%** | **40-47% lower** |
+| **Total Memory** | ~1.2 GB | ~682 MB | **~606 MB** | **49-50% lower** |
+| **Disk Growth** | 320 MB/day | 1.4 MB/day | 1.4 MB/day | **99.6% lower** |
+| **Disk (30d)** | 9.5 GB | 94 MB | 94 MB | **99% lower** |
+
+**Component Breakdown (Current):**
+- **VictoriaMetrics**: 1.89% CPU, 425 MB RAM, 43 MB disk (30d)
+- **Grafana**: 19.25% CPU, 132 MB RAM, 51 MB disk
+- **Collector**: 0.00% CPU, 49 MB RAM
+- **Total**: ~21% CPU, ~606 MB RAM, ~94 MB disk
+
+**v3.0 continues to improve:**
+- 16% better CPU than v3.0 baseline (25% → 21%)
+- 11% better memory than v3.0 baseline (682 MB → 606 MB)
+- Same excellent disk efficiency
 
 ---
 
