@@ -1539,6 +1539,13 @@
           "color": {
             "mode": "thresholds"
           },
+          "links": [
+            {
+              "title": "View on XRPScan",
+              "url": "https://xrpscan.com/validator/${__data.fields.pubkey_validator}",
+              "targetBlank": true
+            }
+          ],
           "mappings": [],
           "thresholds": {
             "mode": "absolute",
@@ -1612,7 +1619,6 @@
           }
         }
       ],
-      "transparent": true,
       "type": "stat"
     },
     {
