@@ -98,6 +98,9 @@ class ValidationsHandler:
             "missed_24h": None
         }
 
+        # Track when recovery happened (to know when to stop using recovered values)
+        self._recovery_time = None
+
         logger.info(
             f"ValidationsHandler initialized (v2 pattern with time windows) "
             f"(validator_key={'configured' if our_validator_key else 'not set'})"
@@ -289,6 +292,9 @@ class ValidationsHandler:
             except Exception as e:
                 logger.error(f"Error calculating agreement percentages: {e}", exc_info=True)
 
+        # Record recovery time to know when to stop using recovered values
+        if recovered_count > 0:
+            self._recovery_time = time.time()
             logger.info(f"Agreement gauge recovery complete: {recovered_count}/6 metrics restored")
         else:
             logger.info("No previous agreement gauges found (fresh start)")
@@ -623,30 +629,36 @@ class ValidationsHandler:
             total_1h, agreed_1h, missed_1h, pct_1h = stats_1h
             total_24h, agreed_24h, missed_24h, pct_24h = stats_24h
 
-            # Use recovered values if deques haven't rebuilt yet (total < 10 validations)
-            # This prevents overwriting recovered counts with near-zero values after restart
-            if total_1h < 10 and self._recovered_gauges["agreements_1h"] is not None:
-                # Use recovered values, incremented by deque counts
+            # Use recovered values if we have them AND not enough time has passed for full rebuild
+            # The recovered values represent the baseline counts from before restart.
+            # We add the deque counts (new validations since restart) to get accurate totals.
+            # After the time window has fully elapsed, the deques contain complete history.
+            current_time = time.time()
+            time_since_recovery = current_time - self._recovery_time if self._recovery_time else float('inf')
+
+            # For 1h window: use recovered values until 1 hour has passed since recovery
+            if self._recovered_gauges["agreements_1h"] is not None and time_since_recovery < self._window_1h:
+                # Use recovered baseline + new validations from deque
                 agreed_1h = self._recovered_gauges["agreements_1h"] + agreed_1h
                 missed_1h = self._recovered_gauges["missed_1h"] + missed_1h
                 total_1h = agreed_1h + missed_1h
                 pct_1h = (agreed_1h / total_1h * 100) if total_1h > 0 else 100.0
+            elif time_since_recovery >= self._window_1h:
+                # 1 hour has passed - deque now has complete 1h history
+                self._recovered_gauges["agreements_1h"] = None
+                self._recovered_gauges["missed_1h"] = None
 
-            if total_24h < 10 and self._recovered_gauges["agreements_24h"] is not None:
-                # Use recovered values, incremented by deque counts
+            # For 24h window: use recovered values until 24 hours has passed since recovery
+            if self._recovered_gauges["agreements_24h"] is not None and time_since_recovery < self._window_24h:
+                # Use recovered baseline + new validations from deque
                 agreed_24h = self._recovered_gauges["agreements_24h"] + agreed_24h
                 missed_24h = self._recovered_gauges["missed_24h"] + missed_24h
                 total_24h = agreed_24h + missed_24h
                 pct_24h = (agreed_24h / total_24h * 100) if total_24h > 0 else 100.0
-            else:
-                # Deques have rebuilt - clear recovered values
-                if total_24h >= 100:  # Once we have 100+ validations, trust the deques
-                    self._recovered_gauges = {
-                        "agreements_1h": None,
-                        "missed_1h": None,
-                        "agreements_24h": None,
-                        "missed_24h": None
-                    }
+            elif time_since_recovery >= self._window_24h:
+                # 24 hours has passed - deque now has complete 24h history
+                self._recovered_gauges["agreements_24h"] = None
+                self._recovered_gauges["missed_24h"] = None
 
             metrics = [
                 # Total validations checked from network (ALL validators)
