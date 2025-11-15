@@ -24,15 +24,37 @@
 
 v3.0 is a **complete architectural rewrite** featuring:
 
+### Core Architecture
 - ⚡ **Real-time WebSocket Streams** - Instant notifications (0s latency vs 3-6s in v2.0)
 - 🐍 **xrpl-py Integration** - Official XRPL Python library with type-safe async clients
 - 📊 **VictoriaMetrics** - Single time-series database (replaces SQLite + Prometheus)
 - 🔄 **Event-Driven Architecture** - Async Python with WebSocket subscriptions
 - 📉 **92% Fewer HTTP Requests** - From 42/min to 3.2/min
-- 💾 **99% Less Disk Usage** - 70 MB vs 9.5 GB (30-day retention)
+- 💾 **99% Less Disk Usage** - 94 MB vs 9.5 GB (30-day retention)
+
+### Monitoring & Performance
 - 📈 **Enhanced Monitoring** - Network validation tracking, consensus performance, peer events
-- 🎨 **Dashboard Themes** - Transparent and opaque themes with instant switching
 - ⏱️ **1-Second Refresh** - Real-time dashboard updates for ledger tracking
+- 💪 **State Persistence** - Smart counter & gauge recovery with rippled restart detection
+- 🎯 **Validation Agreement Tracking** - 1h/24h windows with automatic state recovery
+- 📊 **Performance Optimized** - 50% less RAM, 47% less CPU than v2.0
+
+### Dashboards & Visualization
+- 🎨 **Dashboard Themes** - Dark transparent and dark opaque themes with instant switching
+- 📱 **Responsive Design** - Optimized layouts for all screen sizes
+- 🔍 **40+ Metrics** - Comprehensive validator, network, and system monitoring
+
+### Alerting & Notifications
+- 🚨 **Built-in Alerting** - 10 auto-provisioned alert rules for critical validator states
+- 📧 **Multi-Channel Notifications** - Email, Discord, Slack, Microsoft Teams, Telegram, PagerDuty
+- 🔗 **Webhook Support** - Custom webhook integrations for automation
+- ⚡ **Real-time Alerts** - Instant notifications via WebSocket event streams
+
+### Deployment & Operations
+- 🐳 **Fully Containerized** - Single `docker compose up` deployment
+- 🔒 **Type Safety** - Full Python type hints for better IDE support
+- 📝 **Comprehensive Docs** - Architecture guides, metrics reference, troubleshooting
+- 🛠️ **Lower Maintenance** - XRPL team maintains xrpl-py library
 
 **📖 [Frequently Asked Questions (FAQ)](docs/FAQ.md)** - Common questions and answers
 
@@ -268,6 +290,8 @@ For a complete reference of all 7 rippled server states, see [FAQ: Server States
 | **Counter Persistence** | None | Smart recovery with rippled restart detection | 🆕 No data loss on monitor restart |
 
 ***Performance Analysis:** v3.0 uses **120 MB more RAM** (~20% increase) because it powers real-time WebSocket streams, event-driven architecture, and VictoriaMetrics' superior time-series compression. In return, it delivers **9.43 GB less disk usage** (99% reduction). **The trade-off is worth it:** negligible RAM cost for massive disk savings, instant monitoring, 92% fewer API calls, and modern containerized infrastructure.
+
+**Performance Reports:** See [PERFORMANCE_REPORT.md](docs/PERFORMANCE_REPORT.md) for comprehensive performance analysis with real-world metrics. Current production monitoring shows even better results than baseline: **~21% CPU** (47% reduction from v2.0), **~606 MB RAM** (50% reduction), and **94 MB disk** for 30-day retention (99% reduction). The monitoring stack continues to improve in efficiency despite additional state persistence features.
 
 ---
 
