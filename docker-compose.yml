@@ -115,7 +115,7 @@ services:
       - vmagent_data:/vmagentdata
     command:
       - '-promscrape.config=/etc/vmagent/scrape.yml'
-      - '-remoteWrite.url=http://victoria-metrics:8428/api/v1/write'
+      - '-remoteWrite.url=http://localhost:8428/api/v1/write'
     restart: unless-stopped
     depends_on:
       - victoria-metrics
