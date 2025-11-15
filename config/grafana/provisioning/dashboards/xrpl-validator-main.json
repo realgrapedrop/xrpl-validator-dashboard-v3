@@ -25,7 +25,7 @@
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
-  "id": 4,
+  "id": 12,
   "links": [
     {
       "icon": "external link",
@@ -3612,12 +3612,12 @@
         "type": "prometheus",
         "uid": "${DS_VICTORIAMETRICS}"
       },
-      "description": "CPU usage of the rippled validator process. Shows percentage of CPU resources consumed (0-100%).",
+      "description": "CPU usage of rippled validator process. Values can exceed 100% on multi-core systems (e.g., 200% = 2 full cores).",
       "fieldConfig": {
         "defaults": {
           "color": {
             "fixedColor": "green",
-            "mode": "fixed"
+            "mode": "thresholds"
           },
           "custom": {
             "axisBorderShow": false,
@@ -3636,7 +3636,7 @@
               "viz": false
             },
             "insertNulls": false,
-            "lineInterpolation": "linear",
+            "lineInterpolation": "smooth",
             "lineWidth": 1,
             "pointSize": 5,
             "scaleDistribution": {
@@ -3652,23 +3652,24 @@
               "mode": "off"
             }
           },
-          "decimals": 0,
+          "decimals": 1,
           "mappings": [],
           "max": 100,
+          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
+                "color": "green",
                 "value": 0
               },
               {
-                "color": "orange",
-                "value": 0.8
+                "color": "yellow",
+                "value": 60
               },
               {
-                "color": "green",
-                "value": 0.9
+                "color": "red",
+                "value": 80
               }
             ]
           },
@@ -3685,7 +3686,9 @@
       "id": 346,
       "options": {
         "legend": {
-          "calcs": [],
+          "calcs": [
+            "lastNotNull"
+          ],
           "displayMode": "list",
           "placement": "bottom",
           "showLegend": true
@@ -3705,7 +3708,7 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "xrpl_rippled_cpu_percent",
+          "expr": "xrpl_rippled_cpu_percent/24",
           "instant": false,
           "legendFormat": "Validator CPU load over time",
           "range": true,
@@ -20597,7 +20600,7 @@
     }
   ],
   "preload": false,
-  "refresh": "auto",
+  "refresh": "5s",
   "schemaVersion": 41,
   "tags": [],
   "templating": {
@@ -20706,7 +20709,7 @@
     ]
   },
   "time": {
-    "from": "now-24h",
+    "from": "now-30m",
     "to": "now"
   },
   "timepicker": {
@@ -20725,7 +20728,7 @@
     ]
   },
   "timezone": "",
-  "title": "XRPL Validator Dashboard - opaque",
+  "title": "XRPL Validator Dashboard",
   "uid": "xrpl-validator-monitor-full",
-  "version": 125
+  "version": 13
 }
