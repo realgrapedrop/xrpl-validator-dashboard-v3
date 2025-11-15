@@ -90,6 +90,14 @@ class ValidationsHandler:
         # Counter for total validations (for rate calculation - only our validator)
         self._validations_total = 0
 
+        # Recovered gauge values (used until deques rebuild after restart)
+        self._recovered_gauges = {
+            "agreements_1h": None,
+            "missed_1h": None,
+            "agreements_24h": None,
+            "missed_24h": None
+        }
+
         logger.info(
             f"ValidationsHandler initialized (v2 pattern with time windows) "
             f"(validator_key={'configured' if our_validator_key else 'not set'})"
@@ -225,8 +233,18 @@ class ValidationsHandler:
                 if len(value_pair) >= 2:
                     recovered_value = int(float(value_pair[1]))
 
-                    # Store for percentage calculation
+                    # Store for percentage calculation and internal tracking
                     recovered_values[metric_name] = recovered_value
+
+                    # Store in internal state to prevent overwriting by empty deques
+                    if "1h" in metric_name and "agreements" in metric_name:
+                        self._recovered_gauges["agreements_1h"] = recovered_value
+                    elif "1h" in metric_name and "missed" in metric_name:
+                        self._recovered_gauges["missed_1h"] = recovered_value
+                    elif "24h" in metric_name and "agreements" in metric_name:
+                        self._recovered_gauges["agreements_24h"] = recovered_value
+                    elif "24h" in metric_name and "missed" in metric_name:
+                        self._recovered_gauges["missed_24h"] = recovered_value
 
                     # Write the recovered value back to VictoriaMetrics
                     # This makes it immediately visible on the dashboard
@@ -598,12 +616,37 @@ class ValidationsHandler:
         try:
             timestamp_ms = int(time.time() * 1000)
 
-            # Calculate stats for both windows
+            # Calculate stats for both windows from deques
             stats_1h = self._calculate_window_stats(self._validations_1h)
             stats_24h = self._calculate_window_stats(self._validations_24h)
 
             total_1h, agreed_1h, missed_1h, pct_1h = stats_1h
             total_24h, agreed_24h, missed_24h, pct_24h = stats_24h
+
+            # Use recovered values if deques haven't rebuilt yet (total < 10 validations)
+            # This prevents overwriting recovered counts with near-zero values after restart
+            if total_1h < 10 and self._recovered_gauges["agreements_1h"] is not None:
+                # Use recovered values, incremented by deque counts
+                agreed_1h = self._recovered_gauges["agreements_1h"] + agreed_1h
+                missed_1h = self._recovered_gauges["missed_1h"] + missed_1h
+                total_1h = agreed_1h + missed_1h
+                pct_1h = (agreed_1h / total_1h * 100) if total_1h > 0 else 100.0
+
+            if total_24h < 10 and self._recovered_gauges["agreements_24h"] is not None:
+                # Use recovered values, incremented by deque counts
+                agreed_24h = self._recovered_gauges["agreements_24h"] + agreed_24h
+                missed_24h = self._recovered_gauges["missed_24h"] + missed_24h
+                total_24h = agreed_24h + missed_24h
+                pct_24h = (agreed_24h / total_24h * 100) if total_24h > 0 else 100.0
+            else:
+                # Deques have rebuilt - clear recovered values
+                if total_24h >= 100:  # Once we have 100+ validations, trust the deques
+                    self._recovered_gauges = {
+                        "agreements_1h": None,
+                        "missed_1h": None,
+                        "agreements_24h": None,
+                        "missed_24h": None
+                    }
 
             metrics = [
                 # Total validations checked from network (ALL validators)
