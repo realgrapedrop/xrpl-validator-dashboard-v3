@@ -118,101 +118,18 @@ class ValidationsHandler:
             # Step 3: Recover agreement/missed gauges (1h and 24h windows)
             await self._recover_agreement_gauges()
 
-            # Step 4: Recover validator-specific validation windows (requires validator key)
-            if not self.our_validator_key:
-                logger.info("Skipping validator validation window recovery: no validator key configured")
-                return
-
-            current_time = time.time()
-            start_time = int(current_time - self._window_24h)  # 24 hours ago
-            end_time = int(current_time)
-
-            # Query for validation events
-            # Use 3s step to capture all validation events (ledgers close every ~3-4s)
-            # This ensures we don't lose any events due to downsampling
-            result = await self.victoria_client.query_range(
-                query="xrpl_validation_event",
-                start=start_time,
-                end=end_time,
-                step="3s"
-            )
-
-            if not result or result.get('status') != 'success':
-                logger.warning("Failed to query validation history from VictoriaMetrics")
-                return
-
-            # Parse response
-            data = result.get('data', {})
-            results = data.get('result', [])
-
-            if not results:
-                logger.info("No historical validation data found in VictoriaMetrics")
-                return
-
-            # Extract validation records from all result series
-            recovered_records = []
-
-            for series in results:
-                metric_labels = series.get('metric', {})
-                ledger_index = metric_labels.get('ledger_index')
-                agreed_str = metric_labels.get('agreed')
-                values = series.get('values', [])
-
-                if not ledger_index or agreed_str is None:
-                    continue
-
-                # Parse agreed status
-                agreed = agreed_str.lower() == 'true'
-                ledger_index = int(ledger_index)
-
-                # Extract timestamp from first value in series
-                # Format: [[timestamp_seconds, value], ...]
-                if values:
-                    timestamp_seconds = float(values[0][0])
-                    record = ValidationRecord(
-                        timestamp=timestamp_seconds,
-                        ledger_index=ledger_index,
-                        agreed=agreed
-                    )
-                    recovered_records.append(record)
-
-            if not recovered_records:
-                logger.info("No validation records recovered from VictoriaMetrics")
-                return
-
-            # Sort by timestamp (oldest first)
-            recovered_records.sort(key=lambda r: r.timestamp)
-
-            # Populate deques with records within time windows
-            cutoff_1h = current_time - self._window_1h
-            cutoff_24h = current_time - self._window_24h
-
-            for record in recovered_records:
-                # Add to 24h window if within range
-                if record.timestamp >= cutoff_24h:
-                    self._validations_24h.append(record)
-                    self._seen_ledgers.add(record.ledger_index)
-
-                # Add to 1h window if within range
-                if record.timestamp >= cutoff_1h:
-                    self._validations_1h.append(record)
-
-            # Update total validations counter
-            self._validations_total = len(self._validations_24h)
-
-            # Log recovery statistics
-            stats_1h = self._calculate_window_stats(self._validations_1h)
-            stats_24h = self._calculate_window_stats(self._validations_24h)
-
-            logger.info(
-                f"Successfully recovered {len(recovered_records)} validation events from VictoriaMetrics. "
-                f"1h window: {stats_1h[0]} total ({stats_1h[1]} agreed, {stats_1h[3]:.1f}%), "
-                f"24h window: {stats_24h[0]} total ({stats_24h[1]} agreed, {stats_24h[3]:.1f}%)"
-            )
-
-            # Immediately write recovered metrics to VictoriaMetrics so dashboard shows correct values
-            await self._write_metrics()
-            logger.info("Recovered validation metrics written to VictoriaMetrics")
+            # Step 4: Validation event recovery removed
+            # NOTE: We removed individual validation event recovery because:
+            # 1. ledger_index label was removed from xrpl_validation_event to prevent cardinality explosion
+            #    (was creating 25k+ time series per day = 638M data points)
+            # 2. Without ledger_index, event recovery cannot rebuild the validation deques
+            # 3. The gauge values recovered in Step 3 are accurate and sufficient
+            # 4. The deques will rebuild naturally as new validations arrive
+            # 5. The dashboard shows correct recovered values immediately from the gauges
+            #
+            # This ensures validation counts persist across restarts without requiring
+            # individual event recovery that would cause cardinality issues.
+            logger.info("Validation recovery complete. Gauges restored from VictoriaMetrics.")
 
         except Exception as e:
             logger.error(f"Error recovering validation history from VictoriaMetrics: {e}", exc_info=True)

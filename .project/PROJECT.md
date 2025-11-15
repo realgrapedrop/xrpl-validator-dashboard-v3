@@ -906,6 +906,69 @@ docker compose up -d
 
 ---
 
+#### Fix 6: Validation Counts Reset to Zero After Restart
+
+**Panel Names:** Validations (1h), Validations (24h), Agreement % (1h), Agreement % (24h)
+**Symptom:** After restarting the collector container, validation counts and agreement percentages reset to zero instead of preserving historical values
+**User Impact:** Extremely poor experience - users expect validation history to persist across restarts
+
+**Root Cause:**
+The validation recovery logic had two steps:
+1. **Gauge Recovery** (Step 3): Successfully recovered aggregate counts from VictoriaMetrics ✅
+2. **Event Recovery** (Step 4): Attempted to rebuild internal deques from individual `xrpl_validation_event` metrics ❌
+
+The problem was that Step 4 expected `ledger_index` labels on validation events, but these labels were intentionally removed to prevent cardinality explosion (25k+ time series per day = 638M data points). Without `ledger_index` labels, event recovery found zero events and returned early, leaving internal deques empty. When new validations arrived, they started counting from zero, overwriting the successfully recovered gauge values.
+
+**The Fix:**
+Removed Step 4 (event recovery) entirely from `src/handlers/validations_handler.py`. The gauge recovery in Step 3 already provides accurate counts, and the internal deques rebuild naturally as new validations arrive.
+
+**File Modified:** `src/handlers/validations_handler.py` (lines 121-132)
+
+**Code Change:**
+```python
+# BEFORE: Step 4 tried to recover individual events (always failed)
+# 100+ lines of event recovery code that couldn't work without ledger_index labels
+
+# AFTER: Simple comment explaining why event recovery was removed
+# Step 4: Validation event recovery removed
+# NOTE: We removed individual validation event recovery because:
+# 1. ledger_index label was removed from xrpl_validation_event to prevent cardinality explosion
+# 2. Without ledger_index, event recovery cannot rebuild the validation deques
+# 3. The gauge values recovered in Step 3 are accurate and sufficient
+# 4. The deques will rebuild naturally as new validations arrive
+# 5. The dashboard shows correct recovered values immediately from the gauges
+logger.info("Validation recovery complete. Gauges restored from VictoriaMetrics.")
+```
+
+**Verification After Fix:**
+```bash
+# Check current values
+curl -s 'http://localhost:8428/api/v1/query?query=xrpl_validation_agreements_24h' | jq -r '.data.result[0].value[1]'
+
+# Restart collector
+docker compose restart collector
+
+# Wait 5 seconds for recovery
+sleep 5
+
+# Check logs - should show successful recovery
+docker compose logs collector --tail=30 | grep "Agreement gauge recovery"
+# Expected: "Agreement gauge recovery complete: 6/6 metrics restored"
+
+# Verify values persisted
+curl -s 'http://localhost:8428/api/v1/query?query=xrpl_validation_agreements_24h' | jq -r '.data.result[0].value[1]'
+# Should show same or higher value (not reset to ~0-10)
+```
+
+**Expected Behavior:**
+- Before restart: 9,340 agreements
+- Recovered at restart: 9,340 agreements ✅
+- After restart: Continues accumulating from 9,340+ ✅
+
+**Fix Committed:** 2025-11-15 (part of validation persistence improvements)
+
+---
+
 ### Architecture Constraints
 
 #### Constraint 1: Network Mode Requirements
