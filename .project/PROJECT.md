@@ -607,3 +607,410 @@ git config user.email
 ---
 
 **This document is the source of truth for project status. Update after each milestone!**
+
+## 🔧 Known Fixes & Solutions
+
+This section documents common dashboard issues and their solutions for quick resolution.
+
+### Dashboard Panel Issues
+
+#### Fix 1: Pubkey Panel - Showing Wrong Value
+
+**Panel Name:** Pubkey  
+**Location:** Top row, right side  
+**Symptom:** Panel shows "1" or "value" text instead of the validator public key
+
+**Root Cause:**  
+The Pubkey panel uses a stat visualization to display the validator public key from the `xrpl_validator_state_info` metric. The metric has labels including `pubkey_validator` (the actual key) and a numeric value of "1". Grafana stat panels use `reduceOptions.fields` to determine which field to display.
+
+**Incorrect Configuration:**
+```json
+{
+  "options": {
+    "reduceOptions": {
+      "fields": "/^Value$/"  // WRONG - shows the metric value (1)
+    },
+    "textMode": "value"
+  }
+}
+```
+
+**Correct Configuration:**
+```json
+{
+  "options": {
+    "reduceOptions": {
+      "fields": "/^pubkey_validator$/"  // CORRECT - shows the pubkey label
+    },
+    "textMode": "value"
+  },
+  "transformations": [
+    {
+      "id": "filterFieldsByName",
+      "options": {
+        "include": {
+          "names": ["Value", "pubkey_validator"]  // Must include both
+        }
+      }
+    }
+  ]
+}
+```
+
+**Quick Fix Command:**
+```bash
+cd /home/grapedrop/projects/xrpl-validator-dashboard-v3
+
+jq '(.panels[] | select(.title == "Pubkey") | .options.reduceOptions.fields) = "/^pubkey_validator$/"' \
+  config/grafana/provisioning/dashboards/xrpl-validator-main.json > /tmp/fix.json && \
+  mv /tmp/fix.json config/grafana/provisioning/dashboards/xrpl-validator-main.json
+
+docker compose restart grafana
+```
+
+**Expected Result:** Panel displays only `nHB6bPcp9jk8QbUZiGXoonERK9rcDvjZUJAoFsGVCs2ZgUdCtnSV`
+
+**Verification:**
+```bash
+# Check configuration
+jq '.panels[] | select(.title == "Pubkey") | {fields: .options.reduceOptions.fields, textMode: .options.textMode}' \
+  config/grafana/provisioning/dashboards/xrpl-validator-main.json
+
+# Expected output:
+# {
+#   "fields": "/^pubkey_validator$/",
+#   "textMode": "value"
+# }
+```
+
+---
+
+#### Fix 2: CPU Panel - Values Clipped at 100%
+
+**Panel Name:** Validator CPU Load  
+**Location:** Middle section, left side  
+**Symptom:** CPU usage hits ceiling at 100% even though rippled uses multiple cores
+
+**Root Cause:**  
+rippled can use multiple CPU cores (e.g., 173% = 1.73 cores). Panel had `max: 100` which clipped values, misleading users into thinking CPU is maxed out.
+
+**Solution - Normalize to 0-100% Scale:**
+```json
+{
+  "targets": [{
+    "expr": "xrpl_rippled_cpu_percent/24"  // Divide by core count
+  }],
+  "fieldConfig": {
+    "defaults": {
+      "max": 100,
+      "min": 0,
+      "decimals": 1,
+      "thresholds": {
+        "steps": [
+          {"color": "green", "value": 0},
+          {"color": "yellow", "value": 60},
+          {"color": "red", "value": 80}
+        ]
+      }
+    }
+  }
+}
+```
+
+**Fix Command:**
+```bash
+# Update query to divide by core count (adjust 24 to your system's core count)
+jq '(.panels[] | select(.title == "Validator CPU Load") | .targets[0].expr) = "xrpl_rippled_cpu_percent/24"' \
+  config/grafana/provisioning/dashboards/xrpl-validator-main.json > /tmp/fix.json && \
+  mv /tmp/fix.json config/grafana/provisioning/dashboards/xrpl-validator-main.json
+
+docker compose restart grafana
+```
+
+**Expected Result:** Shows 0-100% average CPU utilization across all cores
+
+**Note:** Adjust the divisor (24) to match your system's actual core count.
+
+---
+
+#### Fix 3: Dashboard Auto-Refresh Rate
+
+**Symptom:** Dashboard auto-refresh set to wrong interval (e.g., 5s instead of 1s)  
+**Root Cause:** Manual edits or commits changing the refresh setting
+
+**Fix Command:**
+```bash
+jq '.refresh = "1s"' config/grafana/provisioning/dashboards/xrpl-validator-main.json > /tmp/fix.json && \
+  mv /tmp/fix.json config/grafana/provisioning/dashboards/xrpl-validator-main.json
+
+docker compose restart grafana
+```
+
+**Location in JSON:** Top-level `refresh` field
+
+**Verification:**
+```bash
+jq -r '.refresh' config/grafana/provisioning/dashboards/xrpl-validator-main.json
+# Expected: 1s
+```
+
+---
+
+### Network & Infrastructure Issues
+
+#### Fix 4: vmagent DNS Resolution Failure
+
+**Symptom:** `lookup victoria-metrics on 127.0.0.53:53: server misbehaving`  
+**Root Cause:** vmagent using host network mode cannot use Docker DNS
+
+**The Issue:**  
+Containers with `network_mode: "host"` cannot resolve Docker service names. vmagent was configured to send metrics to `http://victoria-metrics:8428` but must use `localhost` instead when on host network.
+
+**Fix in docker-compose.yml:**
+```yaml
+vmagent:
+  network_mode: "host"
+  command:
+    - '-remoteWrite.url=http://localhost:8428/api/v1/write'  # NOT victoria-metrics:8428
+```
+
+**Verification:**
+```bash
+docker compose logs vmagent | grep -i "error\|failed"
+# Should show no DNS errors
+```
+
+---
+
+#### Fix 5: Alert Folder UIDs vs Names
+
+**Symptom:** Ugly UID folders (e.g., `af3s82tfr6ghsb`) appearing alongside friendly names  
+**Root Cause:** alert-rules.yaml using folder UIDs instead of titles
+
+**Fix in config/grafana/provisioning/alerting/alert-rules.yaml:**
+```yaml
+groups:
+- name: Network Monitoring
+  folder: XRPL Validator Network Alerts  # Use title, not UID
+
+- name: Critical Monitoring
+  folder: XRPL Validator Critical Alerts  # Use title, not UID
+
+- name: Performance Monitoring
+  folder: XRPL Validator Performance Alerts  # Use title, not UID
+```
+
+**Before (wrong):**
+```yaml
+folder: af3s82tfr6ghsb
+```
+
+**After (correct):**
+```yaml
+folder: XRPL Validator Network Alerts
+```
+
+**Apply Fix:**
+```bash
+# After editing alert-rules.yaml
+docker compose down
+docker volume rm xrpl-monitor-grafana-data
+docker compose up -d
+```
+
+**Note:** This requires recreating the Grafana database to clear old folder references.
+
+---
+
+### Architecture Constraints
+
+#### Constraint 1: Network Mode Requirements
+
+**Important:** rippled binds to `127.0.0.1` only, not `0.0.0.0`
+
+**This means:**
+- Containers needing rippled access MUST use `network_mode: "host"`
+- Cannot use bridge network with `host.docker.internal`
+- Attempted bridge network refactoring will fail
+
+**Required host network containers:**
+- collector
+- vmagent
+- uptime-exporter
+- node-exporter
+
+**Can use bridge network:**
+- victoria-metrics
+- grafana
+
+**Why this matters:**
+- Security: rippled intentionally only listens on localhost
+- Design: Cannot change without modifying rippled container configuration
+- Workaround: Use hybrid host/bridge network approach (current implementation)
+
+**Verification:**
+```bash
+# Check rippled port bindings
+docker ps | grep rippled
+# Look for: 127.0.0.1:6006->6006/tcp (localhost only)
+```
+
+---
+
+## 📊 Validation Metrics Recovery
+
+### How It Works
+The collector queries VictoriaMetrics on startup to recover previous gauge values.
+
+**Metrics Recovered:**
+- `xrpl_validation_agreements_1h`
+- `xrpl_validation_missed_1h`
+- `xrpl_validation_agreements_24h`
+- `xrpl_validation_missed_24h`
+- `xrpl_validation_agreement_pct_1h`
+- `xrpl_validation_agreement_pct_24h`
+
+**Recovery Log Example:**
+```
+Recovered 1h agreements: 229
+Recovered 24h agreements: 229
+Agreement gauge recovery complete: 6/6 metrics restored
+```
+
+**When Recovery Fails:**
+- VictoriaMetrics has no historical data (first run)
+- VictoriaMetrics memory limits exceeded
+- Metrics were never written
+
+**Testing Recovery:**
+```bash
+# Check current values
+curl -s 'http://localhost:8428/api/v1/query?query=xrpl_validation_agreements_24h' | jq -r '.data.result[0].value[1]'
+
+# Restart collector
+docker compose restart collector
+
+# Check logs for recovery
+docker compose logs collector | grep -i "recovered\|recovery"
+# Expected: "Agreement gauge recovery complete: 6/6 metrics restored"
+```
+
+---
+
+## 🛠️ Quick Reference Commands
+
+### Dashboard Configuration
+
+**Check Refresh Rate:**
+```bash
+jq -r '.refresh' config/grafana/provisioning/dashboards/xrpl-validator-main.json
+```
+
+**Check Pubkey Panel:**
+```bash
+jq '.panels[] | select(.title == "Pubkey") | {fields: .options.reduceOptions.fields, textMode: .options.textMode}' \
+  config/grafana/provisioning/dashboards/xrpl-validator-main.json
+```
+
+**Check CPU Panel Query:**
+```bash
+jq '.panels[] | select(.title == "Validator CPU Load") | .targets[0].expr' \
+  config/grafana/provisioning/dashboards/xrpl-validator-main.json
+```
+
+### System Health
+
+**Verify All Containers:**
+```bash
+docker compose ps --format "table {{.Name}}\t{{.Status}}"
+```
+
+**Check Validation Metrics:**
+```bash
+curl -s 'http://localhost:8428/api/v1/query?query=xrpl_validation_agreements_24h' | jq -r '.data.result[0].value[1]'
+```
+
+**Test VictoriaMetrics:**
+```bash
+curl -s http://localhost:8428/health
+```
+
+**Check Metric Count:**
+```bash
+curl -s 'http://localhost:8428/api/v1/label/__name__/values' | jq -r '.data | length'
+```
+
+---
+
+## 🐛 Troubleshooting
+
+### Panels Showing No Data
+
+1. **Check VictoriaMetrics health:**
+   ```bash
+   curl http://localhost:8428/health
+   ```
+
+2. **Check if metric exists:**
+   ```bash
+   curl 'http://localhost:8428/api/v1/label/__name__/values' | jq -r '.data[]' | grep <metric_name>
+   ```
+
+3. **Check collector logs:**
+   ```bash
+   docker compose logs collector --tail=50
+   ```
+
+4. **Verify vmagent scraping:**
+   ```bash
+   docker compose logs vmagent --tail=20
+   ```
+
+### Container Won't Start
+
+1. **Check logs:**
+   ```bash
+   docker compose logs <container_name>
+   ```
+
+2. **Verify environment variables:**
+   ```bash
+   docker compose config | grep -A 10 <container_name>
+   ```
+
+3. **Check port conflicts:**
+   ```bash
+   netstat -tulpn | grep <port>
+   ```
+
+4. **Verify volumes:**
+   ```bash
+   docker volume ls | grep xrpl-monitor
+   ```
+
+### Metrics Not Updating
+
+1. **Check collector status:**
+   ```bash
+   docker compose ps collector
+   ```
+
+2. **Check for errors:**
+   ```bash
+   docker compose logs collector | grep -i error
+   ```
+
+3. **Verify rippled connection:**
+   ```bash
+   curl -s 'http://localhost:8428/api/v1/query?query=xrpl_validator_state_value' | jq
+   ```
+
+4. **Test rippled directly:**
+   ```bash
+   curl -s http://localhost:5005 -d '{"method":"server_info"}' | jq
+   ```
+
+---
+
+**Last Updated:** 2025-11-15  
+**Baseline:** v3.0-baseline-20251115-111502

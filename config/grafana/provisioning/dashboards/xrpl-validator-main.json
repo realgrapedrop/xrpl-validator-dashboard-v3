@@ -1560,14 +1560,14 @@
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "/^Value$/",
+          "fields": "/^pubkey_validator$/",
           "values": true
         },
         "showPercentChange": false,
         "text": {
           "valueSize": 12
         },
-        "textMode": "name",
+        "textMode": "value",
         "wideLayout": true
       },
       "pluginVersion": "12.1.1",
@@ -1595,7 +1595,6 @@
           "options": {
             "include": {
               "names": [
-                "Time",
                 "Value",
                 "pubkey_validator"
               ]
@@ -20600,7 +20599,7 @@
     }
   ],
   "preload": false,
-  "refresh": "5s",
+  "refresh": "1s",
   "schemaVersion": 41,
   "tags": [],
   "templating": {
