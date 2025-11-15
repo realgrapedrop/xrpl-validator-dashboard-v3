@@ -167,6 +167,90 @@ Stability & Release Prep:
 
 ---
 
+## 📚 Historical Context - v2.0 Deprecation
+
+This section provides quick reference to the v2.0 architecture that v3.0 replaced.
+
+### v2.0 Architecture Overview
+
+**System Deprecation Date:** 2025-11-14 (backed up and stopped)
+
+**Resource Usage (v2.0 vs v3.0):**
+| Metric | v2.0 | v3.0 | Improvement |
+|--------|------|------|-------------|
+| RAM Usage | 6.8 GB | 650 MB | 91% reduction |
+| Disk Usage (30d) | 61 GB | 94 MB | 99.8% reduction |
+| HTTP Requests/min | 42 | 3.2 | 92% reduction |
+
+**v2.0 Technology Stack:**
+- 3 systemd services: `xrpl-monitor.service`, `rippled-metrics.service`, `xrpl-txn-exporter.service`
+- Databases: SQLite (6 GB), Prometheus (55 GB)
+- Directories: `/home/grapedrop/monitoring/xrpl-monitor/`, `/home/grapedrop/monitoring/rippledvalidator/`
+- Primary issue: Massive log file (xrpl-monitor.log: 60 GB) and disk usage
+
+**v2.0 Components:**
+1. **xrpl-monitor** - Main Python monitoring service (polling-based)
+2. **rippled-metrics** - Rippled process metrics exporter
+3. **xrpl-txn-exporter** - Transaction monitoring service
+4. **Prometheus** - Time-series database (55 GB)
+5. **SQLite** - Validation tracking database (6 GB)
+6. **Grafana** - Dashboard visualization (port 3000)
+
+### Why v3.0 Was Built
+
+**Primary Drivers:**
+1. **Disk Space Crisis** - v2.0 consumed 61 GB for 30 days of data
+2. **Inefficient Polling** - 42 HTTP requests/minute, high latency
+3. **No Real-Time Monitoring** - Polling-based, 1-30s delays
+4. **Complex Architecture** - Multiple databases, systemd services, fragmented code
+5. **Maintenance Burden** - Log rotation failures, manual cleanup required
+
+**v3.0 Key Improvements:**
+1. **WebSocket Event Streams** - Real-time monitoring with 0s latency (51-63% of metrics)
+2. **Single Database** - VictoriaMetrics replaces Prometheus + SQLite
+3. **92% Fewer HTTP Requests** - WebSocket reduces polling needs
+4. **Docker-Based** - Easier deployment, no systemd complexity
+5. **99.8% Disk Reduction** - Better compression, efficient storage
+
+### Deprecation Status
+
+**Location of Full Documentation:**
+- Complete inventory: `docs/V2_DEPRECATION_INVENTORY.md` (333 lines)
+- Deprecation plan: `docs/V2_DEPRECATION_PLAN.md` (525 lines)
+- Backup location: `/home/grapedrop/backups/v2.0-deprecation-20251114-235819/`
+
+**Deprecation Phases (Completed):**
+1. Phase 1: Pre-deprecation backup (Complete - 2025-11-14)
+2. Phase 2: Service shutdown (Complete - all systemd services stopped)
+3. Phase 3: Port reassignment (Complete - port 3001 reassigned to xrpl-monitor-grafana)
+4. Phase 4: Archive creation (Complete - 43 MB backup with checksums)
+
+**v2.0 Status:** Fully stopped, backed up, archived. All production traffic on v3.0.
+
+**Emergency Rollback:** Available if needed. See `docs/V2_DEPRECATION_PLAN.md` Phase 7: Emergency Rollback Procedures.
+
+### Key Learnings from v2.0
+
+**What Worked Well:**
+- Grafana dashboards (ported to v3.0 with enhancements)
+- Alert notification system (expanded in v3.0)
+- Metric definitions (100% parity maintained in v3.0)
+
+**What Needed Improvement:**
+- Log management (60 GB log file issue)
+- Database efficiency (61 GB → 94 MB in v3.0)
+- Real-time monitoring (polling → WebSocket in v3.0)
+- Deployment complexity (systemd → Docker in v3.0)
+
+**Design Decisions Influenced by v2.0:**
+- Single database architecture (learned from Prometheus + SQLite complexity)
+- WebSocket-first approach (learned from polling inefficiency)
+- Docker-based deployment (learned from systemd maintenance burden)
+- Aggressive log rotation (learned from 60 GB log file)
+- Resource limits from day 1 (learned from unbounded growth)
+
+---
+
 ## 🗺️ Development Roadmap
 
 ### Phase 1: VictoriaMetrics Integration ✅
