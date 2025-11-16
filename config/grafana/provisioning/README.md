@@ -1,111 +1,63 @@
-# Grafana Provisioning Configuration
+# Grafana Configuration
 
-This directory contains Grafana provisioning files that automatically configure Grafana on startup.
+This directory contains the Grafana datasource and configuration files.
 
 ## Directory Structure
 
 ```
 config/grafana/provisioning/
 ├── datasources/
-│   └── victoriametrics.yaml      # VictoriaMetrics datasource configuration
+│   └── victoriametrics.yaml                # VictoriaMetrics datasource
 ├── dashboards/
-│   ├── dashboards.yaml            # Dashboard provider configuration
-│   └── xrpl-validator-main.json   # Main XRPL validator dashboard
+│   ├── dashboards.yaml                      # Provisioning config (do not edit)
+│   └── xrpl-validator-main.json.backup      # Dashboard template (for fresh installs)
 └── alerting/
-    ├── alert-rules.yaml           # All 10 alert rules (P0, P1, P2)
-    └── contact-points.yaml        # Email notification configuration
+    ├── alert-rules.yaml                     # Alert rules
+    └── contact-points.yaml                  # Email notification settings
 ```
 
-## What Gets Provisioned
+## Dashboard Management
 
-### 1. Data Sources
-- **VictoriaMetrics** - Time-series database
-  - URL: `http://victoriametrics:8428`
-  - Default datasource for all queries
+### How the Dashboard Works
 
-### 2. Dashboards
-- **XRPL Validator Main Dashboard**
-  - All metrics and visualizations
-  - Trendlines for performance tracking
-  - Real-time monitoring panels
+**During Installation:**
+- The installer imports `xrpl-validator-main.json.backup` via Grafana API
+- Dashboard is created in Grafana's database
+- You have full control to edit and save changes in the UI
 
-### 3. Alert Rules
+**After Installation:**
+- Edit the dashboard directly in Grafana UI (http://localhost:3003)
+- Your changes are saved automatically in Grafana's database
+- NO provisioning interference - you have complete control
 
-**Critical Alerts (P0) - 3 rules:**
-- Validator Not Proposing (5m)
-- Validation Agreement Below 90% (15m)
-- State Transitions - Stuck Syncing (30m)
+### Saving Your Dashboard Changes
 
-**Performance Alerts (P1) - 4 rules:**
-- High IO Latency (Trending Up) (30m)
-- High Load Factor (15m)
-- Peer Latency Degradation (20m)
-- Memory Usage Critical (10m)
+When you want to save your customized dashboard as the new template:
 
-**Network Alerts (P2) - 3 rules:**
-- Peer Count Low (20m)
-- Peer Disconnections High (15m)
-- Network Connectivity Issues (10m)
+1. Export from Grafana UI:
+   - Click "Share" → "Export" → "Save to file"
+2. Replace the backup file:
+   ```bash
+   cp ~/Downloads/dashboard.json config/grafana/provisioning/dashboards/xrpl-validator-main.json.backup
+   ```
+3. Commit to git so future installations use your version
 
-### 4. Contact Points
-- **grafana-default-email** - Email notifications to `captain@grapedrop.xyz`
-- Examples for Slack/Discord (commented out)
+### Alert Configuration
 
-## How It Works
-
-When Grafana starts, it automatically:
-1. Creates the VictoriaMetrics datasource
-2. Imports the XRPL validator dashboard
-3. Creates all 10 alert rules in their respective folders
-4. Configures email notifications
-
-## Modifying Configuration
-
-### Changing Email Address
-
-Edit `alerting/contact-points.yaml`:
+**Email Notifications:**
+Edit `alerting/contact-points.yaml` to change the email address:
 ```yaml
 settings:
   addresses: your-email@example.com
 ```
 
-### Adding Slack Notifications
+**Alert Thresholds:**
+Edit `alerting/alert-rules.yaml` to modify alert conditions and thresholds.
 
-1. Uncomment the Slack section in `contact-points.yaml`
-2. Add your Slack webhook URL
-3. Restart Grafana container
+## What Happens on Startup
 
-### Updating Alert Thresholds
-
-Edit `alerting/alert-rules.yaml` and modify the threshold values in the alert conditions.
-
-### Customizing Dashboards
-
-1. Make changes in Grafana UI
-2. Export the updated dashboard JSON
-3. Replace `dashboards/xrpl-validator-main.json`
-4. Restart Grafana to apply changes
-
-## Docker Compose Integration
-
-The provisioning directory is mounted in `docker-compose.yml`:
-
-```yaml
-grafana:
-  volumes:
-    - ./config/grafana/provisioning:/etc/grafana/provisioning
-```
-
-## Benefits of Provisioning
-
-- **Zero-Touch Setup**: No manual configuration required
-- **Version Controlled**: All config in Git
-- **Reproducible**: Identical setup on every installation
-- **Portable**: Easy to deploy across environments
-- **Maintainable**: Update config files instead of clicking through UI
-
-## References
-
-- [Grafana Provisioning Docs](https://grafana.com/docs/grafana/latest/administration/provisioning/)
-- [Alert Provisioning](https://grafana.com/docs/grafana/latest/alerting/set-up/provision-alerting-resources/)
-- [Datasource Provisioning](https://grafana.com/docs/grafana/latest/administration/provisioning/#data-sources)
+When you run `docker compose up`, Grafana automatically:
+1. Connects to VictoriaMetrics (metrics database)
+2. Loads the XRPL validator dashboard
+3. Configures all alert rules
+4. Sets up email notifications

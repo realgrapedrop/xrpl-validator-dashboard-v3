@@ -1,13 +1,4 @@
-apiVersion: 1
-
-providers:
-  - name: 'XRPL Monitor Dashboards'
-    orgId: 1
-    folder: ''
-    type: file
-    disableDeletion: false
-    updateIntervalSeconds: 10
-    allowUiUpdates: false
-    options:
-      path: /etc/grafana/provisioning/dashboards
-      foldersFromFilesStructure: true
+# Dashboard provisioning is DISABLED
+# Dashboards are imported once during installation via API
+# Users have full control to edit and save changes in Grafana UI
+# This file is kept for datasource provisioning compatibility only

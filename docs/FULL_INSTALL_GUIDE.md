@@ -455,7 +455,7 @@ xrpl-validator-dashboard-v3/
 │   ├── grafana/
 │   │   └── provisioning/
 │   │       ├── datasources/            # VictoriaMetrics datasource
-│   │       ├── dashboards/             # Dashboard configs and JSON
+│   │       ├── dashboards/             # Dashboard YAML config and JSON files
 │   │       └── alerting/               # Alert rules and contact points
 │   └── vmagent/                        # Metrics scraping config
 ├── src/                                # Collector application
@@ -463,8 +463,7 @@ xrpl-validator-dashboard-v3/
 │   ├── exporters/                      # Custom exporters
 │   └── requirements.txt                # Python dependencies
 ├── logs/                               # Application logs (auto-created)
-├── docs/                               # Documentation
-└── dashboards/                         # Dashboard JSON files
+└── docs/                               # Documentation
 ```
 
 **Key Directories:**

@@ -766,13 +766,23 @@ else
     print_status "Collector started successfully"
 fi
 
-# Check dashboard provisioning
-print_info "Checking dashboard provisioning..."
-sleep 5  # Give Grafana time to provision
-if timeout 10 curl -s -u admin:admin "http://localhost:$GRAFANA_PORT/api/dashboards/uid/xrpl-validator-monitor-full" | grep -q "XRPL Validator Monitor"; then
-    print_status "Dashboard provisioned successfully"
+# Import dashboard via API (one-time, user has full control after)
+print_info "Importing dashboard..."
+sleep 5  # Give Grafana time to be ready
+if [ -f "config/grafana/provisioning/dashboards/xrpl-validator-main.json.backup" ]; then
+    # Import dashboard using Grafana API
+    DASHBOARD_JSON=$(cat config/grafana/provisioning/dashboards/xrpl-validator-main.json.backup)
+    IMPORT_PAYLOAD=$(jq -n --argjson dashboard "$DASHBOARD_JSON" '{dashboard: $dashboard, overwrite: true}')
+
+    if curl -s -X POST -H "Content-Type: application/json" -u admin:admin \
+        -d "$IMPORT_PAYLOAD" \
+        "http://localhost:$GRAFANA_PORT/api/dashboards/db" | grep -q "success"; then
+        print_status "Dashboard imported successfully (you have full control to edit/save)"
+    else
+        print_warning "Dashboard import had issues (may still work)"
+    fi
 else
-    print_warning "Dashboard not found (may still be provisioning)"
+    print_warning "Dashboard backup file not found - skipping import"
 fi
 
 echo ""
