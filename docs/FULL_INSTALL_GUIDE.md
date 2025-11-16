@@ -1,41 +1,48 @@
 # XRPL Monitor - Complete Installation Guide
 
 **Version:** 3.0
-**Last Updated:** 2025-11-12
+**Last Updated:** 2025-11-16
 
-This guide provides a comprehensive walkthrough of the XRPL Monitor installation process, including prerequisites, step-by-step instructions, and troubleshooting.
+This comprehensive guide covers everything you need to install, configure, and operate the XRPL Validator Dashboard monitoring system.
 
 ---
 
 ## Table of Contents
 
+### Getting Started
 1. [Prerequisites](#prerequisites)
 2. [Pre-Installation Checklist](#pre-installation-checklist)
-   - [Docker Installation](#need-to-install-docker-see-docker-installation-guide)
+
+### Installation
 3. [Installation Steps](#installation-steps)
 4. [Installation Flow Diagram](#installation-flow-diagram)
 5. [What the Installer Does](#what-the-installer-does)
-   - [Directory Structure](#directory-structure)
-6. [Advanced Deployment Scenarios](#advanced-deployment-scenarios)
-7. [Post-Installation](#post-installation)
-   - [Verify Metrics Collection](#verify-metrics-collection)
-   - [Understanding Your Metrics](#-understanding-your-metrics)
-   - [Change Default Password](#change-default-password)
-   - [Security Considerations](#security-considerations)
-   - [Configure Additional Alerts](#configure-additional-alerts-optional)
-   - [Performance Tuning](#performance-tuning-recommended)
-8. [Management](#management)
-   - [View Logs](#view-logs)
-   - [Stop Services](#stop-services)
-   - [Restart Services](#restart-services)
-   - [Update Configuration](#update-configuration)
-8. [Uninstalling](#uninstalling)
-   - [Clean Uninstall (Recommended)](#clean-uninstall-recommended)
-   - [Manual Uninstall](#manual-uninstall)
-   - [Verification](#verification)
-9. [Troubleshooting](#troubleshooting)
-10. [Upgrade Instructions](#upgrade-instructions)
-11. [Next Steps](#next-steps)
+
+### Configuration
+6. [Post-Installation Setup](#post-installation-setup)
+7. [Dashboard Customization](#dashboard-customization)
+8. [Alert Configuration](#alert-configuration)
+
+### Operations
+9. [Daily Operations](#daily-operations)
+10. [Backup and Restore](#backup-and-restore)
+11. [Upgrading](#upgrading)
+12. [Uninstalling](#uninstalling)
+
+### Advanced Topics
+13. [Performance Tuning](#performance-tuning)
+14. [Advanced Deployments](#advanced-deployments)
+15. [Security Hardening](#security-hardening)
+
+### Support
+16. [Troubleshooting](#troubleshooting)
+17. [FAQ](#faq)
+18. [Getting Help](#getting-help)
+
+### Reference
+19. [Additional Documentation](#additional-documentation)
+20. [System Architecture](#system-architecture)
+21. [Metrics Reference](#metrics-reference)
 
 ---
 
@@ -580,7 +587,7 @@ The default installation (host networking) works for 95% of users. However, if y
 
 ---
 
-## Post-Installation
+## Post-Installation Setup
 
 ### Verify Metrics Collection
 
@@ -824,7 +831,126 @@ For comprehensive tuning instructions, configuration templates, and advanced opt
 
 ---
 
-## Management
+## Dashboard Customization
+
+Grafana provides extensive customization options for the XRPL Monitor dashboard.
+
+### Change Theme
+
+**Switch between dark and light themes:**
+1. Navigate to Grafana (http://localhost:3003)
+2. Click your profile icon → Preferences
+3. Under "UI Theme" select:
+   - **Dark** (default) - Better for low-light environments
+   - **Light** - Better for bright environments
+   - **System** - Match your OS theme
+
+**See [Dashboard Themes Guide](DASHBOARD_THEMES.md)** for:
+- Detailed theme customization
+- Creating custom themes
+- Panel-specific styling
+- Color scheme modification
+
+### Customize Time Ranges
+
+**Quick time ranges available in the dashboard:**
+- Last 5 minutes (default)
+- Last 15 minutes
+- Last 30 minutes
+- Last 1 hour
+- Last 6 hours
+- Last 24 hours
+- Last 7 days
+
+**Add custom time ranges:**
+See [Quick Time Ranges Guide](GRAFANA_QUICK_TIME_RANGES.md) for:
+- Adding permanent quick links
+- Creating custom relative ranges
+- Setting up business hour views
+- Configuring auto-refresh intervals
+
+### Edit Dashboard Panels
+
+After installation, you have full control to customize the dashboard:
+
+1. **Edit any panel:**
+   - Click panel title → Edit
+   - Modify queries, visualization settings
+   - Save changes (no restrictions)
+
+2. **Add new panels:**
+   - Click "Add panel" button
+   - Query VictoriaMetrics datasource
+   - See [Metrics Reference](#metrics-reference) for available metrics
+
+3. **Rearrange layout:**
+   - Drag panels to reposition
+   - Resize panels by dragging corners
+   - Create new rows to organize panels
+
+**Note:** Dashboard changes are saved in Grafana's database. To share your customizations:
+1. Export: Share → Export → Save to file
+2. Replace: `config/grafana/provisioning/dashboards/xrpl-validator-main.json.template`
+3. Commit to version control
+
+---
+
+## Alert Configuration
+
+XRPL Monitor includes 10 pre-configured alert rules. Customize them for your validator's behavior.
+
+### Alert Categories
+
+**Included alerts:**
+1. **Server State Changes** - Notifies when server state changes from FULL/PROPOSING
+2. **Validation Issues** - Triggers when validation quorum drops
+3. **Ledger Sync Problems** - Alerts on ledger age > 5 seconds
+4. **Peer Connectivity** - Warns when peer count drops significantly
+5. **Database Issues** - Monitors database write load
+6. **Memory Issues** - Alerts on high memory usage
+7. **CPU Issues** - Warns on sustained high CPU
+8. **Disk Space** - Critical alert at 90% disk usage
+9. **Consensus Problems** - Monitors consensus phase transitions
+10. **Queue Buildup** - Alerts on growing queue sizes
+
+### Customize Alert Thresholds
+
+**Edit alert rules:**
+1. Open `config/grafana/provisioning/alerting/alert-rules.yaml`
+2. Modify thresholds based on your validator's normal behavior
+3. Restart Grafana: `docker compose restart grafana`
+
+**Example - Adjust peer count threshold:**
+```yaml
+- condition: A
+  data:
+    - refId: A
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: victoriametrics
+      model:
+        expr: xrpl_peer_count < 10  # Change from 10 to your threshold
+```
+
+### Configure Email Notifications
+
+**Setup email alerts during installation:**
+- Installer prompts for SMTP configuration
+- Or configure later in `config/grafana/provisioning/alerting/contact-points.yaml`
+
+**For detailed alert configuration:**
+See [Alert Rules Guide](GRAFANA_ALERT_RULES.md) for:
+- Creating new alert rules
+- Configuring notification channels (Slack, PagerDuty, etc.)
+- Setting up alert escalation
+- Testing alert delivery
+- Silence/mute specific alerts
+
+---
+
+## Daily Operations
 
 ### View Logs
 
@@ -882,6 +1008,131 @@ docker compose up -d
 ```
 
 **Note:** Dashboards are imported once during installation. After that, you have full control to edit and save dashboards directly in Grafana without restrictions.
+
+---
+
+## Backup and Restore
+
+Protect your monitoring data and configuration with regular backups.
+
+### What to Backup
+
+**Critical data:**
+1. **Grafana dashboards, users, settings** - Docker volume `grafana-data`
+2. **VictoriaMetrics time-series data** - Docker volume `victoria-metrics-data`
+3. **Configuration files** - `docker-compose.yml`, `.env`, `config/`
+
+### Quick Backup
+
+```bash
+# Create backup directory
+mkdir -p ~/xrpl-monitor-backups/$(date +%Y%m%d)
+
+# Backup Grafana data
+docker run --rm \
+  -v xrpl-monitor-grafana-data:/data \
+  -v ~/xrpl-monitor-backups/$(date +%Y%m%d):/backup \
+  ubuntu tar czf /backup/grafana-data.tar.gz -C /data .
+
+# Backup VictoriaMetrics data
+docker run --rm \
+  -v xrpl-monitor-victoria-metrics-data:/data \
+  -v ~/xrpl-monitor-backups/$(date +%Y%m%d):/backup \
+  ubuntu tar czf /backup/victoria-metrics-data.tar.gz -C /data .
+
+# Backup configuration
+tar czf ~/xrpl-monitor-backups/$(date +%Y%m%d)/config.tar.gz \
+  docker-compose.yml .env config/
+```
+
+### Automated Backups
+
+**Set up daily automated backups:**
+See [Backup & Restore Guide](BACKUP_RESTORE.md) for:
+- Automated backup scripts
+- Cron job configuration
+- Retention policies
+- Disaster recovery procedures
+- Restoring from backups
+- Migration to new servers
+
+### Quick Restore
+
+```bash
+# Stop services
+docker compose down
+
+# Restore Grafana data
+docker run --rm \
+  -v xrpl-monitor-grafana-data:/data \
+  -v ~/xrpl-monitor-backups/20250116:/backup \
+  ubuntu tar xzf /backup/grafana-data.tar.gz -C /data
+
+# Restore VictoriaMetrics data
+docker run --rm \
+  -v xrpl-monitor-victoria-metrics-data:/data \
+  -v ~/xrpl-monitor-backups/20250116:/backup \
+  ubuntu tar xzf /backup/victoria-metrics-data.tar.gz -C /data
+
+# Restore configuration
+tar xzf ~/xrpl-monitor-backups/20250116/config.tar.gz
+
+# Restart services
+docker compose up -d
+```
+
+---
+
+## Upgrading
+
+Keep your XRPL Monitor installation up-to-date with new features and bug fixes.
+
+### Check Current Version
+
+```bash
+docker compose exec collector python -c "import sys; print(sys.version)"
+docker compose exec grafana grafana-server -v
+```
+
+### Upgrade Process
+
+**Standard upgrade procedure:**
+
+1. **Backup first:** See [Backup and Restore](#backup-and-restore) above
+2. **Pull latest code:**
+   ```bash
+   cd xrpl-validator-dashboard-v3
+   git pull origin main
+   ```
+3. **Rebuild containers:**
+   ```bash
+   docker compose down
+   docker compose build
+   docker compose up -d
+   ```
+4. **Verify services:**
+   ```bash
+   docker compose ps
+   docker compose logs -f collector
+   ```
+
+### Version-Specific Upgrades
+
+**For detailed upgrade instructions:**
+See [Upgrade Guide](UPGRADE_GUIDE.md) for:
+- Version-specific migration steps
+- Breaking changes between versions
+- Database migration procedures
+- Configuration file updates
+- Rollback procedures
+
+### Release Notes
+
+Check [Release Notes](RELEASE_NOTES.md) and [Changelog](CHANGELOG.md) before upgrading to understand:
+- New features
+- Bug fixes
+- Breaking changes
+- Performance improvements
 
 ---
 
@@ -1014,6 +1265,295 @@ docker volume ls --format '{{.Name}}' | grep xrpl-monitor | xargs -r docker volu
 # Force remove network (usually auto-removed with containers)
 docker network rm xrpl-monitor-network 2>/dev/null || true
 ```
+
+---
+
+## Performance Tuning
+
+Optimize XRPL Monitor for your system resources and workload.
+
+### When to Tune
+
+**Consider performance tuning if:**
+- System has limited RAM (< 4GB)
+- Running on small VPS instances
+- High query load on dashboards
+- Many concurrent Grafana users
+- Extended metric retention (> 30 days)
+
+### Quick Wins
+
+**Immediate performance improvements:**
+
+1. **Reduce VictoriaMetrics memory** (if RAM constrained):
+   ```yaml
+   # docker-compose.yml
+   command:
+     - '--memory.allowedBytes=256MB'  # Default: 512MB
+   ```
+
+2. **Limit dashboard refresh rate:**
+   - Change auto-refresh from 1s to 5s or 10s
+   - Reduces query load by 80-90%
+
+3. **Reduce metric retention** (if disk constrained):
+   ```yaml
+   # docker-compose.yml
+   command:
+     - '--retentionPeriod=15d'  # Default: 30d
+   ```
+
+### System-Specific Tuning
+
+**See [Performance Tuning Guide](TUNING.md) for:**
+- Complete tuning parameters
+- Memory optimization strategies
+- Cache configuration for different workloads
+- Disk I/O optimization
+- CPU utilization tuning
+- Query performance optimization
+- Configuration templates for:
+  - Small systems (2GB RAM, 2 CPU)
+  - Medium systems (4GB RAM, 4 CPU)
+  - Large systems (8GB+ RAM, 8+ CPU)
+
+### Monitor Performance
+
+**Track your system's performance:**
+```bash
+# Check resource usage
+docker stats
+
+# Monitor VictoriaMetrics cache hit rate
+curl http://localhost:8428/metrics | grep vm_cache_requests
+
+# Check Grafana query performance
+# Settings → Data Sources → VictoriaMetrics → Query inspector
+```
+
+---
+
+## Advanced Deployments
+
+Customize XRPL Monitor for specialized deployment scenarios.
+
+### Remote rippled Monitoring
+
+**Monitor rippled running on a different machine:**
+
+While XRPL Monitor is designed to run co-located with rippled, you can configure remote monitoring with limitations:
+
+**Limitations:**
+- No database size metrics (requires filesystem access)
+- Must expose rippled admin APIs (security risk)
+- Higher latency on metrics collection
+
+**See [Advanced Docker Deployment](DOCKER_ADVANCED_DEPLOYMENT.md)** for:
+- Remote monitoring configuration
+- Custom Docker networks
+- Bridge mode vs host mode
+- Port mapping strategies
+- Security considerations
+
+### Public Dashboard Access
+
+**Expose dashboard securely to the internet:**
+
+**Option 1: Cloudflare Tunnel** (Recommended)
+- Zero exposed ports
+- Free TLS certificates
+- DDoS protection
+- See [Cloudflare Guide](CLOUDFLARE-GUIDE-XRPL-MONITOR.md)
+
+**Option 2: Reverse Proxy**
+- Nginx/Caddy with Let's Encrypt
+- Authentication layer
+- Rate limiting
+
+### High Availability Setup
+
+**Run multiple monitoring instances:**
+- Load balance across validators
+- Centralized VictoriaMetrics
+- Federated Grafana dashboards
+
+### Custom Integrations
+
+**Integrate with existing monitoring:**
+- Export metrics to Prometheus
+- Forward to Datadog/New Relic
+- Custom webhook alerts
+
+---
+
+## Security Hardening
+
+Secure your XRPL Monitor installation for production use.
+
+### Network Security
+
+**Restrict access to monitoring ports:**
+
+1. **Firewall rules** (recommended):
+   ```bash
+   # Allow only localhost access
+   sudo ufw deny 3003  # Grafana
+   sudo ufw deny 8428  # VictoriaMetrics
+   sudo ufw deny 9103  # Node Exporter
+   ```
+
+2. **Use Cloudflare Tunnel** for public access (see above)
+
+3. **VPN access** for remote administration
+
+### Grafana Security
+
+**Harden Grafana configuration:**
+
+1. **Change default admin password** (required)
+2. **Enable HTTPS:**
+   - Use reverse proxy (Nginx/Caddy)
+   - Or Cloudflare Tunnel
+3. **Configure authentication:**
+   - OAuth (GitHub, Google, Azure AD)
+   - LDAP integration
+   - SAML
+4. **Limit user permissions:**
+   - Viewer role for read-only access
+   - Editor role for dashboard modifications
+   - Admin role for system configuration
+
+### rippled Security
+
+**Ensure rippled admin API is secured:**
+
+```ini
+# rippled.cfg
+[port_ws_admin_local]
+port = 6006
+ip = 127.0.0.1        # Localhost only
+admin = 127.0.0.1     # Admin restricted to localhost
+protocol = ws
+```
+
+**Never expose admin APIs to the internet!**
+
+### Docker Security
+
+**Run containers with minimal privileges:**
+
+1. **Use non-root user** (already configured)
+2. **Limit container capabilities**
+3. **Read-only filesystems** where possible
+4. **Regular security updates:**
+   ```bash
+   docker compose pull
+   docker compose up -d
+   ```
+
+### Secrets Management
+
+**Protect sensitive configuration:**
+
+1. **Use environment variables** (not hardcoded)
+2. **Restrict .env file permissions:**
+   ```bash
+   chmod 600 .env
+   ```
+3. **Use Docker secrets** for production:
+   ```bash
+   docker secret create grafana_admin_password password.txt
+   ```
+
+### Audit Logging
+
+**Enable Grafana audit logs:**
+```ini
+# config/grafana/grafana.ini
+[log]
+mode = console file
+level = info
+
+[auditing]
+enabled = true
+```
+
+---
+
+## FAQ
+
+Common questions about XRPL Monitor installation and operation.
+
+### Installation Questions
+
+**Q: Can I install on macOS or Windows?**
+A: The automated installer requires Ubuntu 20.04+. For macOS/Windows, manually configure Docker Compose. Docker Desktop is supported but manual setup required.
+
+**Q: Do I need to install Docker first?**
+A: Yes, Docker 23.0+ is required. See [Docker Installation Guide](DOCKER_INSTALL.md). The installer will auto-install Docker Compose on Ubuntu if missing.
+
+**Q: Can I monitor multiple validators?**
+A: The current version monitors one validator per installation. For multiple validators, run separate instances with different ports.
+
+**Q: How long does installation take?**
+A: < 5 minutes automated. Most time is downloading Docker images (depends on internet speed).
+
+### Configuration Questions
+
+**Q: How do I change Grafana port?**
+A: Edit `docker-compose.yml` port mapping:
+```yaml
+ports:
+  - "3003:3000"  # Change 3003 to your desired port
+```
+Then: `docker compose down && docker compose up -d`
+
+**Q: Can I use existing Grafana/VictoriaMetrics?**
+A: Yes, but requires manual configuration. See [Advanced Docker Deployment](DOCKER_ADVANCED_DEPLOYMENT.md).
+
+**Q: How do I configure email alerts?**
+A: Run installer and provide SMTP details when prompted, or manually edit `config/grafana/provisioning/alerting/contact-points.yaml` and restart Grafana.
+
+### Operation Questions
+
+**Q: How much disk space do metrics use?**
+A: ~70MB for 30 days of data. Scales linearly with retention period.
+
+**Q: How much RAM does the stack use?**
+A: ~729MB total (VictoriaMetrics ~400MB, Collector ~200MB, Grafana ~130MB).
+
+**Q: Can I run this on a Raspberry Pi?**
+A: Technically yes (ARM64 support), but not recommended due to RAM constraints. Minimum 2GB RAM required.
+
+**Q: How do I backup my dashboards?**
+A: See [Backup and Restore](#backup-and-restore) section above.
+
+### Troubleshooting Questions
+
+**Q: Metrics not showing in dashboard?**
+A:
+1. Check collector logs: `docker compose logs -f collector`
+2. Verify rippled WebSocket: `curl -s http://localhost:6006`
+3. Check .env configuration for correct URLs
+
+**Q: Dashboard shows "No Data"?**
+A:
+1. Wait 30 seconds for initial data collection
+2. Check VictoriaMetrics: `curl http://localhost:8428/api/v1/label/__name__/values`
+3. Verify time range in dashboard (not in future)
+
+**Q: High CPU usage?**
+A: See [Performance Tuning](#performance-tuning) to optimize VictoriaMetrics cache and reduce query load.
+
+### For More Help
+
+**Complete FAQ:** See [FAQ.md](FAQ.md) for:
+- 50+ questions and answers
+- Installation & Setup deep-dives
+- Metrics accuracy questions
+- Architecture explanations
+- Performance optimization tips
+- Advanced troubleshooting
 
 ---
 
@@ -1350,6 +1890,91 @@ If you encounter issues not covered in this guide:
    - **GitHub Issues:** [Report a bug or request a feature](https://github.com/realgrapedrop/xrpl-validator-dashboard-v3/issues)
    - **XRPL Discord:** `#validators` channel
    - **GitHub Discussions:** [Ask questions](https://github.com/realgrapedrop/xrpl-validator-dashboard-v3/discussions)
+
+---
+
+## Additional Documentation
+
+This section provides quick access to all user-facing documentation organized by topic.
+
+### Installation & Setup
+- **[Docker Installation Guide](DOCKER_INSTALL.md)** - Step-by-step Docker installation for Ubuntu
+- **[rippled Configuration](RIPPLED-CONFIG.md)** - Configure rippled for monitoring (WebSocket, HTTP APIs)
+- **[Advanced Docker Deployment](DOCKER_ADVANCED_DEPLOYMENT.md)** - Custom network configurations, remote setups
+
+### Configuration & Customization
+- **[Alert Configuration](GRAFANA_ALERT_RULES.md)** - Customize alert thresholds, create new alert rules
+- **[Dashboard Themes](DASHBOARD_THEMES.md)** - Change dashboard appearance (dark/light themes)
+- **[Quick Time Ranges](GRAFANA_QUICK_TIME_RANGES.md)** - Configure custom dashboard time ranges
+
+### Operations & Maintenance
+- **[Backup & Restore](BACKUP_RESTORE.md)** - Protect your data, disaster recovery procedures
+- **[Performance Tuning](TUNING.md)** - Optimize VictoriaMetrics, Grafana performance settings
+- **[Upgrade Guide](UPGRADE_GUIDE.md)** - How to upgrade between versions safely
+
+### Monitoring & Metrics
+- **[Metrics Reference](METRICS.md)** - Complete documentation of all 40+ metrics
+- **[Performance Report](PERFORMANCE_REPORT.md)** - VictoriaMetrics optimization analysis and benchmarks
+
+### Advanced Topics
+- **[Cloudflare Deployment](CLOUDFLARE-GUIDE-XRPL-MONITOR.md)** - Public dashboard access with Cloudflare Tunnel
+- **[V2 vs V3 Comparison](V2_VS_V3_COMPARISON.md)** - Migration guide for v2.0 users
+
+### Project Information
+- **[Changelog](CHANGELOG.md)** - Version history and changes
+- **[Release Notes](RELEASE_NOTES.md)** - Latest release information
+- **[Contributing](CONTRIBUTING.md)** - How to contribute to the project
+- **[FAQ](FAQ.md)** - Frequently asked questions
+
+---
+
+## System Architecture
+
+For users interested in understanding how XRPL Monitor works under the hood:
+
+### Architecture Documentation
+- **[Architecture Overview](architecture/OVERVIEW.md)** - High-level system design and component interaction
+- **[Monitor Architecture](architecture/MONITOR_ARCHITECTURE.md)** - Detailed collector implementation
+- **[Project Structure](PROJECT_STRUCTURE.md)** - Code organization and file layout
+
+### Technical Reference
+- **[VictoriaMetrics Schema](VICTORIAMETRICS_SCHEMA.md)** - Complete metric schema with 100% v2.0 parity
+- **[Victoria Client Usage](VICTORIA_CLIENT_USAGE.md)** - VictoriaMetrics Python client documentation
+
+**Architecture Summary:**
+```
+rippled (WebSocket) → Collector (Python) → VictoriaMetrics → Grafana
+                                              ↓
+                                       Node Exporter → vmagent
+```
+
+- **Collector:** Connects to rippled WebSocket, processes subscriptions, exports metrics
+- **VictoriaMetrics:** High-performance time-series database (optimized for 729MB RAM)
+- **Grafana:** Visualization and alerting platform
+- **vmagent:** Scrapes node-exporter for host metrics
+- **Node Exporter:** System metrics (CPU, RAM, disk, network)
+
+---
+
+## Metrics Reference
+
+XRPL Monitor tracks 40+ metrics organized into 8 categories:
+
+### Metric Categories
+1. **Server State** - `server_state`, `build_version`, `uptime`, `load_factor`
+2. **Ledger** - `validated_ledger`, `complete_ledgers`, `ledger_age`
+3. **Validation** - `validation_quorum`, `validation_pubkey_node`, `trusted_validators`
+4. **Consensus** - `consensus_proposals`, `consensus_phase`, `consensus_validating`
+5. **Peers** - `peer_count`, `peer_messages_in/out`, `peer_disconnects`
+6. **Queues** - `queue_size`, `queue_workers`, `write_load`
+7. **Database** - `db_size_bytes`, `shard_status`, `cache_hit_rate`
+8. **System** - `cpu_percent`, `memory_rss_bytes`, `disk_io_bytes`
+
+**See [METRICS.md](METRICS.md) for:**
+- Complete metric definitions
+- PromQL query examples
+- Alert threshold recommendations
+- Historical data retention
 
 ---
 
