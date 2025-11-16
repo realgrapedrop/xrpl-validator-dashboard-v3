@@ -625,9 +625,9 @@ elif [[ ! "$VALIDATOR_PUBLIC_KEY" =~ ^nH ]]; then
     print_error "VALIDATOR_PUBLIC_KEY must start with 'nH' (got: $VALIDATOR_PUBLIC_KEY)"
     ENV_VALID=false
 else
-    # Validate key length (should be 53 characters)
-    if [ ${#VALIDATOR_PUBLIC_KEY} -ne 53 ]; then
-        print_warning "VALIDATOR_PUBLIC_KEY length is ${#VALIDATOR_PUBLIC_KEY} (expected: 53)"
+    # Validate key length (should be 52-53 characters)
+    if [ ${#VALIDATOR_PUBLIC_KEY} -lt 52 ] || [ ${#VALIDATOR_PUBLIC_KEY} -gt 53 ]; then
+        print_warning "VALIDATOR_PUBLIC_KEY length is ${#VALIDATOR_PUBLIC_KEY} (expected: 52-53)"
         ((ENV_WARNINGS++))
     fi
     print_status "VALIDATOR_PUBLIC_KEY configured: ${VALIDATOR_PUBLIC_KEY:0:10}...${VALIDATOR_PUBLIC_KEY: -10}"
