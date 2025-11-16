@@ -1554,7 +1554,7 @@
         "colorMode": "value",
         "graphMode": "none",
         "justifyMode": "center",
-        "orientation": "auto",
+        "orientation": "horizontal",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
@@ -1595,6 +1595,7 @@
           "options": {
             "include": {
               "names": [
+                "Time",
                 "Value",
                 "pubkey_validator"
               ]
@@ -1644,7 +1645,7 @@
         "colorMode": "value",
         "graphMode": "none",
         "justifyMode": "center",
-        "orientation": "auto",
+        "orientation": "horizontal",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
@@ -1655,7 +1656,8 @@
         },
         "showPercentChange": false,
         "text": {
-          "valueSize": 28
+          "titleSize": 14,
+          "valueSize": 24
         },
         "textMode": "value_and_name",
         "wideLayout": true
@@ -1755,7 +1757,9 @@
           "values": false
         },
         "showPercentChange": false,
-        "text": {},
+        "text": {
+          "valueSize": 45
+        },
         "textMode": "auto",
         "wideLayout": false
       },
@@ -1839,7 +1843,9 @@
           "values": false
         },
         "showPercentChange": false,
-        "text": {},
+        "text": {
+          "valueSize": 45
+        },
         "textMode": "auto",
         "wideLayout": false
       },
@@ -2415,6 +2421,9 @@
           "values": false
         },
         "showPercentChange": false,
+        "text": {
+          "valueSize": 45
+        },
         "textMode": "auto",
         "wideLayout": true
       },
@@ -2486,6 +2495,9 @@
           "values": false
         },
         "showPercentChange": false,
+        "text": {
+          "valueSize": 45
+        },
         "textMode": "auto",
         "wideLayout": true
       },
@@ -2558,6 +2570,9 @@
           "values": false
         },
         "showPercentChange": false,
+        "text": {
+          "valueSize": 45
+        },
         "textMode": "auto",
         "wideLayout": true
       },
@@ -3047,6 +3062,9 @@
           "values": false
         },
         "showPercentChange": false,
+        "text": {
+          "valueSize": 45
+        },
         "textMode": "auto",
         "wideLayout": true
       },
@@ -3117,6 +3135,9 @@
           "values": false
         },
         "showPercentChange": false,
+        "text": {
+          "valueSize": 45
+        },
         "textMode": "auto",
         "wideLayout": true
       },
@@ -3188,6 +3209,9 @@
           "values": false
         },
         "showPercentChange": false,
+        "text": {
+          "valueSize": 45
+        },
         "textMode": "auto",
         "wideLayout": true
       },
@@ -20599,7 +20623,7 @@
     }
   ],
   "preload": false,
-  "refresh": "1s",
+  "refresh": "",
   "schemaVersion": 41,
   "tags": [],
   "templating": {
@@ -20727,7 +20751,7 @@
     ]
   },
   "timezone": "",
-  "title": "XRPL Validator Dashboard",
+  "title": "XRPL Validator Dashboard - opaque",
   "uid": "xrpl-validator-monitor-full",
   "version": 13
 }
