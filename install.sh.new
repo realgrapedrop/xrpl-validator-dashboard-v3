@@ -771,11 +771,11 @@ print_info "Importing dashboard..."
 sleep 5  # Give Grafana time to be ready
 if [ -f "config/grafana/provisioning/dashboards/xrpl-validator-main.json.template" ]; then
     # Import dashboard using Grafana API
-    DASHBOARD_JSON=$(cat config/grafana/provisioning/dashboards/xrpl-validator-main.json.template)
-    IMPORT_PAYLOAD=$(jq -n --argjson dashboard "$DASHBOARD_JSON" '{dashboard: $dashboard, overwrite: true}')
+    # Use jq with file input to avoid "Argument list too long" error
+    IMPORT_PAYLOAD=$(jq '{dashboard: ., overwrite: true}' config/grafana/provisioning/dashboards/xrpl-validator-main.json.template)
 
-    if curl -s -X POST -H "Content-Type: application/json" -u admin:admin \
-        -d "$IMPORT_PAYLOAD" \
+    if echo "$IMPORT_PAYLOAD" | curl -s -X POST -H "Content-Type: application/json" -u admin:admin \
+        -d @- \
         "http://localhost:$GRAFANA_PORT/api/dashboards/db" | grep -q "success"; then
         print_status "Dashboard imported successfully (you have full control to edit/save)"
     else
