@@ -571,13 +571,41 @@ echo ""
 
 # Check if .env file exists
 if [ ! -f ".env" ]; then
-    print_warning ".env file not found. Creating from template..."
-    if [ -f ".env.example" ]; then
-        cp .env.example .env
-        print_status "Created .env file from template"
+    print_info ".env file not found - running auto-detection..."
+    echo ""
+
+    # Run rippled auto-detection script
+    if [ -f "scripts/detect-rippled.sh" ]; then
+        if bash scripts/detect-rippled.sh .env; then
+            print_status "Auto-detection completed successfully"
+            echo ""
+            print_info "Review the generated .env file: cat .env"
+            echo ""
+            read -p "Press Enter to continue with installation, or Ctrl+C to abort and edit .env..."
+        else
+            print_error "Auto-detection failed"
+            print_info "Falling back to manual .env creation..."
+            if [ -f ".env.example" ]; then
+                cp .env.example .env
+                print_status "Created .env file from template"
+                print_warning "Please edit .env file and configure rippled connection details"
+                exit 1
+            else
+                print_error ".env.example not found. Please create .env manually"
+                exit 1
+            fi
+        fi
     else
-        print_error ".env.example not found. Please create .env manually"
-        exit 1
+        print_warning "Auto-detection script not found, using template..."
+        if [ -f ".env.example" ]; then
+            cp .env.example .env
+            print_status "Created .env file from template"
+            print_warning "Please edit .env file and configure rippled connection details"
+            exit 1
+        else
+            print_error ".env.example not found. Please create .env manually"
+            exit 1
+        fi
     fi
 fi
 
