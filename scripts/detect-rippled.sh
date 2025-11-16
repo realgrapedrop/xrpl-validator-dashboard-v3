@@ -76,7 +76,8 @@ echo ""
 
 print_info "Detecting WebSocket API..."
 
-WS_PORTS=("6006" "6005" "51233")  # Common WebSocket admin ports
+# First check common ports quickly
+WS_PORTS=("6006" "6005" "51233")
 
 for port in "${WS_PORTS[@]}"; do
     if timeout 2 bash -c "echo > /dev/tcp/localhost/$port" 2>/dev/null; then
@@ -89,8 +90,23 @@ for port in "${WS_PORTS[@]}"; do
     fi
 done
 
+# If not found, scan wider range
 if [ -z "$RIPPLED_WS_URL" ]; then
-    print_warning "WebSocket API not auto-detected on common ports (6006, 6005, 51233)"
+    print_info "Scanning ports 6000-6100 for WebSocket API..."
+    for port in {6000..6100}; do
+        if timeout 1 bash -c "echo > /dev/tcp/localhost/$port" 2>/dev/null; then
+            # Port is open, test if it's rippled WebSocket
+            if timeout 2 curl -s "http://localhost:$port" 2>/dev/null | grep -q "rippled"; then
+                RIPPLED_WS_URL="ws://localhost:$port"
+                print_status "WebSocket API detected: $RIPPLED_WS_URL"
+                break
+            fi
+        fi
+    done
+fi
+
+if [ -z "$RIPPLED_WS_URL" ]; then
+    print_warning "WebSocket API not auto-detected on ports 6000-6100"
     RIPPLED_WS_URL="ws://localhost:6006"  # Default fallback
     print_info "Using default: $RIPPLED_WS_URL (you can change this later)"
 fi
@@ -103,7 +119,8 @@ echo ""
 
 print_info "Detecting HTTP JSON-RPC API..."
 
-HTTP_PORTS=("5005" "51234")  # Common HTTP admin ports
+# First check common ports quickly
+HTTP_PORTS=("5005" "51234")
 
 for port in "${HTTP_PORTS[@]}"; do
     if timeout 3 curl -s "http://localhost:$port" \
@@ -115,8 +132,22 @@ for port in "${HTTP_PORTS[@]}"; do
     fi
 done
 
+# If not found, scan wider range
 if [ -z "$RIPPLED_HTTP_URL" ]; then
-    print_warning "HTTP API not auto-detected on common ports (5005, 51234)"
+    print_info "Scanning ports 5000-5100 for HTTP JSON-RPC API..."
+    for port in {5000..5100}; do
+        if timeout 2 curl -s "http://localhost:$port" \
+            -d '{"method":"server_info"}' \
+            -H "Content-Type: application/json" 2>/dev/null | grep -q "result"; then
+            RIPPLED_HTTP_URL="http://localhost:$port"
+            print_status "HTTP API detected: $RIPPLED_HTTP_URL"
+            break
+        fi
+    done
+fi
+
+if [ -z "$RIPPLED_HTTP_URL" ]; then
+    print_warning "HTTP API not auto-detected on ports 5000-5100"
     RIPPLED_HTTP_URL="http://localhost:5005"  # Default fallback
     print_info "Using default: $RIPPLED_HTTP_URL (optional, fallback for some metrics)"
 fi
