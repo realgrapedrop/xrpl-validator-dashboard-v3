@@ -250,13 +250,19 @@ else
     print_status "Docker Compose is installed"
 fi
 
-# Check if user is in docker group
-if ! groups | grep -q docker; then
-    print_warning "Your user is not in the 'docker' group."
-    print_info "Add yourself to the docker group with:"
-    echo "  sudo usermod -aG docker \$USER"
-    echo "  Then log out and back in"
-    ((REQUIREMENTS_WARNINGS++))
+# Check if user is in docker group (skip check if running with sudo)
+if [[ $EUID -ne 0 ]]; then
+    # Only check group membership if not running with sudo
+    if ! groups | grep -q docker; then
+        print_warning "Your user is not in the 'docker' group."
+        print_info "Add yourself to the docker group with:"
+        echo "  sudo usermod -aG docker \$USER"
+        echo "  Then log out and back in"
+        ((REQUIREMENTS_WARNINGS++))
+    fi
+else
+    # Running with sudo - group check not needed
+    print_info "Running with sudo - docker group membership check skipped"
 fi
 
 # Display requirements summary
@@ -275,7 +281,7 @@ elif [ "$REQUIREMENTS_MET" = true ]; then
     echo "  README.md - Resource Requirements section"
     echo "  docs/PERFORMANCE_REPORT.md - Performance analysis"
     echo ""
-    read -p "Continue installation anyway? [y/N] " -n 1 -r
+    read -p "Continue installation anyway? [y/N] " -n 1 -r </dev/tty || REPLY="y"
     echo
     if [[ ! $REPLY =~ ^[Yy]$ ]]; then
         print_info "Installation cancelled by user"
@@ -424,7 +430,7 @@ prompt_for_port() {
     fi
 
     while true; do
-        read -p "$service_name port [$suggested_port]: " user_port
+        read -p "$service_name port [$suggested_port]: " user_port </dev/tty || user_port=""
         user_port=${user_port:-$suggested_port}
 
         # Validate port number
@@ -513,13 +519,13 @@ echo "  - Discord, Slack, Microsoft Teams, Telegram webhooks"
 echo "  - Configure after installation in config/grafana/provisioning/alerting/contact-points.yaml"
 echo ""
 echo "Would you like to configure email alerts now?"
-read -p "Configure email? [y/N]: " -n 1 -r
+read -p "Configure email? [y/N]: " -n 1 -r </dev/tty || REPLY="N"
 echo
 
 if [[ $REPLY =~ ^[Yy]$ ]]; then
     echo ""
     echo "Enter your email address to receive validator alerts:"
-    read -p "Email: " ALERT_EMAIL
+    read -p "Email: " ALERT_EMAIL </dev/tty || ALERT_EMAIL=""
 
     # Validate email format
     if [[ ! "$ALERT_EMAIL" =~ ^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$ ]]; then
@@ -652,7 +658,7 @@ if [ "$ENV_VALID" = true ] && [ "$ENV_WARNINGS" -eq 0 ]; then
 elif [ "$ENV_VALID" = true ]; then
     print_warning ".env has $ENV_WARNINGS warning(s) but meets minimum requirements"
     echo ""
-    read -p "Continue with installation? [Y/n]: " -n 1 -r
+    read -p "Continue with installation? [Y/n]: " -n 1 -r </dev/tty || REPLY="Y"
     echo
     if [[ $REPLY =~ ^[Nn]$ ]]; then
         print_info "Installation cancelled by user"
