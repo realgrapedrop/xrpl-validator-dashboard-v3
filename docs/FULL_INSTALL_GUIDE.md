@@ -567,7 +567,55 @@ The default installation (host networking) works for 95% of users. However, if y
    - Navigate to "XRPL Validator Main" dashboard
    - Check panels show data (may take 30-60 seconds for first metrics)
 
-3. **Test Alerts:**
+3. **Fresh rippled Installation - Expected Data Delays:**
+
+   ⏳ **If you just installed rippled on this server**, some dashboard panels will show "No data" initially. This is normal and expected.
+
+   **Why the delay?**
+
+   rippled must build a local history of validated ledgers before certain metrics become available. The XRP Ledger network is at ledger ~92 million, and your new rippled instance starts from ledger 0.
+
+   rippled downloads and validates ledgers in three phases:
+   - **Phase 1: Initial sync** (1-3 hours) - Downloads recent ledger history
+   - **Phase 2: Building complete ledgers** (2-6 hours) - Validates and builds local ledger database
+   - **Phase 3: Fully synced** - All metrics available
+
+   **Panels that require rippled sync (will show "No data" initially):**
+   - **Ledgers Per Minute** - Requires: `complete_ledgers` to be populated
+   - **Ledger Age** - Requires: `complete_ledgers` to be populated
+   - **Transaction Rate** - Requires: Active ledger processing
+   - **XRP Fees** - Requires: Transactions being processed
+   - **Transaction Rate** (bottom panel) - Requires: Historical ledger data
+
+   **Panels that work immediately (even on fresh rippled):**
+   - **Server State** - Shows current state (proposing, tracking, etc.)
+   - **Uptime** - Shows rippled uptime
+   - **Validations Sent** - Tracks your validator's activity
+   - **Agreements** - Validation agreement with network
+   - **Peer Count** - Network connectivity
+   - **CPU/RAM/Disk** - System resources
+   - **All other server/network panels**
+
+   **How to check sync progress:**
+   ```bash
+   # Check if rippled has complete ledgers yet
+   curl -s -X POST http://localhost:5005 \
+     -H 'Content-Type: application/json' \
+     -d '{"method": "server_info"}' | \
+     jq '.result.info.complete_ledgers'
+
+   # Shows "empty" during initial sync
+   # Shows "32570-32573" when synced (example range)
+   ```
+
+   **Typical sync times (varies by hardware and network):**
+   - **Fast server (SSD, 10+ GB RAM, good network):** 1-3 hours
+   - **Standard VPS (4 GB RAM, HDD):** 3-6 hours
+   - **Low-resource system (2 GB RAM):** 6-12+ hours
+
+   💡 **Tip:** Your validator can participate in consensus (proposing) even during initial sync. The monitoring dashboard will show validation metrics immediately, while ledger/transaction panels populate once sync completes.
+
+4. **Test Alerts:**
    - Navigate to Alerting → Alert rules
    - Verify all 10 rules are provisioned
    - Check notification channels are configured
