@@ -33,16 +33,12 @@ v3.0 is a **complete architectural rewrite** featuring:
 - 💾 **99% Less Disk Usage** - 94 MB vs 9.5 GB (30-day retention)
 
 ### Monitoring & Performance
+- 🔍 **40+ Metrics** - Comprehensive validator, network, and system monitoring
 - 📈 **Enhanced Monitoring** - Network validation tracking, consensus performance, peer events
 - ⏱️ **1-Second Refresh** - Real-time dashboard updates for ledger tracking
 - 💪 **State Persistence** - Smart counter & gauge recovery with rippled restart detection
 - 🎯 **Validation Agreement Tracking** - 1h/24h windows with automatic state recovery
 - 📊 **Performance Optimized** - 50% less RAM, 47% less CPU than v2.0
-
-### Dashboards & Visualization
-- 🎨 **Dashboard Themes** - Dark transparent and dark opaque themes with instant switching
-- 📱 **Responsive Design** - Optimized layouts for all screen sizes
-- 🔍 **40+ Metrics** - Comprehensive validator, network, and system monitoring
 
 ### Alerting & Notifications
 - 🚨 **Built-in Alerting** - 10 auto-provisioned alert rules for critical validator states
@@ -51,6 +47,7 @@ v3.0 is a **complete architectural rewrite** featuring:
 - ⚡ **Real-time Alerts** - Instant notifications via WebSocket event streams
 
 ### Deployment & Operations
+- ⚡ **2-Minute Installation** - Automated setup with rippled auto-detection (tested on Ubuntu 22.04)
 - 🐳 **Fully Containerized** - Single `docker compose up` deployment
 - 🔒 **Type Safety** - Full Python type hints for better IDE support
 - 📝 **Comprehensive Docs** - Architecture guides, metrics reference, troubleshooting
