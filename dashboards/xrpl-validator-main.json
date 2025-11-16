@@ -1648,7 +1648,7 @@
         "justifyMode": "center",
         "minVizWidth": 0,
         "minVizHeight": 0,
-        "orientation": "horizontal",
+        "orientation": "auto",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
@@ -1663,7 +1663,7 @@
           "valueSize": 20
         },
         "textMode": "value_and_name",
-        "wideLayout": false
+        "wideLayout": true
       },
       "pluginVersion": "12.1.1",
       "targets": [

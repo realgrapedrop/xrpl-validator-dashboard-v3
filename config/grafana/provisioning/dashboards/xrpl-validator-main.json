@@ -1646,9 +1646,9 @@
         "displayMode": "gradient",
         "graphMode": "none",
         "justifyMode": "center",
-        "minVizWidth": 100,
+        "minVizWidth": 0,
         "minVizHeight": 0,
-        "orientation": "vertical",
+        "orientation": "auto",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
