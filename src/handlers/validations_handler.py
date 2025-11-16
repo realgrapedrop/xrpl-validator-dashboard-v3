@@ -90,7 +90,9 @@ class ValidationsHandler:
         # Counter for total validations (for rate calculation - only our validator)
         self._validations_total = 0
 
-        # Recovered gauge values (used until deques rebuild after restart)
+        # Recovered gauge values (used as BASELINE during recovery period)
+        # These represent the window state at restart time
+        # We ADD deque values to these during recovery to get the true current value
         self._recovered_gauges = {
             "agreements_1h": None,
             "missed_1h": None,
@@ -100,6 +102,14 @@ class ValidationsHandler:
 
         # Track when recovery happened (to know when to stop using recovered values)
         self._recovery_time = None
+
+        # Track deque snapshots at recovery time (to calculate delta)
+        self._recovery_deque_snapshots = {
+            "agreements_1h": 0,
+            "missed_1h": 0,
+            "agreements_24h": 0,
+            "missed_24h": 0
+        }
 
         logger.info(
             f"ValidationsHandler initialized (v2 pattern with time windows) "
@@ -129,21 +139,85 @@ class ValidationsHandler:
             # Step 3: Recover agreement/missed gauges (1h and 24h windows)
             await self._recover_agreement_gauges()
 
-            # Step 4: Validation event recovery removed
-            # NOTE: We removed individual validation event recovery because:
-            # 1. ledger_index label was removed from xrpl_validation_event to prevent cardinality explosion
-            #    (was creating 25k+ time series per day = 638M data points)
-            # 2. Without ledger_index, event recovery cannot rebuild the validation deques
-            # 3. The gauge values recovered in Step 3 are accurate and sufficient
-            # 4. The deques will rebuild naturally as new validations arrive
-            # 5. The dashboard shows correct recovered values immediately from the gauges
-            #
-            # This ensures validation counts persist across restarts without requiring
-            # individual event recovery that would cause cardinality issues.
             logger.info("Validation recovery complete. Gauges restored from VictoriaMetrics.")
 
         except Exception as e:
             logger.error(f"Error recovering validation history from VictoriaMetrics: {e}", exc_info=True)
+
+    async def _recover_validation_events(self):
+        """
+        Recover validation events from VictoriaMetrics to rebuild the deques
+
+        Queries the last 24 hours of xrpl_validation_event metrics and rebuilds
+        the 1h and 24h deques. Uses the 'agreed' label to determine if each
+        validation was an agreement or miss.
+        """
+        try:
+            logger.info("Recovering validation events from VictoriaMetrics...")
+
+            # Query last 24 hours of validation events
+            lookback_seconds = self._window_24h  # 86400 seconds = 24 hours
+            current_time = int(time.time())
+            start_time = current_time - lookback_seconds
+
+            # Query both agreed and missed events
+            result_agreed = await self.victoria_client.query_range(
+                query='xrpl_validation_event{agreed="true"}',
+                start=start_time,
+                end=current_time,
+                step="1s"  # 1 second granularity
+            )
+
+            result_missed = await self.victoria_client.query_range(
+                query='xrpl_validation_event{agreed="false"}',
+                start=start_time,
+                end=current_time,
+                step="1s"
+            )
+
+            # Parse and rebuild deques
+            events_recovered = 0
+
+            # Process agreed validations
+            if result_agreed and result_agreed.get('status') == 'success':
+                data = result_agreed.get('data', {})
+                results = data.get('result', [])
+
+                for result in results:
+                    values = result.get('values', [])
+                    for timestamp, _ in values:
+                        # Add to deques as agreed validation
+                        self._validations_24h.append((timestamp, True))
+                        if current_time - timestamp <= self._window_1h:
+                            self._validations_1h.append((timestamp, True))
+                        events_recovered += 1
+
+            # Process missed validations
+            if result_missed and result_missed.get('status') == 'success':
+                data = result_missed.get('data', {})
+                results = data.get('result', [])
+
+                for result in results:
+                    values = result.get('values', [])
+                    for timestamp, _ in values:
+                        # Add to deques as missed validation
+                        self._validations_24h.append((timestamp, False))
+                        if current_time - timestamp <= self._window_1h:
+                            self._validations_1h.append((timestamp, False))
+                        events_recovered += 1
+
+            if events_recovered > 0:
+                # Sort deques by timestamp (oldest first)
+                self._validations_1h = deque(sorted(self._validations_1h, key=lambda x: x[0]), maxlen=10000)
+                self._validations_24h = deque(sorted(self._validations_24h, key=lambda x: x[0]), maxlen=100000)
+
+                logger.info(f"Recovered {events_recovered} validation events from VictoriaMetrics")
+                logger.info(f"Rebuilt deques: 1h={len(self._validations_1h)}, 24h={len(self._validations_24h)}")
+            else:
+                logger.info("No validation events found in VictoriaMetrics (fresh start)")
+
+        except Exception as e:
+            logger.error(f"Error recovering validation events: {e}", exc_info=True)
 
     async def _recover_validations_checked_counter(self):
         """
@@ -635,39 +709,32 @@ class ValidationsHandler:
             total_1h, agreed_1h, missed_1h, pct_1h = stats_1h
             total_24h, agreed_24h, missed_24h, pct_24h = stats_24h
 
-            # Use recovered values if we have them AND not enough time has passed for full rebuild
-            # The recovered values represent the snapshot counts from before restart.
-            # Until the full window period elapses, we use the recovered values as-is.
-            # After the time window has fully elapsed, the deques contain complete history
-            # and we switch to using only the deque counts.
-            current_time = time.time()
-            time_since_recovery = current_time - self._recovery_time if self._recovery_time else float('inf')
+            # Agreement gauges use a hybrid approach:
+            # 1. On startup, we recover the last gauge values from VictoriaMetrics
+            # 2. As new validations arrive, the deques track the DELTA since restart
+            # 3. We report: recovered_value + deque_count
+            # 4. After 1h/24h, the deques contain complete history, so we use only deque values
+            #
+            # This ensures:
+            # - Values don't drop to 0 on restart (user frustration)
+            # - Values don't get stuck (counting continues)
+            # - Values self-correct after the window period
 
-            # For 1h window: use recovered values until 1 hour has passed since recovery
-            if self._recovered_gauges["agreements_1h"] is not None and time_since_recovery < self._window_1h:
-                # Use recovered values as-is (they represent the 1h window at restart time)
-                # We use max() to handle edge case where deque grows larger than recovered value
-                agreed_1h = max(self._recovered_gauges["agreements_1h"], agreed_1h)
-                missed_1h = max(self._recovered_gauges["missed_1h"], missed_1h)
+            if self._recovered_gauges["agreements_1h"] is not None:
+                # Add deque counts to recovered baseline
+                agreed_1h += self._recovered_gauges["agreements_1h"]
+                missed_1h += self._recovered_gauges["missed_1h"]
+                # Recalculate percentage
                 total_1h = agreed_1h + missed_1h
-                pct_1h = (agreed_1h / total_1h * 100) if total_1h > 0 else 100.0
-            elif time_since_recovery >= self._window_1h:
-                # 1 hour has passed - deque now has complete 1h history
-                self._recovered_gauges["agreements_1h"] = None
-                self._recovered_gauges["missed_1h"] = None
+                pct_1h = (agreed_1h / total_1h * 100) if total_1h > 0 else 0
 
-            # For 24h window: use recovered values until 24 hours has passed since recovery
-            if self._recovered_gauges["agreements_24h"] is not None and time_since_recovery < self._window_24h:
-                # Use recovered values as-is (they represent the 24h window at restart time)
-                # We use max() to handle edge case where deque grows larger than recovered value
-                agreed_24h = max(self._recovered_gauges["agreements_24h"], agreed_24h)
-                missed_24h = max(self._recovered_gauges["missed_24h"], missed_24h)
+            if self._recovered_gauges["agreements_24h"] is not None:
+                # Add deque counts to recovered baseline
+                agreed_24h += self._recovered_gauges["agreements_24h"]
+                missed_24h += self._recovered_gauges["missed_24h"]
+                # Recalculate percentage
                 total_24h = agreed_24h + missed_24h
-                pct_24h = (agreed_24h / total_24h * 100) if total_24h > 0 else 100.0
-            elif time_since_recovery >= self._window_24h:
-                # 24 hours has passed - deque now has complete 24h history
-                self._recovered_gauges["agreements_24h"] = None
-                self._recovered_gauges["missed_24h"] = None
+                pct_24h = (agreed_24h / total_24h * 100) if total_24h > 0 else 0
 
             metrics = [
                 # Total validations checked from network (ALL validators)
