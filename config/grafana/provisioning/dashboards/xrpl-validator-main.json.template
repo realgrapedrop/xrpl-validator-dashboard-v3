@@ -20628,7 +20628,7 @@
     }
   ],
   "preload": false,
-  "refresh": "30s",
+  "refresh": "1s",
   "schemaVersion": 42,
   "tags": [],
   "templating": {
