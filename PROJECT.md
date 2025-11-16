@@ -20,23 +20,23 @@
 2. **API-based one-time import**
    - Installer imports dashboard via Grafana API during initial setup
    - Dashboard lives in Grafana's database only
-   - File: `xrpl-validator-main.json.backup` (template for fresh installs)
+   - File: `xrpl-validator-main.json.template` (source template for fresh installs)
 
 3. **User workflow:**
    - Edit dashboard directly in Grafana UI
    - Save changes freely - no restrictions
    - Export when ready to update template: Share → Export → Save to file
-   - Replace `.backup` file and commit to git
+   - Replace `.template` file and commit to git
 
 **Benefits:**
 - ✅ Users have full control during development
 - ✅ No provisioning interference
-- ✅ Dashboard still version-controlled (via .backup file)
+- ✅ Dashboard still version-controlled (via .template file)
 - ✅ Fresh installs get the latest template
 
 **Files:**
 - `config/grafana/provisioning/dashboards/dashboards.yaml` - Disabled (comments only)
-- `config/grafana/provisioning/dashboards/xrpl-validator-main.json.backup` - Template
+- `config/grafana/provisioning/dashboards/xrpl-validator-main.json.template` - Source template
 - `install.sh.new` - Imports dashboard via API (lines 769-786)
 
 ### Dashboard Fixes Applied (Nov 15, 2025)
@@ -48,12 +48,12 @@
   - `orientation: "vertical"` (stacks title above value)
   - Transformation filters: Only `["pubkey_validator"]` (removed time/value fields)
 - **Panel ID:** 400
-- **Location:** xrpl-validator-main.json.backup:1552-1572
+- **Location:** xrpl-validator-main.json.template:1552-1572
 
 **Dashboard Title:**
 - **Issue:** Title showing "XRPL Validator Dashboard - opaque"
 - **Fix:** Changed to "XRPL Validator Dashboard"
-- **Location:** xrpl-validator-main.json.backup:~20757
+- **Location:** xrpl-validator-main.json.template:~20757
 
 ### Collector Rebuild Required
 
@@ -80,7 +80,7 @@ docker compose up -d collector
 ### Dashboard Export Process
 1. Make changes in Grafana UI
 2. Export: Share → Export → Save to file
-3. Replace: `config/grafana/provisioning/dashboards/xrpl-validator-main.json.backup`
+3. Replace: `config/grafana/provisioning/dashboards/xrpl-validator-main.json.template`
 4. Commit to git
 
 ### Collector Code Changes

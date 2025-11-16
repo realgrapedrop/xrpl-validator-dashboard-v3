@@ -769,9 +769,9 @@ fi
 # Import dashboard via API (one-time, user has full control after)
 print_info "Importing dashboard..."
 sleep 5  # Give Grafana time to be ready
-if [ -f "config/grafana/provisioning/dashboards/xrpl-validator-main.json.backup" ]; then
+if [ -f "config/grafana/provisioning/dashboards/xrpl-validator-main.json.template" ]; then
     # Import dashboard using Grafana API
-    DASHBOARD_JSON=$(cat config/grafana/provisioning/dashboards/xrpl-validator-main.json.backup)
+    DASHBOARD_JSON=$(cat config/grafana/provisioning/dashboards/xrpl-validator-main.json.template)
     IMPORT_PAYLOAD=$(jq -n --argjson dashboard "$DASHBOARD_JSON" '{dashboard: $dashboard, overwrite: true}')
 
     if curl -s -X POST -H "Content-Type: application/json" -u admin:admin \
@@ -782,7 +782,7 @@ if [ -f "config/grafana/provisioning/dashboards/xrpl-validator-main.json.backup"
         print_warning "Dashboard import had issues (may still work)"
     fi
 else
-    print_warning "Dashboard backup file not found - skipping import"
+    print_warning "Dashboard template file not found - skipping import"
 fi
 
 echo ""
