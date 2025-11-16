@@ -1,0 +1,284 @@
+#!/bin/bash
+#
+# rippled Auto-Detection Script
+# Detects rippled deployment type, API endpoints, and validates connectivity
+#
+
+# Colors
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+RED='\033[0;31m'
+NC='\033[0m'
+
+print_status() { echo -e "${GREEN}✓${NC} $1"; }
+print_info() { echo -e "${BLUE}ℹ${NC} $1"; }
+print_warning() { echo -e "${YELLOW}⚠${NC} $1"; }
+print_error() { echo -e "${RED}✗${NC} $1"; }
+
+# Detection results
+RIPPLED_TYPE=""  # "native" or "docker"
+RIPPLED_CONTAINER=""
+RIPPLED_WS_URL=""
+RIPPLED_HTTP_URL=""
+RIPPLED_DATA_PATH=""
+VALIDATOR_PUBLIC_KEY=""
+
+echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
+echo -e "${BLUE}  rippled Auto-Detection${NC}"
+echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
+echo ""
+
+# ==============================================================================
+# Step 1: Detect if rippled is running (Docker or native)
+# ==============================================================================
+
+print_info "Detecting rippled deployment..."
+
+# Check for Docker rippled first
+if command -v docker &> /dev/null; then
+    DOCKER_RIPPLED=$(docker ps --format '{{.Names}}' | grep -i rippled | head -1)
+
+    if [ -n "$DOCKER_RIPPLED" ]; then
+        RIPPLED_TYPE="docker"
+        RIPPLED_CONTAINER="$DOCKER_RIPPLED"
+        print_status "Found rippled running in Docker: $RIPPLED_CONTAINER"
+    fi
+fi
+
+# Check for native rippled
+if [ -z "$RIPPLED_TYPE" ]; then
+    if pgrep -x rippled > /dev/null 2>&1; then
+        RIPPLED_TYPE="native"
+        print_status "Found rippled running natively (process ID: $(pgrep -x rippled))"
+    elif command -v rippled &> /dev/null; then
+        RIPPLED_TYPE="native"
+        print_warning "rippled binary found but not running"
+    fi
+fi
+
+if [ -z "$RIPPLED_TYPE" ]; then
+    print_error "rippled not found (checked Docker containers and native processes)"
+    echo ""
+    echo "Please ensure rippled is installed and running before installing XRPL Monitor."
+    echo ""
+    echo "Installation options:"
+    echo "  - Docker: https://hub.docker.com/r/xrpllabsofficial/xrpld"
+    echo "  - Native: https://xrpl.org/install-rippled.html"
+    exit 1
+fi
+
+echo ""
+
+# ==============================================================================
+# Step 2: Detect WebSocket API (port 6006 default)
+# ==============================================================================
+
+print_info "Detecting WebSocket API..."
+
+WS_PORTS=("6006" "6005" "51233")  # Common WebSocket admin ports
+
+for port in "${WS_PORTS[@]}"; do
+    if timeout 2 bash -c "echo > /dev/tcp/localhost/$port" 2>/dev/null; then
+        # Port is open, test if it's rippled WebSocket
+        if timeout 3 curl -s "http://localhost:$port" 2>/dev/null | grep -q "rippled"; then
+            RIPPLED_WS_URL="ws://localhost:$port"
+            print_status "WebSocket API detected: $RIPPLED_WS_URL"
+            break
+        fi
+    fi
+done
+
+if [ -z "$RIPPLED_WS_URL" ]; then
+    print_warning "WebSocket API not auto-detected on common ports (6006, 6005, 51233)"
+    RIPPLED_WS_URL="ws://localhost:6006"  # Default fallback
+    print_info "Using default: $RIPPLED_WS_URL (you can change this later)"
+fi
+
+echo ""
+
+# ==============================================================================
+# Step 3: Detect HTTP JSON-RPC API (port 5005 default)
+# ==============================================================================
+
+print_info "Detecting HTTP JSON-RPC API..."
+
+HTTP_PORTS=("5005" "51234")  # Common HTTP admin ports
+
+for port in "${HTTP_PORTS[@]}"; do
+    if timeout 3 curl -s "http://localhost:$port" \
+        -d '{"method":"server_info"}' \
+        -H "Content-Type: application/json" 2>/dev/null | grep -q "result"; then
+        RIPPLED_HTTP_URL="http://localhost:$port"
+        print_status "HTTP API detected: $RIPPLED_HTTP_URL"
+        break
+    fi
+done
+
+if [ -z "$RIPPLED_HTTP_URL" ]; then
+    print_warning "HTTP API not auto-detected on common ports (5005, 51234)"
+    RIPPLED_HTTP_URL="http://localhost:5005"  # Default fallback
+    print_info "Using default: $RIPPLED_HTTP_URL (optional, fallback for some metrics)"
+fi
+
+echo ""
+
+# ==============================================================================
+# Step 4: Detect rippled data directory
+# ==============================================================================
+
+print_info "Detecting rippled data directory..."
+
+if [ "$RIPPLED_TYPE" = "docker" ]; then
+    # For Docker, try to find the mounted volume
+    DATA_VOLUME=$(docker inspect "$RIPPLED_CONTAINER" 2>/dev/null | \
+        grep -A 10 '"Mounts"' | grep '"Source"' | grep -o '"/[^"]*"' | tr -d '"' | \
+        grep -E '/(rippled|data)' | head -1)
+
+    if [ -n "$DATA_VOLUME" ]; then
+        RIPPLED_DATA_PATH="$DATA_VOLUME"
+        print_status "Data directory detected: $RIPPLED_DATA_PATH (Docker volume mount)"
+    else
+        RIPPLED_DATA_PATH="/var/lib/rippled"
+        print_warning "Could not detect Docker volume mount, using default: $RIPPLED_DATA_PATH"
+    fi
+else
+    # For native rippled
+    if [ -d "/var/lib/rippled" ]; then
+        RIPPLED_DATA_PATH="/var/lib/rippled"
+        print_status "Data directory detected: $RIPPLED_DATA_PATH"
+    elif [ -d "$HOME/.local/share/rippled" ]; then
+        RIPPLED_DATA_PATH="$HOME/.local/share/rippled"
+        print_status "Data directory detected: $RIPPLED_DATA_PATH"
+    else
+        RIPPLED_DATA_PATH="/var/lib/rippled"
+        print_warning "Could not detect data directory, using default: $RIPPLED_DATA_PATH"
+    fi
+fi
+
+echo ""
+
+# ==============================================================================
+# Step 5: Test actual connectivity to APIs
+# ==============================================================================
+
+print_info "Testing API connectivity..."
+
+# Test WebSocket
+WS_TEST_HOST="${RIPPLED_WS_URL#ws://}"
+if timeout 3 curl -s "http://$WS_TEST_HOST" 2>/dev/null | grep -q "rippled"; then
+    print_status "WebSocket API is accessible"
+else
+    print_warning "WebSocket API test inconclusive (may still work)"
+fi
+
+# Test HTTP with server_info
+if [ -n "$RIPPLED_HTTP_URL" ]; then
+    HTTP_RESPONSE=$(timeout 5 curl -s "$RIPPLED_HTTP_URL" \
+        -d '{"method":"server_info"}' \
+        -H "Content-Type: application/json" 2>/dev/null)
+
+    if echo "$HTTP_RESPONSE" | grep -q '"result"'; then
+        print_status "HTTP API is accessible and responding"
+
+        # Extract validator public key if available
+        VALIDATOR_PUBLIC_KEY=$(echo "$HTTP_RESPONSE" | \
+            grep -o '"pubkey_validator":"[^"]*"' | cut -d'"' -f4)
+
+        if [ -n "$VALIDATOR_PUBLIC_KEY" ]; then
+            print_status "Validator public key detected: ${VALIDATOR_PUBLIC_KEY:0:20}..."
+        fi
+    else
+        print_warning "HTTP API test failed (may require admin access configuration)"
+    fi
+fi
+
+echo ""
+
+# ==============================================================================
+# Step 6: Display detection summary
+# ==============================================================================
+
+echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
+echo -e "${BLUE}  Detection Summary${NC}"
+echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
+echo ""
+echo "Deployment Type:     $RIPPLED_TYPE"
+[ -n "$RIPPLED_CONTAINER" ] && echo "Container Name:      $RIPPLED_CONTAINER"
+echo "WebSocket API:       $RIPPLED_WS_URL"
+echo "HTTP API:            $RIPPLED_HTTP_URL"
+echo "Data Directory:      $RIPPLED_DATA_PATH"
+[ -n "$VALIDATOR_PUBLIC_KEY" ] && echo "Validator Pubkey:    $VALIDATOR_PUBLIC_KEY"
+echo ""
+
+# ==============================================================================
+# Step 7: Generate .env file
+# ==============================================================================
+
+ENV_FILE="${1:-.env}"
+
+if [ -f "$ENV_FILE" ]; then
+    print_warning "$ENV_FILE already exists - creating backup"
+    cp "$ENV_FILE" "$ENV_FILE.backup-$(date +%Y%m%d-%H%M%S)"
+fi
+
+print_info "Generating $ENV_FILE with detected settings..."
+
+cat > "$ENV_FILE" << EOF
+# XRPL Monitor v3.0 - Environment Configuration
+# Auto-generated on $(date)
+# Detection: rippled is running as $RIPPLED_TYPE
+
+# rippled WebSocket API (required)
+RIPPLED_WS_URL=$RIPPLED_WS_URL
+
+# rippled HTTP JSON-RPC API (optional, used for fallback operations)
+RIPPLED_HTTP_URL=$RIPPLED_HTTP_URL
+
+# rippled data directory path (for database size metrics)
+# For Docker rippled: This should be the HOST path where rippled data is stored
+# For native rippled: Usually /var/lib/rippled
+RIPPLED_DATA_PATH=$RIPPLED_DATA_PATH
+
+# If rippled runs in Docker, specify the container name
+# Leave blank for native rippled installations
+RIPPLED_DOCKER_CONTAINER=$RIPPLED_CONTAINER
+
+# Validator public key (optional, for validator-specific features)
+# Auto-detected: $VALIDATOR_PUBLIC_KEY
+VALIDATOR_PUBLIC_KEY=${VALIDATOR_PUBLIC_KEY:-}
+
+# VictoriaMetrics URL (internal Docker network)
+VICTORIA_METRICS_URL=http://localhost:8428
+
+# Docker group ID (for docker socket access, usually 999)
+DOCKER_GID=999
+
+# Log level (DEBUG, INFO, WARNING, ERROR)
+LOG_LEVEL=INFO
+EOF
+
+print_status "$ENV_FILE created successfully"
+echo ""
+
+# ==============================================================================
+# Step 8: Provide recommendations
+# ==============================================================================
+
+echo -e "${YELLOW}📋 Important Configuration Notes:${NC}"
+echo ""
+
+if [ "$RIPPLED_TYPE" = "native" ] && [ -n "$RIPPLED_CONTAINER" ]; then
+    print_warning "Both native and Docker rippled detected - using Docker container"
+fi
+
+if [ -z "$VALIDATOR_PUBLIC_KEY" ]; then
+    print_info "Validator public key not detected - this is optional"
+    echo "   You can add it later to .env as VALIDATOR_PUBLIC_KEY=..."
+fi
+
+echo ""
+echo "Review the generated .env file and adjust if needed:"
+echo "  cat $ENV_FILE"
+echo ""
+print_status "Auto-detection complete!"
