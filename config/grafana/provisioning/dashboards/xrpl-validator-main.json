@@ -1643,9 +1643,12 @@
       "id": 395,
       "options": {
         "colorMode": "value",
+        "displayMode": "gradient",
         "graphMode": "none",
         "justifyMode": "center",
-        "orientation": "auto",
+        "minVizWidth": 100,
+        "minVizHeight": 0,
+        "orientation": "vertical",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
@@ -1656,7 +1659,8 @@
         },
         "showPercentChange": false,
         "text": {
-          "valueSize": 28
+          "titleSize": 12,
+          "valueSize": 20
         },
         "textMode": "value_and_name",
         "wideLayout": true
