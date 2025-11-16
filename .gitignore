@@ -87,6 +87,7 @@ docs/_build/
 .coverage.*
 data/grafana-backups/
 
-# Backup files
+# Backup files (except dashboard template)
 *.backup*
+!config/grafana/provisioning/dashboards/*.backup
 docs/CLOUDFLARE-GUIDE-XRPL-MONITOR.md
