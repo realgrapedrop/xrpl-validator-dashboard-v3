@@ -1,11 +1,11 @@
-# Project Structure - v4.0
+# Project Structure - v3.0
 
 This document describes the directory structure and file organization.
 
 ## Directory Tree
 
 ```
-xrpl-validator-dashboard-v4/
+xrpl-validator-dashboard-v3/
 ├── .git/                       # Git repository
 ├── .github/
 │   └── workflows/              # GitHub Actions CI/CD (future)
@@ -148,7 +148,7 @@ xrpl-validator-dashboard-v4/
 ```bash
 # Clone repository
 git clone <repository-url>
-cd xrpl-validator-dashboard-v4
+cd xrpl-validator-dashboard-v3
 
 # Create virtual environment
 python3 -m venv .venv

@@ -9,9 +9,9 @@
 **Tagline:** *"Your no-frills validator monitoring solution. XRPL Monitor provides real-time monitoring through WebSocket streams and HTTP API, giving you instant visibility into your validator's health and performance."*
 
 
-**Development Location:** `/home/grapedrop/projects/xrpl-validator-dashboard-v4/`
+**Development Location:** `/home/grapedrop/projects/xrpl-validator-dashboard-v3/`
 
-**Release Plan:** Rename to `xrpl-validator-dashboard-v3` at completion
+**Release Plan:** Production ready for general availability
 
 ---
 
@@ -77,7 +77,7 @@
 
 ### Development Environment Ready
 ```bash
-cd /home/grapedrop/projects/xrpl-validator-dashboard-v4
+cd /home/grapedrop/projects/xrpl-validator-dashboard-v3
 
 # Create virtual environment
 python3 -m venv .venv
@@ -120,7 +120,7 @@ docker compose up -d victoria-metrics grafana
 
 ## 🎓 Reference Materials
 
-### v3 Planning (Archived)
+### v3 Development
 `/home/grapedrop/projects/xrpl-validator-dashboard-v3/`
 - Complete architecture analysis
 - xrpl-py validation results
@@ -133,7 +133,7 @@ docker compose up -d victoria-metrics grafana
 - Reference for metric names, dashboard layouts, alerts
 
 ### Current Documentation
-`/home/grapedrop/projects/xrpl-validator-dashboard-v4/docs/`
+`/home/grapedrop/projects/xrpl-validator-dashboard-v3/docs/`
 - Architecture overview
 - Development guides
 - Decision records
@@ -224,7 +224,7 @@ Use: `CLAUDE_RESTART_PROMPT.md`
 
 ### Quick Status Check
 ```bash
-cd /home/grapedrop/projects/xrpl-validator-dashboard-v4
+cd /home/grapedrop/projects/xrpl-validator-dashboard-v3
 cat .project/PROJECT.md | head -50
 git log --oneline -5
 docker compose ps
@@ -247,7 +247,7 @@ e7339de (HEAD -> main) Add project code name and contributor rules
 
 **Next Command:**
 ```bash
-cd /home/grapedrop/projects/xrpl-validator-dashboard-v4
+cd /home/grapedrop/projects/xrpl-validator-dashboard-v3
 # Begin Phase 1: VictoriaMetrics Integration
 ```
 
