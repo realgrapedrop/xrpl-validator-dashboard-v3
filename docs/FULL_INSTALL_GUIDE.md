@@ -225,7 +225,24 @@ sequenceDiagram
     User->>Installer: Run sudo ./install.sh
 
     rect rgb(255, 244, 225)
-    Note over Installer,SystemOS: Phase 1: Pre-Installation Checks
+    Note over Installer,SystemOS: Phase 1: System Requirements Check
+    Installer->>SystemOS: Check CPU cores (min: 2)
+    Installer->>SystemOS: Check RAM (min: 2GB free)
+    Installer->>SystemOS: Check disk space (min: 500MB)
+    Installer->>SystemOS: Check OS version (Ubuntu 20.04+)
+    alt Requirements not met
+        Installer->>User: ⚠️ Display warnings with recommendations
+        Installer->>User: Continue anyway? [y/N]
+        alt User declines
+            Note right of User: Installation stops
+        end
+    else Requirements met
+        SystemOS-->>Installer: ✓ All checks passed
+    end
+    end
+
+    rect rgb(255, 235, 215)
+    Note over Installer,SystemOS: Phase 2: Pre-Installation Checks
     Installer->>SystemOS: Check Docker installed?
     alt Docker not found
         SystemOS-->>Installer: ❌ Not installed
@@ -238,15 +255,18 @@ sequenceDiagram
             Installer->>SystemOS: Install Docker Compose
             SystemOS-->>Installer: ✓ Installed
         end
-        Installer->>SystemOS: Check ports 3000, 8428, 9103
-        alt Port conflict detected
-            Installer->>User: Suggest alternative port
-        end
+    end
+    Installer->>SystemOS: Verify VictoriaMetrics optimized config
+    alt Config not optimized
+        Installer-->>User: ❌ Error: Restore docker-compose.yml
+        Note right of User: Installation stops
+    else Config verified
+        SystemOS-->>Installer: ✓ Optimized settings confirmed
     end
     end
 
     rect rgb(230, 245, 255)
-    Note over Installer,User: Phase 2: Configuration
+    Note over Installer,User: Phase 3: Configuration
     Installer->>User: Prompt for Grafana port
     User-->>Installer: Enter port (or accept default)
     Installer->>User: Configure email alerts? (optional)
@@ -256,7 +276,7 @@ sequenceDiagram
     end
 
     rect rgb(255, 245, 235)
-    Note over Installer,SystemOS: Phase 2a: rippled Auto-Detection
+    Note over Installer,SystemOS: Phase 4: rippled Auto-Detection
     Installer->>SystemOS: Check for .env file
     alt .env not found
         Installer->>SystemOS: Run scripts/detect-rippled.sh
@@ -271,7 +291,7 @@ sequenceDiagram
     end
 
     rect rgb(225, 245, 225)
-    Note over Installer,DockerHub: Phase 3: Service Deployment
+    Note over Installer,DockerHub: Phase 5: Service Deployment
     Installer->>Docker: docker compose build
     Docker->>DockerHub: Pull base images (grafana, victoria, vmagent, node-exporter)
     DockerHub-->>Docker: ✓ Images downloaded
@@ -285,9 +305,9 @@ sequenceDiagram
     end
 
     rect rgb(225, 235, 255)
-    Note over Installer,Monitor: Phase 4: Grafana Configuration
+    Note over Installer,Monitor: Phase 6: Grafana Configuration
     Note over Monitor: Datasource auto-configured via provisioning
-    Installer->>Monitor: Wait for Grafana to be ready
+    Installer->>Monitor: Wait for Grafana to be ready (5 sec)
     Installer->>Monitor: Import dashboard via Grafana API
     Note over Installer,Monitor: One-time import (user has full control after)
     Monitor-->>Installer: ✓ Dashboard imported
@@ -296,7 +316,7 @@ sequenceDiagram
     end
 
     rect rgb(225, 245, 225)
-    Note over Installer,User: Phase 5: Verification & Completion
+    Note over Installer,User: Phase 7: Verification & Completion
     Installer->>Docker: docker compose ps
     Docker-->>Installer: Service status
     Installer->>User: ✓ Grafana URL: http://localhost:port
