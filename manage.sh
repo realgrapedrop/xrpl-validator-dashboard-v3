@@ -246,6 +246,7 @@ rebuild_service() {
 
 # Service management submenu
 manage_single_service() {
+    clear
     echo ""
     echo "Manage Single Service"
     echo ""
@@ -512,22 +513,146 @@ adjust_retention() {
     sleep 2
 }
 
+# Restore default dashboard
+restore_default_dashboard() {
+    local grafana_port=${GRAFANA_PORT:-3003}
+    local template_file="config/grafana/provisioning/dashboards/xrpl-validator-main.json.template"
+    local max_attempts=3
+    local attempt=0
+
+    clear
+    echo ""
+    echo "Restore Default Dashboard"
+    echo ""
+    echo -e "${YELLOW}⚠ WARNING: This will replace your current dashboard with the default template.${NC}"
+    echo -e "${YELLOW}All customizations will be LOST.${NC}"
+    echo ""
+
+    read -p "Type 'yes' to confirm (or anything else to cancel): " confirm
+
+    if [ "$confirm" != "yes" ]; then
+        print_info "Restore cancelled"
+        sleep 2
+        return
+    fi
+
+    # Check if template exists
+    if [ ! -f "$template_file" ]; then
+        print_error "Template file not found: $template_file"
+        sleep 3
+        return
+    fi
+
+    # Check if Grafana is running
+    if ! docker ps --format '{{.Names}}' 2>/dev/null | grep -q "^xrpl-monitor-grafana$"; then
+        print_error "Grafana is not running. Please start the stack first."
+        sleep 3
+        return
+    fi
+
+    # Password retry loop
+    while [ $attempt -lt $max_attempts ]; do
+        attempt=$((attempt + 1))
+
+        echo ""
+        if [ $attempt -gt 1 ]; then
+            echo -e "${YELLOW}⚠ Attempt $attempt of $max_attempts${NC}"
+            if [ $attempt -eq $max_attempts ]; then
+                echo -e "${YELLOW}WARNING: This is your last attempt. Too many failed attempts may lock your account.${NC}"
+            fi
+        fi
+        echo "Enter Grafana admin password (or press Ctrl+C to cancel):"
+        echo "(Password not stored, only used for this API call)"
+        read -s -p "Password: " grafana_password
+        echo ""
+
+        if [ -z "$grafana_password" ]; then
+            print_error "Password cannot be empty"
+            continue
+        fi
+
+        echo ""
+        print_info "Restoring default dashboard..."
+
+        # Prepare import payload (remove id, set version to 0, wrap for import)
+        local import_payload
+        import_payload=$(jq 'del(.id) | .version = 0 | {dashboard: ., overwrite: true}' "$template_file" 2>&1)
+
+        if [ $? -ne 0 ]; then
+            print_error "Failed to prepare dashboard payload"
+            echo "$import_payload"
+            sleep 3
+            return
+        fi
+
+        # Import dashboard via Grafana API
+        local response
+        response=$(echo "$import_payload" | curl -s -w "\n%{http_code}" -X POST "http://localhost:${grafana_port}/api/dashboards/db" \
+            -u "admin:${grafana_password}" \
+            -H "Content-Type: application/json" \
+            -d @- 2>&1)
+
+        local http_code=$(echo "$response" | tail -n1)
+        local body=$(echo "$response" | head -n-1)
+
+        if [ "$http_code" = "200" ]; then
+            if echo "$body" | grep -q '"status":"success"'; then
+                print_status "Dashboard restored successfully"
+                echo ""
+                print_info "Access your dashboard at: http://localhost:${grafana_port}"
+                sleep 3
+                return
+            else
+                print_warning "Dashboard may have been restored (check Grafana)"
+                sleep 3
+                return
+            fi
+        elif [ "$http_code" = "401" ]; then
+            print_error "Authentication failed. Incorrect password."
+            if [ $attempt -lt $max_attempts ]; then
+                echo "Please try again."
+            else
+                echo ""
+                print_warning "Maximum attempts reached. Returning to menu."
+                echo "If you continue to have issues, you may need to reset your Grafana password."
+            fi
+        elif [ "$http_code" = "412" ]; then
+            # Dashboard already exists with same version - this is OK
+            print_status "Dashboard restored (already up to date)"
+            sleep 3
+            return
+        else
+            print_error "Failed to restore dashboard (HTTP $http_code)"
+            echo "Response: $body" | head -3
+            sleep 3
+            return
+        fi
+    done
+
+    sleep 2
+}
+
 # Advanced settings menu
 advanced_settings_menu() {
+    clear
     echo ""
     echo "Advanced Settings"
     echo ""
     echo "  1) Adjust data retention period"
-    echo "  2) Back to main menu"
+    echo "  2) Restore default dashboard"
+    echo "  3) Back to main menu"
     echo ""
 
-    read -p "Select option [1-2]: " settings_choice
+    read -p "Select option [1-3]: " settings_choice
 
     case $settings_choice in
         1)
             adjust_retention
             ;;
         2)
+            restore_default_dashboard
+            ;;
+        3)
             return
             ;;
         *)
@@ -539,6 +664,7 @@ advanced_settings_menu() {
 
 # Interactive menu
 show_menu() {
+    clear
     show_banner
 
     echo -e "${BLUE}💡 Tip: For quick commands, run './manage.sh --help'${NC}"
