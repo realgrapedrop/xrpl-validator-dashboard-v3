@@ -209,9 +209,10 @@ class ValidationsHandler:
             "xrpl_validation_missed_24h": "24h missed"
         }
 
-        # Store recovered values for percentage calculation
+        # Store recovered values for percentage calculation and batch writing
         recovered_values = {}
         recovered_count = 0
+        recovered_metrics = []  # Collect all recovered metrics for batch write
 
         for metric_name, display_name in metrics_to_recover.items():
             try:
@@ -249,10 +250,9 @@ class ValidationsHandler:
                     elif "24h" in metric_name and "missed" in metric_name:
                         self._recovered_gauges["missed_24h"] = recovered_value
 
-                    # Write the recovered value back to VictoriaMetrics
-                    # This makes it immediately visible on the dashboard
+                    # Collect metric for batch write (don't write individually)
                     metric = create_gauge(metric_name, recovered_value)
-                    await self.victoria_client.write_metrics([metric])
+                    recovered_metrics.append(metric)
 
                     logger.info(f"Recovered {display_name}: {recovered_value}")
                     recovered_count += 1
@@ -262,7 +262,7 @@ class ValidationsHandler:
             except Exception as e:
                 logger.error(f"Error recovering {display_name} gauge: {e}", exc_info=True)
 
-        # Calculate and write agreement percentages from recovered counts
+        # Calculate and collect agreement percentages from recovered counts
         if recovered_count > 0:
             try:
                 # Calculate 1h percentage
@@ -273,7 +273,7 @@ class ValidationsHandler:
                 if total_1h > 0:
                     pct_1h = (agreements_1h / total_1h) * 100
                     metric_pct_1h = create_gauge("xrpl_validation_agreement_pct_1h", pct_1h)
-                    await self.victoria_client.write_metrics([metric_pct_1h])
+                    recovered_metrics.append(metric_pct_1h)
                     logger.info(f"Recovered 1h agreement %: {pct_1h:.2f}%")
                     recovered_count += 1
 
@@ -285,12 +285,18 @@ class ValidationsHandler:
                 if total_24h > 0:
                     pct_24h = (agreements_24h / total_24h) * 100
                     metric_pct_24h = create_gauge("xrpl_validation_agreement_pct_24h", pct_24h)
-                    await self.victoria_client.write_metrics([metric_pct_24h])
+                    recovered_metrics.append(metric_pct_24h)
                     logger.info(f"Recovered 24h agreement %: {pct_24h:.2f}%")
                     recovered_count += 1
 
             except Exception as e:
                 logger.error(f"Error calculating agreement percentages: {e}", exc_info=True)
+
+        # Write all recovered metrics in a single batch with immediate flush
+        # This ensures values are visible on dashboard immediately after recovery
+        if recovered_metrics:
+            await self.victoria_client.write_metrics(recovered_metrics, flush_immediately=True)
+            logger.info(f"Flushed {len(recovered_metrics)} recovered metrics to VictoriaMetrics")
 
         # Record recovery time to know when to stop using recovered values
         if recovered_count > 0:

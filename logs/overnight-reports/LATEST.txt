@@ -1,0 +1,13 @@
+Last updated: Sat Nov 15 11:02:13 AM EST 2025
+Report: #16/16
+
+Container Status: 6/6 running
+Validations (24h): 7016 agreements, 0 missed
+Validator State: proposing
+Peers: 36
+Memory Usage: 31.1%
+CPU (normalized): 1.2550000000000001%
+
+Latest full report: /home/grapedrop/projects/xrpl-validator-dashboard-v3/logs/overnight-reports/report-2025-11-15_11-02-13.txt
+Final summary:
+Monitoring completed at Sat Nov 15 11:02:13 AM EST 2025

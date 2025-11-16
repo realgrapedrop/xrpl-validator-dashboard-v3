@@ -1,0 +1,36 @@
+# CURRENT BASELINE: v3.0-baseline-20251115-105012
+
+This file marks the current baseline backup for XRPL Validator Dashboard v3.0.
+
+## Baseline Information
+- Date: 2025-11-15 10:50:12 EST
+- Git commit: 3ab0a56 (Fix dashboard issues and document solutions)
+- Backup location: /home/grapedrop/backups/v3.0-baseline-20251115-105012/
+- All containers operational and metrics flowing
+
+## What Changed Since Last Baseline
+- Fixed Pubkey panel showing "1" instead of validator key
+- Fixed auto-refresh rate from 5s to 1s
+- Added comprehensive "Known Fixes & Solutions" to PROJECT.md
+- Documented 5 major fixes with full troubleshooting guides
+- 7+ hours of validated uptime
+- 6,500+ validations tracked successfully
+
+## System Status
+✅ All 6 containers running and healthy
+✅ Metrics flowing to VictoriaMetrics
+✅ Grafana accessible at http://localhost:3003
+✅ Alert rules properly configured
+✅ All dashboard panels working correctly
+✅ Validation metrics recovery tested and working
+
+## Production Readiness
+This baseline represents a fully production-ready state:
+- All known issues fixed and documented
+- Complete troubleshooting documentation
+- Extended stability validation (7+ hours)
+- Zero errors or warnings
+- Recovery mechanism tested
+
+## Restoration
+See /home/grapedrop/backups/v3.0-baseline-20251115-105012/BASELINE_MANIFEST.md

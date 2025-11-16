@@ -1,0 +1,38 @@
+=====================================================================
+  XRPL Validator Dashboard v3.0 - Overnight Report #2/16
+  Sat Nov 15 04:02:09 AM EST 2025
+=====================================================================
+
+=== CONTAINER STATUS ===
+NAME                           STATUS
+xrpl-monitor-collector         Up 34 minutes
+xrpl-monitor-grafana           Up 41 minutes
+xrpl-monitor-node-exporter     Up 49 minutes (healthy)
+xrpl-monitor-uptime-exporter   Up 49 minutes (healthy)
+xrpl-monitor-victoria          Up 49 minutes
+xrpl-monitor-vmagent           Up 49 minutes
+
+=== CONTAINER RESTART CHECK ===
+All containers healthy
+
+=== KEY METRICS ===
+Validations (24h): 521 agreements, 0 missed
+Validations (1h):  521 agreements
+Peer count: 36
+Validator state: proposing (6)
+rippled uptime: 4.2 days (367381 seconds)
+
+=== SYSTEM RESOURCES ===
+Memory: 31.1% used (63.3GB available / 91.9GB total)
+CPU (normalized): 1.6583333333333332%
+Disk usage (/): %
+
+=== VICTORIAMETRICS HEALTH ===
+Status: OK
+Total metrics: 374
+
+=== RECENT COLLECTOR ERRORS (last 5 min) ===
+
+=====================================================================
+  Report saved to: /home/grapedrop/projects/xrpl-validator-dashboard-v3/logs/overnight-reports/report-2025-11-15_04-02-09.txt
+=====================================================================
