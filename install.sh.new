@@ -88,10 +88,15 @@ echo -e "${BLUE}  System Requirements Check${NC}"
 echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
 echo ""
 
-# Check if running as root
+# Check if running as root via sudo (this is OK for installation)
 if [[ $EUID -eq 0 ]]; then
-   print_error "This script should not be run as root. Please run as a regular user with Docker permissions."
-   exit 1
+    # Running with sudo - this is expected for installation
+    ACTUAL_USER="${SUDO_USER:-$(logname)}"
+    print_info "Running with elevated privileges (user: $ACTUAL_USER)"
+else
+    # Running as regular user
+    ACTUAL_USER="$(whoami)"
+    print_warning "Not running with sudo. Some operations may require elevated privileges."
 fi
 
 # System requirements tracking
@@ -150,12 +155,33 @@ fi
 # Check for Docker
 print_info "Checking for Docker..."
 if ! command -v docker &> /dev/null; then
-    print_error "Docker is not installed. Please install Docker first."
-    print_info "See our installation guide: docs/DOCKER_INSTALL.md"
-    print_info "Or visit: https://docs.docker.com/engine/install/"
-    exit 1
+    print_warning "Docker is not installed."
+    echo ""
+    read -p "Would you like to install Docker now? [Y/n]: " -n 1 -r
+    echo
+    if [[ $REPLY =~ ^[Yy]$ ]] || [[ -z $REPLY ]]; then
+        print_info "Installing Docker..."
+        if curl -fsSL https://get.docker.com | sh; then
+            print_status "Docker installed successfully"
+            print_info "Adding user $ACTUAL_USER to docker group..."
+            usermod -aG docker $ACTUAL_USER
+            print_warning "You may need to log out and back in for docker group membership to take effect"
+        else
+            print_error "Failed to install Docker"
+            print_info "Please install Docker manually:"
+            print_info "See our installation guide: docs/DOCKER_INSTALL.md"
+            print_info "Or visit: https://docs.docker.com/engine/install/"
+            exit 1
+        fi
+    else
+        print_error "Docker is required. Please install Docker and run the installer again."
+        print_info "See our installation guide: docs/DOCKER_INSTALL.md"
+        print_info "Or visit: https://docs.docker.com/engine/install/"
+        exit 1
+    fi
+else
+    print_status "Docker is installed"
 fi
-print_status "Docker is installed"
 
 # Check for conflicting Docker packages
 print_info "Checking for Docker package conflicts..."
