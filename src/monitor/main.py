@@ -40,6 +40,7 @@ from handlers.ledger_handler import LedgerHandler
 from handlers.server_handler import ServerHandler
 from handlers.validations_handler import ValidationsHandler
 from monitor.http_poller import HTTPPoller
+from monitor.state_manager import StateManager
 
 
 # Configure logging
@@ -100,6 +101,41 @@ class MonitorConfig:
         )
 
 
+async def health_metrics_task(state_manager: StateManager, xrpl_client, victoria_client: VictoriaMetricsClient):
+    """
+    Background task to backup critical metrics and emit health metrics
+
+    Runs every 30 seconds to:
+    1. Emit WebSocket health metrics
+    2. Emit state health metrics
+
+    Runs every 5 minutes to:
+    3. Backup critical metrics from VictoriaMetrics to JSON files
+    """
+    try:
+        iteration = 0
+        while not shutdown_event.is_set():
+            # Emit health metrics every 30 seconds
+            await xrpl_client.emit_health_metrics(victoria_client)
+            await state_manager.emit_health_metrics()
+
+            iteration += 1
+
+            # Every 5 minutes (10 iterations × 30s), do backup
+            if iteration % 10 == 0:
+                await state_manager.backup_critical_metrics()
+                state_manager.check_stale_state()
+
+            # Run every 30 seconds
+            try:
+                await asyncio.wait_for(shutdown_event.wait(), timeout=30)
+            except asyncio.TimeoutError:
+                pass
+
+    except Exception as e:
+        logger.error(f"Health metrics task error: {e}", exc_info=True)
+
+
 async def monitor_uptime_updater(victoria_client: VictoriaMetricsClient):
     """
     Background task to update monitor uptime metric
@@ -156,6 +192,21 @@ async def run_monitor(config: MonitorConfig):
             return
 
         logger.info("✓ VictoriaMetrics connection established")
+
+        # Initialize State Manager
+        logger.info("Initializing State Manager...")
+        state_manager = StateManager(victoria_client)
+
+        # Validate state directory (fail fast if not writable)
+        try:
+            if not state_manager.validate_state_directory():
+                logger.error("State directory validation failed, exiting")
+                return
+            logger.info("✓ State directory validated and writable")
+        except RuntimeError as e:
+            logger.error(f"State directory validation failed: {e}")
+            logger.error("Cannot continue without state persistence. Please fix volume mount or permissions.")
+            return
 
         # Initialize XRPL WebSocket client
         logger.info("Initializing XRPL WebSocket client...")
@@ -249,6 +300,7 @@ async def run_monitor(config: MonitorConfig):
 
         # Start background tasks
         uptime_task = asyncio.create_task(monitor_uptime_updater(victoria_client))
+        health_metrics = asyncio.create_task(health_metrics_task(state_manager, xrpl_client, victoria_client))
 
         # Start HTTP poller
         await http_poller.start(shutdown_event)
@@ -274,6 +326,7 @@ async def run_monitor(config: MonitorConfig):
 
         # Cancel background tasks
         uptime_task.cancel()
+        health_metrics.cancel()
 
         # Stop HTTP poller
         if 'http_poller' in locals():

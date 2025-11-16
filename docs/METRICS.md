@@ -42,6 +42,13 @@ Complete reference for all metrics collected and displayed by XRPL Monitor.
   - [Initial Sync Duration](#xrpl_initial_sync_duration_seconds)
 - [Performance Metrics](#performance-metrics)
   - [Rippled CPU Usage](#xrpl_rippled_cpu_percent)
+- [Monitor Health Metrics](#monitor-health-metrics)
+  - [Monitor Health](#xrpl_state_health)
+  - [WebSocket Health](#xrpl_websocket_healthy)
+  - [HTTP RPC Health](#xrpl_validator_uptime_seconds)
+  - [Collector Health](#xrpl_monitor_uptime_seconds)
+  - [Database Health](#database-health)
+  - [Data Collection Health](#xrpl_ledgers_closed_total)
 - [Understanding Metric Relationships](#understanding-metric-relationships)
   - [Validation Rate vs Ledgers Per Minute](#validation-rate-vs-ledgers-per-minute)
     - [Validation Rate](#validation-rate)
@@ -811,6 +818,161 @@ CPU usage of the rippled process.
 - Sudden spikes → Investigate workload
 
 **Note**: For Docker deployments, requires Docker socket access.
+
+---
+
+## Monitor Health Metrics
+
+These metrics track the health of the monitoring system itself, providing visibility into the XRPL Monitor stack components.
+
+The **🛡️ Monitor Component Health** row in the dashboard displays real-time status for all monitoring components with 5-10 second detection time.
+
+### `xrpl_state_health`
+
+**Type**: Gauge
+**Unit**: Health status (0=Failed, 0.5=Degraded, 1=OK)
+**Update Frequency**: Every 30 seconds
+
+**What it measures**: Overall health of the state management system, including state persistence and metric backup functionality.
+
+**Dashboard Label**: "Monitor Health"
+
+**Values**:
+- `1.0` = OK - State manager operational, backups successful
+- `0.5` = Degraded - State manager running but backups failing or stale
+- `0.0` = Failed - State manager not responding
+
+**Warning signs**:
+- Value = 0.5 → Check state directory permissions and disk space
+- Value = 0.0 → Collector process stopped or crashed
+
+### `xrpl_websocket_healthy`
+
+**Type**: Gauge
+**Unit**: Boolean (0=Unhealthy, 1=Healthy)
+**Update Frequency**: Every 30 seconds
+
+**What it measures**: WebSocket connection health to rippled, including heartbeat monitoring and connection stability.
+
+**Dashboard Label**: "WebSocket"
+
+**Values**:
+- `1` = Healthy - WebSocket connected, heartbeat successful
+- `0` = Unhealthy - WebSocket disconnected or heartbeat failing
+
+**Features**:
+- Heartbeat monitoring (ping every 30s with 10s timeout)
+- Auto-reconnection with exponential backoff (1s → 2s → 5s → 10s → 30s)
+- 3 consecutive heartbeat failures trigger reconnection
+
+**Warning signs**:
+- Intermittent failures → Check network connectivity to rippled
+- Persistent failures → Verify rippled is running and WebSocket port (6006) is accessible
+
+**Related metrics**:
+- `xrpl_websocket_connected` - Connection status (0/1)
+- `xrpl_websocket_heartbeat_failures` - Consecutive failure count
+- `xrpl_websocket_reconnect_attempts` - Reconnection attempt counter
+
+### `xrpl_validator_uptime_seconds`
+
+**Type**: Gauge
+**Unit**: Seconds
+**Update Frequency**: Every 5 seconds (via uptime-exporter)
+
+**What it measures**: HTTP RPC connection health to rippled by tracking uptime data availability.
+
+**Dashboard Label**: "HTTP RPC"
+**Dashboard Query**: `clamp_max(xrpl_validator_uptime_seconds > bool 0, 1)`
+
+**Values**:
+- `1` = Up - HTTP RPC endpoint responding
+- `0` = Down - HTTP RPC endpoint unreachable
+
+**Detection time**: 3-6 seconds (5s scrape interval + refresh)
+
+**Warning signs**:
+- Intermittent down status → Check rippled HTTP port (5005)
+- Persistent down status → Verify rippled is running and HTTP RPC is enabled
+
+### `xrpl_monitor_uptime_seconds`
+
+**Type**: Gauge
+**Unit**: Seconds
+**Update Frequency**: Every 30 seconds
+
+**What it measures**: Collector process health by tracking how long the monitoring application has been running.
+
+**Dashboard Label**: "Collector"
+**Dashboard Query**: `clamp_max(xrpl_monitor_uptime_seconds > bool 0, 1)`
+
+**Values**:
+- `1` = Up - Collector process running and emitting metrics
+- `0` = Down - Collector process stopped or crashed
+
+**Warning signs**:
+- Sudden drops to 0 → Collector container crashed or was stopped
+- Value stops increasing → Collector hung or stopped emitting metrics
+
+### Database Health
+
+**Metric**: Derived from query success
+**Dashboard Query**: `clamp_max(count(xrpl_monitor_uptime_seconds) > bool 0, 1)`
+
+**What it measures**: VictoriaMetrics database health by verifying it can respond to queries.
+
+**Dashboard Label**: "Database"
+
+**Values**:
+- `1` = Up - VictoriaMetrics responding to queries
+- `0` (No Data) = Down - VictoriaMetrics not responding
+
+**Detection time**: 5-10 seconds (based on Grafana refresh interval)
+
+**Warning signs**:
+- Database down → All dashboard panels will fail
+- Check VictoriaMetrics container status
+- Verify disk space and memory availability
+
+### `xrpl_ledgers_closed_total`
+
+**Type**: Counter
+**Unit**: Count
+**Update Frequency**: Real-time (on each ledger close event)
+
+**What it measures**: Data collection pipeline health by checking if ledger events are being received and processed.
+
+**Dashboard Label**: "Data Collection"
+**Dashboard Query**: `clamp_max((time() - timestamp(xrpl_ledgers_closed_total)) < bool 60, 1)`
+
+**Values**:
+- `1` = Active - Ledger data being collected (updated within last 60 seconds)
+- `0` = Stopped - No new ledger data (stale or missing)
+
+**Detection time**: Up to 60 seconds
+
+**Warning signs**:
+- Stopped status → WebSocket stream disconnected or collector not processing events
+- Check WebSocket health panel
+- Verify rippled is producing ledgers
+
+### Health Monitoring Features
+
+**Auto-Recovery**:
+- WebSocket automatically reconnects on failure
+- State manager validates directory on startup (fail-fast)
+- Exponential backoff prevents connection storms
+
+**State Persistence**:
+- Dual-layer backup (VictoriaMetrics + JSON files)
+- Automatic recovery on collector restart
+- Critical metrics backed up every 5 minutes
+- Validation counts persist across restarts
+
+**Failure Detection**:
+- 5-10 second detection time for most components
+- Graceful degradation (panels show helpful "No Data" messages)
+- Cascading failure visibility (Database down affects all panels)
 
 ---
 

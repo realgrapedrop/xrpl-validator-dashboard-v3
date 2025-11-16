@@ -636,17 +636,19 @@ class ValidationsHandler:
             total_24h, agreed_24h, missed_24h, pct_24h = stats_24h
 
             # Use recovered values if we have them AND not enough time has passed for full rebuild
-            # The recovered values represent the baseline counts from before restart.
-            # We add the deque counts (new validations since restart) to get accurate totals.
-            # After the time window has fully elapsed, the deques contain complete history.
+            # The recovered values represent the snapshot counts from before restart.
+            # Until the full window period elapses, we use the recovered values as-is.
+            # After the time window has fully elapsed, the deques contain complete history
+            # and we switch to using only the deque counts.
             current_time = time.time()
             time_since_recovery = current_time - self._recovery_time if self._recovery_time else float('inf')
 
             # For 1h window: use recovered values until 1 hour has passed since recovery
             if self._recovered_gauges["agreements_1h"] is not None and time_since_recovery < self._window_1h:
-                # Use recovered baseline + new validations from deque
-                agreed_1h = self._recovered_gauges["agreements_1h"] + agreed_1h
-                missed_1h = self._recovered_gauges["missed_1h"] + missed_1h
+                # Use recovered values as-is (they represent the 1h window at restart time)
+                # We use max() to handle edge case where deque grows larger than recovered value
+                agreed_1h = max(self._recovered_gauges["agreements_1h"], agreed_1h)
+                missed_1h = max(self._recovered_gauges["missed_1h"], missed_1h)
                 total_1h = agreed_1h + missed_1h
                 pct_1h = (agreed_1h / total_1h * 100) if total_1h > 0 else 100.0
             elif time_since_recovery >= self._window_1h:
@@ -656,9 +658,10 @@ class ValidationsHandler:
 
             # For 24h window: use recovered values until 24 hours has passed since recovery
             if self._recovered_gauges["agreements_24h"] is not None and time_since_recovery < self._window_24h:
-                # Use recovered baseline + new validations from deque
-                agreed_24h = self._recovered_gauges["agreements_24h"] + agreed_24h
-                missed_24h = self._recovered_gauges["missed_24h"] + missed_24h
+                # Use recovered values as-is (they represent the 24h window at restart time)
+                # We use max() to handle edge case where deque grows larger than recovered value
+                agreed_24h = max(self._recovered_gauges["agreements_24h"], agreed_24h)
+                missed_24h = max(self._recovered_gauges["missed_24h"], missed_24h)
                 total_24h = agreed_24h + missed_24h
                 pct_24h = (agreed_24h / total_24h * 100) if total_24h > 0 else 100.0
             elif time_since_recovery >= self._window_24h:

@@ -49,7 +49,9 @@ class XRPLWebSocketClient:
         url: str = "ws://localhost:6006",
         http_url: Optional[str] = None,
         auto_reconnect: bool = True,
-        reconnect_delay: int = 5
+        reconnect_delay: int = 5,
+        heartbeat_interval: int = 30,
+        heartbeat_timeout: int = 10
     ):
         """
         Initialize XRPL WebSocket client
@@ -59,11 +61,15 @@ class XRPLWebSocketClient:
             http_url: rippled HTTP admin API URL (optional, for peers command)
             auto_reconnect: Automatically reconnect on disconnection (default: True)
             reconnect_delay: Seconds to wait before reconnecting (default: 5)
+            heartbeat_interval: Seconds between heartbeat pings (default: 30)
+            heartbeat_timeout: Seconds to wait for heartbeat response (default: 10)
         """
         self.url = url
         self.http_url = http_url or "http://localhost:5005"
         self.auto_reconnect = auto_reconnect
         self.reconnect_delay = reconnect_delay
+        self.heartbeat_interval = heartbeat_interval
+        self.heartbeat_timeout = heartbeat_timeout
 
         self._client: Optional[AsyncWebsocketClient] = None
         self._is_connected = False
@@ -71,8 +77,20 @@ class XRPLWebSocketClient:
         self._message_count = 0
         self._last_message_time: Optional[float] = None
 
+        # Reconnection tracking
+        self._reconnect_attempts = 0
+        self._max_reconnect_attempts = 10
+        self._reconnect_backoff = [1, 2, 5, 10, 30]  # Exponential backoff sequence
+
+        # Heartbeat tracking
+        self._heartbeat_task: Optional[asyncio.Task] = None
+        self._last_heartbeat_time: Optional[float] = None
+        self._heartbeat_failures = 0
+        self._connection_healthy = True
+
         logger.info(f"XRPL WebSocket client initialized: {self.url}")
         logger.info(f"XRPL HTTP API client configured: {self.http_url}")
+        logger.info(f"Heartbeat configured: interval={heartbeat_interval}s, timeout={heartbeat_timeout}s")
 
     async def connect(self):
         """
@@ -85,20 +103,103 @@ class XRPLWebSocketClient:
             self._client = AsyncWebsocketClient(self.url)
             await self._client.open()
             self._is_connected = True
+            self._connection_healthy = True
+            self._reconnect_attempts = 0  # Reset on successful connection
+
+            # Start heartbeat monitoring
+            if not self._heartbeat_task or self._heartbeat_task.done():
+                self._heartbeat_task = asyncio.create_task(self._heartbeat_monitor())
+
             logger.info(f"Connected to rippled WebSocket: {self.url}")
             return True
 
         except Exception as e:
             logger.error(f"Failed to connect to rippled WebSocket: {e}")
             self._is_connected = False
+            self._connection_healthy = False
             return False
 
     async def disconnect(self):
         """Disconnect from rippled WebSocket"""
+        # Stop heartbeat task
+        if self._heartbeat_task and not self._heartbeat_task.done():
+            self._heartbeat_task.cancel()
+            try:
+                await self._heartbeat_task
+            except asyncio.CancelledError:
+                pass
+
         if self._client and self._is_connected:
             await self._client.close()
             self._is_connected = False
+            self._connection_healthy = False
             logger.info("Disconnected from rippled WebSocket")
+
+    async def _heartbeat_monitor(self):
+        """
+        Background task to monitor connection health via periodic pings
+
+        Sends ping every heartbeat_interval seconds and expects response within
+        heartbeat_timeout. If no response, marks connection as unhealthy and
+        triggers reconnection.
+        """
+        import time
+
+        logger.info("Heartbeat monitor started")
+
+        try:
+            while self._is_connected:
+                await asyncio.sleep(self.heartbeat_interval)
+
+                if not self._is_connected:
+                    break
+
+                # Send ping and wait for response
+                try:
+                    ping_start = time.time()
+                    success = await asyncio.wait_for(
+                        self.health_check(),
+                        timeout=self.heartbeat_timeout
+                    )
+
+                    if success:
+                        ping_duration = time.time() - ping_start
+                        self._last_heartbeat_time = time.time()
+                        self._heartbeat_failures = 0
+                        self._connection_healthy = True
+                        logger.debug(f"Heartbeat OK (latency: {ping_duration:.2f}s)")
+                    else:
+                        self._heartbeat_failures += 1
+                        logger.warning(
+                            f"Heartbeat failed ({self._heartbeat_failures} consecutive failures)"
+                        )
+
+                        # After 3 failures, mark connection as unhealthy
+                        if self._heartbeat_failures >= 3:
+                            logger.error("Connection appears stuck (3 heartbeat failures), marking unhealthy")
+                            self._connection_healthy = False
+                            self._is_connected = False
+                            break
+
+                except asyncio.TimeoutError:
+                    self._heartbeat_failures += 1
+                    logger.warning(
+                        f"Heartbeat timeout ({self._heartbeat_failures} consecutive failures)"
+                    )
+
+                    # After 3 timeouts, mark connection as unhealthy
+                    if self._heartbeat_failures >= 3:
+                        logger.error("Connection appears stuck (3 heartbeat timeouts), marking unhealthy")
+                        self._connection_healthy = False
+                        self._is_connected = False
+                        break
+
+        except asyncio.CancelledError:
+            logger.info("Heartbeat monitor cancelled")
+            raise
+        except Exception as e:
+            logger.error(f"Heartbeat monitor error: {e}")
+            self._connection_healthy = False
 
     async def __aenter__(self):
         """Async context manager entry"""
@@ -115,6 +216,11 @@ class XRPLWebSocketClient:
         return self._is_connected
 
     @property
+    def is_healthy(self) -> bool:
+        """Check if connection is healthy (connected and passing heartbeats)"""
+        return self._is_connected and self._connection_healthy
+
+    @property
     def message_count(self) -> int:
         """Get total number of messages received"""
         return self._message_count
@@ -123,6 +229,21 @@ class XRPLWebSocketClient:
     def last_message_time(self) -> Optional[float]:
         """Get timestamp of last received message"""
         return self._last_message_time
+
+    @property
+    def last_heartbeat_time(self) -> Optional[float]:
+        """Get timestamp of last successful heartbeat"""
+        return self._last_heartbeat_time
+
+    @property
+    def heartbeat_failures(self) -> int:
+        """Get count of consecutive heartbeat failures"""
+        return self._heartbeat_failures
+
+    @property
+    def reconnect_attempts(self) -> int:
+        """Get number of reconnection attempts"""
+        return self._reconnect_attempts
 
     async def subscribe(
         self,
@@ -245,14 +366,36 @@ class XRPLWebSocketClient:
         except Exception as e:
             logger.error(f"WebSocket listen error: {e}")
             self._is_connected = False
+            self._connection_healthy = False
 
-            if self.auto_reconnect:
-                logger.info(f"Reconnecting in {self.reconnect_delay} seconds...")
-                await asyncio.sleep(self.reconnect_delay)
-                await self.connect()
-                await self.subscribe(streams=self._subscribed_streams)
-                await self.listen(handlers, on_error)
+            if self.auto_reconnect and self._reconnect_attempts < self._max_reconnect_attempts:
+                self._reconnect_attempts += 1
+
+                # Calculate backoff delay using exponential backoff sequence
+                backoff_index = min(self._reconnect_attempts - 1, len(self._reconnect_backoff) - 1)
+                delay = self._reconnect_backoff[backoff_index]
+
+                logger.warning(
+                    f"Reconnection attempt {self._reconnect_attempts}/{self._max_reconnect_attempts} "
+                    f"in {delay} seconds..."
+                )
+                await asyncio.sleep(delay)
+
+                # Attempt reconnection
+                if await self.connect():
+                    logger.info("✓ Reconnected successfully, resubscribing to streams...")
+                    await self.subscribe(streams=self._subscribed_streams)
+                    await self.listen(handlers, on_error)
+                else:
+                    logger.error("Reconnection failed, will retry...")
+                    # Recursive call will increment reconnect_attempts again
+                    await self.listen(handlers, on_error)
             else:
+                if self._reconnect_attempts >= self._max_reconnect_attempts:
+                    logger.error(
+                        f"Max reconnection attempts ({self._max_reconnect_attempts}) reached. "
+                        f"Giving up."
+                    )
                 raise
 
     async def request(self, request_obj: Any) -> Response:
@@ -301,6 +444,76 @@ class XRPLWebSocketClient:
         except Exception as e:
             logger.error(f"Health check failed: {e}")
             return False
+
+    async def emit_health_metrics(self, victoria_client):
+        """
+        Emit WebSocket connection health metrics to VictoriaMetrics
+
+        Metrics:
+        - xrpl_websocket_connected: Connection status (1=connected, 0=disconnected)
+        - xrpl_websocket_healthy: Health status (1=healthy, 0=unhealthy)
+        - xrpl_websocket_heartbeat_failures: Count of consecutive heartbeat failures
+        - xrpl_websocket_reconnect_attempts: Count of reconnection attempts
+        - xrpl_websocket_message_count: Total messages received
+        - xrpl_websocket_last_message_age_seconds: Time since last message
+
+        Args:
+            victoria_client: VictoriaMetrics client for writing metrics
+        """
+        try:
+            import time
+            from clients.victoria_client import create_gauge
+
+            timestamp_ms = int(time.time() * 1000)
+
+            metrics = [
+                # Connection status
+                create_gauge(
+                    "xrpl_websocket_connected",
+                    1 if self._is_connected else 0,
+                    timestamp=timestamp_ms
+                ),
+                # Health status
+                create_gauge(
+                    "xrpl_websocket_healthy",
+                    1 if self.is_healthy else 0,
+                    timestamp=timestamp_ms
+                ),
+                # Heartbeat failures
+                create_gauge(
+                    "xrpl_websocket_heartbeat_failures",
+                    self._heartbeat_failures,
+                    timestamp=timestamp_ms
+                ),
+                # Reconnection attempts
+                create_gauge(
+                    "xrpl_websocket_reconnect_attempts",
+                    self._reconnect_attempts,
+                    timestamp=timestamp_ms
+                ),
+                # Message count
+                create_gauge(
+                    "xrpl_websocket_message_count",
+                    self._message_count,
+                    timestamp=timestamp_ms
+                ),
+            ]
+
+            # Last message age (if we have received messages)
+            if self._last_message_time:
+                message_age = time.time() - self._last_message_time
+                metrics.append(
+                    create_gauge(
+                        "xrpl_websocket_last_message_age_seconds",
+                        message_age,
+                        timestamp=timestamp_ms
+                    )
+                )
+
+            await victoria_client.write_metrics(metrics, flush_immediately=False)
+
+        except Exception as e:
+            logger.error(f"Error emitting WebSocket health metrics: {e}", exc_info=True)
 
     async def get_server_info(self) -> Optional[dict]:
         """

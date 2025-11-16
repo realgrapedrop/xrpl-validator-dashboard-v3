@@ -11,6 +11,9 @@ services:
       - '--storageDataPath=/victoria-metrics-data'
       - '--retentionPeriod=365d'
       - '--httpListenAddr=:8428'
+      # State backup retention: VictoriaMetrics single-node does not support per-metric
+      # retention filters. State backups follow the main retentionPeriod (365d).
+      # Storage impact is negligible: ~4 MB/year for 5 backup metrics.
       # Memory optimization flags - OPTIMIZED DEFAULTS (DO NOT CHANGE)
       # These settings have been tuned for exceptional performance:
       # - 98.6% cache hit rate (measured in production)
@@ -141,6 +144,8 @@ services:
       - /proc:/host/proc:ro
       # Logs directory
       - ./logs:/app/logs
+      # State directory for persistent counters and gauges
+      - collector_state:/app/state
     environment:
       # Load from .env file
       - RIPPLED_WS_URL=${RIPPLED_WS_URL:-ws://localhost:6006}
@@ -168,6 +173,8 @@ volumes:
     name: xrpl-monitor-grafana-data
   vmagent_data:
     name: xrpl-monitor-vmagent-data
+  collector_state:
+    name: xrpl-monitor-collector-state
 
 networks:
   xrpl-monitor-network:

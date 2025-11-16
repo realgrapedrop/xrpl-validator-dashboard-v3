@@ -47,6 +47,534 @@
   "liveNow": true,
   "panels": [
     {
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 5,
+        "x": 0,
+        "y": 0
+      },
+      "id": 408,
+      "options": {
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        },
+        "content": "<div style=\"display: flex; align-items: center; height: 100%;\">\n  <h2>🛡️ Monitor Component Health: ⇨</h2>\n  </div>",
+        "mode": "html"
+      },
+      "pluginVersion": "12.1.1",
+      "title": "",
+      "type": "text"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "P4169E866C3094E38"
+      },
+      "description": "Overall health of the monitoring system state management. Checks if state backups are functioning and critical metrics are being persisted. 0=Failed,\n  0.5=Degraded, 1=OK.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "color": "red",
+                  "index": 0,
+                  "text": "Failed"
+                },
+                "1": {
+                  "color": "green",
+                  "index": 1,
+                  "text": "OK"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "noValue": "Monitor Health: Offline",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 3,
+        "x": 5,
+        "y": 0
+      },
+      "id": 402,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 25
+        },
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.1.1",
+      "targets": [
+        {
+          "editorMode": "code",
+          "exemplar": false,
+          "expr": "xrpl_state_health",
+          "instant": true,
+          "legendFormat": "Monitor Health:",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "P4169E866C3094E38"
+      },
+      "description": "WebSocket connection health to rippled. Monitors heartbeat (ping every 30s), connection status, and auto-reconnection. If unhealthy, automatic\n  reconnection will attempt to restore connection.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "color": "red",
+                  "index": 0,
+                  "text": "Unhealthy"
+                },
+                "1": {
+                  "color": "green",
+                  "index": 1,
+                  "text": "Healthy"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "noValue": "Disconnected",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 3,
+        "x": 8,
+        "y": 0
+      },
+      "id": 403,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 25
+        },
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.1.1",
+      "targets": [
+        {
+          "editorMode": "code",
+          "exemplar": false,
+          "expr": "xrpl_websocket_healthy",
+          "instant": true,
+          "legendFormat": "WebSocket:",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "P4169E866C3094E38"
+      },
+      "description": "HTTP JSON-RPC connection health to rippled. Monitors uptime exporter scraping rippled's HTTP endpoint every 5 seconds. Detects failures within 3-6\n  seconds.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "color": "red",
+                  "index": 0,
+                  "text": "Down"
+                },
+                "1": {
+                  "color": "green",
+                  "index": 1,
+                  "text": "Up"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "noValue": "HTTP RPC: Unreachable",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 3,
+        "x": 11,
+        "y": 0
+      },
+      "id": 404,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 25
+        },
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.1.1",
+      "targets": [
+        {
+          "editorMode": "code",
+          "exemplar": false,
+          "expr": "clamp_max(xrpl_validator_uptime_seconds > bool 0, 1)",
+          "instant": true,
+          "legendFormat": "HTTP RPC:",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "P4169E866C3094E38"
+      },
+      "description": "Python collector process health. Monitors if the main monitoring application (main.py) is running and emitting metrics every 30 seconds. Container crash\n   or stop detected immediately.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "color": "red",
+                  "index": 0,
+                  "text": "Down"
+                },
+                "1": {
+                  "color": "green",
+                  "index": 1,
+                  "text": "Up"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "noValue": "Collector: Stopped",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 3,
+        "x": 14,
+        "y": 0
+      },
+      "id": 405,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 25
+        },
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.1.1",
+      "targets": [
+        {
+          "editorMode": "code",
+          "exemplar": false,
+          "expr": "xrpl_monitor_uptime_seconds > bool 0",
+          "instant": true,
+          "legendFormat": "Collector:",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "P4169E866C3094E38"
+      },
+      "description": "VictoriaMetrics database health. Verifies database can respond to queries and store metrics. If down, all dashboard panels will show 'No data'.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "color": "red",
+                  "index": 0,
+                  "text": "Down"
+                },
+                "1": {
+                  "color": "green",
+                  "index": 1,
+                  "text": "Up"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "noValue": "Database: Offline",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 3,
+        "x": 17,
+        "y": 0
+      },
+      "id": 406,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 25
+        },
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.1.1",
+      "targets": [
+        {
+          "editorMode": "code",
+          "exemplar": false,
+          "expr": "clamp_max(count(xrpl_monitor_uptime_seconds) > bool 0, 1)",
+          "instant": true,
+          "legendFormat": "Database:",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "P4169E866C3094E38"
+      },
+      "description": "Active data collection status. Checks if ledger events are being received and processed from WebSocket stream. Verifies data freshness (updated within\n  last 60 seconds).",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "color": "red",
+                  "index": 0,
+                  "text": "Stopped"
+                },
+                "1": {
+                  "color": "green",
+                  "index": 1,
+                  "text": "Active"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "noValue": "Data Collection: No Stream",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 4,
+        "x": 20,
+        "y": 0
+      },
+      "id": 407,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 25
+        },
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.1.1",
+      "targets": [
+        {
+          "editorMode": "code",
+          "exemplar": false,
+          "expr": "clamp_max((time() - timestamp(xrpl_ledgers_closed_total)) < bool 60, 1)",
+          "instant": true,
+          "legendFormat": "Data Collection:",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "",
+      "type": "stat"
+    },
+    {
       "datasource": {
         "type": "prometheus",
         "uid": "${DS_VICTORIAMETRICS}"
@@ -87,7 +615,7 @@
         "h": 4,
         "w": 3,
         "x": 0,
-        "y": 0
+        "y": 2
       },
       "id": 323,
       "options": {
@@ -213,6 +741,7 @@
           ],
           "max": 100,
           "min": 0,
+          "noValue": "N/A",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -238,7 +767,7 @@
         "h": 4,
         "w": 3,
         "x": 3,
-        "y": 0
+        "y": 2
       },
       "id": 20,
       "options": {
@@ -303,6 +832,7 @@
           ],
           "max": 100,
           "min": 0,
+          "noValue": "N/A",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -328,7 +858,7 @@
         "h": 4,
         "w": 3,
         "x": 6,
-        "y": 0
+        "y": 2
       },
       "id": 155,
       "options": {
@@ -383,6 +913,7 @@
           "mappings": [],
           "max": 100,
           "min": 0,
+          "noValue": "N/A",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -408,7 +939,7 @@
         "h": 4,
         "w": 3,
         "x": 9,
-        "y": 0
+        "y": 2
       },
       "id": 16,
       "options": {
@@ -473,6 +1004,7 @@
           ],
           "max": 100,
           "min": 0,
+          "noValue": "N/A",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -498,7 +1030,7 @@
         "h": 4,
         "w": 3,
         "x": 12,
-        "y": 0
+        "y": 2
       },
       "id": 21,
       "options": {
@@ -561,6 +1093,7 @@
           ],
           "max": 100,
           "min": 0,
+          "noValue": "N/A",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -586,7 +1119,7 @@
         "h": 4,
         "w": 3,
         "x": 15,
-        "y": 0
+        "y": 2
       },
       "id": 154,
       "options": {
@@ -648,6 +1181,7 @@
               "type": "special"
             }
           ],
+          "noValue": "N/A",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -673,7 +1207,7 @@
         "h": 2,
         "w": 2,
         "x": 18,
-        "y": 0
+        "y": 2
       },
       "id": 23,
       "maxDataPoints": 100,
@@ -739,6 +1273,7 @@
               "type": "special"
             }
           ],
+          "noValue": "N/A",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -764,7 +1299,7 @@
         "h": 2,
         "w": 2,
         "x": 20,
-        "y": 0
+        "y": 2
       },
       "id": 375,
       "maxDataPoints": 100,
@@ -830,6 +1365,7 @@
               "type": "special"
             }
           ],
+          "noValue": "N/A",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -851,7 +1387,7 @@
         "h": 2,
         "w": 2,
         "x": 22,
-        "y": 0
+        "y": 2
       },
       "id": 15,
       "maxDataPoints": 100,
@@ -914,6 +1450,7 @@
               "type": "special"
             }
           ],
+          "noValue": "N/A",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -931,7 +1468,7 @@
         "h": 2,
         "w": 2,
         "x": 18,
-        "y": 2
+        "y": 4
       },
       "id": 14,
       "maxDataPoints": 100,
@@ -994,6 +1531,7 @@
               "type": "special"
             }
           ],
+          "noValue": "N/A",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -1015,7 +1553,7 @@
         "h": 2,
         "w": 2,
         "x": 20,
-        "y": 2
+        "y": 4
       },
       "id": 75,
       "maxDataPoints": 100,
@@ -1079,6 +1617,7 @@
               "type": "special"
             }
           ],
+          "noValue": "N/A",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -1100,7 +1639,7 @@
         "h": 2,
         "w": 2,
         "x": 22,
-        "y": 2
+        "y": 4
       },
       "id": 18,
       "maxDataPoints": 100,
@@ -1147,7 +1686,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 4
+        "y": 6
       },
       "id": 339,
       "panels": [],
@@ -1168,6 +1707,7 @@
           },
           "decimals": 0,
           "mappings": [],
+          "noValue": "Offline",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -1185,7 +1725,7 @@
         "h": 3,
         "w": 3,
         "x": 0,
-        "y": 5
+        "y": 7
       },
       "id": 369,
       "options": {
@@ -1280,6 +1820,7 @@
               "type": "value"
             }
           ],
+          "noValue": "Unknown",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -1313,7 +1854,7 @@
         "h": 3,
         "w": 3,
         "x": 3,
-        "y": 5
+        "y": 7
       },
       "id": 384,
       "options": {
@@ -1369,6 +1910,7 @@
           "mappings": [],
           "max": 100000000,
           "min": 0,
+          "noValue": "N/A",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -1386,7 +1928,7 @@
         "h": 3,
         "w": 3,
         "x": 6,
-        "y": 5
+        "y": 7
       },
       "id": 353,
       "options": {
@@ -1440,6 +1982,7 @@
             "mode": "thresholds"
           },
           "mappings": [],
+          "noValue": "N/A",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -1456,7 +1999,7 @@
         "h": 3,
         "w": 3,
         "x": 9,
-        "y": 5
+        "y": 7
       },
       "id": 401,
       "options": {
@@ -1531,6 +2074,7 @@
             }
           ],
           "mappings": [],
+          "noValue": "N/A",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -1547,7 +2091,7 @@
         "h": 3,
         "w": 6,
         "x": 12,
-        "y": 5
+        "y": 7
       },
       "id": 400,
       "options": {
@@ -1615,6 +2159,7 @@
           },
           "decimals": 5,
           "mappings": [],
+          "noValue": "N/A",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -1636,7 +2181,7 @@
         "h": 3,
         "w": 6,
         "x": 18,
-        "y": 5
+        "y": 7
       },
       "id": 395,
       "options": {
@@ -1724,6 +2269,7 @@
           "decimals": 0,
           "mappings": [],
           "min": 0,
+          "noValue": "Unknown",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -1741,7 +2287,7 @@
         "h": 4,
         "w": 3,
         "x": 0,
-        "y": 8
+        "y": 10
       },
       "id": 397,
       "options": {
@@ -1798,6 +2344,7 @@
           "mappings": [],
           "max": 20,
           "min": 0,
+          "noValue": "No Data",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -1827,7 +2374,7 @@
         "h": 4,
         "w": 3,
         "x": 3,
-        "y": 8
+        "y": 10
       },
       "id": 394,
       "options": {
@@ -1883,6 +2430,7 @@
           "mappings": [],
           "max": 100,
           "min": 0,
+          "noValue": "N/A",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -1908,7 +2456,7 @@
         "h": 4,
         "w": 3,
         "x": 6,
-        "y": 8
+        "y": 10
       },
       "id": 399,
       "options": {
@@ -1963,6 +2511,7 @@
           "mappings": [],
           "max": 60,
           "min": 0,
+          "noValue": "Stale",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -1992,7 +2541,7 @@
         "h": 4,
         "w": 3,
         "x": 9,
-        "y": 8
+        "y": 10
       },
       "id": 348,
       "options": {
@@ -2044,6 +2593,7 @@
           "mappings": [],
           "max": 2,
           "min": 0,
+          "noValue": "N/A",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2072,7 +2622,7 @@
         "h": 4,
         "w": 3,
         "x": 12,
-        "y": 8
+        "y": 10
       },
       "id": 356,
       "options": {
@@ -2137,6 +2687,7 @@
           },
           "decimals": 3,
           "mappings": [],
+          "noValue": "N/A",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2162,7 +2713,7 @@
         "h": 4,
         "w": 3,
         "x": 15,
-        "y": 8
+        "y": 10
       },
       "id": 390,
       "options": {
@@ -2215,6 +2766,7 @@
           "mappings": [],
           "max": 100000000,
           "min": 0,
+          "noValue": "N/A",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2240,7 +2792,7 @@
         "h": 4,
         "w": 3,
         "x": 18,
-        "y": 8
+        "y": 10
       },
       "id": 381,
       "options": {
@@ -2297,6 +2849,7 @@
           "mappings": [],
           "max": 107374182400,
           "min": 0,
+          "noValue": "N/A",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2322,7 +2875,7 @@
         "h": 4,
         "w": 3,
         "x": 21,
-        "y": 8
+        "y": 10
       },
       "id": 382,
       "options": {
@@ -2379,6 +2932,7 @@
           "mappings": [],
           "max": 100,
           "min": 0,
+          "noValue": "Unknown",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2404,7 +2958,7 @@
         "h": 4,
         "w": 3,
         "x": 0,
-        "y": 12
+        "y": 14
       },
       "hideTimeOverride": true,
       "id": 341,
@@ -2461,6 +3015,7 @@
           },
           "decimals": 0,
           "mappings": [],
+          "noValue": "Unknown",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2478,7 +3033,7 @@
         "h": 4,
         "w": 3,
         "x": 3,
-        "y": 12
+        "y": 14
       },
       "hideTimeOverride": true,
       "id": 371,
@@ -2536,6 +3091,7 @@
           "decimals": 0,
           "mappings": [],
           "min": 0,
+          "noValue": "Unknown",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2553,7 +3109,7 @@
         "h": 4,
         "w": 3,
         "x": 6,
-        "y": 12
+        "y": 14
       },
       "hideTimeOverride": true,
       "id": 344,
@@ -2612,6 +3168,7 @@
           "mappings": [],
           "max": 100,
           "min": 0,
+          "noValue": "Unknown",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2640,7 +3197,7 @@
         "h": 4,
         "w": 3,
         "x": 9,
-        "y": 12
+        "y": 14
       },
       "id": 350,
       "options": {
@@ -2693,6 +3250,7 @@
           "mappings": [],
           "max": 50,
           "min": 0,
+          "noValue": "Unknown",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2721,7 +3279,7 @@
         "h": 4,
         "w": 3,
         "x": 12,
-        "y": 12
+        "y": 14
       },
       "id": 354,
       "options": {
@@ -2773,6 +3331,7 @@
           "mappings": [],
           "max": 50,
           "min": 0,
+          "noValue": "Unknown",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2801,7 +3360,7 @@
         "h": 4,
         "w": 3,
         "x": 15,
-        "y": 12
+        "y": 14
       },
       "id": 355,
       "options": {
@@ -2853,6 +3412,7 @@
           "mappings": [],
           "max": 50,
           "min": 0,
+          "noValue": "Unknown",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2877,7 +3437,7 @@
         "h": 4,
         "w": 3,
         "x": 18,
-        "y": 12
+        "y": 14
       },
       "id": 383,
       "options": {
@@ -2929,6 +3489,7 @@
           "mappings": [],
           "max": 1000,
           "min": 0,
+          "noValue": "Unknown",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2958,7 +3519,7 @@
         "h": 4,
         "w": 3,
         "x": 21,
-        "y": 12
+        "y": 14
       },
       "id": 349,
       "options": {
@@ -3020,6 +3581,7 @@
           "mappings": [],
           "max": 100,
           "min": 0,
+          "noValue": "Unknown",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -3045,7 +3607,7 @@
         "h": 4,
         "w": 3,
         "x": 0,
-        "y": 16
+        "y": 18
       },
       "hideTimeOverride": true,
       "id": 360,
@@ -3101,6 +3663,7 @@
             "mode": "thresholds"
           },
           "mappings": [],
+          "noValue": "Unknown",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -3118,7 +3681,7 @@
         "h": 4,
         "w": 3,
         "x": 3,
-        "y": 16
+        "y": 18
       },
       "hideTimeOverride": true,
       "id": 374,
@@ -3175,6 +3738,7 @@
           },
           "mappings": [],
           "min": 0,
+          "noValue": "Unknown",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -3192,7 +3756,7 @@
         "h": 4,
         "w": 3,
         "x": 6,
-        "y": 16
+        "y": 18
       },
       "hideTimeOverride": true,
       "id": 358,
@@ -3251,6 +3815,7 @@
           "mappings": [],
           "max": 1000,
           "min": 0,
+          "noValue": "Unknown",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -3280,7 +3845,7 @@
         "h": 4,
         "w": 3,
         "x": 9,
-        "y": 16
+        "y": 18
       },
       "id": 377,
       "options": {
@@ -3331,6 +3896,7 @@
           "mappings": [],
           "max": 50,
           "min": 0,
+          "noValue": "Unknown",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -3359,7 +3925,7 @@
         "h": 4,
         "w": 3,
         "x": 12,
-        "y": 16
+        "y": 18
       },
       "id": 362,
       "options": {
@@ -3410,6 +3976,7 @@
           "mappings": [],
           "max": 50,
           "min": 0,
+          "noValue": "Unknown",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -3438,7 +4005,7 @@
         "h": 4,
         "w": 3,
         "x": 15,
-        "y": 16
+        "y": 18
       },
       "id": 359,
       "options": {
@@ -3490,6 +4057,7 @@
           "mappings": [],
           "max": 10,
           "min": 0,
+          "noValue": "Unknown",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -3519,7 +4087,7 @@
         "h": 4,
         "w": 3,
         "x": 18,
-        "y": 16
+        "y": 18
       },
       "id": 372,
       "options": {
@@ -3570,6 +4138,7 @@
           "mappings": [],
           "max": 100,
           "min": 0,
+          "noValue": "Unknown",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -3594,7 +4163,7 @@
         "h": 4,
         "w": 3,
         "x": 21,
-        "y": 16
+        "y": 18
       },
       "id": 380,
       "options": {
@@ -3667,7 +4236,7 @@
               "type": "linear"
             },
             "showPoints": "auto",
-            "spanNulls": false,
+            "spanNulls": true,
             "stacking": {
               "group": "A",
               "mode": "none"
@@ -3705,7 +4274,7 @@
         "h": 7,
         "w": 8,
         "x": 0,
-        "y": 20
+        "y": 22
       },
       "id": 346,
       "options": {
@@ -3829,7 +4398,7 @@
         "h": 7,
         "w": 8,
         "x": 8,
-        "y": 20
+        "y": 22
       },
       "id": 361,
       "options": {
@@ -3947,7 +4516,7 @@
         "h": 7,
         "w": 8,
         "x": 16,
-        "y": 20
+        "y": 22
       },
       "id": 385,
       "options": {
@@ -4052,7 +4621,7 @@
         "h": 5,
         "w": 24,
         "x": 0,
-        "y": 27
+        "y": 29
       },
       "id": 393,
       "options": {
@@ -4151,7 +4720,7 @@
         "h": 5,
         "w": 8,
         "x": 0,
-        "y": 32
+        "y": 34
       },
       "id": 389,
       "options": {
@@ -4249,7 +4818,7 @@
         "h": 5,
         "w": 8,
         "x": 8,
-        "y": 32
+        "y": 34
       },
       "id": 388,
       "options": {
@@ -4358,7 +4927,7 @@
         "h": 5,
         "w": 8,
         "x": 16,
-        "y": 32
+        "y": 34
       },
       "id": 392,
       "options": {
@@ -4466,7 +5035,7 @@
         "h": 6,
         "w": 8,
         "x": 0,
-        "y": 37
+        "y": 39
       },
       "id": 387,
       "options": {
@@ -4565,7 +5134,7 @@
         "h": 6,
         "w": 8,
         "x": 8,
-        "y": 37
+        "y": 39
       },
       "id": 391,
       "options": {
@@ -4660,7 +5229,7 @@
         "h": 6,
         "w": 8,
         "x": 16,
-        "y": 37
+        "y": 39
       },
       "id": 386,
       "options": {
@@ -4699,7 +5268,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 43
+        "y": 45
       },
       "id": 263,
       "panels": [
@@ -5418,7 +5987,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 44
+        "y": 46
       },
       "id": 265,
       "panels": [
@@ -7388,7 +7957,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 45
+        "y": 47
       },
       "id": 266,
       "panels": [
@@ -9354,7 +9923,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 46
+        "y": 48
       },
       "id": 267,
       "panels": [
@@ -9918,7 +10487,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 47
+        "y": 49
       },
       "id": 293,
       "panels": [
@@ -10711,7 +11280,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 48
+        "y": 50
       },
       "id": 312,
       "panels": [
@@ -11590,7 +12159,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 49
+        "y": 51
       },
       "id": 269,
       "panels": [
@@ -12456,7 +13025,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 50
+        "y": 52
       },
       "id": 304,
       "panels": [
@@ -13003,7 +13572,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 51
+        "y": 53
       },
       "id": 296,
       "panels": [
@@ -13568,7 +14137,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 52
+        "y": 54
       },
       "id": 270,
       "panels": [
@@ -14809,7 +15378,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 53
+        "y": 55
       },
       "id": 271,
       "panels": [
@@ -15297,7 +15866,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 54
+        "y": 56
       },
       "id": 272,
       "panels": [
@@ -17054,7 +17623,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 55
+        "y": 57
       },
       "id": 273,
       "panels": [
@@ -18196,7 +18765,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 56
+        "y": 58
       },
       "id": 274,
       "panels": [
@@ -19957,7 +20526,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 57
+        "y": 59
       },
       "id": 279,
       "panels": [
@@ -20754,5 +21323,5 @@
   "timezone": "",
   "title": "XRPL Validator Dashboard",
   "uid": "xrpl-validator-monitor-full",
-  "version": 4
+  "version": 34
 }

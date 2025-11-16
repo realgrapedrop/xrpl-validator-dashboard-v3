@@ -38,6 +38,8 @@ v3.0 is a **complete architectural rewrite** featuring:
 - ⏱️ **1-Second Refresh** - Real-time dashboard updates for ledger tracking
 - 💪 **State Persistence** - Smart counter & gauge recovery with rippled restart detection
 - 🎯 **Validation Agreement Tracking** - 1h/24h windows with automatic state recovery
+- 🛡️ **Component Health Monitoring** - Real-time status tracking for all monitoring stack components
+- 🔄 **Auto-Recovery** - WebSocket heartbeat with exponential backoff reconnection
 - 📊 **Performance Optimized** - 50% less RAM, 47% less CPU than v2.0
 
 ### Alerting & Notifications

@@ -37,8 +37,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy application code
 COPY src/ ./src/
 
-# Create logs directory
-RUN mkdir -p /app/logs
+# Create logs and state directories
+RUN mkdir -p /app/logs /app/state
 
 # Run as non-root user (but needs docker group access)
 # Note: UID 1000 is typically the first non-root user
