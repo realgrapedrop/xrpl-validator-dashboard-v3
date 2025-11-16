@@ -150,7 +150,7 @@ sudo ./install.sh
 8. Auto-provisions Grafana datasource, dashboard, and alerts
 9. Reports access URL and credentials
 
-**Installation time:** 2-5 minutes (depending on download speed)
+**Installation time:** < 5 minutes (depending on download speed and user input)
 
 💡 **Common Question:**
 
@@ -253,7 +253,21 @@ sequenceDiagram
     User-->>Installer: Enter email or skip
     Installer->>SystemOS: Update docker-compose.yml with ports
     Installer->>SystemOS: Configure alert email (if provided)
-    Installer->>SystemOS: Create/verify .env file
+    end
+
+    rect rgb(255, 245, 235)
+    Note over Installer,SystemOS: Phase 2a: rippled Auto-Detection
+    Installer->>SystemOS: Check for .env file
+    alt .env not found
+        Installer->>SystemOS: Run scripts/detect-rippled.sh
+        Note over Installer,SystemOS: Scan ports 5000-5100 (HTTP)<br/>Scan ports 6000-6100 (WebSocket)
+        SystemOS->>SystemOS: Test HTTP with server_info
+        SystemOS->>SystemOS: Test WebSocket for rippled response
+        SystemOS-->>Installer: ✓ Detected endpoints
+        Installer->>SystemOS: Create .env with detected values
+    else .env exists
+        Installer->>SystemOS: Use existing .env configuration
+    end
     end
 
     rect rgb(225, 245, 225)
@@ -271,9 +285,12 @@ sequenceDiagram
     end
 
     rect rgb(225, 235, 255)
-    Note over Monitor: Phase 4: Auto-Provisioning (Grafana startup)
+    Note over Installer,Monitor: Phase 4: Grafana Configuration
     Note over Monitor: Datasource auto-configured via provisioning
-    Note over Monitor: Dashboard auto-imported via provisioning
+    Installer->>Monitor: Wait for Grafana to be ready
+    Installer->>Monitor: Import dashboard via Grafana API
+    Note over Installer,Monitor: One-time import (user has full control after)
+    Monitor-->>Installer: ✓ Dashboard imported
     Note over Monitor: 10 alert rules auto-provisioned
     Note over Monitor: ✓ Grafana fully configured
     end
@@ -284,7 +301,7 @@ sequenceDiagram
     Docker-->>Installer: Service status
     Installer->>User: ✓ Grafana URL: http://localhost:port
     Installer->>User: ✓ Credentials: admin/admin
-    Installer->>User: ✓ Installation complete (2-5 min)
+    Installer->>User: ✓ Installation complete (< 5 min)
     end
 
     rect rgb(240, 255, 240)
@@ -468,11 +485,11 @@ xrpl-validator-dashboard-v3/
 
 **Key Directories:**
 
-- **config/grafana/provisioning/** - All Grafana auto-configuration (datasources, dashboards, alerts)
+- **config/grafana/provisioning/** - Grafana auto-configuration (datasources, alerts) and dashboard template
 - **src/monitor/** - Python collector that connects to rippled WebSocket
 - **logs/** - Application logs (auto-created on first run)
 - **Docker volumes** (managed by Docker):
-  - `grafana-data` - Grafana settings, users, modified dashboards
+  - `grafana-data` - Grafana settings, users, dashboards
   - `victoria-metrics-data` - Time-series metrics storage
 
 ---
@@ -836,13 +853,15 @@ docker compose restart collector
 After modifying provisioning files or docker-compose.yml:
 
 ```bash
-# If you changed provisioning files (dashboards, alerts, datasources)
+# If you changed provisioning files (alerts, datasources)
 docker compose restart grafana
 
 # If you changed docker-compose.yml
 docker compose down
 docker compose up -d
 ```
+
+**Note:** Dashboards are imported once during installation. After that, you have full control to edit and save dashboards directly in Grafana without restrictions.
 
 ---
 
