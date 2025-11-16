@@ -14,7 +14,7 @@ The XRPL Validator Dashboard v3.0 delivers exceptional performance and resource 
 
 ✅ **Total CPU Usage: ~25%** (entire monitoring stack)
 ✅ **Total Memory: ~682 MB** (entire monitoring stack)
-✅ **Disk Usage: 43 MB/month** (30-day retention)
+✅ **Disk Usage: 325 MB/month** (30-day retention)
 ✅ **Query Performance: <10ms average** (dashboard responsiveness)
 ✅ **Zero errors** during 1-hour stability testing
 
@@ -243,7 +243,7 @@ Performance metrics measured on:
 
 **Optimal Configuration:**
 - Keep default VictoriaMetrics settings (optimized cache: 512MB)
-- Use 30-day retention (balance between history and disk usage)
+- Use 1-year retention default (excellent history, still lightweight at ~3.9 GB)
 - 1-second dashboard refresh for real-time monitoring
 - Enable alerts for critical validator states
 
@@ -301,7 +301,7 @@ XRPL Validator Dashboard v3.0 delivers **production-ready performance** with min
 
 ✅ **25% total CPU** usage on high-end hardware (scales to system capacity)
 ✅ **682 MB total memory** (fits comfortably on 2GB+ RAM systems)
-✅ **94 MB disk** (30-day retention with linear growth)
+✅ **376 MB disk** (30-day retention, ~3.9 GB for 1-year default)
 ✅ **100% stable** over extended operation
 ✅ **Zero errors** during testing
 ✅ **Real-time responsiveness** with 1-second dashboard refresh

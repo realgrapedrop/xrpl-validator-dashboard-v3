@@ -355,10 +355,10 @@ state = response.result.info.server_state  # ✅ IDE knows this is a string
 | Resource | v2.0 (actual) | v3.0 (actual) | Change |
 |----------|---------------|---------------|--------|
 | **RAM** | ~609 MB | ~729 MB | **+120 MB (+20%)** |
-| **Disk (30 days)** | ~9.5 GB | ~70 MB | **-9.43 GB (-99%)** |
+| **Disk (30 days)** | ~9.5 GB | ~325 MB | **-9.2 GB (-97%)** |
 | **CPU (avg)** | <3% | <3% | Comparable |
 
-**Analysis:** v3.0 uses slightly more RAM to power real-time WebSocket streams and VictoriaMetrics' superior compression, but delivers **99% disk savings** (9.43 GB less). The trade-off is justified: minimal RAM increase for massive storage savings + instant monitoring.
+**Analysis:** v3.0 uses slightly more RAM to power real-time WebSocket streams and VictoriaMetrics' superior compression, but delivers **97% disk savings** (9.2 GB less). The trade-off is justified: minimal RAM increase for massive storage savings + instant monitoring.
 | **Network** | High (42 req/min) | Low (3.2 req/min) | **92%** |
 
 **Cost savings** for cloud deployments:

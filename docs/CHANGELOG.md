@@ -34,7 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Performance
 - 26-35% less RAM usage
-- 66-76% less disk usage (30-day retention)
+- 97% less disk usage (30-day retention: 325 MB vs 9.5 GB)
 - 92% fewer HTTP requests
 - Instant notifications for 51-63% of metrics
 

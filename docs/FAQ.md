@@ -1206,9 +1206,9 @@ victoria-metrics:
 - `--retentionPeriod=1y` - 1 year
 
 **Disk Usage Estimates (v3.0):**
-- 30 days: ~70 MB
-- 90 days: ~210 MB
-- 1 year: ~850 MB
+- 30 days: ~325 MB
+- 90 days: ~974 MB
+- 1 year: ~3.9 GB
 
 **After changing retention:**
 ```bash

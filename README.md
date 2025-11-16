@@ -30,7 +30,7 @@ v3.0 is a **complete architectural rewrite** featuring:
 - 📊 **VictoriaMetrics** - Single time-series database (replaces SQLite + Prometheus)
 - 🔄 **Event-Driven Architecture** - Async Python with WebSocket subscriptions
 - 📉 **92% Fewer HTTP Requests** - From 42/min to 3.2/min
-- 💾 **99% Less Disk Usage** - 94 MB vs 9.5 GB (30-day retention)
+- 💾 **97% Less Disk Usage** - 325 MB vs 9.5 GB (30-day retention)
 
 ### Monitoring & Performance
 - 🔍 **40+ Metrics** - Comprehensive validator, network, and system monitoring
@@ -151,20 +151,20 @@ Based on continuous operation on a production system monitoring an active XRPL v
 
 | Component | Version | CPU | Memory | Disk (30d) | Notes |
 |-----------|---------|-----|---------|------------|-------|
-| **VictoriaMetrics** | v1.105.0 | 2.90% | 402 MB | 43 MB | Time-series database, 30-day retention |
+| **VictoriaMetrics** | v1.105.0 | 2.90% | 402 MB | 325 MB | Time-series database, 30-day retention |
 | **Grafana** | 12.1.1 | 21.72% | 128 MB | 51 MB | Visualization with 1s refresh rate |
 | **Collector** | 3.0.0 | 0.09% | 34 MB | - | Python app (WebSocket + HTTP polling) |
 | **vmagent** | v1.105.0 | <1% | 79 MB | - | Metrics scraper |
 | **Uptime Exporter** | 3.0.0 | <1% | 27 MB | - | rippled uptime tracking |
 | **Node Exporter** | v1.8.2 | <1% | 12 MB | - | System metrics |
-| **Total** | - | **~25%** | **~682 MB** | **94 MB** | Entire monitoring stack |
+| **Total** | - | **~25%** | **~682 MB** | **376 MB** | Entire monitoring stack (30d data) |
 
 **NOTE:** Performance metrics measured on production hardware ([see Test Environment Specs](#test-environment-specs)). Results may vary on different hardware - slower CPUs or systems with less RAM may show higher resource usage. These numbers represent steady-state operation after 3+ days of continuous monitoring.
 
 **Disk Growth Rate:**
-- **30 days:** 43 MB (measured)
-- **90 days:** ~129 MB (projected)
-- **1 year:** ~516 MB (projected)
+- **30 days:** 325 MB (measured)
+- **90 days:** ~974 MB (projected)
+- **1 year:** ~3.9 GB (projected)
 
 **Why So Efficient?**
 - VictoriaMetrics uses superior compression (99% better than v2.0's Prometheus)
@@ -181,7 +181,7 @@ Based on continuous operation on a production system monitoring an active XRPL v
 |----------|---------|-------------|-------|
 | **CPU** | 2 cores | 4+ cores | Additional headroom for rippled validator |
 | **RAM** | 2 GB free | 4+ GB free | Stack uses ~700 MB, leave room for rippled |
-| **Disk** | 500 MB free | 5+ GB free | 43 MB/month growth rate (30-day retention) |
+| **Disk** | 1 GB free | 5+ GB free | ~325 MB/month growth rate (30-day retention) |
 | **OS** | Ubuntu 20.04+ | Ubuntu 22.04+ LTS | Ubuntu 24.04 recommended |
 
 ### Test Environment Specs
@@ -286,9 +286,9 @@ For a complete reference of all 7 rippled server states, see [FAQ: Server States
 | **Alert Channels** | None | 6+ (Email, Discord, Slack, Teams, Telegram, PagerDuty, webhooks) | 🆕 Multi-channel notifications |
 | **Counter Persistence** | None | Smart recovery with rippled restart detection | 🆕 No data loss on monitor restart |
 
-***Performance Analysis:** v3.0 uses **120 MB more RAM** (~20% increase) because it powers real-time WebSocket streams, event-driven architecture, and VictoriaMetrics' superior time-series compression. In return, it delivers **9.43 GB less disk usage** (99% reduction). **The trade-off is worth it:** negligible RAM cost for massive disk savings, instant monitoring, 92% fewer API calls, and modern containerized infrastructure.
+***Performance Analysis:** v3.0 uses **120 MB more RAM** (~20% increase) because it powers real-time WebSocket streams, event-driven architecture, and VictoriaMetrics' superior time-series compression. In return, it delivers **9.2 GB less disk usage** (97% reduction). **The trade-off is worth it:** negligible RAM cost for massive disk savings, instant monitoring, 92% fewer API calls, and modern containerized infrastructure.
 
-**Performance Reports:** See [PERFORMANCE_REPORT.md](docs/PERFORMANCE_REPORT.md) for comprehensive performance analysis with real-world metrics. Current production monitoring shows even better results than baseline: **~21% CPU** (47% reduction from v2.0), **~606 MB RAM** (50% reduction), and **94 MB disk** for 30-day retention (99% reduction). The monitoring stack continues to improve in efficiency despite additional state persistence features.
+**Performance Reports:** See [PERFORMANCE_REPORT.md](docs/PERFORMANCE_REPORT.md) for comprehensive performance analysis with real-world metrics. Current production monitoring shows even better results than baseline: **~21% CPU** (47% reduction from v2.0), **~606 MB RAM** (50% reduction), and **325 MB disk** for 30-day retention (97% reduction). The monitoring stack continues to improve in efficiency despite additional state persistence features.
 
 ---
 

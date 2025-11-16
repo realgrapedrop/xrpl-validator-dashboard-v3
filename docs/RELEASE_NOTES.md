@@ -48,13 +48,13 @@
 
 - **Single database** for all metrics and validation history
 - **Prometheus-compatible** query language (PromQL)
-- **Better compression** - 66-76% less disk usage for 30-day retention
+- **Better compression** - 97% less disk usage for 30-day retention
 - **Faster queries** - optimized for high-cardinality data
 - **Simpler deployment** - one less service to manage
 
 **Storage comparison (30-day retention)**:
-- v2.0: 611 MB - 2.1 GB (SQLite + Prometheus)
-- v3.0: 200-500 MB (VictoriaMetrics only)
+- v2.0: ~9.5 GB (SQLite + Prometheus)
+- v3.0: ~325 MB (VictoriaMetrics only)
 
 ### 🔄 Validation Metrics Persistence
 

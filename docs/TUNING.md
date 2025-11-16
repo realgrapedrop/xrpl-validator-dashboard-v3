@@ -202,9 +202,9 @@ VictoriaMetrics is the time-series database - optimizing it improves query speed
 - `1y` - One year (maximum historical data)
 
 **Disk Impact:**
-- 30 days: ~43 MB
-- 90 days: ~129 MB
-- 1 year: ~516 MB
+- 30 days: ~325 MB
+- 90 days: ~974 MB
+- 1 year: ~3.9 GB
 
 **Recommendation:**
 - Development: 30d
