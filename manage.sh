@@ -17,8 +17,12 @@ BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
 # Service names
-SERVICES=("collector" "grafana" "victoria-metrics" "vmagent" "node-exporter")
-GRAFANA_PORT=$(grep -oP '(?<=- ")[0-9]+(?=:3000")' docker-compose.yml 2>/dev/null || echo "3003")
+SERVICES=("collector" "grafana" "victoria-metrics" "vmagent" "node-exporter" "uptime-exporter")
+
+# Get ports from docker-compose.yml
+GRAFANA_PORT=$(grep -A5 "^  grafana:" docker-compose.yml | grep -oP '(?<=- ")[0-9]+(?=:3000")' 2>/dev/null || echo "3003")
+VICTORIA_PORT=$(grep -A10 "^  victoria-metrics:" docker-compose.yml | grep -oP '(?<=- ")[0-9]+(?=:8428")' 2>/dev/null || echo "8428")
+NODE_EXPORTER_PORT=$(grep -A5 "^  node-exporter:" docker-compose.yml | grep -oP '(?<=- ")[0-9]+(?=:9100")' 2>/dev/null || echo "9103")
 
 # Print functions
 print_status() {
@@ -84,7 +88,23 @@ EOF
 # Get service status
 get_service_status() {
     local service=$1
-    local container_name="xrpl-monitor-${service}"
+    local container_name
+
+    # Map service names to container names
+    case "$service" in
+        "victoria-metrics")
+            container_name="xrpl-monitor-victoria"
+            ;;
+        "node-exporter")
+            container_name="xrpl-monitor-node-exporter"
+            ;;
+        "uptime-exporter")
+            container_name="xrpl-monitor-uptime-exporter"
+            ;;
+        *)
+            container_name="xrpl-monitor-${service}"
+            ;;
+    esac
 
     if docker ps --format '{{.Names}}' 2>/dev/null | grep -q "^${container_name}$"; then
         echo -e "${GREEN}Running${NC}"
@@ -103,31 +123,61 @@ show_status() {
     echo ""
     echo "Current Status:"
 
-    # Collector
-    printf "  %-20s " "Collector:"
-    get_service_status "collector" || true
-
+    # Services with web interfaces (show URLs)
     # Grafana
     printf "  %-20s " "Grafana:"
-    local grafana_status
-    grafana_status=$(get_service_status "grafana" || echo -e "${YELLOW}Not found${NC}")
     if docker ps --format '{{.Names}}' 2>/dev/null | grep -q "^xrpl-monitor-grafana$"; then
-        echo -e "${grafana_status} (http://localhost:${GRAFANA_PORT})"
+        echo -e "${GREEN}Running${NC} (http://localhost:${GRAFANA_PORT})"
     else
-        echo -e "${grafana_status}"
+        get_service_status "grafana" || true
     fi
 
     # VictoriaMetrics
     printf "  %-20s " "VictoriaMetrics:"
-    get_service_status "victoria-metrics" || true
-
-    # vmagent
-    printf "  %-20s " "vmagent:"
-    get_service_status "vmagent" || true
+    if docker ps --format '{{.Names}}' 2>/dev/null | grep -q "^xrpl-monitor-victoria$"; then
+        echo -e "${GREEN}Running${NC} (http://localhost:${VICTORIA_PORT})"
+    else
+        get_service_status "victoria-metrics" || true
+    fi
 
     # Node Exporter
     printf "  %-20s " "Node Exporter:"
-    get_service_status "node-exporter" || true
+    if docker ps --format '{{.Names}}' 2>/dev/null | grep -q "^xrpl-monitor-node-exporter$"; then
+        echo -e "${GREEN}Running${NC} (http://localhost:${NODE_EXPORTER_PORT})"
+    else
+        get_service_status "node-exporter" || true
+    fi
+
+    # Internal services (show descriptions)
+    # Collector
+    printf "  %-20s " "Collector:"
+    local collector_status
+    collector_status=$(get_service_status "collector" 2>/dev/null || echo -e "${YELLOW}Not found${NC}")
+    if docker ps --format '{{.Names}}' 2>/dev/null | grep -q "^xrpl-monitor-collector$"; then
+        echo -e "${collector_status} (Metrics collection)"
+    else
+        echo -e "${collector_status}"
+    fi
+
+    # vmagent
+    printf "  %-20s " "vmagent:"
+    local vmagent_status
+    vmagent_status=$(get_service_status "vmagent" 2>/dev/null || echo -e "${YELLOW}Not found${NC}")
+    if docker ps --format '{{.Names}}' 2>/dev/null | grep -q "^xrpl-monitor-vmagent$"; then
+        echo -e "${vmagent_status} (Metrics scraper)"
+    else
+        echo -e "${vmagent_status}"
+    fi
+
+    # Uptime Exporter
+    printf "  %-20s " "Uptime Exporter:"
+    local uptime_status
+    uptime_status=$(get_service_status "uptime-exporter" 2>/dev/null || echo -e "${YELLOW}Not found${NC}")
+    if docker ps --format '{{.Names}}' 2>/dev/null | grep -q "^xrpl-monitor-uptime-exporter$"; then
+        echo -e "${uptime_status} (System uptime)"
+    else
+        echo -e "${uptime_status}"
+    fi
 
     echo ""
 }
@@ -194,6 +244,90 @@ rebuild_service() {
     show_status
 }
 
+# Service management submenu
+manage_single_service() {
+    echo ""
+    echo "Manage Single Service"
+    echo ""
+    echo "Available services:"
+    echo "  1) Grafana"
+    echo "  2) VictoriaMetrics"
+    echo "  3) Collector"
+    echo "  4) vmagent"
+    echo "  5) Node Exporter"
+    echo "  6) Uptime Exporter"
+    echo "  7) Back to main menu"
+    echo ""
+
+    read -p "Select service [1-7]: " service_choice
+
+    local selected_service
+    case $service_choice in
+        1) selected_service="grafana" ;;
+        2) selected_service="victoria-metrics" ;;
+        3) selected_service="collector" ;;
+        4) selected_service="vmagent" ;;
+        5) selected_service="node-exporter" ;;
+        6) selected_service="uptime-exporter" ;;
+        7) return ;;
+        *)
+            print_error "Invalid choice"
+            sleep 2
+            return
+            ;;
+    esac
+
+    echo ""
+    echo "What would you like to do with ${selected_service}?"
+    echo ""
+    echo "  1) Start"
+    echo "  2) Stop"
+    echo "  3) Restart"
+    echo "  4) View logs"
+    echo "  5) Rebuild"
+    echo "  6) Back"
+    echo ""
+
+    read -p "Select action [1-6]: " action_choice
+
+    case $action_choice in
+        1)
+            echo ""
+            print_info "Starting ${selected_service}..."
+            docker compose start "$selected_service"
+            sleep 2
+            print_status "${selected_service} started"
+            show_status
+            ;;
+        2)
+            echo ""
+            print_info "Stopping ${selected_service}..."
+            docker compose stop "$selected_service"
+            print_status "${selected_service} stopped"
+            show_status
+            ;;
+        3)
+            echo ""
+            restart_services "$selected_service"
+            ;;
+        4)
+            echo ""
+            view_logs "$selected_service"
+            ;;
+        5)
+            echo ""
+            rebuild_service "$selected_service"
+            ;;
+        6)
+            return
+            ;;
+        *)
+            print_error "Invalid choice"
+            sleep 2
+            ;;
+    esac
+}
+
 # Interactive menu
 show_menu() {
     show_banner
@@ -205,10 +339,10 @@ show_menu() {
 
     echo "What would you like to do?"
     echo ""
-    echo "  1) Start all services"
-    echo "  2) Stop all services"
-    echo "  3) Restart all services"
-    echo "  4) Restart specific service"
+    echo "  1) Start the stack"
+    echo "  2) Stop the stack"
+    echo "  3) Restart the stack"
+    echo "  4) Manage a single service"
     echo "  5) View logs (all services)"
     echo "  6) View logs (specific service)"
     echo "  7) Check service status"
@@ -225,7 +359,7 @@ show_menu() {
             ;;
         2)
             echo ""
-            read -p "Stop all services? [y/N]: " confirm
+            read -p "Stop the stack? [y/N]: " confirm
             if [[ $confirm =~ ^[Yy]$ ]]; then
                 echo ""
                 stop_services
@@ -238,11 +372,7 @@ show_menu() {
             restart_services
             ;;
         4)
-            echo ""
-            echo "Available services: ${SERVICES[*]}"
-            read -p "Enter service name: " service
-            echo ""
-            restart_services "$service"
+            manage_single_service
             ;;
         5)
             echo ""
