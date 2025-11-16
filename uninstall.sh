@@ -142,7 +142,7 @@ echo ""
 print_header "Step 4: Cleaning Up Files"
 
 # Remove installation logs
-if [ -f /tmp/xrpl-monitor-install-*.log ]; then
+if ls /tmp/xrpl-monitor-install-*.log 1> /dev/null 2>&1; then
     print_info "Removing installation logs..."
     rm -f /tmp/xrpl-monitor-install-*.log
     print_success "Installation logs removed"
