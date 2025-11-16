@@ -1560,14 +1560,14 @@
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "/^Value$/",
+          "fields": "/^pubkey_validator$/",
           "values": true
         },
         "showPercentChange": false,
         "text": {
           "valueSize": 12
         },
-        "textMode": "name",
+        "textMode": "value",
         "wideLayout": true
       },
       "pluginVersion": "12.1.1",
@@ -1756,7 +1756,9 @@
           "values": false
         },
         "showPercentChange": false,
-        "text": {},
+        "text": {
+          "valueSize": 45
+        },
         "textMode": "auto",
         "wideLayout": false
       },
@@ -1840,7 +1842,9 @@
           "values": false
         },
         "showPercentChange": false,
-        "text": {},
+        "text": {
+          "valueSize": 45
+        },
         "textMode": "auto",
         "wideLayout": false
       },
@@ -2416,6 +2420,9 @@
           "values": false
         },
         "showPercentChange": false,
+        "text": {
+          "valueSize": 45
+        },
         "textMode": "auto",
         "wideLayout": true
       },
@@ -2487,6 +2494,9 @@
           "values": false
         },
         "showPercentChange": false,
+        "text": {
+          "valueSize": 45
+        },
         "textMode": "auto",
         "wideLayout": true
       },
@@ -2559,6 +2569,9 @@
           "values": false
         },
         "showPercentChange": false,
+        "text": {
+          "valueSize": 45
+        },
         "textMode": "auto",
         "wideLayout": true
       },
@@ -3048,6 +3061,9 @@
           "values": false
         },
         "showPercentChange": false,
+        "text": {
+          "valueSize": 45
+        },
         "textMode": "auto",
         "wideLayout": true
       },
@@ -3118,6 +3134,9 @@
           "values": false
         },
         "showPercentChange": false,
+        "text": {
+          "valueSize": 45
+        },
         "textMode": "auto",
         "wideLayout": true
       },
@@ -3189,6 +3208,9 @@
           "values": false
         },
         "showPercentChange": false,
+        "text": {
+          "valueSize": 45
+        },
         "textMode": "auto",
         "wideLayout": true
       },
@@ -20600,7 +20622,7 @@
     }
   ],
   "preload": false,
-  "refresh": "5s",
+  "refresh": "",
   "schemaVersion": 41,
   "tags": [],
   "templating": {
