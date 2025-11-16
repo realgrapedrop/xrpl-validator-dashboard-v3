@@ -337,6 +337,28 @@ Default Grafana credentials:
 
 **📖 For detailed installation instructions, troubleshooting, and component versions, see [Complete Installation Guide](docs/FULL_INSTALL_GUIDE.md)**
 
+### Uninstalling
+
+To completely remove the monitoring stack:
+
+```bash
+cd xrpl-validator-dashboard-v3
+sudo ./uninstall.sh
+```
+
+The uninstall script will:
+- ✅ Stop and remove all Docker containers
+- ✅ Remove all Docker volumes (metrics data, grafana data, vmagent data)
+- ✅ Remove Docker network
+- ✅ Clean up installation logs
+
+**What is NOT removed:**
+- Docker and docker-compose-plugin (system dependencies)
+- Project directory (for potential reinstall)
+- rippled installation (not managed by this installer)
+
+**📖 For detailed uninstall instructions and options, see [Complete Installation Guide - Uninstalling](docs/FULL_INSTALL_GUIDE.md#uninstalling)**
+
 ---
 
 ## 🔄 Migration from v2.0

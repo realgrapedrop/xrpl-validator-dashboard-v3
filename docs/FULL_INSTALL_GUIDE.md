@@ -29,7 +29,10 @@ This guide provides a comprehensive walkthrough of the XRPL Monitor installation
    - [Stop Services](#stop-services)
    - [Restart Services](#restart-services)
    - [Update Configuration](#update-configuration)
-   - [Complete Removal](#complete-removal)
+8. [Uninstalling](#uninstalling)
+   - [Clean Uninstall (Recommended)](#clean-uninstall-recommended)
+   - [Manual Uninstall](#manual-uninstall)
+   - [Verification](#verification)
 9. [Troubleshooting](#troubleshooting)
 10. [Upgrade Instructions](#upgrade-instructions)
 11. [Next Steps](#next-steps)
@@ -842,16 +845,136 @@ docker compose down
 docker compose up -d
 ```
 
-### Complete Removal
+---
 
-**WARNING:** This deletes all data including metrics history, dashboards, and settings.
+## Uninstalling
+
+XRPL Monitor provides a comprehensive uninstall script that cleanly removes all components.
+
+### Clean Uninstall (Recommended)
+
+The uninstall script provides an interactive, safe removal process:
 
 ```bash
-# Stop and remove all containers, networks, and volumes
+cd xrpl-validator-dashboard-v3
+sudo ./uninstall.sh
+```
+
+**What the uninstaller does:**
+
+1. **Confirmation Prompt** - Shows exactly what will be removed
+2. **Stop Containers** - Gracefully stops all running services
+3. **Remove Containers** - Deletes all 6 monitor containers
+4. **Remove Volumes** - Deletes all data volumes (metrics, dashboards, config)
+5. **Remove Network** - Deletes Docker network
+6. **Clean Logs** - Removes installation log files
+7. **Verification** - Confirms complete removal
+
+**Example output:**
+
+```
+═══════════════════════════════════════════════════════════════
+  XRPL Validator Dashboard v3.0 - Uninstall
+═══════════════════════════════════════════════════════════════
+
+⚠ This will remove the XRPL monitoring stack and all associated data.
+
+What will be removed:
+  • All Docker containers (collector, grafana, victoria-metrics, vmagent, node-exporter, uptime-exporter)
+  • All Docker volumes (metrics data, grafana data, vmagent data)
+  • Docker network (xrpl-monitor-network)
+  • Installation log files
+
+What will NOT be removed:
+  • Docker and docker-compose-plugin
+  • This project directory (/path/to/xrpl-validator-dashboard-v3)
+  • rippled (not managed by this installer)
+
+Are you sure you want to continue? (yes/no):
+```
+
+**What is NOT removed:**
+
+- ✅ **Docker** and **docker-compose-plugin** (system dependencies, may be used by other projects)
+- ✅ **Project directory** (allows reinstallation without re-cloning)
+- ✅ **rippled installation** (not managed by this installer)
+
+### Manual Uninstall
+
+If the uninstall script is unavailable, you can manually remove components:
+
+```bash
+cd xrpl-validator-dashboard-v3
+
+# Stop and remove containers, networks, and volumes
 docker compose down -v
 
-# Optional: Remove container images to free disk space
-docker rmi $(docker images | grep xrpl-monitor | awk '{print $3}')
+# Remove specific containers (if orphaned)
+docker rm -f xrpl-monitor-collector xrpl-monitor-grafana \
+  xrpl-monitor-victoria xrpl-monitor-vmagent \
+  xrpl-monitor-node-exporter xrpl-monitor-uptime-exporter
+
+# Remove volumes
+docker volume rm xrpl-monitor-victoria-data \
+  xrpl-monitor-grafana-data \
+  xrpl-monitor-vmagent-data
+
+# Remove network
+docker network rm xrpl-monitor-network
+
+# Remove installation logs
+rm -f /tmp/xrpl-monitor-install-*.log
+```
+
+**Optional: Remove container images (to free disk space)**
+
+```bash
+# List xrpl-monitor images
+docker images | grep xrpl-validator-dashboard-v3
+
+# Remove the built image
+docker rmi xrpl-validator-dashboard-v3
+
+# Or remove all unused images
+docker image prune -a
+```
+
+**Optional: Remove project directory**
+
+```bash
+# Completely remove project (cannot reinstall without re-cloning)
+cd ..
+rm -rf xrpl-validator-dashboard-v3
+```
+
+### Verification
+
+After uninstalling, verify all components are removed:
+
+```bash
+# Check containers (should be empty)
+docker ps -a | grep xrpl-monitor
+
+# Check volumes (should be empty)
+docker volume ls | grep xrpl-monitor
+
+# Check networks (should be empty)
+docker network ls | grep xrpl-monitor
+```
+
+**Expected output:** No results (all components successfully removed)
+
+**If components remain:**
+
+```bash
+# Force remove any remaining containers
+docker ps -a --format '{{.Names}}' | grep xrpl-monitor | xargs -r docker rm -f
+
+# Force remove any remaining volumes
+docker volume ls --format '{{.Name}}' | grep xrpl-monitor | xargs -r docker volume rm
+
+# Force remove network (usually auto-removed with containers)
+docker network rm xrpl-monitor-network 2>/dev/null || true
 ```
 
 ---
