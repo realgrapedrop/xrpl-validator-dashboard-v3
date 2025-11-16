@@ -1645,7 +1645,7 @@
         "colorMode": "value",
         "graphMode": "none",
         "justifyMode": "auto",
-        "orientation": "vertical",
+        "orientation": "auto",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
@@ -1656,11 +1656,11 @@
         },
         "showPercentChange": false,
         "text": {
-          "titleSize": 10,
-          "valueSize": 18
+          "titleSize": 12,
+          "valueSize": 20
         },
-        "textMode": "value_and_name",
-        "wideLayout": true
+        "textMode": "name",
+        "wideLayout": false
       },
       "pluginVersion": "12.1.1",
       "targets": [
