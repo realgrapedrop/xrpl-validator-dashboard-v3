@@ -455,7 +455,9 @@ mypy src/
 
 ## 📄 License
 
-MIT License - see [LICENSE](LICENSE) for details
+**Code Name:** "XRPL Monitor"
+
+Maximum freedom with minimal restrictions. Use it, modify it, distribute it, even monetize it. Just keep the attribution. That's the deal - see [LICENSE](LICENSE) for details
 
 ---
 
