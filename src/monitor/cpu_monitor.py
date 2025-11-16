@@ -110,7 +110,23 @@ class RippledCPUMonitor:
                 except (subprocess.TimeoutExpired, subprocess.CalledProcessError, ValueError):
                     pass
 
-                logger.warning("rippled process not found (native) - tried psutil, pidof, and pgrep")
+                # Method 4: Search /host/proc directly (when running in container with /proc mounted)
+                # This is needed when collector runs in container with network_mode:host
+                try:
+                    import glob
+                    for comm_file in glob.glob('/host/proc/[0-9]*/comm'):
+                        try:
+                            with open(comm_file, 'r') as f:
+                                if f.read().strip() == 'rippled':
+                                    pid = int(comm_file.split('/')[3])
+                                    logger.info(f"Found rippled PID: {pid} (native process via /host/proc)")
+                                    return pid
+                        except (IOError, ValueError):
+                            continue
+                except Exception:
+                    pass
+
+                logger.warning("rippled process not found (native) - tried psutil, pidof, pgrep, and /host/proc")
                 return None
 
         except subprocess.TimeoutExpired:
@@ -190,33 +206,105 @@ class RippledCPUMonitor:
                 if self._rippled_pid is None:
                     return None
 
-                # Create Process object
-                self._process = psutil.Process(self._rippled_pid)
+            # Try using psutil first (works if /proc is not remapped)
+            try:
+                # Create Process object if not cached
+                if self._process is None:
+                    self._process = psutil.Process(self._rippled_pid)
 
-            # Verify process still exists
-            if not self._process.is_running():
-                logger.warning(f"rippled process (PID {self._rippled_pid}) is no longer running")
+                # Verify process still exists
+                if not self._process.is_running():
+                    logger.warning(f"rippled process (PID {self._rippled_pid}) is no longer running")
+                    self._rippled_pid = None
+                    self._process = None
+                    return None
+
+                # Get CPU percent (non-blocking, uses cached value)
+                # First call returns 0.0, subsequent calls return accurate value
+                cpu_percent = self._process.cpu_percent(interval=None)
+
+                # Store for next iteration
+                self._last_cpu_percent = cpu_percent
+
+                return cpu_percent
+
+            except (psutil.NoSuchProcess, psutil.AccessDenied):
+                # psutil can't find the process (likely /proc remapped to /host/proc)
+                # Fall back to manual calculation using /host/proc
+                logger.debug(f"psutil failed for PID {self._rippled_pid}, trying /host/proc")
+                return self._get_cpu_from_proc_files()
+
+        except Exception as e:
+            logger.error(f"Error in _get_cpu_psutil: {e}", exc_info=True)
+            return None
+
+    def _get_cpu_from_proc_files(self) -> Optional[float]:
+        """
+        Calculate CPU usage by reading /host/proc files directly
+
+        This is used when psutil can't access the process (e.g., when running
+        in a container with /proc mounted as /host/proc)
+
+        Returns:
+            CPU usage percentage, or None if unavailable
+        """
+        import time
+
+        try:
+            if self._rippled_pid is None:
+                return None
+
+            # Read CPU times from /host/proc/<pid>/stat
+            stat_file = f'/host/proc/{self._rippled_pid}/stat'
+            try:
+                with open(stat_file, 'r') as f:
+                    stat = f.read().split()
+
+                # CPU times are at positions 13-16 (utime, stime, cutime, cstime)
+                # All in clock ticks
+                utime = int(stat[13])
+                stime = int(stat[14])
+                cutime = int(stat[15])
+                cstime = int(stat[16])
+
+                process_time = utime + stime + cutime + cstime
+
+                # Get current time
+                current_time = time.time()
+
+                # Calculate CPU percent if we have a previous measurement
+                if hasattr(self, '_last_process_time') and hasattr(self, '_last_measurement_time'):
+                    time_delta = current_time - self._last_measurement_time
+                    process_delta = process_time - self._last_process_time
+
+                    # Get clock ticks per second
+                    clock_ticks = 100  # Standard value, could also use os.sysconf('SC_CLK_TCK')
+
+                    # Calculate CPU percentage
+                    # process_delta is in clock ticks, convert to seconds
+                    cpu_seconds = process_delta / clock_ticks
+                    cpu_percent = (cpu_seconds / time_delta) * 100.0
+
+                    self._last_cpu_percent = cpu_percent
+                else:
+                    # First measurement, return 0
+                    cpu_percent = 0.0
+
+                # Store current values for next iteration
+                self._last_process_time = process_time
+                self._last_measurement_time = current_time
+
+                return cpu_percent
+
+            except (IOError, IndexError, ValueError) as e:
+                logger.warning(f"Error reading /host/proc/{self._rippled_pid}/stat: {e}")
+                # Process might have terminated
                 self._rippled_pid = None
                 self._process = None
                 return None
 
-            # Get CPU percent (non-blocking, uses cached value)
-            # First call returns 0.0, subsequent calls return accurate value
-            cpu_percent = self._process.cpu_percent(interval=None)
-
-            # Store for next iteration
-            self._last_cpu_percent = cpu_percent
-
-            return cpu_percent
-
-        except psutil.NoSuchProcess:
-            logger.warning(f"rippled process (PID {self._rippled_pid}) no longer exists")
-            self._rippled_pid = None
-            self._process = None
-            return None
-
-        except psutil.AccessDenied:
-            logger.error(f"Access denied reading CPU for PID {self._rippled_pid}")
+        except Exception as e:
+            logger.error(f"Error calculating CPU from proc files: {e}", exc_info=True)
             return None
 
     def __repr__(self) -> str:
