@@ -157,7 +157,7 @@ print_info "Checking for Docker..."
 if ! command -v docker &> /dev/null; then
     print_warning "Docker is not installed."
     echo ""
-    read -p "Would you like to install Docker now? [Y/n]: " -n 1 -r
+    read -p "Would you like to install Docker now? [Y/n]: " -n 1 -r </dev/tty || REPLY="Y"
     echo
     if [[ $REPLY =~ ^[Yy]$ ]] || [[ -z $REPLY ]]; then
         print_info "Installing Docker..."
