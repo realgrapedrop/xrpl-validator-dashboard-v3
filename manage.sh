@@ -328,6 +328,215 @@ manage_single_service() {
     esac
 }
 
+# Get current retention from docker-compose.yml
+get_current_retention() {
+    grep "retentionPeriod" docker-compose.yml | grep -oP '\d+[dmy]' || echo "30d"
+}
+
+# Update retention in docker-compose.yml
+update_retention() {
+    local new_retention=$1
+
+    # Backup docker-compose.yml
+    cp docker-compose.yml docker-compose.yml.bak
+
+    # Update retention using sed
+    sed -i "s/--retentionPeriod=[0-9]*[dmy]/--retentionPeriod=${new_retention}/" docker-compose.yml
+
+    if [ $? -eq 0 ]; then
+        return 0
+    else
+        # Restore backup on failure
+        mv docker-compose.yml.bak docker-compose.yml
+        return 1
+    fi
+}
+
+# Convert retention to days for comparison
+retention_to_days() {
+    local retention=$1
+    local number=${retention//[^0-9]/}
+    local unit=${retention//[0-9]/}
+
+    case $unit in
+        d) echo $number ;;
+        m) echo $((number * 30)) ;;
+        y) echo $((number * 365)) ;;
+        *) echo 30 ;;
+    esac
+}
+
+# Adjust data retention
+adjust_retention() {
+    local current_retention
+    current_retention=$(get_current_retention)
+    local current_days
+    current_days=$(retention_to_days "$current_retention")
+
+    echo ""
+    echo "Data Retention Configuration"
+    echo ""
+    echo "Current retention: ${current_retention}"
+    echo ""
+    echo "Select retention period:"
+    echo ""
+
+    # Mark current selection
+    if [ "$current_days" -eq 30 ]; then
+        echo "  1) 30 days   (~325 MB)  [CURRENT]"
+    else
+        echo "  1) 30 days   (~325 MB)"
+    fi
+
+    if [ "$current_days" -eq 90 ]; then
+        echo "  2) 90 days   (~974 MB)  [CURRENT]"
+    else
+        echo "  2) 90 days   (~974 MB)"
+    fi
+
+    if [ "$current_days" -eq 365 ]; then
+        echo "  3) 1 year    (~3.9 GB)  [CURRENT]"
+    else
+        echo "  3) 1 year    (~3.9 GB)"
+    fi
+
+    if [ "$current_days" -eq 730 ]; then
+        echo "  4) 2 years   (~7.8 GB)  [CURRENT]"
+    else
+        echo "  4) 2 years   (~7.8 GB)"
+    fi
+
+    echo "  5) Custom (enter days)"
+    echo "  6) Back"
+    echo ""
+
+    read -p "Select option [1-6]: " retention_choice
+
+    local new_retention=""
+    local new_days=0
+
+    case $retention_choice in
+        1)
+            new_retention="30d"
+            new_days=30
+            ;;
+        2)
+            new_retention="90d"
+            new_days=90
+            ;;
+        3)
+            new_retention="365d"
+            new_days=365
+            ;;
+        4)
+            new_retention="730d"
+            new_days=730
+            ;;
+        5)
+            echo ""
+            read -p "Enter retention in days [30-730]: " custom_days
+            if [[ "$custom_days" =~ ^[0-9]+$ ]] && [ "$custom_days" -ge 30 ] && [ "$custom_days" -le 730 ]; then
+                new_retention="${custom_days}d"
+                new_days=$custom_days
+            else
+                print_error "Invalid input. Must be between 30 and 730 days."
+                sleep 2
+                return
+            fi
+            ;;
+        6)
+            return
+            ;;
+        *)
+            print_error "Invalid choice"
+            sleep 2
+            return
+            ;;
+    esac
+
+    # Show impact screen
+    echo ""
+    echo "You selected: ${new_retention}"
+    echo "Current setting: ${current_retention}"
+    echo ""
+    echo "Impact:"
+
+    # Warn about data loss if reducing retention
+    if [ "$new_days" -lt "$current_days" ]; then
+        echo -e "${YELLOW}⚠ WARNING: Reducing retention from ${current_retention} to ${new_retention}${NC}"
+        echo -e "${YELLOW}This will DELETE data older than ${new_retention}!${NC}"
+    fi
+
+    echo "- VictoriaMetrics will restart (~2-3 seconds downtime)"
+    echo "- Brief gap in metric collection during restart"
+    if [ "$new_days" -lt "$current_days" ]; then
+        echo "- Data older than ${new_retention} will be permanently deleted"
+    else
+        echo "- All existing data will be preserved"
+    fi
+    echo "- Other services will continue running"
+    echo ""
+    echo "What would you like to do?"
+    echo "  1) Continue with change"
+    echo "  2) Go back"
+    echo ""
+
+    read -p "Enter your choice [1-2]: " confirm_choice
+
+    if [ "$confirm_choice" != "1" ]; then
+        print_info "Change cancelled"
+        sleep 2
+        return
+    fi
+
+    # Apply the change
+    echo ""
+    print_info "Updating retention to ${new_retention}..."
+
+    if update_retention "$new_retention"; then
+        print_status "Configuration updated"
+
+        print_info "Restarting VictoriaMetrics..."
+        docker compose restart victoria-metrics
+
+        sleep 3
+
+        print_status "Retention period changed to ${new_retention}"
+
+        # Clean up backup
+        rm -f docker-compose.yml.bak
+    else
+        print_error "Failed to update configuration"
+    fi
+
+    sleep 2
+}
+
+# Advanced settings menu
+advanced_settings_menu() {
+    echo ""
+    echo "Advanced Settings"
+    echo ""
+    echo "  1) Adjust data retention period"
+    echo "  2) Back to main menu"
+    echo ""
+
+    read -p "Select option [1-2]: " settings_choice
+
+    case $settings_choice in
+        1)
+            adjust_retention
+            ;;
+        2)
+            return
+            ;;
+        *)
+            print_error "Invalid choice"
+            sleep 2
+            ;;
+    esac
+}
+
 # Interactive menu
 show_menu() {
     show_banner
@@ -347,10 +556,11 @@ show_menu() {
     echo "  6) View logs (specific service)"
     echo "  7) Check service status"
     echo "  8) Rebuild service"
-    echo "  9) Exit"
+    echo "  9) Advanced settings"
+    echo "  10) Exit"
     echo ""
 
-    read -p "Enter your choice [1-9]: " choice
+    read -p "Enter your choice [1-10]: " choice
 
     case $choice in
         1)
@@ -400,19 +610,22 @@ show_menu() {
             rebuild_service "$service"
             ;;
         9)
+            advanced_settings_menu
+            ;;
+        10)
             echo ""
             print_info "Goodbye!"
             exit 0
             ;;
         *)
             echo ""
-            print_error "Invalid choice. Please select 1-9."
+            print_error "Invalid choice. Please select 1-10."
             sleep 2
             ;;
     esac
 
     # Return to menu unless exiting
-    if [ "$choice" != "9" ]; then
+    if [ "$choice" != "10" ]; then
         echo ""
         read -p "Press Enter to return to menu..."
         show_menu

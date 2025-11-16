@@ -9,7 +9,7 @@ services:
       - victoria_data:/victoria-metrics-data
     command:
       - '--storageDataPath=/victoria-metrics-data'
-      - '--retentionPeriod=30d'
+      - '--retentionPeriod=365d'
       - '--httpListenAddr=:8428'
       # Memory optimization flags - OPTIMIZED DEFAULTS (DO NOT CHANGE)
       # These settings have been tuned for exceptional performance:
