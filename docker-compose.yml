@@ -137,6 +137,8 @@ services:
       # For Docker rippled: mount host path where rippled stores data
       # For native rippled: mount /var/lib/rippled
       - ${RIPPLED_DATA_PATH:-/var/lib/rippled}:/rippled-data:ro
+      # Host /proc for CPU monitoring of native rippled processes
+      - /proc:/host/proc:ro
       # Logs directory
       - ./logs:/app/logs
     environment:

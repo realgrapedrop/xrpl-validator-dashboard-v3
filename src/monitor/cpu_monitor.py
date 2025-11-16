@@ -58,13 +58,15 @@ class RippledCPUMonitor:
                     return None
 
             else:
-                # Native: Find by process name
+                # Native: Try multiple methods to find rippled
+
+                # Method 1: Try psutil first (works if collector is running natively)
                 for proc in psutil.process_iter(['pid', 'name', 'cmdline']):
                     try:
                         # Match 'rippled' or '/usr/bin/rippled'
                         if 'rippled' in proc.info['name'].lower():
                             pid = proc.info['pid']
-                            logger.info(f"Found rippled PID: {pid} (native process)")
+                            logger.info(f"Found rippled PID: {pid} (native process via psutil)")
                             return pid
 
                         # Match by cmdline
@@ -77,7 +79,38 @@ class RippledCPUMonitor:
                     except (psutil.NoSuchProcess, psutil.AccessDenied):
                         continue
 
-                logger.warning("rippled process not found (native)")
+                # Method 2: If collector runs in container, use pidof or pgrep via /proc
+                # This works when /proc is mounted from host
+                try:
+                    result = subprocess.run(
+                        ['pidof', 'rippled'],
+                        capture_output=True,
+                        text=True,
+                        timeout=2
+                    )
+                    if result.returncode == 0:
+                        pid = int(result.stdout.strip().split()[0])  # Get first PID if multiple
+                        logger.info(f"Found rippled PID: {pid} (native process via pidof)")
+                        return pid
+                except (subprocess.TimeoutExpired, subprocess.CalledProcessError, ValueError):
+                    pass
+
+                # Method 3: Try pgrep as final fallback
+                try:
+                    result = subprocess.run(
+                        ['pgrep', '-x', 'rippled'],
+                        capture_output=True,
+                        text=True,
+                        timeout=2
+                    )
+                    if result.returncode == 0:
+                        pid = int(result.stdout.strip().split('\n')[0])  # Get first PID
+                        logger.info(f"Found rippled PID: {pid} (native process via pgrep)")
+                        return pid
+                except (subprocess.TimeoutExpired, subprocess.CalledProcessError, ValueError):
+                    pass
+
+                logger.warning("rippled process not found (native) - tried psutil, pidof, and pgrep")
                 return None
 
         except subprocess.TimeoutExpired:
