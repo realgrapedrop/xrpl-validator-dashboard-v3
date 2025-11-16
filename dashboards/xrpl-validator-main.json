@@ -1646,9 +1646,9 @@
         "displayMode": "gradient",
         "graphMode": "none",
         "justifyMode": "center",
-        "minVizWidth": 100,
+        "minVizWidth": 0,
         "minVizHeight": 0,
-        "orientation": "vertical",
+        "orientation": "horizontal",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
@@ -1663,7 +1663,7 @@
           "valueSize": 20
         },
         "textMode": "value_and_name",
-        "wideLayout": true
+        "wideLayout": false
       },
       "pluginVersion": "12.1.1",
       "targets": [
