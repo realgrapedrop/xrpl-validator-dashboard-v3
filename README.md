@@ -47,7 +47,7 @@ v3.0 is a **complete architectural rewrite** featuring:
 - ⚡ **Real-time Alerts** - Instant notifications via WebSocket event streams
 
 ### Deployment & Operations
-- ⚡ **2-Minute Installation** - Automated setup with rippled auto-detection (tested on Ubuntu 22.04)
+- ⚡ **2-Minute Installation** - Automated setup with rippled auto-detection (tested on Ubuntu 22.04+)
 - 🐳 **Fully Containerized** - Single `docker compose up` deployment
 - 🔒 **Type Safety** - Full Python type hints for better IDE support
 - 📝 **Comprehensive Docs** - Architecture guides, metrics reference, troubleshooting
