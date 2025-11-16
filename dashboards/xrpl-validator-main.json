@@ -1554,7 +1554,7 @@
         "colorMode": "value",
         "graphMode": "none",
         "justifyMode": "center",
-        "orientation": "auto",
+        "orientation": "horizontal",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
@@ -1645,7 +1645,7 @@
         "colorMode": "value",
         "graphMode": "none",
         "justifyMode": "center",
-        "orientation": "auto",
+        "orientation": "horizontal",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
@@ -1656,7 +1656,8 @@
         },
         "showPercentChange": false,
         "text": {
-          "valueSize": 28
+          "titleSize": 14,
+          "valueSize": 24
         },
         "textMode": "value_and_name",
         "wideLayout": true
