@@ -1636,15 +1636,15 @@
       },
       "gridPos": {
         "h": 3,
-        "w": 8,
-        "x": 16,
+        "w": 6,
+        "x": 18,
         "y": 5
       },
       "id": 395,
       "options": {
         "colorMode": "value",
         "graphMode": "none",
-        "justifyMode": "auto",
+        "justifyMode": "center",
         "orientation": "auto",
         "percentChangeColorMode": "standard",
         "reduceOptions": {
@@ -1656,8 +1656,7 @@
         },
         "showPercentChange": false,
         "text": {
-          "titleSize": 11,
-          "valueSize": 18
+          "valueSize": 28
         },
         "textMode": "value_and_name",
         "wideLayout": true
