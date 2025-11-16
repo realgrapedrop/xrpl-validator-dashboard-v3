@@ -315,6 +315,8 @@ cd ~
 
 # Clone repository (on the same machine running rippled)
 git clone https://github.com/realgrapedrop/xrpl-validator-dashboard-v3.git
+
+# Change to the install directory
 cd xrpl-validator-dashboard-v3
 
 # Run installer
