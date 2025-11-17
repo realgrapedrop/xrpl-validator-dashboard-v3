@@ -14,6 +14,21 @@ v3.0 is built on three core principles:
 
 ---
 
+## Table of Contents
+
+- [System Design Philosophy](#system-design-philosophy)
+- [High-Level Architecture](#high-level-architecture)
+- [Data Flow - Detailed](#data-flow---detailed)
+- [Component Details](#component-details)
+- [Technology Choices](#technology-choices)
+- [Deployment Architecture](#deployment-architecture)
+- [Error Handling Strategy](#error-handling-strategy)
+- [Performance Characteristics](#performance-characteristics)
+- [Security Considerations](#security-considerations)
+- [Scalability](#scalability)
+
+---
+
 ## High-Level Architecture
 
 ```
@@ -773,6 +788,6 @@ services:
 
 ---
 
-**Document Version:** 2.2
+**Document Version:** 2.3
 **Date:** 2025-11-17
-**Status:** Code-validated architecture with connection resilience documentation
+**Status:** Code-validated architecture with table of contents
