@@ -145,7 +145,7 @@ v3.0 is a **complete architectural rewrite** featuring:
 
 ---
 
-## 💻 Technology Stack & Resource Requirements
+## 💻 Technology Stack & Resource Requirements Overview
 
 ### Real-World Performance (Measured)
 
