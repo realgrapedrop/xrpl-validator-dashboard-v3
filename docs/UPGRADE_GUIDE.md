@@ -15,7 +15,7 @@ XRPL Monitor v3.0 uses the following tested component versions:
 | **Grafana** | v12.1.1 | Dashboard and visualization platform |
 | **VictoriaMetrics** | v1.129.1 | Time-series database |
 | **vmagent** | v1.129.1 | Metrics collection agent |
-| **Node Exporter** | v1.8.2 | System metrics exporter |
+| **Node Exporter** | v1.10.2 | System metrics exporter |
 | **Collector** | Python | XRPL validator metrics collector |
 
 These versions are pulled from Docker Hub and have been tested together for stability and compatibility.
@@ -86,7 +86,7 @@ services:
     image: grafana/grafana:12.1.1  # Changed from :latest
 
   node-exporter:
-    image: prom/node-exporter:v1.8.2  # Already pinned
+    image: prom/node-exporter:v1.10.2  # Already pinned
 
   vmagent:
     image: victoriametrics/vmagent:v1.129.1  # Changed from :latest
@@ -223,7 +223,7 @@ Tested and verified component combinations:
 
 | XRPL Monitor | Grafana | VictoriaMetrics | vmagent | Node Exporter |
 |--------------|---------|-----------------|---------|---------------|
-| v3.0 (current) | v12.1.1 | v1.129.1 | v1.129.1 | v1.8.2 |
+| v3.0 (current) | v12.1.1 | v1.129.1 | v1.129.1 | v1.10.2 |
 
 *Future versions will be added as they are tested and verified.*
 

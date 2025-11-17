@@ -348,7 +348,7 @@ The installer pulls the following tested container images from Docker Hub:
 - **Grafana** (v12.1.1) - Dashboard and visualization platform
 - **VictoriaMetrics** (v1.129.1) - Time-series database
 - **vmagent** (v1.129.1) - Metrics collection agent
-- **Node Exporter** (v1.8.2) - System metrics exporter
+- **Node Exporter** (v1.10.2) - System metrics exporter
 - **Collector** (Python) - XRPL validator metrics collector (built locally)
 
 **NOTE:** The installer uses tested, production-ready versions of all components. For information on upgrading to newer versions, see [UPGRADE_GUIDE.md](UPGRADE_GUIDE.md).
@@ -415,7 +415,7 @@ The installer pulls tested, production-ready images from Docker Hub:
 | `grafana/grafana` | 12.1.1 | ~310 MB | Dashboard platform |
 | `victoriametrics/victoria-metrics` | v1.129.1 | ~18 MB | Time-series database |
 | `victoriametrics/vmagent` | v1.129.1 | ~17 MB | Metrics agent |
-| `prom/node-exporter` | v1.8.2 | ~10 MB | System metrics |
+| `prom/node-exporter` | v1.10.2 | ~10 MB | System metrics |
 
 **Collector Build:**
 - Builds Python collector image from local Dockerfile

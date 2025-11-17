@@ -61,7 +61,7 @@ services:
 
   # Node Exporter - System metrics collector
   node-exporter:
-    image: prom/node-exporter:v1.8.2
+    image: prom/node-exporter:v1.10.2
     container_name: xrpl-monitor-node-exporter
     hostname: xrpl-validator
     network_mode: "host"
