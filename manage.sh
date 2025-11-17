@@ -632,6 +632,183 @@ restore_default_dashboard() {
     sleep 2
 }
 
+# Backup & Restore menu
+backup_restore_menu() {
+    clear
+    echo ""
+    echo "Dashboard Backup & Restore"
+    echo ""
+    echo "  ${YELLOW}Note: This backs up Grafana dashboards, settings, and users.${NC}"
+    echo "  ${YELLOW}Time-series metrics (VictoriaMetrics) are not included.${NC}"
+    echo ""
+    echo "  1) Create dashboard backup"
+    echo "  2) Restore from backup"
+    echo "  3) List available backups"
+    echo "  4) Back to main menu"
+    echo ""
+
+    read -p "Select option [1-4]: " backup_choice
+
+    case $backup_choice in
+        1)
+            create_dashboard_backup
+            ;;
+        2)
+            restore_dashboard_backup
+            ;;
+        3)
+            list_dashboard_backups
+            ;;
+        4)
+            return
+            ;;
+        *)
+            print_error "Invalid choice"
+            sleep 2
+            ;;
+    esac
+}
+
+# Create dashboard backup
+create_dashboard_backup() {
+    clear
+    echo ""
+    echo "Create Dashboard Backup"
+    echo ""
+
+    if [ ! -f "scripts/backup-grafana.sh" ]; then
+        print_error "Backup script not found: scripts/backup-grafana.sh"
+        sleep 2
+        return
+    fi
+
+    print_info "This will backup:"
+    echo "  - Grafana dashboards and customizations"
+    echo "  - User settings and preferences"
+    echo "  - Alert configurations"
+    echo "  - Provisioning configs"
+    echo ""
+    print_warning "VictoriaMetrics data (time-series metrics) is NOT backed up"
+    echo ""
+
+    read -p "Continue with backup? [Y/n]: " confirm
+    if [[ $confirm =~ ^[Nn]$ ]]; then
+        print_info "Backup cancelled"
+        sleep 1
+        return
+    fi
+
+    echo ""
+    bash scripts/backup-grafana.sh
+
+    echo ""
+    read -p "Press Enter to continue..."
+}
+
+# List dashboard backups
+list_dashboard_backups() {
+    clear
+    echo ""
+    echo "Available Dashboard Backups"
+    echo ""
+
+    BACKUP_DIR="data/grafana-backups"
+
+    if [ ! -d "$BACKUP_DIR" ] || [ -z "$(ls -A $BACKUP_DIR/*.tar.gz 2>/dev/null)" ]; then
+        print_warning "No backups found in $BACKUP_DIR"
+        echo ""
+        read -p "Press Enter to continue..."
+        return
+    fi
+
+    echo "Backup files in $BACKUP_DIR:"
+    echo ""
+
+    # List backups with details
+    local count=1
+    for backup in $(ls -t "$BACKUP_DIR"/grafana-backup-*.tar.gz 2>/dev/null); do
+        local filename=$(basename "$backup")
+        local size=$(du -h "$backup" | cut -f1)
+        local date=$(echo "$filename" | grep -oP '\d{8}-\d{6}' | sed 's/\([0-9]\{4\}\)\([0-9]\{2\}\)\([0-9]\{2\}\)-\([0-9]\{2\}\)\([0-9]\{2\}\)\([0-9]\{2\}\)/\1-\2-\3 \4:\5:\6/')
+
+        echo "  [$count] $filename"
+        echo "      Date: $date"
+        echo "      Size: $size"
+        echo ""
+        ((count++))
+    done
+
+    echo "To restore a backup, select option 2 from the Backup & Restore menu"
+    echo ""
+    read -p "Press Enter to continue..."
+}
+
+# Restore dashboard backup
+restore_dashboard_backup() {
+    clear
+    echo ""
+    echo "Restore Dashboard Backup"
+    echo ""
+
+    if [ ! -f "scripts/restore-grafana.sh" ]; then
+        print_error "Restore script not found: scripts/restore-grafana.sh"
+        sleep 2
+        return
+    fi
+
+    BACKUP_DIR="data/grafana-backups"
+
+    if [ ! -d "$BACKUP_DIR" ] || [ -z "$(ls -A $BACKUP_DIR/*.tar.gz 2>/dev/null)" ]; then
+        print_warning "No backups found in $BACKUP_DIR"
+        echo ""
+        read -p "Press Enter to continue..."
+        return
+    fi
+
+    echo "Available backups:"
+    echo ""
+
+    # List backups with numbers
+    local backups=()
+    local count=1
+    for backup in $(ls -t "$BACKUP_DIR"/grafana-backup-*.tar.gz 2>/dev/null); do
+        local filename=$(basename "$backup")
+        local size=$(du -h "$backup" | cut -f1)
+        local date=$(echo "$filename" | grep -oP '\d{8}-\d{6}' | sed 's/\([0-9]\{4\}\)\([0-9]\{2\}\)\([0-9]\{2\}\)-\([0-9]\{2\}\)\([0-9]\{2\}\)\([0-9]\{2\}\)/\1-\2-\3 \4:\5:\6/')
+
+        echo "  [$count] $date ($size)"
+        backups+=("$backup")
+        ((count++))
+    done
+
+    echo ""
+    read -p "Select backup number to restore (or 0 to cancel): " backup_num
+
+    if [ "$backup_num" = "0" ]; then
+        print_info "Restore cancelled"
+        sleep 1
+        return
+    fi
+
+    if ! [[ "$backup_num" =~ ^[0-9]+$ ]] || [ "$backup_num" -lt 1 ] || [ "$backup_num" -gt "${#backups[@]}" ]; then
+        print_error "Invalid selection"
+        sleep 2
+        return
+    fi
+
+    local selected_backup="${backups[$((backup_num-1))]}"
+
+    echo ""
+    print_warning "This will restore Grafana from: $(basename "$selected_backup")"
+    print_warning "A backup of current state will be created first"
+    echo ""
+
+    bash scripts/restore-grafana.sh "$selected_backup"
+
+    echo ""
+    read -p "Press Enter to continue..."
+}
+
 # Advanced settings menu
 advanced_settings_menu() {
     clear
@@ -682,11 +859,12 @@ show_menu() {
     echo "  6) View logs (specific service)"
     echo "  7) Check service status"
     echo "  8) Rebuild service"
-    echo "  9) Advanced settings"
-    echo "  10) Exit"
+    echo "  9) Backup & Restore"
+    echo "  10) Advanced settings"
+    echo "  11) Exit"
     echo ""
 
-    read -p "Enter your choice [1-10]: " choice
+    read -p "Enter your choice [1-11]: " choice
 
     case $choice in
         1)
@@ -736,22 +914,25 @@ show_menu() {
             rebuild_service "$service"
             ;;
         9)
-            advanced_settings_menu
+            backup_restore_menu
             ;;
         10)
+            advanced_settings_menu
+            ;;
+        11)
             echo ""
             print_info "Goodbye!"
             exit 0
             ;;
         *)
             echo ""
-            print_error "Invalid choice. Please select 1-10."
+            print_error "Invalid choice. Please select 1-11."
             sleep 2
             ;;
     esac
 
     # Return to menu unless exiting
-    if [ "$choice" != "10" ]; then
+    if [ "$choice" != "11" ]; then
         echo ""
         read -p "Press Enter to return to menu..."
         show_menu
