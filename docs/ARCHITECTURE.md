@@ -362,6 +362,51 @@ async def _poll_server_info(shutdown_event):
 
 **Solution:** Exponential backoff reconnection with automatic stream re-subscription
 
+**Sequence Diagram:**
+
+```
+Collector                  WebSocket Client              rippled
+   │                              │                         │
+   │─────subscribe────────────────>│                         │
+   │                              │──────connect─────────────>│
+   │                              │<──────connected───────────│
+   │                              │──────subscribe───────────>│
+   │                              │      (ledger, server,     │
+   │                              │       validations)        │
+   │                              │<──────subscribed──────────│
+   │                              │                           │
+   │                              │<──────events──────────────│
+   │<────handle_events────────────│                           │
+   │                              │                           │
+   │                              │         ❌ Connection     │
+   │                              │            Lost           │
+   │                              │                           │
+   │                              │                           │
+   │                       [Detect Disconnect]                │
+   │                              │                           │
+   │                       [Wait 1 second]                    │
+   │                              │                           │
+   │                              │──────reconnect (1)────────>│
+   │                              │         ❌ Failed          │
+   │                              │                           │
+   │                       [Wait 2 seconds]                   │
+   │                              │                           │
+   │                              │──────reconnect (2)────────>│
+   │                              │         ❌ Failed          │
+   │                              │                           │
+   │                       [Wait 4 seconds]                   │
+   │                              │                           │
+   │                              │──────reconnect (3)────────>│
+   │                              │<──────connected───────────│
+   │                              │                           │
+   │                       [Re-subscribe to streams]          │
+   │                              │──────subscribe───────────>│
+   │                              │<──────subscribed──────────│
+   │                              │                           │
+   │                              │<──────events──────────────│
+   │<────handle_events────────────│    (resumed normal ops)   │
+```
+
 **How It Works:**
 
 1. **Connection Monitoring** - The WebSocket client continuously monitors connection health
@@ -415,6 +460,50 @@ async def connect_with_retry(max_retries=None):
 **Challenge:** HTTP RPC calls can fail due to network glitches, temporary rippled unavailability, or rate limiting.
 
 **Solution:** Automatic retry with exponential backoff for failed requests
+
+**Sequence Diagram:**
+
+```
+HTTP Poller              HTTP RPC Client                rippled
+   │                            │                          │
+   │────poll_server_info────────>│                          │
+   │     (every 10s)            │                          │
+   │                            │─────POST /rpc────────────>│
+   │                            │    (server_info)         │
+   │                            │<─────response─────────────│
+   │<───metrics─────────────────│     ✅ Success            │
+   │                            │                          │
+   │──write_to_victoriametrics──>                          │
+   │                            │                          │
+   │                                                        │
+   │─── Next Poll (10s later) ───────────────────────────>│
+   │                            │                          │
+   │                            │─────POST /rpc────────────>│
+   │                            │         ❌ Timeout/Error  │
+   │                            │                          │
+   │                     [Retry Logic Triggered]           │
+   │                            │                          │
+   │                     [Wait 1 second]                   │
+   │                            │                          │
+   │                            │─────POST /rpc (retry 1)──>│
+   │                            │         ❌ Failed         │
+   │                            │                          │
+   │                     [Wait 2 seconds]                  │
+   │                            │                          │
+   │                            │─────POST /rpc (retry 2)──>│
+   │                            │         ❌ Failed         │
+   │                            │                          │
+   │                     [Wait 4 seconds]                  │
+   │                            │                          │
+   │                            │─────POST /rpc (retry 3)──>│
+   │                            │<─────response─────────────│
+   │<───metrics─────────────────│     ✅ Success            │
+   │                            │                          │
+   │──write_to_victoriametrics──>    (no data gap)         │
+   │                            │                          │
+   │                            │                          │
+   │─── Next Poll (continues normally) ──────────────────>│
+```
 
 **How It Works:**
 
@@ -788,6 +877,6 @@ services:
 
 ---
 
-**Document Version:** 2.3
+**Document Version:** 2.4
 **Date:** 2025-11-17
-**Status:** Code-validated architecture with table of contents
+**Status:** Code-validated architecture with connection resilience sequence diagrams
