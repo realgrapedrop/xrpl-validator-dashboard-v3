@@ -700,7 +700,8 @@ class ValidationsHandler:
     async def _write_metrics(self):
         """Write validation gauge metrics to VictoriaMetrics"""
         try:
-            timestamp_ms = int(time.time() * 1000)
+            current_time = time.time()
+            timestamp_ms = int(current_time * 1000)
 
             # Calculate stats for both windows from deques
             stats_1h = self._calculate_window_stats(self._validations_1h)
@@ -712,7 +713,7 @@ class ValidationsHandler:
             # Agreement gauges use a hybrid approach:
             # 1. On startup, we recover the last gauge values from VictoriaMetrics
             # 2. As new validations arrive, the deques track the DELTA since restart
-            # 3. We report: recovered_value + deque_count
+            # 3. We report: recovered_value + deque_count (ONLY during recovery period)
             # 4. After 1h/24h, the deques contain complete history, so we use only deque values
             #
             # This ensures:
@@ -720,21 +721,11 @@ class ValidationsHandler:
             # - Values don't get stuck (counting continues)
             # - Values self-correct after the window period
 
-            if self._recovered_gauges["agreements_1h"] is not None:
-                # Add deque counts to recovered baseline
-                agreed_1h += self._recovered_gauges["agreements_1h"]
-                missed_1h += self._recovered_gauges["missed_1h"]
-                # Recalculate percentage
-                total_1h = agreed_1h + missed_1h
-                pct_1h = (agreed_1h / total_1h * 100) if total_1h > 0 else 0
-
-            if self._recovered_gauges["agreements_24h"] is not None:
-                # Add deque counts to recovered baseline
-                agreed_24h += self._recovered_gauges["agreements_24h"]
-                missed_24h += self._recovered_gauges["missed_24h"]
-                # Recalculate percentage
-                total_24h = agreed_24h + missed_24h
-                pct_24h = (agreed_24h / total_24h * 100) if total_24h > 0 else 0
+            # DON'T use gauge recovery - it can lead to inflated values
+            # Time-window gauges (1h/24h) should rebuild from 0 after restart
+            # This ensures accurate values at the cost of a brief reset period
+            #
+            # Recovery disabled to prevent perpetuating inflated baselines
 
             metrics = [
                 # Total validations checked from network (ALL validators)

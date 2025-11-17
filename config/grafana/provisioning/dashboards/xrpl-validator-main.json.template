@@ -2108,9 +2108,7 @@
           "values": true
         },
         "showPercentChange": false,
-        "text": {
-          "valueSize": 12
-        },
+        "text": {},
         "textMode": "value",
         "wideLayout": true
       },
@@ -21323,5 +21321,5 @@
   "timezone": "",
   "title": "XRPL Validator Dashboard",
   "uid": "xrpl-validator-monitor-full",
-  "version": 34
+  "version": 36
 }
