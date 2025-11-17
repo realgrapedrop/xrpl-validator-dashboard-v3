@@ -531,7 +531,7 @@ xrpl-validator-dashboard-v3/
 
 - **install.sh** - One-command installation with auto-detection
 - **uninstall.sh** - Clean removal of all components
-- **manage.sh** - Interactive management utility (start/stop/restart/logs/backup/advanced config)
+- **manage.sh** - Interactive management utility (start/stop/restart/logs/advanced config)
 - **docker-compose.yml** - Defines all 6 services and their configurations
 
 **Key Directories:**
