@@ -62,6 +62,8 @@ sudo install -m 0755 -d /etc/apt/keyrings
 
 # Download Docker's GPG key
 sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+
+# Set permissions on GPG key
 sudo chmod a+r /etc/apt/keyrings/docker.asc
 
 # Add Docker repository
@@ -178,7 +180,7 @@ GPG error: https://download.docker.com/linux/ubuntu focal Release: The following
 # Remove old key
 sudo rm /etc/apt/keyrings/docker.asc
 
-# Re-download with verbose output
+# Re-download Docker's GPG key
 sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
 
 # Verify key was downloaded
@@ -203,8 +205,10 @@ dpkg -l | grep docker-ce
 # If not installed, reinstall
 sudo apt-get install --reinstall docker-ce
 
-# Start and enable Docker service
+# Start Docker service
 sudo systemctl start docker
+
+# Enable Docker to start on boot
 sudo systemctl enable docker
 
 # Check status
@@ -220,8 +224,10 @@ Error starting daemon: error initializing graphdriver: driver not supported
 
 **Solution:**
 ```bash
-# Switch to iptables-legacy (common on VMs)
+# Switch iptables to legacy mode
 sudo update-alternatives --set iptables /usr/sbin/iptables-legacy
+
+# Switch ip6tables to legacy mode
 sudo update-alternatives --set ip6tables /usr/sbin/ip6tables-legacy
 
 # Restart Docker
@@ -289,9 +295,11 @@ lsmod | grep overlay
 
 # Load overlay module
 sudo modprobe overlay
+
+# Load bridge netfilter module
 sudo modprobe br_netfilter
 
-# Make permanent
+# Make modules load on boot
 cat <<EOF | sudo tee /etc/modules-load.d/docker.conf
 overlay
 br_netfilter
