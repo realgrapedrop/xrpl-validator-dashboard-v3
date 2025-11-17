@@ -280,10 +280,23 @@ This is expected and occurs for several technical reasons:
 - **XRPScan:** Maintains continuous history from multiple network observers
 
 **Which is more accurate for YOUR validator?**
-- **XRPL Monitor** gives you the ground truth of what your validator is actually producing
-- **XRPScan** shows what the network is receiving from your validator
+- **XRPL Monitor** gives you the ground truth of what your validator is actually producing - real-time local metrics straight from your validator's WebSocket stream
+- **XRPScan** shows what the network is receiving from your validator - aggregated from multiple network observers with potential propagation delays
 
-**Typical variance:** ±1-5% is normal. Larger discrepancies may indicate network issues.
+**Normal Behavior - Sliding Window Oscillation:**
+
+Because XRPL Monitor uses a continuously sliding time window (not fixed hourly boundaries), you'll see the 1h agreement count naturally oscillate by ±2-3 agreements as the window moves forward. For example: 927 → 928 → 929 → 928 → 927. This is **expected and indicates healthy operation**.
+
+**Why oscillation occurs:**
+- New validations enter the window (~15.5/min = one every ~4 seconds)
+- Old validations from exactly 60 minutes ago drop off
+- Ledger close timing has natural variance (~3.5-4.5 seconds)
+- The sliding window captures this real-time ebb and flow
+
+**What's normal:** ±2-3 oscillation around your average (~928 for a healthy validator)
+**What's concerning:** Large swings (>10), steady decline, or values consistently below 900/hour
+
+**Accuracy advantage:** XRPL Monitor is more real-time and accurate than XRPScan because it reads directly from your local validator with zero network propagation delay.
 
 ### How does the Collector calculate validation metrics?
 

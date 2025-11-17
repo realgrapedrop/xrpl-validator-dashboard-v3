@@ -146,21 +146,29 @@ The monitor compares rippled's current uptime with uptime from 5 minutes ago. If
 
 ### `xrpl_validation_agreements_1h` / `xrpl_validation_agreements_24h`
 
-**Type**: Gauge
+**Type**: Gauge (calculated from `xrpl_validation_agreements_total` counter via `increase()` function)
 **Unit**: Count
-**Source**: Derived from validation events
+**Source**: Derived from validation events via WebSocket stream
 
-Number of validators that agreed with YOUR validator's published validations in the last 1 hour or 24 hours.
+Total number of validation agreements YOUR validator produced in the last 1 hour or 24 hours.
 
-**What it measures**: When your validator publishes a validation, this tracks how many other trusted validators published validations for the same ledger hash. High agreement indicates your validator is in sync with the network.
+**What it measures**: Each time your validator publishes a validation that matches the network consensus hash, it counts as one agreement. This tracks the total validation agreements over a sliding time window. The count represents real-time local metrics straight from your validator's WebSocket stream - more accurate than aggregated network observers like XRPScan.
 
 **Healthy values**:
-- 1h: 30-35 (for a well-connected validator)
-- 24h: 30-35 (stable over time)
+- 1h: ~900-960 agreements (typical range for ~15.5 validations/min)
+- 24h: ~21,600-23,040 agreements (24 × hourly rate)
+
+**Normal behavior - Sliding Window Oscillation**:
+You'll see values naturally oscillate by ±2-3 as the sliding window moves forward (e.g., 927 → 928 → 929 → 928). This is **expected** because:
+- New validations enter the window every ~4 seconds
+- Old validations from exactly 60 minutes ago drop off
+- Ledger close timing has natural variance
+- The sliding window captures real-time ebb and flow
 
 **Warning signs**:
-- Low values (<20) → Validator may be out of sync or poorly connected
-- Declining trend → Network connectivity issues
+- Consistently <900/hour → Validator may be missing validations or out of sync
+- Large swings (>10) → Network connectivity issues or validator performance problems
+- Steady decline → Performance degradation or increasing missed validations
 
 ### `xrpl_validation_missed_1h` / `xrpl_validation_missed_24h`
 
