@@ -247,7 +247,8 @@ For a complete reference of all 7 rippled server states, see [FAQ: Server States
 
 | Aspect | v2.0 | v3.0 | Improvement |
 |--------|------|------|-------------|
-| **HTTP Requests** | 42/min | 3.2/min | ⬇️ 92% reduction |
+| **HTTP RPC** | 42/min | 3.2/min | ⬇️ 92% reduction |
+| **WebSocket** | None | 5 streams | 🆕 Real-time event streams |
 | **Latency** | 3-6 seconds | 0s (instant) | 🛠️ Real-time |
 | **Code Complexity** | Manual JSON | xrpl-py classes | 🛠️ 60% less code |
 | **Database** | 2 (SQLite + Prometheus) | 1 (VictoriaMetrics) | 🛠️ Single database |
@@ -255,7 +256,6 @@ For a complete reference of all 7 rippled server states, see [FAQ: Server States
 | **Disk Usage (30d)** | 9.5 GB | 70 MB | ⬇️ **99% reduction** |
 | **Maintenance** | We maintain | XRPL team (xrpl-py) | 🆕 Lower burden |
 | **Deployment** | Mixed (filesystem + Docker) | Fully containerized | 🛠️ `docker compose` only |
-| **WebSocket** | None | 5 streams | 🆕 Real-time event streams |
 | **Type Safety** | None | Full type hints | 🆕 Better IDE support & type checking |
 | **Alerting** | None | 10 auto-provisioned rules | 🆕 Built-in monitoring |
 | **Alert Channels** | None | 6+ (Email, Discord, Slack, Teams, Telegram, PagerDuty, webhooks) | 🆕 Multi-channel notifications |
