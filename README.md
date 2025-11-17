@@ -391,7 +391,7 @@ The uninstall script will:
 
 ---
 
-## 📖 Documentation
+## 📖 Documentation Reference
 
 ### Essential Guides
 - **[FAQ](docs/FAQ.md)** - Frequently asked questions and troubleshooting
