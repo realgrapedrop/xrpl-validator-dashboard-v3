@@ -643,11 +643,10 @@ backup_restore_menu() {
     echo ""
     echo "  1) Create dashboard backup"
     echo "  2) Restore from backup"
-    echo "  3) List available backups"
-    echo "  4) Back to main menu"
+    echo "  3) Back to main menu"
     echo ""
 
-    read -p "Select option [1-4]: " backup_choice
+    read -p "Select option [1-3]: " backup_choice
 
     case $backup_choice in
         1)
@@ -657,9 +656,6 @@ backup_restore_menu() {
             restore_dashboard_backup
             ;;
         3)
-            list_dashboard_backups
-            ;;
-        4)
             return
             ;;
         *)
@@ -705,44 +701,6 @@ create_dashboard_backup() {
     read -p "Press Enter to continue..."
 }
 
-# List dashboard backups
-list_dashboard_backups() {
-    clear
-    echo ""
-    echo "Available Dashboard Backups"
-    echo ""
-
-    BACKUP_DIR="data/grafana-backups"
-
-    if [ ! -d "$BACKUP_DIR" ] || [ -z "$(ls -A $BACKUP_DIR/*.tar.gz 2>/dev/null)" ]; then
-        print_warning "No backups found in $BACKUP_DIR"
-        echo ""
-        read -p "Press Enter to continue..."
-        return
-    fi
-
-    echo "Backup files in $BACKUP_DIR:"
-    echo ""
-
-    # List backups with details
-    local count=1
-    for backup in $(ls -t "$BACKUP_DIR"/grafana-backup-*.tar.gz 2>/dev/null); do
-        local filename=$(basename "$backup")
-        local size=$(du -h "$backup" | cut -f1)
-        local date=$(echo "$filename" | grep -oP '\d{8}-\d{6}' | sed 's/\([0-9]\{4\}\)\([0-9]\{2\}\)\([0-9]\{2\}\)-\([0-9]\{2\}\)\([0-9]\{2\}\)\([0-9]\{2\}\)/\1-\2-\3 \4:\5:\6/')
-
-        echo "  [$count] $filename"
-        echo "      Date: $date"
-        echo "      Size: $size"
-        echo ""
-        ((count++))
-    done
-
-    echo "To restore a backup, select option 2 from the Backup & Restore menu"
-    echo ""
-    read -p "Press Enter to continue..."
-}
-
 # Restore dashboard backup
 restore_dashboard_backup() {
     clear
@@ -765,7 +723,7 @@ restore_dashboard_backup() {
         return
     fi
 
-    echo "Available backups:"
+    echo "Available backups (most recent first):"
     echo ""
 
     # List backups with numbers
@@ -782,7 +740,9 @@ restore_dashboard_backup() {
     done
 
     echo ""
-    read -p "Select backup number to restore (or 0 to cancel): " backup_num
+    echo "  [0] Cancel and return to menu"
+    echo ""
+    read -p "Select backup number to restore [0-$((count-1))]: " backup_num
 
     if [ "$backup_num" = "0" ]; then
         print_info "Restore cancelled"
