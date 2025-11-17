@@ -2,7 +2,7 @@
 
 ### Code Name: "XRPL Monitor" 🛡️
 
-*"Your no-frills validator monitoring solution. XRPL Monitor provides real-time monitoring through WebSocket streams and HTTP API, giving you instant visibility into your validator's health and performance."*
+*"Your no-frills validator monitoring solution. XRPL Monitor provides real-time monitoring through WebSocket streams and HTTP RPC APIs, giving you instant visibility into your validator's health and performance."*
 
 **Real-time monitoring and alerting for XRPL validator nodes**
 
