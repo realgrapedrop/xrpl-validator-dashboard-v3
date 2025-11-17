@@ -1002,8 +1002,10 @@ After modifying provisioning files or docker-compose.yml:
 # If you changed provisioning files (alerts, datasources)
 docker compose restart grafana
 
-# If you changed docker-compose.yml
+# If you changed docker-compose.yml, stop all services
 docker compose down
+
+# Restart all services with new configuration
 docker compose up -d
 ```
 
@@ -1040,7 +1042,7 @@ docker run --rm \
   -v ~/xrpl-monitor-backups/$(date +%Y%m%d):/backup \
   ubuntu tar czf /backup/victoria-metrics-data.tar.gz -C /data .
 
-# Backup configuration
+# Backup configuration files
 tar czf ~/xrpl-monitor-backups/$(date +%Y%m%d)/config.tar.gz \
   docker-compose.yml .env config/
 ```
@@ -1101,18 +1103,29 @@ docker compose exec grafana grafana-server -v
 1. **Backup first:** See [Backup and Restore](#backup-and-restore) above
 2. **Pull latest code:**
    ```bash
+   # Navigate to project directory
    cd xrpl-validator-dashboard-v3
+
+   # Pull latest changes from GitHub
    git pull origin main
    ```
 3. **Rebuild containers:**
    ```bash
+   # Stop all services
    docker compose down
+
+   # Rebuild container images
    docker compose build
+
+   # Start services in background
    docker compose up -d
    ```
 4. **Verify services:**
    ```bash
+   # Check service status
    docker compose ps
+
+   # Monitor collector logs
    docker compose logs -f collector
    ```
 
@@ -1193,6 +1206,7 @@ Are you sure you want to continue? (yes/no):
 If the uninstall script is unavailable, you can manually remove components:
 
 ```bash
+# Navigate to project directory
 cd xrpl-validator-dashboard-v3
 
 # Stop and remove containers, networks, and volumes
@@ -1203,12 +1217,12 @@ docker rm -f xrpl-monitor-collector xrpl-monitor-grafana \
   xrpl-monitor-victoria xrpl-monitor-vmagent \
   xrpl-monitor-node-exporter xrpl-monitor-uptime-exporter
 
-# Remove volumes
+# Remove data volumes
 docker volume rm xrpl-monitor-victoria-data \
   xrpl-monitor-grafana-data \
   xrpl-monitor-vmagent-data
 
-# Remove network
+# Remove Docker network
 docker network rm xrpl-monitor-network
 
 # Remove installation logs
@@ -1712,14 +1726,19 @@ sudo systemctl enable docker
 To upgrade to a newer version of XRPL Monitor:
 
 ```bash
+# Navigate to project directory
 cd xrpl-validator-dashboard-v3
 
-# Pull latest changes
+# Pull latest changes from GitHub
 git pull origin main
 
-# Rebuild and restart
+# Stop all services
 docker compose down
+
+# Rebuild collector with no cache
 docker compose build --no-cache collector
+
+# Start all services
 docker compose up -d
 ```
 
