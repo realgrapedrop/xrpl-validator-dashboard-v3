@@ -1,7 +1,7 @@
 services:
   # VictoriaMetrics - Time-series database
   victoria-metrics:
-    image: victoriametrics/victoria-metrics:latest
+    image: victoriametrics/victoria-metrics:v1.129.1
     container_name: xrpl-monitor-victoria
     ports:
       - "8428:8428"
