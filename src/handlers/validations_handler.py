@@ -90,6 +90,11 @@ class ValidationsHandler:
         # Counter for total validations (for rate calculation - only our validator)
         self._validations_total = 0
 
+        # Counters for agreements and misses (Phase 1: parallel with gauges)
+        # These monotonic counters enable restart-proof metrics via increase() queries
+        self._agreements_total = 0
+        self._missed_total = 0
+
         # Recovered gauge values (used as BASELINE during recovery period)
         # These represent the window state at restart time
         # We ADD deque values to these during recovery to get the true current value
@@ -136,10 +141,13 @@ class ValidationsHandler:
             # Step 2: Recover validations_total counter with rippled restart detection
             await self._recover_validations_total_counter()
 
-            # Step 3: Recover agreement/missed gauges (1h and 24h windows)
+            # Step 3: Recover agreement/missed counters (Phase 1: parallel with gauges)
+            await self._recover_agreement_counters()
+
+            # Step 4: Recover agreement/missed gauges (1h and 24h windows)
             await self._recover_agreement_gauges()
 
-            logger.info("Validation recovery complete. Gauges restored from VictoriaMetrics.")
+            logger.info("Validation recovery complete. Counters and gauges restored from VictoriaMetrics.")
 
         except Exception as e:
             logger.error(f"Error recovering validation history from VictoriaMetrics: {e}", exc_info=True)
@@ -255,6 +263,60 @@ class ValidationsHandler:
 
         except Exception as e:
             logger.error(f"Error recovering validations checked counter: {e}", exc_info=True)
+
+    async def _recover_agreement_counters(self):
+        """
+        Recover agreement and missed counters from VictoriaMetrics (Phase 1)
+
+        Queries the most recent values of xrpl_validation_agreements_total and
+        xrpl_validation_missed_total and initializes the counters with those values.
+        This ensures the counters continue from where they left off instead of
+        resetting to 0 on restart.
+
+        These counters run in parallel with the existing gauges during Phase 1,
+        allowing us to validate accuracy before switching the dashboard queries.
+        """
+        try:
+            # Recover agreements counter
+            result_agreements = await self.victoria_client.query("xrpl_validation_agreements_total")
+
+            if result_agreements and result_agreements.get('status') == 'success':
+                data = result_agreements.get('data', {})
+                results = data.get('result', [])
+                if results:
+                    value_pair = results[0].get('value', [])
+                    if len(value_pair) >= 2:
+                        recovered_value = int(float(value_pair[1]))
+                        self._agreements_total = recovered_value
+                        logger.info(f"Recovered agreements counter: {recovered_value:,}")
+                    else:
+                        logger.info("No previous agreements counter found (starting from 0)")
+                else:
+                    logger.info("No previous agreements counter found (starting from 0)")
+            else:
+                logger.info("No previous agreements counter found (starting from 0)")
+
+            # Recover missed counter
+            result_missed = await self.victoria_client.query("xrpl_validation_missed_total")
+
+            if result_missed and result_missed.get('status') == 'success':
+                data = result_missed.get('data', {})
+                results = data.get('result', [])
+                if results:
+                    value_pair = results[0].get('value', [])
+                    if len(value_pair) >= 2:
+                        recovered_value = int(float(value_pair[1]))
+                        self._missed_total = recovered_value
+                        logger.info(f"Recovered missed counter: {recovered_value:,}")
+                    else:
+                        logger.info("No previous missed counter found (starting from 0)")
+                else:
+                    logger.info("No previous missed counter found (starting from 0)")
+            else:
+                logger.info("No previous missed counter found (starting from 0)")
+
+        except Exception as e:
+            logger.error(f"Error recovering agreement/missed counters: {e}", exc_info=True)
 
     async def _recover_agreement_gauges(self):
         """
@@ -615,6 +677,12 @@ class ValidationsHandler:
             # Increment total validations counter
             self._validations_total += 1
 
+            # Increment agreement/missed counters (Phase 1: parallel with gauges)
+            if agreed:
+                self._agreements_total += 1
+            else:
+                self._missed_total += 1
+
             # Add to time-windowed deques
             self._validations_1h.append(record)
             self._validations_24h.append(record)
@@ -738,6 +806,17 @@ class ValidationsHandler:
                 create_counter(
                     "xrpl_validations_total",
                     self._validations_total,
+                    timestamp=timestamp_ms
+                ),
+                # Agreement/missed counters (Phase 1: parallel with gauges)
+                create_counter(
+                    "xrpl_validation_agreements_total",
+                    self._agreements_total,
+                    timestamp=timestamp_ms
+                ),
+                create_counter(
+                    "xrpl_validation_missed_total",
+                    self._missed_total,
                     timestamp=timestamp_ms
                 ),
                 # 1 hour window
