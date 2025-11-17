@@ -366,8 +366,8 @@ async def _poll_server_info(shutdown_event):
 
 ```
 Collector                  WebSocket Client              rippled
-   │                              │                         │
-   │─────subscribe────────────────>│                         │
+   │                              │                           │
+   │─────subscribe───────────────>│                           │
    │                              │──────connect─────────────>│
    │                              │<──────connected───────────│
    │                              │──────subscribe───────────>│
@@ -386,17 +386,17 @@ Collector                  WebSocket Client              rippled
    │                              │                           │
    │                       [Wait 1 second]                    │
    │                              │                           │
-   │                              │──────reconnect (1)────────>│
-   │                              │         ❌ Failed          │
+   │                              │──────reconnect (1)───────>│
+   │                              │         ❌ Failed         │
    │                              │                           │
    │                       [Wait 2 seconds]                   │
    │                              │                           │
-   │                              │──────reconnect (2)────────>│
-   │                              │         ❌ Failed          │
+   │                              │──────reconnect (2)───────>│
+   │                              │         ❌ Failed         │
    │                              │                           │
    │                       [Wait 4 seconds]                   │
    │                              │                           │
-   │                              │──────reconnect (3)────────>│
+   │                              │──────reconnect (3)───────>│
    │                              │<──────connected───────────│
    │                              │                           │
    │                       [Re-subscribe to streams]          │
@@ -466,43 +466,43 @@ async def connect_with_retry(max_retries=None):
 ```
 HTTP Poller              HTTP RPC Client                rippled
    │                            │                          │
-   │────poll_server_info────────>│                          │
+   │────poll_server_info───────>│                          │
    │     (every 10s)            │                          │
-   │                            │─────POST /rpc────────────>│
+   │                            │─────POST /rpc───────────>│
    │                            │    (server_info)         │
-   │                            │<─────response─────────────│
-   │<───metrics─────────────────│     ✅ Success            │
+   │                            │<─────response────────────│
+   │<───metrics─────────────────│     ✅ Success           │
    │                            │                          │
    │──write_to_victoriametrics──>                          │
    │                            │                          │
-   │                                                        │
-   │─── Next Poll (10s later) ───────────────────────────>│
+   │                                                       │
+   │─── Next Poll (10s later) ────────────────────────────>│
    │                            │                          │
-   │                            │─────POST /rpc────────────>│
-   │                            │         ❌ Timeout/Error  │
+   │                            │─────POST /rpc───────────>│
+   │                            │        ❌ Timeout/Error  │
    │                            │                          │
    │                     [Retry Logic Triggered]           │
    │                            │                          │
    │                     [Wait 1 second]                   │
    │                            │                          │
-   │                            │─────POST /rpc (retry 1)──>│
-   │                            │         ❌ Failed         │
+   │                            │────POST /rpc (retry 1)──>│
+   │                            │         ❌ Failed        │
    │                            │                          │
    │                     [Wait 2 seconds]                  │
    │                            │                          │
-   │                            │─────POST /rpc (retry 2)──>│
-   │                            │         ❌ Failed         │
+   │                            │────POST /rpc (retry 2)──>│
+   │                            │         ❌ Failed        │
    │                            │                          │
    │                     [Wait 4 seconds]                  │
    │                            │                          │
-   │                            │─────POST /rpc (retry 3)──>│
-   │                            │<─────response─────────────│
-   │<───metrics─────────────────│     ✅ Success            │
+   │                            │────POST /rpc (retry 3)──>│
+   │                            │<─────response────────────│
+   │<───metrics─────────────────│     ✅ Success           │
    │                            │                          │
    │──write_to_victoriametrics──>    (no data gap)         │
    │                            │                          │
    │                            │                          │
-   │─── Next Poll (continues normally) ──────────────────>│
+   │─── Next Poll (continues normally) ───────────────────>│
 ```
 
 **How It Works:**
