@@ -478,28 +478,28 @@ async def health_check() -> bool:
 
 ### Why xrpl-py?
 
-✅ **Official library** - Maintained by XRPL team
-✅ **Type-safe** - Full Python type hints
-✅ **Auto-validated** - Requests and responses validated
-✅ **Async-native** - AsyncWebsocketClient and AsyncJsonRpcClient
-✅ **Production-proven** - Used by major XRPL projects
-✅ **Less code** - 60% reduction vs manual HTTP/WebSocket
+- ✅ **Official library** - Maintained by XRPL team
+- ✅ **Type-safe** - Full Python type hints
+- ✅ **Auto-validated** - Requests and responses validated
+- ✅ **Async-native** - AsyncWebsocketClient and AsyncJsonRpcClient
+- ✅ **Production-proven** - Used by major XRPL projects
+- ✅ **Less code** - 60% reduction vs manual HTTP/WebSocket
 
 ### Why VictoriaMetrics?
 
-✅ **Single database** - Replaces SQLite + Prometheus (simpler)
-✅ **PromQL compatible** - Grafana dashboards work unchanged
-✅ **Better compression** - 7x better than Prometheus
-✅ **Lower resources** - 26-35% less RAM, 66-76% less disk
-✅ **Production-proven** - Used at scale
-✅ **Easy to operate** - Single binary, no dependencies
+- ✅ **Single database** - Replaces SQLite + Prometheus (simpler)
+- ✅ **PromQL compatible** - Grafana dashboards work unchanged
+- ✅ **Better compression** - 7x better than Prometheus
+- ✅ **Lower resources** - 26-35% less RAM, 66-76% less disk
+- ✅ **Production-proven** - Used at scale
+- ✅ **Easy to operate** - Single binary, no dependencies
 
 ### Why Async Python?
 
-✅ **Non-blocking** - WebSocket listener doesn't block HTTP polling
-✅ **Efficient** - Single process handles all monitoring
-✅ **Modern** - Python 3.8+ async/await is mature
-✅ **Scalable** - Can handle high-volume streams (validations = 50-100/sec)
+- ✅ **Non-blocking** - WebSocket listener doesn't block HTTP polling
+- ✅ **Efficient** - Single process handles all monitoring
+- ✅ **Modern** - Python 3.8+ async/await is mature
+- ✅ **Scalable** - Can handle high-volume streams (validations = 50-100/sec)
 
 ---
 
