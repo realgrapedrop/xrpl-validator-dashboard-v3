@@ -116,37 +116,9 @@ v3.0 is a **complete architectural rewrite** featuring:
 
 **For detailed architecture documentation, see [Architecture Overview](docs/architecture/OVERVIEW.md)**
 
-### Technology Stack
-
-| Component | Technology | Purpose |
-|-----------|-----------|---------|
-| **Monitor** | Python 3.12+ (async/await) | Event-driven monitoring |
-| **XRPL Client** | xrpl-py 4.3+ | Official XRPL library |
-| **Database** | VictoriaMetrics v1.129.1 | Time-series metrics storage |
-| **Metrics Agent** | vmagent v1.129.1 | Metrics collection and forwarding |
-| **Dashboards** | Grafana 12.1.1 | Visualization and alerting |
-| **System Metrics** | Node Exporter v1.10.2 | Host system monitoring |
-| **Container** | Docker Compose 2.0+ | Service orchestration |
-
-### Key Benefits
-
-- ✅ Fully containerized (single docker compose up)
-- ✅ No Python installation required on host
-- ✅ Isolated dependencies per container
-- ✅ Easy upgrades and rollbacks
-- ✅ Consistent deployment across environments
-- ✅ Better resource isolation and limits
-- ✅ Real-time WebSocket streams (0s latency)
-- ✅ Dual protocol support (WebSocket + HTTP)
-- ✅ <100ms latency for events
-- ✅ 92% fewer HTTP requests (3.2/min)
-- ✅ Single database (VictoriaMetrics)
-- ✅ xrpl-py type-safe classes
-- ✅ Event-driven efficiency
-
 ---
 
-## 💻 Resource Requirements
+## 💻 Technology Stack & Resource Requirements
 
 ### Real-World Performance (Measured)
 
