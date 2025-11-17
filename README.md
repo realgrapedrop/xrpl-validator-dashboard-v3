@@ -153,12 +153,12 @@ Based on continuous operation on a production system monitoring an active XRPL v
 
 | Component | Version | CPU | Memory | Disk (30d) | Notes |
 |-----------|---------|-----|---------|------------|-------|
-| **VictoriaMetrics** | v1.129.1 | 2.90% | 402 MB | 325 MB | Time-series database, 30-day retention |
 | **Grafana** | 12.1.1 | 21.72% | 128 MB | 51 MB | Visualization with 1s refresh rate |
-| **Collector** | 3.0.0 | 0.09% | 34 MB | - | Python app (WebSocket + HTTP polling) |
+| **VictoriaMetrics** | v1.129.1 | 2.90% | 402 MB | 325 MB | Time-series database, 30-day retention |
 | **vmagent** | v1.129.1 | <1% | 79 MB | - | Metrics scraper |
-| **Uptime Exporter** | 3.0.0 | <1% | 27 MB | - | rippled uptime tracking |
 | **Node Exporter** | v1.10.2 | <1% | 12 MB | - | System metrics |
+| **Collector** | 3.0.0 | 0.09% | 34 MB | - | Python app (WebSocket + HTTP polling) |
+| **Uptime Exporter** | 3.0.0 | <1% | 27 MB | - | rippled uptime tracking |
 | **Total** | - | **~25%** | **~682 MB** | **376 MB** | Entire monitoring stack (30d data) |
 
 **NOTE:** Performance metrics measured on production hardware ([see Test Environment Specs](#test-environment-specs)). Results may vary on different hardware - slower CPUs or systems with less RAM may show higher resource usage. These numbers represent steady-state operation after 3+ days of continuous monitoring.
