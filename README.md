@@ -114,7 +114,7 @@ v3.0 is a **complete architectural rewrite** featuring:
       └──────────────────────────────────────────────────┘
 ```
 
-**For detailed architecture documentation, see [Architecture Overview](docs/architecture/OVERVIEW.md)**
+**For detailed architecture documentation, see [Architecture Overview](docs/ARCHITECTURE.md)**
 
 ---
 
@@ -373,13 +373,23 @@ The uninstall script will:
 - **[Dashboard Themes](docs/DASHBOARD_THEMES.md)** - Theme switching guide and customization
 
 ### Configuration & Deployment
+- [Complete Installation Guide](docs/FULL_INSTALL_GUIDE.md) - Detailed installation instructions with system requirements
 - [rippled Configuration Guide](docs/RIPPLED-CONFIG.md) - Admin access setup and example configs
-- [Docker Deployment Guide](docs/DOCKER_ADVANCED_DEPLOYMENT.md) - Containerized deployment options
-- [Architecture Overview](docs/architecture/OVERVIEW.md) - Technical architecture and design decisions
-- [Installation Guide](docs/INSTALLATION.md) - Detailed installation instructions
+- [Docker Installation](docs/DOCKER_INSTALL.md) - Docker setup for Ubuntu
+- [Docker Advanced Deployment](docs/DOCKER_ADVANCED_DEPLOYMENT.md) - Containerized deployment options and Rippled-In-A-Box
+- [Cloudflare Public Dashboard](docs/CLOUDFLARE-GUIDE-XRPL-MONITOR.md) - Deploy public monitoring with Cloudflare Tunnel
+- [Architecture Overview](docs/ARCHITECTURE.md) - Technical architecture and design decisions
+
+### Operations & Maintenance
+- [Backup and Restore](docs/BACKUP_RESTORE.md) - Grafana backup procedures before risky operations
+- [Alert Configuration](docs/GRAFANA_ALERT_RULES.md) - Detailed alert rule specifications (10 auto-provisioned rules)
+- [Component Upgrades](docs/UPGRADE_GUIDE.md) - Update Grafana, VictoriaMetrics, and other components
+- [Quick Time Ranges](docs/GRAFANA_QUICK_TIME_RANGES.md) - Dashboard time range navigation shortcuts
 
 ### Reference
-- [Metrics Reference](docs/METRICS.md) - Complete metrics documentation
+- [Metrics Reference](docs/METRICS.md) - Complete metrics documentation (40 panels)
+- [Changelog](docs/CHANGELOG.md) - Version history and changes
+- [Release Notes](docs/RELEASE_NOTES.md) - Detailed release information
 
 ---
 

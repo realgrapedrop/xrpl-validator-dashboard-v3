@@ -690,7 +690,7 @@ XRPL Monitor v3.0 delivers:
 ## Additional Resources
 
 - [Installation Guide](INSTALLATION.md)
-- [Architecture Overview](architecture/OVERVIEW.md)
+- [Architecture Overview](ARCHITECTURE.md)
 - [Metrics Reference](../METRICS.md)
 - [Troubleshooting](guides/TROUBLESHOOTING.md)
 - [GitHub Repository](https://github.com/YOUR_USERNAME/xrpl-validator-dashboard-v3)

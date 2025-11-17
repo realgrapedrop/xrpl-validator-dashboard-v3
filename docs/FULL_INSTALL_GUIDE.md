@@ -1933,7 +1933,7 @@ This section provides quick access to all user-facing documentation organized by
 For users interested in understanding how XRPL Monitor works under the hood:
 
 ### Architecture Documentation
-- **[Architecture Overview](architecture/OVERVIEW.md)** - High-level system design and component interaction
+- **[Architecture Overview](ARCHITECTURE.md)** - High-level system design and component interaction
 - **[Monitor Architecture](architecture/MONITOR_ARCHITECTURE.md)** - Detailed collector implementation
 - **[Project Structure](PROJECT_STRUCTURE.md)** - Code organization and file layout
 
