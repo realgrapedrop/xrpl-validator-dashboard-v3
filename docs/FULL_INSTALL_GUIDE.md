@@ -493,8 +493,16 @@ After installation, your project directory will have the following structure:
 ```
 xrpl-validator-dashboard-v3/
 ├── install.sh                          # Automated installation script
+├── uninstall.sh                        # Clean uninstall script
+├── manage.sh                           # Stack management utility
 ├── docker-compose.yml                  # Service definitions
-├── .env                                # Configuration (create from .env.example)
+├── Dockerfile                          # Collector container build
+├── .env                                # Environment configuration (created from .env.example)
+├── .env.example                        # Example configuration template
+├── README.md                           # Main project documentation
+├── LICENSE                             # Project license
+├── requirements.txt                    # Python dependencies (collector)
+├── requirements-dev.txt                # Development dependencies
 ├── config/
 │   ├── grafana/
 │   │   └── provisioning/
@@ -504,17 +512,35 @@ xrpl-validator-dashboard-v3/
 │   └── vmagent/                        # Metrics scraping config
 ├── src/                                # Collector application
 │   ├── monitor/                        # Main monitoring code
-│   ├── exporters/                      # Custom exporters
+│   ├── exporters/                      # Custom exporters (uptime, etc.)
 │   └── requirements.txt                # Python dependencies
+├── scripts/                            # Utility scripts
+│   ├── backup-grafana.sh               # Backup Grafana data
+│   ├── restore-grafana.sh              # Restore Grafana data
+│   ├── detect-rippled.sh               # Auto-detect rippled endpoints
+│   ├── monitor_resources.sh            # Resource monitoring
+│   ├── setup-grafana-folders.sh        # Grafana folder setup
+│   └── switch_theme.py                 # Dashboard theme switcher
 ├── logs/                               # Application logs (auto-created)
-└── docs/                               # Documentation
+├── docs/                               # Complete documentation
+├── tests/                              # Test suite
+└── images/                             # Documentation images
 ```
+
+**Key Files:**
+
+- **install.sh** - One-command installation with auto-detection
+- **uninstall.sh** - Clean removal of all components
+- **manage.sh** - Interactive management utility (start/stop/restart/logs/backup)
+- **docker-compose.yml** - Defines all 6 services and their configurations
 
 **Key Directories:**
 
 - **config/grafana/provisioning/** - Grafana auto-configuration (datasources, alerts) and dashboard template
 - **src/monitor/** - Python collector that connects to rippled WebSocket
+- **scripts/** - Utility scripts for backup, restore, and monitoring
 - **logs/** - Application logs (auto-created on first run)
+- **docs/** - Complete documentation (installation, configuration, troubleshooting)
 - **Docker volumes** (managed by Docker):
   - `grafana-data` - Grafana settings, users, dashboards
   - `victoria-metrics-data` - Time-series metrics storage
