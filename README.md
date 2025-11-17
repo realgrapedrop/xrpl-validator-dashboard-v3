@@ -29,6 +29,8 @@ As an engineer at one of the world's largest software companies and an XRPL vali
 ## 🏗️ The Technology Stack, and Why
 
 **Core Components:**
+- **Docker 28.3.3 + Compose v2.39.1** - Container platform that packages the entire monitoring stack into isolated, reproducible environments. Enables one-command deployment (`docker compose up`) with consistent behavior across any Linux system, eliminating "works on my machine" issues.
+
 - **Grafana 12.1.1** - Industry-standard visualization platform used by Fortune 500 companies. Provides full dashboard customization, 15+ notification channels for alerts, and zero vendor lock-in with open source AGPLv3 licensing.
 
 - **VictoriaMetrics v1.129.1** - High-performance time-series database purpose-built for metrics. Delivers 99% less disk usage than traditional databases while maintaining fast query performance for dashboard graphs and historical analysis.
@@ -153,13 +155,14 @@ Based on continuous operation on a production system monitoring an active XRPL v
 
 | Component | Version | CPU | Memory | Disk (30d) | Notes |
 |-----------|---------|-----|---------|------------|-------|
+| **Docker + Compose** | 28.3.3 + v2.39.1 | <1% | ~50 MB | - | Container runtime (overhead) |
 | **Grafana** | 12.1.1 | 21.72% | 128 MB | 51 MB | Visualization with 1s refresh rate |
 | **VictoriaMetrics** | v1.129.1 | 2.90% | 402 MB | 325 MB | Time-series database, 30-day retention |
 | **vmagent** | v1.129.1 | <1% | 79 MB | - | Metrics scraper |
 | **Node Exporter** | v1.10.2 | <1% | 12 MB | - | System metrics |
 | **Collector** | 3.0.0 | 0.09% | 34 MB | - | Python app (WebSocket + HTTP polling) |
 | **Uptime Exporter** | 3.0.0 | <1% | 27 MB | - | rippled uptime tracking |
-| **Total** | - | **~25%** | **~682 MB** | **376 MB** | Entire monitoring stack (30d data) |
+| **Total** | - | **~26%** | **~732 MB** | **376 MB** | Entire monitoring stack (30d data) |
 
 **NOTE:** Performance metrics measured on production hardware ([see Test Environment Specs](#test-environment-specs)). Results may vary on different hardware - slower CPUs or systems with less RAM may show higher resource usage. These numbers represent steady-state operation after 3+ days of continuous monitoring.
 
