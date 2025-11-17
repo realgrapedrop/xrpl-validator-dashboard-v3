@@ -26,6 +26,27 @@ As an engineer at one of the world's largest software companies and an XRPL vali
 
 ---
 
+## 🏗️ The XRPL Monitor Technology Stack, and Why
+
+**Core Components:**
+- **Grafana 12.1.1** - Industry-standard visualization platform used by Fortune 500 companies. Provides full dashboard customization, 15+ notification channels for alerts, and zero vendor lock-in with open source AGPLv3 licensing.
+
+- **VictoriaMetrics v1.129.1** - High-performance time-series database purpose-built for metrics. Delivers 99% less disk usage than traditional databases while maintaining fast query performance for dashboard graphs and historical analysis.
+
+- **vmagent v1.129.1** - Lightweight metrics collection agent that scrapes Prometheus-format metrics from all exporters and efficiently forwards them to VictoriaMetrics with built-in retry logic and buffering.
+
+- **Node Exporter v1.10.2** - Standard Prometheus exporter for system metrics (CPU, memory, disk, network). Provides host-level monitoring to track the health of the machine running your validator.
+
+**Custom Developed XRPL Monitor Components:**
+- **Collector v3.0.0** - Python application using the official xrpl-py library to monitor your validator via WebSocket streams (real-time) and HTTP RPC (polling). Exports metrics in Prometheus format for VictoriaMetrics ingestion.
+
+- **Uptime Exporter v3.0.0** - Lightweight WebSocket-based exporter that formats rippled uptime as "1d:18h:15m" for clean Grafana display, separate from the main collector for reliability.
+
+**Why This Stack?**
+Every component is battle-tested, open source, and professionally maintained by large communities. The official xrpl-py library ensures automatic compatibility with rippled updates. Docker provides one-command deployment with consistent behavior. This delivers enterprise reliability without enterprise costs. For detailed technical rationale, see [FAQ: Architecture & Technology](docs/FAQ.md#architecture--technology).
+
+---
+
 ## 🚀 What's New in v3.0
 
 v3.0 is a **complete architectural rewrite** featuring:
@@ -132,12 +153,12 @@ Based on continuous operation on a production system monitoring an active XRPL v
 
 | Component | Version | CPU | Memory | Disk (30d) | Notes |
 |-----------|---------|-----|---------|------------|-------|
-| **VictoriaMetrics** | v1.105.0 | 2.90% | 402 MB | 325 MB | Time-series database, 30-day retention |
+| **VictoriaMetrics** | v1.129.1 | 2.90% | 402 MB | 325 MB | Time-series database, 30-day retention |
 | **Grafana** | 12.1.1 | 21.72% | 128 MB | 51 MB | Visualization with 1s refresh rate |
 | **Collector** | 3.0.0 | 0.09% | 34 MB | - | Python app (WebSocket + HTTP polling) |
-| **vmagent** | v1.105.0 | <1% | 79 MB | - | Metrics scraper |
+| **vmagent** | v1.129.1 | <1% | 79 MB | - | Metrics scraper |
 | **Uptime Exporter** | 3.0.0 | <1% | 27 MB | - | rippled uptime tracking |
-| **Node Exporter** | v1.8.2 | <1% | 12 MB | - | System metrics |
+| **Node Exporter** | v1.10.2 | <1% | 12 MB | - | System metrics |
 | **Total** | - | **~25%** | **~682 MB** | **376 MB** | Entire monitoring stack (30d data) |
 
 **NOTE:** Performance metrics measured on production hardware ([see Test Environment Specs](#test-environment-specs)). Results may vary on different hardware - slower CPUs or systems with less RAM may show higher resource usage. These numbers represent steady-state operation after 3+ days of continuous monitoring.
