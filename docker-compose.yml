@@ -111,7 +111,7 @@ services:
 
   # vmagent - Scrapes node-exporter and pushes to VictoriaMetrics
   vmagent:
-    image: victoriametrics/vmagent:latest
+    image: victoriametrics/vmagent:v1.129.1
     container_name: xrpl-monitor-vmagent
     volumes:
       - ./config/vmagent:/etc/vmagent:ro
