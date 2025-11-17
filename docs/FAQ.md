@@ -86,7 +86,7 @@ The Collector needs to read:
 - `/var/lib/rippled/db/` - RocksDB database size
 - `/var/lib/rippled/nudb/` - NuDB database size
 
-These metrics are collected every 5 minutes via direct filesystem access, which is not available through rippled's WebSocket or HTTP APIs.
+These metrics are collected every 5 minutes via direct filesystem access, which is not available through rippled's WebSocket or HTTP RPC APIs.
 
 **Remote Deployment Challenges:**
 

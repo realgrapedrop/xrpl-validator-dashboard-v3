@@ -192,7 +192,7 @@ Benefits:
 |--------|------|------|
 | **Data Collection**  | Polling (ask repeatedly) | Event-driven (listen for changes) |
 | **Request Pattern**  | Fixed intervals | Smart: Events + selective polling |
-| **Primary Source**   | HTTP API | WebSocket streams |
+| **Primary Source**   | HTTP RPC API | WebSocket streams |
 | **Backup Source**    | More frequent polling | Infrequent polling for non-critical data |
 | **State Detection**  | Discovered after 3-30s | Instant (<100ms) |
 | **Resource Impact**  | High (42 req/min) | Low (3.2 req/min) |

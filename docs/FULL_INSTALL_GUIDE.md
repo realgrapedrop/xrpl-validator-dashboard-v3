@@ -1899,7 +1899,7 @@ This section provides quick access to all user-facing documentation organized by
 
 ### Installation & Setup
 - **[Docker Installation Guide](DOCKER_INSTALL.md)** - Step-by-step Docker installation for Ubuntu
-- **[rippled Configuration](RIPPLED-CONFIG.md)** - Configure rippled for monitoring (WebSocket, HTTP APIs)
+- **[rippled Configuration](RIPPLED-CONFIG.md)** - Configure rippled for monitoring (WebSocket, HTTP RPC APIs)
 - **[Advanced Docker Deployment](DOCKER_ADVANCED_DEPLOYMENT.md)** - Custom network configurations, remote setups
 
 ### Configuration & Customization

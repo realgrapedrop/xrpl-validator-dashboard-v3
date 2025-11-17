@@ -52,7 +52,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Initial release of v3.0 (complete rewrite)
 
 ### Planning Phase
-- Analyzed WebSocket vs HTTP API coverage
+- Analyzed WebSocket vs HTTP RPC API coverage
 - Validated xrpl-py library capabilities
 - Evaluated database options (chose VictoriaMetrics)
 - Documented complete metrics gap analysis
