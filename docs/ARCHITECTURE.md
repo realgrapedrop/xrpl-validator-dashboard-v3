@@ -655,6 +655,6 @@ services:
 
 ---
 
-**Document Version:** 2.0
+**Document Version:** 2.1
 **Date:** 2025-11-17
 **Status:** Code-validated architecture with corrected data flows
