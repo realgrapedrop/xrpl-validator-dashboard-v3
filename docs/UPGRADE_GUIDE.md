@@ -13,8 +13,8 @@ XRPL Monitor v3.0 uses the following tested component versions:
 | Component | Version | Purpose |
 |-----------|---------|---------|
 | **Grafana** | v12.1.1 | Dashboard and visualization platform |
-| **VictoriaMetrics** | v1.129.0 | Time-series database |
-| **vmagent** | v1.129.0 | Metrics collection agent |
+| **VictoriaMetrics** | v1.129.1 | Time-series database |
+| **vmagent** | v1.129.1 | Metrics collection agent |
 | **Node Exporter** | v1.8.2 | System metrics exporter |
 | **Collector** | Python | XRPL validator metrics collector |
 
@@ -80,7 +80,7 @@ grafana:
 ```yaml
 services:
   victoria-metrics:
-    image: victoriametrics/victoria-metrics:v1.129.0  # Changed from :latest
+    image: victoriametrics/victoria-metrics:v1.129.1  # Changed from :latest
 
   grafana:
     image: grafana/grafana:12.1.1  # Changed from :latest
@@ -89,7 +89,7 @@ services:
     image: prom/node-exporter:v1.8.2  # Already pinned
 
   vmagent:
-    image: victoriametrics/vmagent:v1.129.0  # Changed from :latest
+    image: victoriametrics/vmagent:v1.129.1  # Changed from :latest
 ```
 
 Then restart:

@@ -791,7 +791,7 @@ Replace Prometheus container with VictoriaMetrics:
 
 ```yaml
 victoria-metrics:
-  image: victoriametrics/victoria-metrics:latest
+  image: victoriametrics/victoria-metrics:v1.129.1
   container_name: xrpl-dashboard-victoria-metrics
   network_mode: host
   command:
