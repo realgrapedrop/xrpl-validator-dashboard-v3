@@ -20,13 +20,13 @@
 
 ---
 
-## 💡 My XRPL Monitor Inspirational True Story
+## 💡 My Inspirational True Story
 
 As an engineer at one of the world's largest software companies and an XRPL validator operator with a stake in XRP, I experienced firsthand what every validator operator fears: undetected downtime. When my validator went offline without my knowledge, I quickly recovered and implemented critical tuning to prevent future incidents. But the experience revealed a fundamental gap in the validator ecosystem. While basic monitoring scripts exist, they lack the robustness and real-time visibility needed to operate a validator with the near-100% uptime that the network depends on. I envisioned something better: a comprehensive dashboard offering the commanding view of a ship's captain, coupled with instant alerts to catch issues before they impact network participation. This project was born from that necessity. Knowing I'm not alone in this responsibility, I'm sharing XRPL Monitor freely with the validator community, embracing the same open-source philosophy that Ripple championed with the XRP Ledger: collaborative innovation through permissive licensing, enabling every validator operator to contribute to network stability and reliability.
 
 ---
 
-## 🏗️ The XRPL Monitor Technology Stack, and Why
+## 🏗️ The Technology Stack, and Why
 
 **Core Components:**
 - **Grafana 12.1.1** - Industry-standard visualization platform used by Fortune 500 companies. Provides full dashboard customization, 15+ notification channels for alerts, and zero vendor lock-in with open source AGPLv3 licensing.
