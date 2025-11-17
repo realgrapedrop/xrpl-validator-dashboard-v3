@@ -122,9 +122,10 @@ v3.0 is a **complete architectural rewrite** featuring:
 |-----------|-----------|---------|
 | **Monitor** | Python 3.12+ (async/await) | Event-driven monitoring |
 | **XRPL Client** | xrpl-py 4.3+ | Official XRPL library |
-| **Database** | VictoriaMetrics v1.105+ | Time-series metrics storage |
-| **Dashboards** | Grafana 12+ | Visualization and alerting |
-| **System Metrics** | Node Exporter v1.8+ | Host system monitoring |
+| **Database** | VictoriaMetrics v1.129.1 | Time-series metrics storage |
+| **Metrics Agent** | vmagent v1.129.1 | Metrics collection and forwarding |
+| **Dashboards** | Grafana 12.1.1 | Visualization and alerting |
+| **System Metrics** | Node Exporter v1.10.2 | Host system monitoring |
 | **Container** | Docker Compose 2.0+ | Service orchestration |
 
 ### Key Benefits
