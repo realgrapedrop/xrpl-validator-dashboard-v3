@@ -12,10 +12,12 @@ Uses application-side windowing (v2 pattern):
 - Dashboard queries just reference metric names
 """
 
+import asyncio
 import logging
 import time
 from collections import deque
-from typing import Optional, TYPE_CHECKING
+from dataclasses import dataclass
+from typing import Optional, Dict, TYPE_CHECKING
 
 from clients.victoria_client import VictoriaMetricsClient, create_gauge, create_counter
 
@@ -32,6 +34,28 @@ class ValidationRecord:
         self.timestamp = timestamp
         self.ledger_index = ledger_index
         self.agreed = agreed
+
+
+@dataclass
+class PendingLedgerRecord:
+    """
+    Tracks a ledger awaiting validation reconciliation
+
+    Stores both consensus hash (from ledger stream) and our validation hash
+    (from validations stream) to determine if we agreed, disagreed, or missed
+    the validation entirely.
+
+    Reconciliation logic:
+    - Grace period: 8 seconds after ledger close before marking as missed
+    - Late repair: 5 minutes window to fix false positives
+    """
+    ledger_index: int
+    consensus_hash: Optional[str] = None
+    our_hash: Optional[str] = None
+    closed_at: Optional[float] = None      # time.monotonic() when ledger closed
+    validated_at: Optional[float] = None    # time.monotonic() when we validated
+    finalized: bool = False
+    finalized_as_missed_at: Optional[float] = None  # For late repair tracking
 
 
 class ValidationsHandler:
@@ -115,6 +139,19 @@ class ValidationsHandler:
             "agreements_24h": 0,
             "missed_24h": 0
         }
+
+        # Pending ledger reconciliation (Option 2: Full Reconciliation)
+        # Maps ledger_index -> PendingLedgerRecord for tracking validation completeness
+        self._pending_ledgers: Dict[int, PendingLedgerRecord] = {}
+
+        # Reconciliation timing constants
+        self._grace_period = 8.0  # seconds to wait before marking ledger as missed
+        self._late_repair_window = 300.0  # 5 minutes to fix false positives
+        self._cleanup_age = 600.0  # Clean up finalized records after 10 minutes
+
+        # Reconciliation control
+        self._reconciliation_running = False
+        self._reconciliation_interval = 1.0  # Check every 1 second
 
         logger.info(
             f"ValidationsHandler initialized (v2 pattern with time windows) "
@@ -647,7 +684,15 @@ class ValidationsHandler:
                 for old_ledger in sorted_ledgers[:500]:
                     self._seen_ledgers.discard(old_ledger)
 
-            # Determine if we agreed with consensus
+            # === Option 2: Full Reconciliation - Register our validation ===
+            # Record our validation hash for pending ledger reconciliation
+            # The reconciliation task will compare with consensus hash after grace period
+            if validation_ledger_hash:
+                await self.on_our_validation(ledger_index, validation_ledger_hash)
+
+            # OLD METHOD (immediate hash comparison) - kept for reference
+            # This is the backup/fallback logic (still used for gauge metrics in deques)
+            # The reconciliation approach above is now authoritative for counters
             agreed = True  # Default: assume agreement
             if self.ledger_handler and validation_ledger_hash:
                 consensus_hash = self.ledger_handler.get_consensus_hash(ledger_index)
@@ -656,17 +701,17 @@ class ValidationsHandler:
                     if validation_ledger_hash == consensus_hash:
                         # Our validation matched consensus!
                         agreed = True
-                        logger.debug(f"Ledger {ledger_index}: AGREED (hash match)")
+                        logger.debug(f"Ledger {ledger_index}: AGREED (hash match - old method)")
                     else:
                         # We validated but disagreed with consensus
                         agreed = False
                         logger.debug(
-                            f"Ledger {ledger_index}: DISAGREED "
+                            f"Ledger {ledger_index}: DISAGREED (old method) - "
                             f"(ours: {validation_ledger_hash[:8]}..., "
                             f"consensus: {consensus_hash[:8]}...)"
                         )
 
-            # Create validation record
+            # Create validation record (still needed for gauge metrics in time windows)
             current_time = time.time()
             record = ValidationRecord(
                 timestamp=current_time,
@@ -677,11 +722,9 @@ class ValidationsHandler:
             # Increment total validations counter
             self._validations_total += 1
 
-            # Increment agreement/missed counters (Phase 1: parallel with gauges)
-            if agreed:
-                self._agreements_total += 1
-            else:
-                self._missed_total += 1
+            # NOTE: Counters now managed by reconciliation task, not here
+            # The _agreements_total and _missed_total are updated in reconcile_pending_ledgers()
+            # after the grace period expires
 
             # Add to time-windowed deques
             self._validations_1h.append(record)
@@ -887,6 +930,201 @@ class ValidationsHandler:
         """
         self.our_validator_key = key
         logger.info(f"Our validator key set: {key}")
+
+    # =========================================================================
+    # PENDING LEDGER RECONCILIATION (Option 2: Full Reconciliation)
+    # =========================================================================
+
+    async def on_ledger_closed(self, ledger_index: int, consensus_hash: str):
+        """
+        Callback from ledger_handler when a ledger closes
+
+        Records the consensus hash for a ledger and creates/updates pending ledger record.
+        This starts the grace period clock for validation reconciliation.
+
+        Args:
+            ledger_index: Ledger sequence number
+            consensus_hash: Consensus hash for this ledger
+        """
+        now = time.monotonic()
+
+        if ledger_index in self._pending_ledgers:
+            # Update existing record with consensus hash
+            record = self._pending_ledgers[ledger_index]
+            record.consensus_hash = consensus_hash
+            if record.closed_at is None:
+                record.closed_at = now
+
+            logger.debug(
+                f"Ledger {ledger_index}: Updated with consensus hash "
+                f"{consensus_hash[:8]}... (our_hash={'set' if record.our_hash else 'pending'})"
+            )
+        else:
+            # Create new pending ledger record
+            self._pending_ledgers[ledger_index] = PendingLedgerRecord(
+                ledger_index=ledger_index,
+                consensus_hash=consensus_hash,
+                closed_at=now
+            )
+
+            logger.debug(
+                f"Ledger {ledger_index}: Created pending record with consensus hash "
+                f"{consensus_hash[:8]}..."
+            )
+
+    async def on_our_validation(self, ledger_index: int, our_hash: str):
+        """
+        Callback when we detect OUR validator sent a validation
+
+        Records our validation hash for a ledger and creates/updates pending ledger record.
+        This hash will be compared with consensus hash during reconciliation.
+
+        Args:
+            ledger_index: Ledger sequence number
+            our_hash: Our validator's hash for this ledger
+        """
+        now = time.monotonic()
+
+        if ledger_index in self._pending_ledgers:
+            # Update existing record with our validation hash
+            record = self._pending_ledgers[ledger_index]
+            record.our_hash = our_hash
+            if record.validated_at is None:
+                record.validated_at = now
+
+            logger.debug(
+                f"Ledger {ledger_index}: Our validation {our_hash[:8]}... "
+                f"(consensus={'set' if record.consensus_hash else 'pending'})"
+            )
+        else:
+            # Create new pending ledger record (rare: validation arrives before ledger close)
+            self._pending_ledgers[ledger_index] = PendingLedgerRecord(
+                ledger_index=ledger_index,
+                our_hash=our_hash,
+                validated_at=now
+            )
+
+            logger.debug(
+                f"Ledger {ledger_index}: Created pending record with our hash "
+                f"{our_hash[:8]}... (consensus pending)"
+            )
+
+    async def reconcile_pending_ledgers(self):
+        """
+        Background task to reconcile pending ledgers with grace period and late repair
+
+        Reconciliation logic:
+        1. Grace period (8 seconds): Wait after ledger close before finalizing
+        2. Finalization: Check if we have both consensus hash and our validation
+        3. Late repair (5 minutes): Fix false positives if late validation arrives
+        4. Cleanup (10 minutes): Remove old finalized records to prevent memory leak
+
+        Runs continuously until stopped. Call this as an asyncio task in the event loop.
+        """
+        self._reconciliation_running = True
+        logger.info(
+            f"Reconciliation task started (grace: {self._grace_period}s, "
+            f"late repair: {self._late_repair_window}s, "
+            f"cleanup: {self._cleanup_age}s)"
+        )
+
+        try:
+            while self._reconciliation_running:
+                await asyncio.sleep(self._reconciliation_interval)
+                await self._reconcile_cycle()
+
+        except asyncio.CancelledError:
+            logger.info("Reconciliation task cancelled")
+            raise
+        except Exception as e:
+            logger.error(f"Reconciliation task failed: {e}", exc_info=True)
+            raise
+
+    async def _reconcile_cycle(self):
+        """Single reconciliation cycle - process all pending ledgers"""
+        now = time.monotonic()
+        ledgers_to_remove = []
+
+        for ledger_index, record in self._pending_ledgers.items():
+            # Skip if no consensus hash yet (ledger hasn't closed)
+            if record.consensus_hash is None:
+                continue
+
+            # Skip if no closed_at timestamp (shouldn't happen, but safety check)
+            if record.closed_at is None:
+                continue
+
+            # Calculate age since ledger close
+            age_since_close = now - record.closed_at
+
+            # === LATE REPAIR: Fix false positives ===
+            if record.finalized and record.finalized_as_missed_at is not None:
+                # Check if our validation arrived late (within repair window)
+                if record.our_hash is not None:
+                    repair_age = now - record.finalized_as_missed_at
+                    if repair_age <= self._late_repair_window:
+                        # Undo the missed count, add to agreed count
+                        logger.info(
+                            f"Ledger {ledger_index}: LATE REPAIR - validation arrived "
+                            f"{repair_age:.1f}s after marked as missed"
+                        )
+                        self._missed_total -= 1  # Undo missed
+
+                        # Check if it was agreement or disagreement
+                        if record.our_hash == record.consensus_hash:
+                            self._agreements_total += 1
+                            logger.info(f"Ledger {ledger_index}: Repaired as AGREEMENT")
+                        else:
+                            self._missed_total += 1  # Re-add as disagreement
+                            logger.info(f"Ledger {ledger_index}: Repaired as DISAGREEMENT")
+
+                        record.finalized_as_missed_at = None  # Clear repair marker
+
+            # === CLEANUP: Remove old finalized records ===
+            if record.finalized and age_since_close > self._cleanup_age:
+                ledgers_to_remove.append(ledger_index)
+                continue
+
+            # === FINALIZATION: Grace period expired, time to decide ===
+            if not record.finalized and age_since_close > self._grace_period:
+                if record.our_hash is not None:
+                    # We validated this ledger - check if we agreed
+                    if record.our_hash == record.consensus_hash:
+                        self._agreements_total += 1
+                        logger.debug(f"Ledger {ledger_index}: AGREED (reconciled)")
+                    else:
+                        self._missed_total += 1
+                        logger.debug(
+                            f"Ledger {ledger_index}: DISAGREED (reconciled) - "
+                            f"ours: {record.our_hash[:8]}..., "
+                            f"consensus: {record.consensus_hash[:8]}..."
+                        )
+                else:
+                    # No validation from us - mark as missed (unsent)
+                    self._missed_total += 1
+                    record.finalized_as_missed_at = now  # Enable late repair
+                    logger.debug(
+                        f"Ledger {ledger_index}: MISSED (reconciled) - "
+                        f"no validation sent (grace period expired)"
+                    )
+
+                record.finalized = True
+
+        # Remove old finalized records
+        for ledger_index in ledgers_to_remove:
+            del self._pending_ledgers[ledger_index]
+
+        if ledgers_to_remove:
+            logger.debug(f"Cleaned up {len(ledgers_to_remove)} old pending ledger records")
+
+    def stop_reconciliation(self):
+        """Stop the reconciliation background task"""
+        self._reconciliation_running = False
+        logger.info("Reconciliation task stop requested")
+
+    # =========================================================================
+    # END PENDING LEDGER RECONCILIATION
+    # =========================================================================
 
     def __repr__(self) -> str:
         stats_1h = self._calculate_window_stats(self._validations_1h)

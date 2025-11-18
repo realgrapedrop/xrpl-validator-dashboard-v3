@@ -224,15 +224,26 @@ async def run_monitor(config: MonitorConfig):
 
         # Initialize handlers
         logger.info("Initializing stream handlers...")
-        ledger_handler = LedgerHandler(victoria_client)
-        server_handler = ServerHandler(victoria_client)
+
+        # Create validations_handler first (needed for cross-wiring)
         validations_handler = ValidationsHandler(
             victoria_client,
-            ledger_handler=ledger_handler,  # Pass ledger_handler for hash comparison
+            ledger_handler=None,  # Will be set after ledger_handler creation
             our_validator_key=config.our_validator_key
         )
 
-        logger.info("✓ Handlers initialized (validation tracking uses Prometheus counters)")
+        # Create ledger_handler with reference to validations_handler (for reconciliation callbacks)
+        ledger_handler = LedgerHandler(
+            victoria_client,
+            validation_handler=validations_handler
+        )
+
+        # Now cross-wire: give validations_handler the ledger_handler reference
+        validations_handler.set_ledger_handler(ledger_handler)
+
+        server_handler = ServerHandler(victoria_client)
+
+        logger.info("✓ Handlers initialized (validation tracking uses full reconciliation)")
 
         # Recover validation history from VictoriaMetrics (if available)
         logger.info("Recovering validation history from VictoriaMetrics...")
@@ -301,6 +312,8 @@ async def run_monitor(config: MonitorConfig):
         # Start background tasks
         uptime_task = asyncio.create_task(monitor_uptime_updater(victoria_client))
         health_metrics = asyncio.create_task(health_metrics_task(state_manager, xrpl_client, victoria_client))
+        reconciliation_task = asyncio.create_task(validations_handler.reconcile_pending_ledgers())
+        logger.info("✓ Started reconciliation task (validation agreements with grace period)")
 
         # Start HTTP poller
         await http_poller.start(shutdown_event)

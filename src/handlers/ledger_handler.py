@@ -8,11 +8,13 @@ Processes ledger stream events from rippled WebSocket and extracts ledger metric
 import logging
 import time
 from collections import deque
-from typing import Optional, Dict, Deque
+from typing import Optional, Dict, Deque, TYPE_CHECKING
 from datetime import datetime
 
 from clients.victoria_client import VictoriaMetricsClient, create_gauge, create_counter
 
+if TYPE_CHECKING:
+    from handlers.validations_handler import ValidationsHandler
 
 logger = logging.getLogger(__name__)
 
@@ -45,14 +47,20 @@ class LedgerHandler:
     - xrpl_transaction_rate: Transactions per second
     """
 
-    def __init__(self, victoria_client: VictoriaMetricsClient):
+    def __init__(
+        self,
+        victoria_client: VictoriaMetricsClient,
+        validation_handler: Optional['ValidationsHandler'] = None
+    ):
         """
         Initialize ledger handler
 
         Args:
             victoria_client: VictoriaMetrics client for writing metrics
+            validation_handler: Optional reference to validation handler for callbacks
         """
         self.victoria_client = victoria_client
+        self.validation_handler = validation_handler
         self._last_ledger_time: Optional[float] = None
         self._last_ledger_index: Optional[int] = None
         self._ledger_count = 0
@@ -65,7 +73,7 @@ class LedgerHandler:
         self._ledger_hashes: Deque[tuple[int, str]] = deque(maxlen=LEDGER_HASH_BUFFER_SIZE)
         self._ledger_hash_lookup: Dict[int, str] = {}
 
-        logger.info("LedgerHandler initialized")
+        logger.info(f"LedgerHandler initialized (validation_handler={'configured' if validation_handler else 'not set'})")
 
     async def handle(self, message: dict):
         """
@@ -119,6 +127,10 @@ class LedgerHandler:
                         idx: h for idx, h in self._ledger_hash_lookup.items()
                         if idx in valid_indices
                     }
+
+                # Notify validation handler about ledger close (for reconciliation)
+                if self.validation_handler:
+                    await self.validation_handler.on_ledger_closed(ledger_index, ledger_hash)
 
             # Convert Ripple epoch to Unix timestamp
             ledger_time_unix = ledger_time_ripple + RIPPLE_EPOCH_OFFSET
