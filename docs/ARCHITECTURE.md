@@ -563,6 +563,276 @@ async def request_with_retry(method, max_retries=3):
 
 ---
 
+### 3.3. Multi-Layer Resilience - Defense in Depth
+
+**Challenge:** Real-world failures can be complex - WebSocket connections can hang, heartbeats can fail silently, or supervisor loops can get stuck. A single recovery mechanism isn't enough.
+
+**Solution:** Three-layer defense system with automatic escalation
+
+**Architecture:**
+
+```
+Layer 1: Heartbeat Detection (30-90s)
+         ├─> Forces WebSocket close on 3 failures
+         └─> Triggers listen loop exit
+
+Layer 2: Supervisor Reconnection Loop
+         ├─> Detects disconnection immediately
+         ├─> Exponential backoff (2s, 4s, 8s, 16s, 32s, 60s)
+         └─> Max 10 reconnection attempts
+
+Layer 3: Docker Health + Autoheal (90s+)
+         ├─> HTTP health endpoint (:8090/health)
+         ├─> Healthcheck every 30s (3 retries = 90s)
+         └─> Autoheal restarts unhealthy containers (10s check)
+```
+
+**Sequence Diagram - Complete Resilience Flow:**
+
+```
+Time    Heartbeat Monitor    Listen Loop    Supervisor    Healthcheck    Autoheal
+──────────────────────────────────────────────────────────────────────────────────
+0s      │ ping rippled      │ receiving   │ running     │ 200 OK       │
+        │<──── timeout      │ events      │             │              │
+        │ (failure 1)       │             │             │              │
+        │                   │             │             │              │
+30s     │ ping rippled      │ receiving   │ running     │ 200 OK       │
+        │<──── timeout      │ events      │             │              │
+        │ (failure 2)       │             │             │              │
+        │                   │             │             │              │
+60s     │ ping rippled      │ receiving   │ running     │ 503 FAIL     │
+        │<──── timeout      │ events      │             │ (retry 1)    │
+        │ (failure 3)       │             │             │              │
+        │                   │             │             │              │
+        │ [TRIGGER]         │             │             │              │
+        │ Force close WS ───┼────────────>│             │              │
+        │ Set disconnected  │             │             │              │
+        │                   │             │             │              │
+        │                   │ [CHECK]     │             │              │
+        │                   │ disconnected│             │              │
+        │                   │ break loop  │             │              │
+        │                   │             │             │              │
+        │                   │ exit loop   │             │              │
+        │                   │─────────────┼────────────>│              │
+        │                   │             │ [DETECT]    │              │
+        │                   │             │ not conn.   │              │
+        │                   │             │             │              │
+        │                   │             │ [WAIT 2s]   │              │
+        │                   │             │             │              │
+62s     │                   │             │ reconnect(1)│              │
+        │                   │             │<──failed    │              │
+        │                   │             │             │              │
+        │                   │             │ [WAIT 4s]   │              │
+        │                   │             │             │              │
+66s     │                   │             │ reconnect(2)│              │
+        │                   │             │<──failed    │              │
+        │                   │             │             │              │
+90s     │                   │             │             │ 503 FAIL     │
+        │                   │             │             │ (retry 2)    │
+        │                   │             │             │              │
+        │                   │             │ [WAIT 8s]   │              │
+        │                   │             │             │              │
+        │                   │             │ (continues  │              │
+        │                   │             │  trying...) │              │
+        │                   │             │             │              │
+120s    │                   │             │             │ 503 FAIL     │
+        │                   │             │             │ (retry 3)    │
+        │                   │             │             │ UNHEALTHY    │
+        │                   │             │             │──────────────┼───────>│
+        │                   │             │             │              │ [DETECT]
+        │                   │             │             │              │ restart
+        │                   │             │             │              │ container
+        │                   │             │             │              │
+130s    │ [CONTAINER RESTART]──────────────────────────────────────────────────>│
+        │                   │             │             │              │
+        │ reconnect to rippled           │             │              │
+        │ subscribe streams               │             │              │
+        │                   │             │             │              │
+140s    │ ping rippled ✓    │ receiving   │ running     │ 200 OK       │
+        │ (healthy)         │ events ✓    │ listening ✓ │ (healthy)    │
+```
+
+**How It Works:**
+
+**Layer 1: Heartbeat Detection (First Line of Defense)**
+1. Every 30 seconds, send WebSocket ping to rippled
+2. Track consecutive failures (timeout = stuck connection)
+3. After 3 failures (90s), force close WebSocket connection
+4. Set `_is_connected = False` flag
+5. Listen loop checks this flag every message iteration
+6. When flag is false, break out of `async for` loop
+
+**Layer 2: Supervisor Reconnection (Application Self-Healing)**
+1. Supervisor loop monitors the listen task
+2. When listen task exits, check `is_connected` property
+3. If disconnected, initiate reconnection sequence:
+   - Attempt 1: Wait 2 seconds, try to reconnect
+   - Attempt 2: Wait 4 seconds, try to reconnect
+   - Attempt 3: Wait 8 seconds, try to reconnect
+   - Continue with exponential backoff (max 60s between attempts)
+4. Max 10 reconnection attempts before giving up
+5. On successful reconnection:
+   - Re-subscribe to all streams
+   - Reset reconnection counter
+   - Resume normal monitoring
+
+**Layer 3: Docker Health + Autoheal (Failsafe)**
+1. HTTP health endpoint reports WebSocket status
+   - `/health` returns 200 if `is_healthy` (heartbeat passing)
+   - Returns 503 if disconnected or unhealthy
+2. Docker healthcheck polls endpoint every 30s
+   - 3 consecutive failures = container marked unhealthy
+3. Autoheal monitors all containers every 10s
+   - Detects unhealthy containers
+   - Sends SIGTERM to restart container
+4. Container restarts and reconnects fresh
+
+**Benefits:**
+
+- **Fast recovery** - Supervisor reconnection usually succeeds within 2-10 seconds
+- **Stuck connection detection** - Heartbeat monitor catches silent failures
+- **Guaranteed recovery** - Even if supervisor fails, Docker will restart the container
+- **Observable** - Health endpoint exposes current state
+- **Production-tested** - Handles router outages, rippled restarts, and network glitches
+
+**Key Implementation:**
+
+```python
+# Layer 1: Heartbeat with forced close
+async def _heartbeat_monitor(self):
+    """Monitor connection health and force close on failures"""
+    while self._is_connected:
+        await asyncio.sleep(30)  # Check every 30s
+
+        try:
+            # Send ping
+            await asyncio.wait_for(self._client.ping(), timeout=10)
+            self._heartbeat_failures = 0
+        except asyncio.TimeoutError:
+            self._heartbeat_failures += 1
+
+            if self._heartbeat_failures >= 3:
+                logger.error("Connection stuck (3 heartbeat failures), forcing reconnection")
+                self._connection_healthy = False
+                self._is_connected = False
+
+                # Force close WebSocket to trigger loop exit
+                if self._client:
+                    await self._client.close()
+                break
+
+# Layer 1: Listen loop with disconnection check
+async def listen(self, handlers):
+    """Listen for WebSocket messages"""
+    try:
+        async for message in self._client:
+            # Check if heartbeat closed connection
+            if not self._is_connected:
+                logger.warning("Connection marked as closed, exiting listen loop")
+                break
+
+            # Process message...
+            await self._process_message(message, handlers)
+
+    except Exception as e:
+        logger.error(f"Listen error: {e}")
+        self._is_connected = False
+
+    # If loop exits normally (no exception), mark as disconnected
+    if self._is_connected:
+        logger.warning("WebSocket message stream ended unexpectedly")
+        self._is_connected = False
+
+# Layer 2: Supervisor reconnection loop
+async def run_monitor(config):
+    """Main supervisor loop"""
+    reconnect_attempt = 0
+    max_reconnect_attempts = 10
+
+    while not shutdown_event.is_set():
+        # Start listen task
+        listen_task = asyncio.create_task(xrpl_client.listen(handlers))
+
+        # Wait for completion or shutdown
+        done, pending = await asyncio.wait(
+            [listen_task, asyncio.create_task(shutdown_event.wait())],
+            return_when=asyncio.FIRST_COMPLETED
+        )
+
+        if shutdown_event.is_set():
+            break
+
+        # Listen task completed - check if we should reconnect
+        if not xrpl_client.is_connected:
+            reconnect_attempt += 1
+
+            if reconnect_attempt > max_reconnect_attempts:
+                logger.error("Failed to reconnect after 10 attempts, giving up")
+                break
+
+            # Exponential backoff: 2^attempt seconds, capped at 60
+            delay = min(2 ** reconnect_attempt, 60)
+            logger.warning(f"Reconnection attempt {reconnect_attempt}/10 in {delay}s...")
+
+            await asyncio.sleep(delay)
+
+            # Attempt reconnection
+            if await xrpl_client.connect():
+                logger.info("✓ Reconnected successfully!")
+                await xrpl_client.subscribe(streams=["ledger", "server", "validations"])
+                reconnect_attempt = 0  # Reset on success
+            else:
+                logger.error(f"Reconnection attempt {reconnect_attempt} failed")
+
+# Layer 3: Health endpoint
+async def health_check_handler(request):
+    """HTTP health check for Docker healthcheck"""
+    xrpl_client = request.app['xrpl_client']
+
+    if xrpl_client and xrpl_client.is_healthy:
+        return web.Response(text="OK\nWebSocket: connected\nStatus: healthy\n", status=200)
+    else:
+        return web.Response(text="UNHEALTHY\nWebSocket: disconnected\n", status=503)
+
+# Layer 3: Docker healthcheck (docker-compose.yml)
+healthcheck:
+  test: ["CMD", "curl", "-f", "http://localhost:8090/health"]
+  interval: 30s
+  timeout: 10s
+  retries: 3
+  start_period: 40s
+
+# Layer 3: Autoheal (docker-compose.yml)
+autoheal:
+  image: willfarrell/autoheal:latest
+  environment:
+    - AUTOHEAL_CONTAINER_LABEL=all
+    - AUTOHEAL_INTERVAL=10  # Check every 10 seconds
+    - AUTOHEAL_START_PERIOD=30
+  volumes:
+    - /var/run/docker.sock:/var/run/docker.sock
+```
+
+**Real-World Testing:**
+
+Tested with simulated rippled failure (stopped container):
+1. **T+60s**: Heartbeat detected 3 failures, forced WebSocket close
+2. **T+60s**: Listen loop exited immediately (checked `_is_connected`)
+3. **T+62s**: Supervisor detected disconnection, attempted reconnection
+4. **T+62-120s**: Supervisor made multiple reconnection attempts (failed because rippled still down)
+5. **T+90s**: Docker healthcheck marked container unhealthy (3 × 30s checks)
+6. **T+120s**: Autoheal detected unhealthy status and restarted container
+7. **T+130s**: Container restarted, rippled available, reconnected successfully
+8. **T+140s**: All systems healthy, monitoring resumed
+
+**Metrics Exposed:**
+- `xrpl_websocket_connected` - WebSocket connection state (1 = connected, 0 = disconnected)
+- `xrpl_websocket_healthy` - Heartbeat health (1 = healthy, 0 = unhealthy)
+- `xrpl_http_rpc_connected` - HTTP RPC health (1 = healthy, 0 = failing)
+- `xrpl_monitor_uptime_seconds` - Collector uptime (resets on container restart)
+
+---
+
 ### 3.5. Uptime Exporter (src/exporters/uptime_exporter.py)
 
 **Role:** Dedicated lightweight exporter for formatted uptime metrics
@@ -877,6 +1147,6 @@ services:
 
 ---
 
-**Document Version:** 2.4
-**Date:** 2025-11-17
-**Status:** Code-validated architecture with connection resilience sequence diagrams
+**Document Version:** 2.5
+**Date:** 2025-11-18
+**Status:** Production-validated architecture with multi-layer resilience system

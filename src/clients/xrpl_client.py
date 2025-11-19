@@ -174,11 +174,20 @@ class XRPLWebSocketClient:
                             f"Heartbeat failed ({self._heartbeat_failures} consecutive failures)"
                         )
 
-                        # After 3 failures, mark connection as unhealthy
+                        # After 3 failures, mark connection as unhealthy and force reconnection
                         if self._heartbeat_failures >= 3:
-                            logger.error("Connection appears stuck (3 heartbeat failures), marking unhealthy")
+                            logger.error("Connection appears stuck (3 heartbeat failures), forcing reconnection")
                             self._connection_healthy = False
                             self._is_connected = False
+
+                            # Force close the WebSocket to trigger exception in listen loop
+                            if self._client:
+                                try:
+                                    logger.info("Forcefully closing stuck WebSocket connection...")
+                                    await self._client.close()
+                                except Exception as e:
+                                    logger.debug(f"Error closing stuck connection: {e}")
+
                             break
 
                 except asyncio.TimeoutError:
@@ -187,11 +196,20 @@ class XRPLWebSocketClient:
                         f"Heartbeat timeout ({self._heartbeat_failures} consecutive failures)"
                     )
 
-                    # After 3 timeouts, mark connection as unhealthy
+                    # After 3 timeouts, mark connection as unhealthy and force reconnection
                     if self._heartbeat_failures >= 3:
-                        logger.error("Connection appears stuck (3 heartbeat timeouts), marking unhealthy")
+                        logger.error("Connection appears stuck (3 heartbeat timeouts), forcing reconnection")
                         self._connection_healthy = False
                         self._is_connected = False
+
+                        # Force close the WebSocket to trigger exception in listen loop
+                        if self._client:
+                            try:
+                                logger.info("Forcefully closing stuck WebSocket connection...")
+                                await self._client.close()
+                            except Exception as e:
+                                logger.debug(f"Error closing stuck connection: {e}")
+
                         break
 
         except asyncio.CancelledError:
@@ -330,6 +348,11 @@ class XRPLWebSocketClient:
 
         try:
             async for message in self._client:
+                # Check if we're still connected (heartbeat may have closed connection)
+                if not self._is_connected:
+                    logger.warning("Connection marked as closed, exiting listen loop")
+                    break
+
                 self._message_count += 1
                 self._last_message_time = datetime.now().timestamp()
 
@@ -362,6 +385,12 @@ class XRPLWebSocketClient:
                 else:
                     # Unhandled message type (debug logging)
                     logger.debug(f"No handler for message type: {message_type}")
+
+            # If loop exits normally (no exception), connection was closed
+            if self._is_connected:
+                logger.warning("WebSocket message stream ended unexpectedly")
+                self._is_connected = False
+                self._connection_healthy = False
 
         except Exception as e:
             logger.error(f"WebSocket listen error: {e}")

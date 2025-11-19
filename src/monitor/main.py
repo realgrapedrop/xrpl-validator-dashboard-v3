@@ -34,6 +34,7 @@ except ImportError:
                     key, value = line.split('=', 1)
                     os.environ[key.strip()] = value.strip()
 
+from aiohttp import web
 from clients.victoria_client import VictoriaMetricsClient
 from clients.xrpl_client import XRPLWebSocketClient
 from handlers.ledger_handler import LedgerHandler
@@ -134,6 +135,60 @@ async def health_metrics_task(state_manager: StateManager, xrpl_client, victoria
 
     except Exception as e:
         logger.error(f"Health metrics task error: {e}", exc_info=True)
+
+
+async def health_check_handler(request):
+    """
+    HTTP health check endpoint for Docker healthcheck
+
+    Returns:
+        200 OK if WebSocket is connected and healthy
+        503 Service Unavailable if WebSocket is disconnected or unhealthy
+    """
+    xrpl_client = request.app['xrpl_client']
+
+    if xrpl_client and xrpl_client.is_healthy:
+        return web.Response(
+            text="OK\nWebSocket: connected\nStatus: healthy\n",
+            status=200,
+            content_type='text/plain'
+        )
+    elif xrpl_client and xrpl_client.is_connected:
+        return web.Response(
+            text="DEGRADED\nWebSocket: connected\nStatus: heartbeat failures detected\n",
+            status=200,
+            content_type='text/plain'
+        )
+    else:
+        return web.Response(
+            text="UNHEALTHY\nWebSocket: disconnected\nStatus: not healthy\n",
+            status=503,
+            content_type='text/plain'
+        )
+
+
+async def start_health_server(xrpl_client, port: int = 8080):
+    """
+    Start HTTP health check server for Docker healthcheck monitoring
+
+    Args:
+        xrpl_client: XRPLWebSocketClient instance to monitor
+        port: Port to listen on (default: 8080)
+
+    Returns:
+        web.AppRunner instance
+    """
+    app = web.Application()
+    app['xrpl_client'] = xrpl_client
+    app.router.add_get('/health', health_check_handler)
+
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, '0.0.0.0', port)
+    await site.start()
+
+    logger.info(f"✓ Health check server started on http://0.0.0.0:{port}/health")
+    return runner
 
 
 async def monitor_uptime_updater(victoria_client: VictoriaMetricsClient):
@@ -292,6 +347,10 @@ async def run_monitor(config: MonitorConfig):
 
         logger.info("✓ HTTP poller initialized")
 
+        # Start health check server for Docker healthcheck
+        logger.info("Starting health check server...")
+        health_server = await start_health_server(xrpl_client, port=8090)
+
         # Subscribe to streams
         logger.info("Subscribing to WebSocket streams...")
         await xrpl_client.subscribe(streams=[
@@ -323,19 +382,71 @@ async def run_monitor(config: MonitorConfig):
         logger.info("=" * 70)
         logger.info("Listening for WebSocket events... (Press Ctrl+C to stop)")
 
-        # Start listening (this blocks until shutdown or error)
-        try:
-            # Create listen task
-            listen_task = asyncio.create_task(xrpl_client.listen(handlers))
+        # Supervisor loop: automatically reconnect if WebSocket fails
+        # This provides application-level resilience before Docker healthcheck kicks in
+        reconnect_attempt = 0
+        max_reconnect_attempts = 10
 
-            # Wait for either shutdown signal or listen task to complete
-            await asyncio.wait(
-                [listen_task, asyncio.create_task(shutdown_event.wait())],
-                return_when=asyncio.FIRST_COMPLETED
-            )
+        while not shutdown_event.is_set():
+            try:
+                # Create listen task
+                listen_task = asyncio.create_task(xrpl_client.listen(handlers))
 
-        except asyncio.CancelledError:
-            logger.info("Listen task cancelled")
+                # Wait for either shutdown signal or listen task to complete
+                done, pending = await asyncio.wait(
+                    [listen_task, asyncio.create_task(shutdown_event.wait())],
+                    return_when=asyncio.FIRST_COMPLETED
+                )
+
+                # Check if shutdown was requested
+                if shutdown_event.is_set():
+                    logger.info("Shutdown requested, cancelling listen task...")
+                    listen_task.cancel()
+                    try:
+                        await listen_task
+                    except asyncio.CancelledError:
+                        pass
+                    break
+
+                # Listen task completed/failed - check if we should reconnect
+                if not xrpl_client.is_connected:
+                    reconnect_attempt += 1
+
+                    if reconnect_attempt > max_reconnect_attempts:
+                        logger.error(
+                            f"Failed to reconnect after {max_reconnect_attempts} attempts. "
+                            f"Giving up. Docker healthcheck will restart container if configured."
+                        )
+                        break
+
+                    # Exponential backoff: 2^attempt seconds, capped at 60
+                    delay = min(2 ** reconnect_attempt, 60)
+                    logger.warning(
+                        f"WebSocket disconnected. Reconnection attempt {reconnect_attempt}/{max_reconnect_attempts} "
+                        f"in {delay}s..."
+                    )
+
+                    await asyncio.sleep(delay)
+
+                    # Attempt to reconnect
+                    if await xrpl_client.connect():
+                        logger.info("✓ Reconnected to rippled WebSocket!")
+                        logger.info("Resubscribing to streams...")
+
+                        await xrpl_client.subscribe(streams=["ledger", "server", "validations"])
+
+                        logger.info("✓ Resubscribed successfully, resuming monitoring")
+                        reconnect_attempt = 0  # Reset counter on successful reconnection
+                    else:
+                        logger.error(f"Reconnection attempt {reconnect_attempt} failed")
+
+            except asyncio.CancelledError:
+                logger.info("Listen task cancelled")
+                break
+            except Exception as e:
+                logger.error(f"Error in supervisor loop: {e}", exc_info=True)
+                # On unexpected error, wait a bit before retrying
+                await asyncio.sleep(5)
 
         # Cancel background tasks
         uptime_task.cancel()
@@ -372,6 +483,14 @@ async def run_monitor(config: MonitorConfig):
 
             logger.info("Closing VictoriaMetrics client...")
             await victoria_client.close()
+
+        # Stop health check server
+        if 'health_server' in locals():
+            try:
+                logger.info("Stopping health check server...")
+                await health_server.cleanup()
+            except Exception as e:
+                logger.error(f"Error stopping health server: {e}")
 
         # Disconnect from rippled
         if xrpl_client:

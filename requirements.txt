@@ -6,6 +6,9 @@ xrpl-py>=4.3.0
 # Async HTTP client (included with xrpl-py but explicit for clarity)
 httpx>=0.28.0
 
+# Async HTTP server (for health endpoint)
+aiohttp>=3.9.0
+
 # WebSocket client (included with xrpl-py but explicit for clarity)
 websockets>=15.0
 
