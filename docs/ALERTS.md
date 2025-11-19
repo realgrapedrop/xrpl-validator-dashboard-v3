@@ -1065,7 +1065,7 @@ Time: 2025-11-19 10:30:00 UTC
 │ Description:  The validator server      │
 │               state is not 'proposing'  │
 │                                         │
-│ 2025-11-19 10:30:00 UTC                │
+│ 2025-11-19 10:30:00 UTC                 │
 └─────────────────────────────────────────┘
 ```
 
