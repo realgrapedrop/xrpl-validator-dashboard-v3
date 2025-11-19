@@ -278,26 +278,6 @@ The stack includes safe resource limits to prevent runaway containers:
 
 ---
 
-### ⚠️ Important Note: Server State Display
-
-**With v3.0's real-time monitoring (1-second refresh), the dashboard accurately captures rapid state transitions** between state 4 (`full`) and state 6 (`proposing`).
-
-**What you'll see:**
-- During active consensus, validators rapidly flip between state 4 (`full`) and state 6 (`proposing`)
-- The dashboard's 1-second refresh is fast enough to catch these transitions
-- When your validator is actively proposing, you'll see state 6 (`proposing`) displayed
-- When briefly between proposals, you may see state 4 (`full`)
-- Both states indicate healthy, active participation in consensus
-
-**State definitions:**
-- `full` (state 4): Fully synced and ready to participate in consensus
-- `validating` (state 5): Legacy state, deprecated
-- `proposing` (state 6): Actively proposing in the current consensus round
-
-For a complete reference of all 7 rippled server states, see [FAQ: Server States](docs/FAQ.md#what-are-the-rippled-server-states).
-
----
-
 ## 🎯 Key Improvements Over v2.0
 
 **Tested side-by-side on same host monitoring same rippled validator:**
