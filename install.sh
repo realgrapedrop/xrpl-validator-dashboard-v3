@@ -44,7 +44,7 @@ NC='\033[0m' # No Color
 
 # Clear screen helper
 clear_screen() {
-    clear
+    printf "\033c"  # More forceful clear that resets terminal
     echo -e "${BLUE}"
     cat << "EOF"
 ╔═══════════════════════════════════════════════════════════════╗
