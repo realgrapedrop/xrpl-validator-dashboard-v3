@@ -281,7 +281,7 @@ review_and_confirm() {
     echo ""
     echo "Options:"
     echo "  [Enter] Remove all dashboard components (keep Docker)"
-    echo "  [c]     Customize - choose what to remove"
+    echo "  [c]     Customize - choose what to remove (including Docker)"
     echo "  [q]     Cancel and exit"
     echo ""
     read -p "Choose: " -n 1 -r choice </dev/tty || choice=""
