@@ -258,17 +258,30 @@ review_and_confirm() {
         echo ""
     fi
 
+    # Show Docker/Compose status
+    if $DOCKER_INSTALLED || $DOCKER_COMPOSE_INSTALLED; then
+        echo -e "${YELLOW}Optional - Can Also Be Removed:${NC}"
+        if $DOCKER_INSTALLED; then
+            echo "  • Docker ($(docker --version | cut -d' ' -f3 | tr -d ','))"
+        fi
+        if $DOCKER_COMPOSE_INSTALLED; then
+            COMPOSE_VERSION=$(docker compose version 2>/dev/null | cut -d' ' -f4 || docker-compose --version | cut -d' ' -f3 | tr -d ',')
+            echo "  • Docker Compose ($COMPOSE_VERSION)"
+        fi
+        echo ""
+    fi
+
     echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
     echo ""
     echo -e "${GREEN}What will NOT be removed:${NC}"
-    echo "  • Docker & Docker Compose (kept for other uses)"
     echo "  • This project directory (${PWD})"
     echo "  • rippled installation (not managed by installer)"
     echo ""
     echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
     echo ""
     echo "Options:"
-    echo "  [Enter] Remove all components listed above"
+    echo "  [Enter] Remove all dashboard components (keep Docker)"
+    echo "  [c]     Customize - choose what to remove"
     echo "  [q]     Cancel and exit"
     echo ""
     read -p "Choose: " -n 1 -r choice </dev/tty || choice=""
@@ -279,8 +292,12 @@ review_and_confirm() {
             print_info "Uninstall cancelled"
             exit 0
             ;;
+        c|C)
+            # Enter customize mode
+            customize_removal
+            ;;
         *)
-            # Confirm destructive action
+            # Quick remove all (except Docker)
             echo ""
             echo -e "${RED}${BOLD}WARNING: This action cannot be undone!${NC}"
             echo ""
@@ -289,8 +306,113 @@ review_and_confirm() {
                 print_info "Uninstall cancelled"
                 exit 0
             fi
+            # All dashboard components will be removed (Docker stays false by default)
             ;;
     esac
+}
+
+# ============================================================================
+# CUSTOMIZE MODE: Step-by-step selection
+# ============================================================================
+customize_removal() {
+    clear_screen
+    print_header "Customize Removal"
+
+    echo "Select which components to remove:"
+    echo ""
+
+    # Containers
+    if [ ${#FOUND_CONTAINERS[@]} -gt 0 ]; then
+        read -p "Remove Docker containers (${#FOUND_CONTAINERS[@]} found)? (yes/no): " choice </dev/tty
+        if [ "$choice" = "yes" ]; then
+            REMOVE_CONTAINERS=true
+            print_success "Will remove containers"
+        else
+            REMOVE_CONTAINERS=false
+            print_info "Will keep containers"
+        fi
+        echo ""
+    fi
+
+    # Volumes
+    if [ ${#FOUND_VOLUMES[@]} -gt 0 ]; then
+        echo -e "${RED}Warning: Removing volumes will delete all metrics data!${NC}"
+        read -p "Remove Docker volumes (${#FOUND_VOLUMES[@]} found)? (yes/no): " choice </dev/tty
+        if [ "$choice" = "yes" ]; then
+            REMOVE_VOLUMES=true
+            print_success "Will remove volumes"
+        else
+            REMOVE_VOLUMES=false
+            print_info "Will keep volumes"
+        fi
+        echo ""
+    fi
+
+    # Network
+    if [ ${#FOUND_NETWORKS[@]} -gt 0 ]; then
+        read -p "Remove Docker network? (yes/no): " choice </dev/tty
+        if [ "$choice" = "yes" ]; then
+            REMOVE_NETWORKS=true
+            print_success "Will remove network"
+        else
+            REMOVE_NETWORKS=false
+            print_info "Will keep network"
+        fi
+        echo ""
+    fi
+
+    # Files
+    if [ ${#FOUND_FILES[@]} -gt 0 ]; then
+        read -p "Remove configuration files and logs (${#FOUND_FILES[@]} items)? (yes/no): " choice </dev/tty
+        if [ "$choice" = "yes" ]; then
+            REMOVE_FILES=true
+            print_success "Will remove files"
+        else
+            REMOVE_FILES=false
+            print_info "Will keep files"
+        fi
+        echo ""
+    fi
+
+    # Docker itself (last option)
+    if $DOCKER_INSTALLED || $DOCKER_COMPOSE_INSTALLED; then
+        echo -e "${CYAN}${BOLD}Optional: Remove Docker${NC}"
+        echo "Docker is used to run containers. Only remove if you don't need it."
+        echo ""
+        read -p "Remove Docker and Docker Compose? (yes/no): " choice </dev/tty
+        if [ "$choice" = "yes" ]; then
+            REMOVE_DOCKER=true
+            print_warning "Will remove Docker and Docker Compose"
+        else
+            REMOVE_DOCKER=false
+            print_info "Will keep Docker and Docker Compose"
+        fi
+        echo ""
+    fi
+
+    # Summary
+    echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
+    echo ""
+    echo "Summary of what will be removed:"
+    $REMOVE_CONTAINERS && [ ${#FOUND_CONTAINERS[@]} -gt 0 ] && echo "  ✓ Containers (${#FOUND_CONTAINERS[@]})"
+    $REMOVE_VOLUMES && [ ${#FOUND_VOLUMES[@]} -gt 0 ] && echo "  ✓ Volumes (${#FOUND_VOLUMES[@]})"
+    $REMOVE_NETWORKS && [ ${#FOUND_NETWORKS[@]} -gt 0 ] && echo "  ✓ Network"
+    $REMOVE_FILES && [ ${#FOUND_FILES[@]} -gt 0 ] && echo "  ✓ Files (${#FOUND_FILES[@]})"
+    $REMOVE_DOCKER && echo "  ✓ Docker & Docker Compose"
+    echo ""
+
+    if ! $REMOVE_CONTAINERS && ! $REMOVE_VOLUMES && ! $REMOVE_NETWORKS && ! $REMOVE_FILES && ! $REMOVE_DOCKER; then
+        print_info "Nothing selected for removal."
+        echo ""
+        read -p "Press Enter to exit..." </dev/tty
+        exit 0
+    fi
+
+    read -p "Proceed with removal? Type 'yes' to confirm: " confirm </dev/tty
+    if [ "$confirm" != "yes" ]; then
+        print_info "Uninstall cancelled"
+        exit 0
+    fi
 }
 
 # ============================================================================
@@ -301,7 +423,7 @@ remove_components() {
     print_header "Removing Components"
 
     # Remove containers
-    if [ ${#FOUND_CONTAINERS[@]} -gt 0 ]; then
+    if $REMOVE_CONTAINERS && [ ${#FOUND_CONTAINERS[@]} -gt 0 ]; then
         print_info "Stopping and removing containers..."
         echo ""
 
@@ -326,7 +448,7 @@ remove_components() {
     fi
 
     # Remove volumes
-    if [ ${#FOUND_VOLUMES[@]} -gt 0 ]; then
+    if $REMOVE_VOLUMES && [ ${#FOUND_VOLUMES[@]} -gt 0 ]; then
         print_info "Removing volumes (this may take a moment)..."
         echo ""
 
@@ -345,7 +467,7 @@ remove_components() {
     fi
 
     # Remove network
-    if [ ${#FOUND_NETWORKS[@]} -gt 0 ]; then
+    if $REMOVE_NETWORKS && [ ${#FOUND_NETWORKS[@]} -gt 0 ]; then
         print_info "Removing network..."
 
         if docker network rm xrpl-monitor-network 2>/dev/null; then
@@ -353,12 +475,11 @@ remove_components() {
         else
             print_warning "Network removal skipped (may be in use)"
         fi
+        echo ""
     fi
 
-    echo ""
-
     # Remove files
-    if [ ${#FOUND_FILES[@]} -gt 0 ]; then
+    if $REMOVE_FILES && [ ${#FOUND_FILES[@]} -gt 0 ]; then
         print_info "Cleaning up files..."
         echo ""
 
@@ -400,6 +521,39 @@ remove_components() {
 
         echo ""
         print_success "File cleanup complete"
+    fi
+
+    # Remove Docker (last step)
+    if $REMOVE_DOCKER; then
+        echo ""
+        print_info "Removing Docker and Docker Compose..."
+        echo ""
+
+        # Final warning
+        echo -e "${RED}${BOLD}FINAL WARNING:${NC} This will remove Docker from your system."
+        echo "Any other Docker containers and images will also be affected!"
+        echo ""
+        read -p "Are you absolutely sure? Type 'REMOVE DOCKER' to confirm: " final_confirm </dev/tty
+
+        if [ "$final_confirm" = "REMOVE DOCKER" ]; then
+            echo ""
+            print_info "Uninstalling Docker..."
+
+            # Purge Docker packages
+            apt-get purge -y docker-ce docker-ce-cli containerd.io docker-compose-plugin docker-buildx-plugin 2>&1 | grep -E "Removing|Purging" || true
+
+            # Remove Docker directories
+            print_info "Removing Docker data directories..."
+            rm -rf /var/lib/docker /var/lib/containerd 2>/dev/null || true
+
+            # Autoremove
+            apt-get autoremove -y >/dev/null 2>&1 || true
+
+            echo ""
+            print_success "Docker and Docker Compose removed"
+        else
+            print_info "Docker removal cancelled - keeping Docker installed"
+        fi
     fi
 }
 
