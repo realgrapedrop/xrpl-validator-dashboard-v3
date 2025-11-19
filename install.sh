@@ -254,8 +254,10 @@ check_system_requirements() {
 # PHASE 2: Show what needs to be installed and get confirmation
 # ============================================================================
 confirm_installation() {
-    echo ""
-    echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
+    clear_screen
+    show_progress 1
+    print_step 1 "System Requirements Check"
+
     echo ""
 
     if [ ${#MISSING_COMPONENTS[@]} -eq 0 ]; then
