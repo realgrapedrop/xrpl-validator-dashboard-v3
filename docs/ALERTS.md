@@ -68,7 +68,7 @@ The XRPL Monitor comes with **10 pre-configured alert rules** that cover the mos
 - You'll know when your validator returns to healthy state
 
 ### 📊 Alert History
-- View alert history in Grafana UI
+- View alert history in Grafana: **Alerting → Alert rules → [Click alert] → State history tab**
 - See patterns: recurring issues, time-of-day patterns
 - Data-driven decisions about infrastructure improvements
 
@@ -945,13 +945,19 @@ Check if alerts have fired in the past (useful after initial setup).
 <screenshot: Grafana Alerting > Alert rules showing alert state>
 
 **Steps:**
-1. Grafana → Alerting → Alert rules
+1. Grafana → **Alerting** (left sidebar) → **Alert rules**
 2. Look for alert state indicators:
    - 🟢 **Normal** - No active alert
    - 🔴 **Firing** - Alert currently active
    - 🟡 **Pending** - Condition met, waiting for duration
-3. Click on any alert to see **History** tab
-4. Review past firing/resolution times
+3. **Click on any alert name** to open the detail view
+4. Click the **"State history"** tab (at the top)
+5. Review past firing/resolution times with timestamps
+
+**What you'll see:**
+- Timeline of when alert fired and resolved
+- Duration of each alert instance
+- Annotations with alert details
 
 ### Method 4: Check Grafana Logs
 
@@ -2430,7 +2436,7 @@ A: Yes! Edit message templates in `contact-points.yaml` using Grafana template v
 
 **Q: How do I view alert history?**
 
-A: Grafana → Alerting → Alert rules → Click on any alert → "History" tab shows past firing/resolution times.
+A: Grafana → **Alerting** (left sidebar) → **Alert rules** → Click on any alert name → **"State history"** tab shows past firing/resolution times with timestamps.
 
 ---
 
