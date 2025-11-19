@@ -251,6 +251,33 @@ The stack includes safe resource limits to prevent runaway containers:
 
 **Additional Monitoring:** The dashboard also includes system metrics (CPU, memory, disk, network) from Node Exporter that monitor the physical/virtual server hardware your validator runs on.
 
+---
+
+## 🚨 Alert Rules Coverage
+
+**Auto-Provisioned Alert Rules:** The monitoring system includes **10 pre-configured alert rules** that automatically notify you of critical validator issues.
+
+| Category | Rules | Severity Levels |
+|----------|-------|-----------------|
+| **Validation Performance** | 2 | 🔴 Critical: Validator not proposing, Agreement < 90% |
+| **Network Health** | 3 | 🟡 Warning: Low peer count, high disconnections, connectivity issues |
+| **System Performance** | 3 | 🔴 Critical: Memory exhaustion / 🟡 Warning: High load, I/O degradation |
+| **Operational Status** | 2 | 🔴 Critical: Stuck syncing / 🔵 Info: Peer latency trends |
+
+**Total:** 10 alert rules covering validator state, network health, and system resources
+
+**Alert Channels Supported:**
+- 📧 **Email** - SMTP (Gmail, SendGrid, Mailgun, AWS SES)
+- 💬 **Chat Platforms** - Discord, Slack, Microsoft Teams, Telegram
+- 📟 **On-Call Services** - PagerDuty (24/7 phone/SMS escalation)
+- 🔗 **Custom Webhooks** - Generic HTTP endpoints for automation
+
+**📋 [Complete Alert Configuration Guide](docs/ALERTS.md)** - Step-by-step setup for email and webhook notifications, testing procedures, custom alert rules, and troubleshooting
+
+**Note:** Alerts are **optional** - the dashboard works perfectly without them. Configure notifications when you're ready for 24/7 peace of mind.
+
+---
+
 ### ⚠️ Important Note: Server State Display
 
 **With v3.0's real-time monitoring (1-second refresh), the dashboard accurately captures rapid state transitions** between state 4 (`full`) and state 6 (`proposing`).
@@ -412,12 +439,13 @@ The uninstall script will:
 
 ### Operations & Maintenance
 - [Backup and Restore](docs/BACKUP_RESTORE.md) - Grafana backup procedures before risky operations
-- [Alert Configuration](docs/GRAFANA_ALERT_RULES.md) - Detailed alert rule specifications (10 auto-provisioned rules)
+- [Alert Configuration Guide](docs/ALERTS.md) - Complete guide for email/webhook notifications, testing, and custom alerts
 - [Component Upgrades](docs/UPGRADE_GUIDE.md) - Update Grafana, VictoriaMetrics, and other components
 - [Quick Time Ranges](docs/GRAFANA_QUICK_TIME_RANGES.md) - Dashboard time range navigation shortcuts
 
 ### Reference
 - [Metrics Reference](docs/METRICS.md) - Complete metrics documentation (40 panels)
+- [Alert Rules Reference](docs/GRAFANA_ALERT_RULES.md) - Technical alert rule specifications (10 auto-provisioned rules)
 - [Changelog](docs/CHANGELOG.md) - Version history and changes
 - [Release Notes](docs/RELEASE_NOTES.md) - Detailed release information
 
