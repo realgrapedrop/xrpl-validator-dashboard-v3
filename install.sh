@@ -49,8 +49,8 @@ clear_screen() {
     cat << "EOF"
 ╔═══════════════════════════════════════════════════════════════╗
 ║                                                               ║
-║   XRPL Monitor v3.1 - Installation Wizard                    ║
-║   Real-time validator monitoring with automated alerting     ║
+║           XRPL Monitor v3.1 - Installation Wizard             ║
+║    Real-time validator monitoring with automated alerting     ║
 ║                                                               ║
 ╚═══════════════════════════════════════════════════════════════╝
 EOF
@@ -808,7 +808,7 @@ step_review_and_install() {
     cat << "EOF"
 ╔═══════════════════════════════════════════════════════════════╗
 ║                                                               ║
-║                  Installation Complete! ✓                    ║
+║                   Installation Complete! ✓                    ║
 ║                                                               ║
 ╚═══════════════════════════════════════════════════════════════╝
 EOF
