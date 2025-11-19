@@ -16,17 +16,25 @@ echo "XRPL Validator Dashboard - Health Check"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo ""
 
-# Check if rippled container is running
-echo -e "${BLUE}Checking rippled container...${NC}"
-if docker ps --filter "name=rippledvalidator" --format "{{.Names}}" | grep -q "rippledvalidator"; then
+# Check if rippled is running (container or native)
+echo -e "${BLUE}Checking rippled...${NC}"
+
+# First check for containerized rippled
+if docker ps --filter "name=rippledvalidator" --format "{{.Names}}" 2>/dev/null | grep -q "rippledvalidator"; then
     STATUS=$(docker ps --filter "name=rippledvalidator" --format "{{.Status}}")
     echo -e "${GREEN}✓${NC} rippled container is running"
     echo "  Status: $STATUS"
+# Then check for native rippled process
+elif pgrep -x rippled > /dev/null; then
+    echo -e "${GREEN}✓${NC} rippled is running (native)"
+    UPTIME=$(ps -p $(pgrep -x rippled) -o etime= | xargs)
+    echo "  Uptime: $UPTIME"
 else
-    echo -e "${RED}✗${NC} rippled container is not running"
+    echo -e "${RED}✗${NC} rippled is not running"
     echo ""
     echo "To start rippled:"
-    echo "  docker start rippledvalidator"
+    echo "  Container: docker start rippledvalidator"
+    echo "  Native:    sudo systemctl start rippled"
     exit 1
 fi
 
