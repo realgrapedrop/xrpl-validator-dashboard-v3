@@ -268,13 +268,13 @@ class ValidationsHandler:
         """
         Recover the total validations checked counter from VictoriaMetrics
 
-        Queries the most recent value of xrpl_validations_checked_total and
-        initializes the counter with that value. This ensures the counter
-        continues from where it left off instead of resetting to 0 on restart.
+        Queries the maximum value of xrpl_validations_checked_total over the last 24h
+        and initializes the counter with that value. This ensures the counter
+        continues from its highest historical value instead of resetting to 0 on restart.
         """
         try:
-            # Query the last value of the validations checked counter
-            result = await self.victoria_client.query("xrpl_validations_checked_total")
+            # Query the maximum value of the validations checked counter over last 24h
+            result = await self.victoria_client.query("max_over_time(xrpl_validations_checked_total[24h])")
 
             if not result or result.get('status') != 'success':
                 logger.info("No previous validations checked counter found in VictoriaMetrics (starting from 0)")
@@ -305,17 +305,17 @@ class ValidationsHandler:
         """
         Recover agreement and missed counters from VictoriaMetrics (Phase 1)
 
-        Queries the most recent values of xrpl_validation_agreements_total and
-        xrpl_validation_missed_total and initializes the counters with those values.
-        This ensures the counters continue from where they left off instead of
+        Queries the maximum values of xrpl_validation_agreements_total and
+        xrpl_validation_missed_total over the last 24h and initializes the counters with those values.
+        This ensures the counters continue from their highest historical value instead of
         resetting to 0 on restart.
 
         These counters run in parallel with the existing gauges during Phase 1,
         allowing us to validate accuracy before switching the dashboard queries.
         """
         try:
-            # Recover agreements counter
-            result_agreements = await self.victoria_client.query("xrpl_validation_agreements_total")
+            # Recover agreements counter (use max over 24h to get highest historical value)
+            result_agreements = await self.victoria_client.query("max_over_time(xrpl_validation_agreements_total[24h])")
 
             if result_agreements and result_agreements.get('status') == 'success':
                 data = result_agreements.get('data', {})
@@ -333,8 +333,8 @@ class ValidationsHandler:
             else:
                 logger.info("No previous agreements counter found (starting from 0)")
 
-            # Recover missed counter
-            result_missed = await self.victoria_client.query("xrpl_validation_missed_total")
+            # Recover missed counter (use max over 24h to get highest historical value)
+            result_missed = await self.victoria_client.query("max_over_time(xrpl_validation_missed_total[24h])")
 
             if result_missed and result_missed.get('status') == 'success':
                 data = result_missed.get('data', {})
@@ -586,11 +586,11 @@ class ValidationsHandler:
         Helper method to recover validations_total counter value from VictoriaMetrics
 
         This is called when we determine rippled did NOT restart and we should
-        continue counting from the last known value.
+        continue counting from the highest historical value.
         """
         try:
-            # Query the last value of the validations total counter
-            result = await self.victoria_client.query("xrpl_validations_total")
+            # Query the maximum value of the validations total counter over last 24h
+            result = await self.victoria_client.query("max_over_time(xrpl_validations_total[24h])")
 
             if not result or result.get('status') != 'success':
                 logger.info("No previous validations_total counter found in VictoriaMetrics (starting from 0)")

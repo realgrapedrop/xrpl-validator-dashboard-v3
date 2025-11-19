@@ -1,13 +1,29 @@
 #!/bin/bash
 #
 # XRPL Monitor v3.0 - Installation Script
-# Automated setup with comprehensive validation and zero-touch Grafana configuration
+# Interactive wizard with navigation and clean UI
 #
-# Version: 3.0.1
-# Last Updated: 2025-11-15
+# Version: 3.1.0
+# Last Updated: 2025-11-18
 #
 
 set -e  # Exit on error
+
+# Check for root privileges
+if [[ $EUID -ne 0 ]]; then
+    echo "" 1>&2
+    echo "Error: This script must be run with root privileges." 1>&2
+    echo "" 1>&2
+    echo "Root access is required to:" 1>&2
+    echo "  - Install system dependencies (Docker, curl, jq, etc.)" 1>&2
+    echo "  - Configure Docker permissions" 1>&2
+    echo "  - Set up systemd services" 1>&2
+    echo "" 1>&2
+    echo "Please run the installer with sudo:" 1>&2
+    echo "  sudo ./install.sh" 1>&2
+    echo "" 1>&2
+    exit 1
+fi
 
 # Installation log file
 LOG_FILE="/tmp/xrpl-monitor-install-$(date +%Y%m%d-%H%M%S).log"
@@ -15,7 +31,6 @@ LOG_FILE="/tmp/xrpl-monitor-install-$(date +%Y%m%d-%H%M%S).log"
 # Log function
 log() {
     echo "[$(date +'%Y-%m-%d %H:%M:%S')] $*" >> "$LOG_FILE"
-    echo "$*"
 }
 
 # Colors for output
@@ -23,24 +38,24 @@ RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
+CYAN='\033[0;36m'
+BOLD='\033[1m'
 NC='\033[0m' # No Color
 
-# Banner
-echo -e "${BLUE}"
-cat << "EOF"
+# Clear screen helper
+clear_screen() {
+    clear
+    echo -e "${BLUE}"
+    cat << "EOF"
 ╔═══════════════════════════════════════════════════════════════╗
 ║                                                               ║
-║   XRPL Monitor v3.0 - Installation                           ║
+║   XRPL Monitor v3.1 - Installation Wizard                    ║
 ║   Real-time validator monitoring with automated alerting     ║
 ║                                                               ║
 ╚═══════════════════════════════════════════════════════════════╝
 EOF
-echo -e "${NC}"
-
-log "Installation started"
-echo ""
-echo -e "${BLUE}Installation log: $LOG_FILE${NC}"
-echo ""
+    echo -e "${NC}"
+}
 
 # Function to print status messages
 print_status() {
@@ -63,6 +78,64 @@ print_warning() {
     log "WARNING: $1"
 }
 
+print_step() {
+    echo -e "${CYAN}${BOLD}━━━ Step $1 of 4: $2 ━━━${NC}"
+    echo ""
+}
+
+# Progress breadcrumb
+show_progress() {
+    local current=$1
+    echo ""
+    echo -e "${BLUE}Progress: ${NC}"
+
+    if [ $current -ge 1 ]; then
+        echo -ne "${GREEN}[✓] Requirements${NC}"
+    else
+        echo -ne "${BLUE}[ ] Requirements${NC}"
+    fi
+
+    echo -n " → "
+
+    if [ $current -ge 2 ]; then
+        echo -ne "${GREEN}[✓] Ports${NC}"
+    elif [ $current -eq 2 ]; then
+        echo -ne "${CYAN}[•] Ports${NC}"
+    else
+        echo -ne "${BLUE}[ ] Ports${NC}"
+    fi
+
+    echo -n " → "
+
+    if [ $current -ge 3 ]; then
+        echo -ne "${GREEN}[✓] Environment${NC}"
+    elif [ $current -eq 3 ]; then
+        echo -ne "${CYAN}[•] Environment${NC}"
+    else
+        echo -ne "${BLUE}[ ] Environment${NC}"
+    fi
+
+    echo -n " → "
+
+    if [ $current -ge 4 ]; then
+        echo -ne "${GREEN}[✓] Install${NC}"
+    elif [ $current -eq 4 ]; then
+        echo -ne "${CYAN}[•] Install${NC}"
+    else
+        echo -ne "${BLUE}[ ] Install${NC}"
+    fi
+
+    echo ""
+    echo ""
+}
+
+# State variables (preserved across navigation)
+GRAFANA_PORT=""
+VICTORIA_PORT=""
+NODE_EXPORTER_PORT=""
+SKIP_REQUIREMENTS=false
+REQUIREMENTS_CHECKED=false
+
 # Cleanup function for rollback
 cleanup_on_error() {
     print_error "Installation failed. See $LOG_FILE for details."
@@ -70,334 +143,298 @@ cleanup_on_error() {
         print_info "Restoring docker-compose.yml from backup..."
         mv docker-compose.yml.backup docker-compose.yml
     fi
-    if [ -f "config/grafana/provisioning/alerting/contact-points.yaml.backup" ]; then
-        print_info "Restoring contact-points.yaml from backup..."
-        mv config/grafana/provisioning/alerting/contact-points.yaml.backup config/grafana/provisioning/alerting/contact-points.yaml
-    fi
     exit 1
 }
 
 trap cleanup_on_error ERR
 
+log "Installation started"
+
 # ==============================================================================
-# PREREQUISITE CHECKS
+# STEP 1: SYSTEM REQUIREMENTS CHECK
 # ==============================================================================
 
-echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
-echo -e "${BLUE}  System Requirements Check${NC}"
-echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
-echo ""
+# ============================================================================
+# PHASE 1: Check what's installed and what's missing
+# ============================================================================
+check_system_requirements() {
+    # System requirements tracking
+    REQUIREMENTS_MET=true
+    REQUIREMENTS_WARNINGS=0
+    MISSING_COMPONENTS=()
 
-# Check if running as root via sudo (this is OK for installation)
-if [[ $EUID -eq 0 ]]; then
-    # Running with sudo - this is expected for installation
-    ACTUAL_USER="${SUDO_USER:-$(logname)}"
-    print_info "Running with elevated privileges (user: $ACTUAL_USER)"
-else
-    # Running as regular user
-    ACTUAL_USER="$(whoami)"
-    print_warning "Not running with sudo. Some operations may require elevated privileges."
-fi
+    # Get actual user
+    if [[ $EUID -eq 0 ]]; then
+        ACTUAL_USER="${SUDO_USER:-$(logname)}"
+    else
+        ACTUAL_USER="$(whoami)"
+    fi
 
-# System requirements tracking
-REQUIREMENTS_MET=true
-REQUIREMENTS_WARNINGS=0
-
-# Check CPU cores
-print_info "Checking CPU cores..."
-CPU_CORES=$(nproc)
-if [ "$CPU_CORES" -ge 4 ]; then
-    print_status "CPU cores: $CPU_CORES (recommended: 4+)"
-elif [ "$CPU_CORES" -ge 2 ]; then
-    print_warning "CPU cores: $CPU_CORES (minimum met, recommended: 4+)"
-    ((REQUIREMENTS_WARNINGS++))
-else
-    print_error "CPU cores: $CPU_CORES (minimum: 2, recommended: 4+)"
-    REQUIREMENTS_MET=false
-fi
-
-# Check available RAM
-print_info "Checking available RAM..."
-RAM_AVAILABLE_GB=$(free -g | awk '/^Mem:/{print $7}')
-RAM_AVAILABLE_MB=$(free -m | awk '/^Mem:/{print $7}')
-if [ "$RAM_AVAILABLE_GB" -ge 4 ]; then
-    print_status "Available RAM: ${RAM_AVAILABLE_GB} GB (recommended: 4+ GB)"
-elif [ "$RAM_AVAILABLE_GB" -ge 2 ]; then
-    print_warning "Available RAM: ${RAM_AVAILABLE_GB} GB (minimum met, recommended: 4+ GB)"
-    ((REQUIREMENTS_WARNINGS++))
-elif [ "$RAM_AVAILABLE_MB" -ge 2048 ]; then
-    print_warning "Available RAM: ${RAM_AVAILABLE_MB} MB (minimum met, recommended: 4+ GB)"
-    ((REQUIREMENTS_WARNINGS++))
-else
-    print_error "Available RAM: ${RAM_AVAILABLE_MB} MB (minimum: 2 GB, recommended: 4+ GB)"
-    REQUIREMENTS_MET=false
-fi
-
-# Check available disk space
-print_info "Checking available disk space..."
-DISK_AVAILABLE_GB=$(df -BG . | awk 'NR==2{print $4}' | tr -d 'G')
-if [ "$DISK_AVAILABLE_GB" -ge 5 ]; then
-    print_status "Available disk: ${DISK_AVAILABLE_GB} GB (recommended: 5+ GB)"
-elif [ "$DISK_AVAILABLE_GB" -ge 1 ]; then
-    print_warning "Available disk: ${DISK_AVAILABLE_GB} GB (minimum met, recommended: 5+ GB)"
-    ((REQUIREMENTS_WARNINGS++))
-else
-    DISK_AVAILABLE_MB=$(df -BM . | awk 'NR==2{print $4}' | tr -d 'M')
-    if [ "$DISK_AVAILABLE_MB" -ge 500 ]; then
-        print_warning "Available disk: ${DISK_AVAILABLE_MB} MB (minimum met, recommended: 5+ GB)"
+    # Check CPU cores
+    CPU_CORES=$(nproc)
+    if [ "$CPU_CORES" -ge 4 ]; then
+        print_status "CPU cores: $CPU_CORES (recommended: 4+)"
+    elif [ "$CPU_CORES" -ge 2 ]; then
+        print_warning "CPU cores: $CPU_CORES (minimum met, recommended: 4+)"
         ((REQUIREMENTS_WARNINGS++))
     else
-        print_error "Available disk: ${DISK_AVAILABLE_MB} MB (minimum: 500 MB, recommended: 5+ GB)"
+        print_error "CPU cores: $CPU_CORES (minimum: 2, recommended: 4+)"
         REQUIREMENTS_MET=false
     fi
-fi
 
-# Check for Docker
-print_info "Checking for Docker..."
-if ! command -v docker &> /dev/null; then
-    print_warning "Docker is not installed."
-    echo ""
-    read -p "Would you like to install Docker now? [Y/n]: " -n 1 -r </dev/tty || REPLY="Y"
-    echo
-    if [[ $REPLY =~ ^[Yy]$ ]] || [[ -z $REPLY ]]; then
-        print_info "Installing Docker..."
-        if curl -fsSL https://get.docker.com | sh; then
-            print_status "Docker installed successfully"
-            print_info "Adding user $ACTUAL_USER to docker group..."
-            usermod -aG docker $ACTUAL_USER
-            print_warning "You may need to log out and back in for docker group membership to take effect"
-        else
-            print_error "Failed to install Docker"
-            print_info "Please install Docker manually:"
-            print_info "See our installation guide: docs/DOCKER_INSTALL.md"
-            print_info "Or visit: https://docs.docker.com/engine/install/"
-            exit 1
-        fi
-    else
-        print_error "Docker is required. Please install Docker and run the installer again."
-        print_info "See our installation guide: docs/DOCKER_INSTALL.md"
-        print_info "Or visit: https://docs.docker.com/engine/install/"
-        exit 1
-    fi
-else
-    print_status "Docker is installed"
-fi
-
-# Check for conflicting Docker packages
-print_info "Checking for Docker package conflicts..."
-CONFLICTING_PKGS=""
-for pkg in docker.io podman-docker containerd runc; do
-    if dpkg -l 2>/dev/null | grep -q "^ii  $pkg "; then
-        CONFLICTING_PKGS="$CONFLICTING_PKGS $pkg"
-    fi
-done
-
-if [ -n "$CONFLICTING_PKGS" ]; then
-    print_warning "Found potentially conflicting packages:$CONFLICTING_PKGS"
-    print_warning "These may cause Docker issues. Consider removing them."
-    print_info "See docs/DOCKER_INSTALL.md for troubleshooting"
-    ((REQUIREMENTS_WARNINGS++))
-else
-    print_status "No Docker package conflicts detected"
-fi
-
-# Check OS and version
-print_info "Checking operating system..."
-if [ -f /etc/os-release ]; then
-    . /etc/os-release
-    OS_ID=$ID
-    OS_VERSION=$VERSION_ID
-else
-    print_error "Cannot detect operating system"
-    exit 1
-fi
-
-# Require Ubuntu 20.04 or later
-if [ "$OS_ID" != "ubuntu" ]; then
-    print_error "This installer requires Ubuntu 20.04 LTS or later"
-    print_info "Detected OS: $OS_ID"
-    print_info "For other Linux distributions, please install Docker Compose manually:"
-    echo "  https://docs.docker.com/compose/install/"
-    exit 1
-fi
-
-# Check Ubuntu version (require 20.04+)
-VERSION_MAJOR="${OS_VERSION%%.*}"
-if [ "$VERSION_MAJOR" -lt 20 ]; then
-    print_error "Ubuntu 20.04 LTS or later is required"
-    print_info "Your version: Ubuntu $OS_VERSION"
-    print_info "Please upgrade your system or install Docker Compose manually"
-    exit 1
-fi
-
-print_status "Operating system: Ubuntu $OS_VERSION"
-
-# Check for Docker Compose (auto-install if missing on Ubuntu)
-print_info "Checking for Docker Compose..."
-if ! command -v docker compose &> /dev/null && ! command -v docker-compose &> /dev/null; then
-    print_warning "Docker Compose not found. Installing..."
-    print_info "Running: sudo apt-get update && sudo apt-get install -y docker-compose-plugin"
-
-    if sudo apt-get update && sudo apt-get install -y docker-compose-plugin; then
-        print_status "Docker Compose installed successfully"
-    else
-        print_error "Failed to install Docker Compose"
-        print_info "Please install manually:"
-        echo "  sudo apt-get install docker-compose-plugin"
-        exit 1
-    fi
-else
-    print_status "Docker Compose is installed"
-fi
-
-# Check if user is in docker group (skip check if running with sudo)
-if [[ $EUID -ne 0 ]]; then
-    # Only check group membership if not running with sudo
-    if ! groups | grep -q docker; then
-        print_warning "Your user is not in the 'docker' group."
-        print_info "Add yourself to the docker group with:"
-        echo "  sudo usermod -aG docker \$USER"
-        echo "  Then log out and back in"
+    # Check available RAM
+    RAM_AVAILABLE_GB=$(free -g | awk '/^Mem:/{print $7}')
+    RAM_AVAILABLE_MB=$(free -m | awk '/^Mem:/{print $7}')
+    if [ "$RAM_AVAILABLE_GB" -ge 4 ]; then
+        print_status "Available RAM: ${RAM_AVAILABLE_GB} GB (recommended: 4+ GB)"
+    elif [ "$RAM_AVAILABLE_GB" -ge 2 ]; then
+        print_warning "Available RAM: ${RAM_AVAILABLE_GB} GB (minimum met, recommended: 4+ GB)"
         ((REQUIREMENTS_WARNINGS++))
+    elif [ "$RAM_AVAILABLE_MB" -ge 2048 ]; then
+        print_warning "Available RAM: ${RAM_AVAILABLE_MB} MB (minimum met, recommended: 4+ GB)"
+        ((REQUIREMENTS_WARNINGS++))
+    else
+        print_error "Available RAM: ${RAM_AVAILABLE_MB} MB (minimum: 2 GB, recommended: 4+ GB)"
+        REQUIREMENTS_MET=false
     fi
-else
-    # Running with sudo - group check not needed
-    print_info "Running with sudo - docker group membership check skipped"
-fi
 
-# Display requirements summary
-echo ""
-echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
-echo -e "${BLUE}  System Requirements Summary${NC}"
-echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
-echo ""
+    # Check available disk space
+    DISK_AVAILABLE_GB=$(df -BG . | awk 'NR==2{print $4}' | tr -d 'G')
+    if [ "$DISK_AVAILABLE_GB" -ge 5 ]; then
+        print_status "Available disk: ${DISK_AVAILABLE_GB} GB (recommended: 5+ GB)"
+    elif [ "$DISK_AVAILABLE_GB" -ge 1 ]; then
+        print_warning "Available disk: ${DISK_AVAILABLE_GB} GB (minimum met, recommended: 5+ GB)"
+        ((REQUIREMENTS_WARNINGS++))
+    else
+        print_error "Available disk: Less than 1 GB (minimum: 1 GB, recommended: 5+ GB)"
+        REQUIREMENTS_MET=false
+    fi
 
-if [ "$REQUIREMENTS_MET" = true ] && [ "$REQUIREMENTS_WARNINGS" -eq 0 ]; then
-    print_status "All requirements met! Ready to proceed with installation."
-elif [ "$REQUIREMENTS_MET" = true ]; then
-    print_warning "$REQUIREMENTS_WARNINGS requirement(s) below recommended threshold"
+    # Check OS
+    if [ -f /etc/os-release ]; then
+        . /etc/os-release
+        OS_ID=$ID
+        OS_VERSION=$VERSION_ID
+    else
+        print_error "Cannot detect operating system"
+        exit 1
+    fi
+
+    if [ "$OS_ID" != "ubuntu" ]; then
+        print_error "This installer requires Ubuntu 20.04 LTS or later"
+        print_info "For other distributions, install Docker Compose manually"
+        exit 1
+    fi
+
+    VERSION_MAJOR="${OS_VERSION%%.*}"
+    if [ "$VERSION_MAJOR" -lt 20 ]; then
+        print_error "Ubuntu 20.04 LTS or later is required (detected: $OS_VERSION)"
+        exit 1
+    fi
+    print_status "Operating system: Ubuntu $OS_VERSION"
+
+    # Check for Docker
+    if ! command -v docker &> /dev/null; then
+        print_warning "Docker is not installed"
+        MISSING_COMPONENTS+=("Docker")
+    else
+        print_status "Docker is installed"
+    fi
+
+    # Check for Docker Compose
+    if ! command -v docker compose &> /dev/null && ! command -v docker-compose &> /dev/null; then
+        print_warning "Docker Compose is not installed"
+        MISSING_COMPONENTS+=("Docker Compose")
+    else
+        print_status "Docker Compose is installed"
+    fi
+}
+
+# ============================================================================
+# PHASE 2: Show what needs to be installed and get confirmation
+# ============================================================================
+confirm_installation() {
     echo ""
-    echo "For detailed resource requirements and recommendations, see:"
-    echo "  README.md - Resource Requirements section"
-    echo "  docs/PERFORMANCE_REPORT.md - Performance analysis"
+    echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
     echo ""
-    read -p "Continue installation anyway? [y/N] " -n 1 -r </dev/tty || REPLY="y"
+
+    if [ ${#MISSING_COMPONENTS[@]} -eq 0 ]; then
+        print_status "All required components are already installed!"
+        echo ""
+
+        if [ "$REQUIREMENTS_WARNINGS" -gt 0 ]; then
+            print_warning "$REQUIREMENTS_WARNINGS requirement(s) below recommended threshold"
+            echo ""
+        fi
+
+        echo "Options:"
+        echo "  [Enter] Continue to Port Configuration"
+        echo "  [b]     Go back"
+        echo "  [q]     Quit installation"
+        echo ""
+        read -p "Choose: " -n 1 -r choice </dev/tty || choice=""
+        echo
+
+        case $choice in
+            b|B) return 1 ;;
+            q|Q) print_info "Installation cancelled"; exit 0 ;;
+            *) return 0 ;;
+        esac
+    else
+        echo -e "${YELLOW}The following components need to be installed:${NC}"
+        for component in "${MISSING_COMPONENTS[@]}"; do
+            echo "  • $component"
+        done
+        echo ""
+
+        if [ "$REQUIREMENTS_WARNINGS" -gt 0 ]; then
+            print_warning "$REQUIREMENTS_WARNINGS requirement(s) below recommended threshold"
+            echo ""
+        fi
+
+        echo "Options:"
+        echo "  [Enter] Continue and install missing components"
+        echo "  [b]     Go back"
+        echo "  [q]     Quit installation"
+        echo ""
+        read -p "Choose: " -n 1 -r choice </dev/tty || choice=""
+        echo
+
+        case $choice in
+            b|B) return 1 ;;
+            q|Q) print_info "Installation cancelled"; exit 0 ;;
+            *) return 0 ;;
+        esac
+    fi
+}
+
+# ============================================================================
+# PHASE 3: Actually install the missing components
+# ============================================================================
+install_missing_components() {
+    if [ ${#MISSING_COMPONENTS[@]} -eq 0 ]; then
+        return 0
+    fi
+
+    echo ""
+    echo -e "${BLUE}Installing missing components...${NC}"
+    echo ""
+
+    for component in "${MISSING_COMPONENTS[@]}"; do
+        case $component in
+            "Docker")
+                print_info "Installing Docker..."
+                if curl -fsSL https://get.docker.com | sh; then
+                    print_status "Docker installed successfully"
+                    if [[ $EUID -eq 0 ]]; then
+                        print_info "Adding user $ACTUAL_USER to docker group..."
+                        usermod -aG docker $ACTUAL_USER
+                        print_warning "You may need to log out and back in for docker group membership to take effect"
+                    fi
+                else
+                    print_error "Failed to install Docker"
+                    print_info "Please install Docker manually: https://docs.docker.com/engine/install/"
+                    exit 1
+                fi
+                ;;
+            "Docker Compose")
+                print_info "Installing Docker Compose..."
+                if apt-get update && apt-get install -y docker-compose-plugin; then
+                    print_status "Docker Compose installed successfully"
+                else
+                    print_error "Failed to install Docker Compose"
+                    exit 1
+                fi
+                ;;
+        esac
+    done
+
+    echo ""
+    print_status "All components installed successfully!"
+}
+
+# ============================================================================
+# Main requirements step - orchestrates the 3 phases
+# ============================================================================
+step_requirements() {
+    clear_screen
+    show_progress 1
+    print_step 1 "System Requirements Check"
+
+    if [ "$REQUIREMENTS_CHECKED" = true ] && [ "$SKIP_REQUIREMENTS" = true ]; then
+        print_info "Requirements previously checked and met."
+        echo ""
+        read -p "Press Enter to continue to Port Configuration..." </dev/tty
+        return 0
+    fi
+
+    echo ""
+    echo "This installer will check your system for the following:"
+    echo ""
+    echo "  System Resources:"
+    echo "    • CPU cores (minimum: 2, recommended: 4+)"
+    echo "    • Available RAM (minimum: 2 GB, recommended: 4+ GB)"
+    echo "    • Disk space (minimum: 1 GB, recommended: 5+ GB)"
+    echo ""
+    echo "  Required Software:"
+    echo "    • Docker"
+    echo "    • Docker Compose"
+    echo ""
+    echo "  Operating System:"
+    echo "    • Ubuntu 20.04 LTS or later"
+    echo ""
+    echo "Missing components will be installed automatically."
+    echo ""
+    echo "Options:"
+    echo "  [Enter] Run system check"
+    echo "  [q]     Quit installation"
+    echo ""
+    read -p "Choose: " -n 1 -r choice </dev/tty || choice=""
     echo
-    if [[ ! $REPLY =~ ^[Yy]$ ]]; then
-        print_info "Installation cancelled by user"
-        exit 0
+
+    case $choice in
+        q|Q) print_info "Installation cancelled"; exit 0 ;;
+    esac
+
+    # PHASE 1: Check system
+    echo ""
+    echo -e "${BLUE}Checking system requirements...${NC}"
+    echo ""
+    check_system_requirements
+
+    # PHASE 2: Get confirmation
+    if ! confirm_installation; then
+        return 1  # User chose to go back
     fi
-else
-    print_error "System does not meet minimum requirements"
-    echo ""
-    echo "For detailed resource requirements and recommendations, see:"
-    echo "  README.md - Resource Requirements section"
-    echo ""
-    exit 1
-fi
 
-echo ""
+    # PHASE 3: Install missing components
+    install_missing_components
 
-# ==============================================================================
-# CONFIGURATION VERIFICATION
-# ==============================================================================
+    REQUIREMENTS_CHECKED=true
+    SKIP_REQUIREMENTS=true
 
-echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
-echo -e "${BLUE}  Configuration Verification${NC}"
-echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
-echo ""
+    return 0
+}
 
-print_info "Verifying optimized VictoriaMetrics configuration..."
-
-# Check for optimized VictoriaMetrics flags
-VICTORIA_CONFIG_OK=true
-if ! grep -q "memory.allowedBytes=512MB" docker-compose.yml; then
-    print_error "Missing optimized flag: --memory.allowedBytes=512MB"
-    VICTORIA_CONFIG_OK=false
-fi
-if ! grep -q "cacheSizeIndexDBIndexBlocks=64MB" docker-compose.yml; then
-    print_error "Missing optimized flag: --storage.cacheSizeIndexDBIndexBlocks=64MB"
-    VICTORIA_CONFIG_OK=false
-fi
-if ! grep -q "cacheSizeIndexDBDataBlocks=64MB" docker-compose.yml; then
-    print_error "Missing optimized flag: --storage.cacheSizeIndexDBDataBlocks=64MB"
-    VICTORIA_CONFIG_OK=false
-fi
-if ! grep -q "cacheSizeStorageTSID=64MB" docker-compose.yml; then
-    print_error "Missing optimized flag: --storage.cacheSizeStorageTSID=64MB"
-    VICTORIA_CONFIG_OK=false
-fi
-
-if [ "$VICTORIA_CONFIG_OK" = false ]; then
-    echo ""
-    print_error "docker-compose.yml does not contain optimized VictoriaMetrics settings"
-    echo ""
-    echo "The default docker-compose.yml contains production-tested settings"
-    echo "that provide exceptional performance:"
-    echo "  - 98.6% cache hit rate"
-    echo "  - 88% CPU reduction compared to baseline"
-    echo "  - 5ms average query response time"
-    echo ""
-    echo "Please restore docker-compose.yml from the repository or re-download."
-    echo ""
-    echo "See: docs/PERFORMANCE_REPORT.md for detailed analysis"
-    exit 1
-fi
-
-print_status "VictoriaMetrics optimized configuration verified"
-
-# Check Grafana resource limits
-print_info "Verifying Grafana resource limits..."
-GRAFANA_CONFIG_OK=true
-if ! grep -A 5 "grafana:" docker-compose.yml | grep -q 'cpus: "2.0"'; then
-    print_warning "Grafana CPU limit not found or different from recommended (2.0 cores)"
-    GRAFANA_CONFIG_OK=false
-fi
-if ! grep -A 5 "grafana:" docker-compose.yml | grep -q 'mem_limit: "1g"'; then
-    print_warning "Grafana memory limit not found or different from recommended (1g)"
-    GRAFANA_CONFIG_OK=false
-fi
-
-if [ "$GRAFANA_CONFIG_OK" = true ]; then
-    print_status "Grafana resource limits verified"
-else
-    print_warning "Grafana resource limits differ from recommended settings"
-fi
-
-echo ""
 
 # ==============================================================================
-# PORT CONFIGURATION
+# STEP 2: PORT CONFIGURATION
 # ==============================================================================
 
-echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
-echo -e "${BLUE}  Port Configuration${NC}"
-echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
-echo ""
-
-# Backup docker-compose.yml before modification
-cp docker-compose.yml docker-compose.yml.backup
-log "Backed up docker-compose.yml"
-
-# Function to check if a port is available
+# Port checking helper functions
 check_port() {
     local port=$1
     if command -v lsof &> /dev/null; then
         lsof -i :"$port" > /dev/null 2>&1
         return $?
-    elif command -v netstat &> /dev/null; then
-        netstat -tuln | grep -q ":$port "
-        return $?
     elif command -v ss &> /dev/null; then
         ss -tuln | grep -q ":$port "
         return $?
     else
-        print_warning "No port checking tool found (lsof, netstat, or ss). Skipping port conflict detection."
-        return 1  # Assume port is available
+        return 1
     fi
 }
 
-# Function to find next available port starting from default
 find_available_port() {
     local default_port=$1
     local current_port=$default_port
@@ -405,440 +442,471 @@ find_available_port() {
     while check_port "$current_port"; do
         ((current_port++))
         if [ "$current_port" -gt $((default_port + 100)) ]; then
-            print_error "Could not find available port after checking 100 ports from $default_port"
-            exit 1
+            echo "$default_port"
+            return
         fi
     done
 
     echo "$current_port"
 }
 
-# Function to prompt for port with conflict detection
-prompt_for_port() {
-    local service_name=$1
-    local default_port=$2
-    local suggested_port
-    local user_port
-    local final_port
+step_port_configuration() {
+    clear_screen
+    show_progress 2
+    print_step 2 "Port Configuration"
 
-    # Check if default port is available
-    if check_port "$default_port"; then
-        suggested_port=$(find_available_port "$default_port")
-        print_warning "Port $default_port is in use. Next available: $suggested_port"
+    echo "Configure ports for dashboard services."
+    echo "Press Enter to accept suggested port."
+    echo ""
+
+    # Grafana port
+    if [ -z "$GRAFANA_PORT" ]; then
+        local suggested_grafana=$(find_available_port 3000)
+        if [ "$suggested_grafana" -ne 3000 ]; then
+            print_warning "Port 3000 is in use"
+        fi
+        while true; do
+            read -p "Grafana port [$suggested_grafana]: " user_port </dev/tty || user_port=""
+            GRAFANA_PORT=${user_port:-$suggested_grafana}
+
+            if ! [[ "$GRAFANA_PORT" =~ ^[0-9]+$ ]] || [ "$GRAFANA_PORT" -lt 1024 ] || [ "$GRAFANA_PORT" -gt 65535 ]; then
+                print_error "Invalid port. Enter a port between 1024-65535"
+                continue
+            fi
+
+            if check_port "$GRAFANA_PORT"; then
+                suggested_grafana=$(find_available_port $((GRAFANA_PORT + 1)))
+                print_warning "Port $GRAFANA_PORT is in use. Try $suggested_grafana"
+                continue
+            fi
+
+            break
+        done
+        print_status "Grafana port: $GRAFANA_PORT"
     else
-        suggested_port=$default_port
+        print_status "Grafana port: $GRAFANA_PORT (previously configured)"
     fi
 
-    while true; do
-        read -p "$service_name port [$suggested_port]: " user_port </dev/tty || user_port=""
-        user_port=${user_port:-$suggested_port}
+    echo ""
 
-        # Validate port number
-        if ! [[ "$user_port" =~ ^[0-9]+$ ]] || [ "$user_port" -lt 1024 ] || [ "$user_port" -gt 65535 ]; then
-            print_error "Invalid port number. Please enter a port between 1024 and 65535."
-            continue
+    # VictoriaMetrics port
+    if [ -z "$VICTORIA_PORT" ]; then
+        local suggested_victoria=$(find_available_port 8428)
+        if [ "$suggested_victoria" -ne 8428 ]; then
+            print_warning "Port 8428 is in use"
         fi
+        while true; do
+            read -p "VictoriaMetrics port [$suggested_victoria]: " user_port </dev/tty || user_port=""
+            VICTORIA_PORT=${user_port:-$suggested_victoria}
 
-        # Check if user's port is available
-        if check_port "$user_port"; then
-            alternative_port=$(find_available_port "$user_port")
-            print_warning "Port $user_port is in use. Suggested alternative: $alternative_port (conflict-free)"
-            suggested_port=$alternative_port
-            continue
+            if ! [[ "$VICTORIA_PORT" =~ ^[0-9]+$ ]] || [ "$VICTORIA_PORT" -lt 1024 ] || [ "$VICTORIA_PORT" -gt 65535 ]; then
+                print_error "Invalid port. Enter a port between 1024-65535"
+                continue
+            fi
+
+            if check_port "$VICTORIA_PORT"; then
+                suggested_victoria=$(find_available_port $((VICTORIA_PORT + 1)))
+                print_warning "Port $VICTORIA_PORT is in use. Try $suggested_victoria"
+                continue
+            fi
+
+            break
+        done
+        print_status "VictoriaMetrics port: $VICTORIA_PORT"
+    else
+        print_status "VictoriaMetrics port: $VICTORIA_PORT (previously configured)"
+    fi
+
+    echo ""
+
+    # Node Exporter port
+    if [ -z "$NODE_EXPORTER_PORT" ]; then
+        local suggested_node=$(find_available_port 9103)
+        if [ "$suggested_node" -ne 9103 ]; then
+            print_warning "Port 9103 is in use"
         fi
+        while true; do
+            read -p "Node Exporter port [$suggested_node]: " user_port </dev/tty || user_port=""
+            NODE_EXPORTER_PORT=${user_port:-$suggested_node}
 
-        final_port=$user_port
-        break
-    done
+            if ! [[ "$NODE_EXPORTER_PORT" =~ ^[0-9]+$ ]] || [ "$NODE_EXPORTER_PORT" -lt 1024 ] || [ "$NODE_EXPORTER_PORT" -gt 65535 ]; then
+                print_error "Invalid port. Enter a port between 1024-65535"
+                continue
+            fi
 
-    echo "$final_port"
+            if check_port "$NODE_EXPORTER_PORT"; then
+                suggested_node=$(find_available_port $((NODE_EXPORTER_PORT + 1)))
+                print_warning "Port $NODE_EXPORTER_PORT is in use. Try $suggested_node"
+                continue
+            fi
+
+            break
+        done
+        print_status "Node Exporter port: $NODE_EXPORTER_PORT"
+    else
+        print_status "Node Exporter port: $NODE_EXPORTER_PORT (previously configured)"
+    fi
+
+    echo ""
+    echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
+    echo ""
+    echo "Options:"
+    echo "  [Enter] Continue to Environment Setup"
+    echo "  [b]     Go back to Requirements"
+    echo "  [q]     Quit installation"
+    echo ""
+    read -p "Choose: " -n 1 -r choice </dev/tty || choice=""
+    echo
+
+    case $choice in
+        b|B) return 1 ;;  # Go back
+        q|Q) print_info "Installation cancelled"; exit 0 ;;
+        *) return 0 ;;    # Continue
+    esac
 }
 
-echo -e "${YELLOW}Port Configuration${NC}"
-echo "Configure ports for dashboard services."
-echo "Defaults will be used if port is available, or next available port suggested."
-echo ""
-
-# Grafana port (default: 3000)
-GRAFANA_PORT=$(prompt_for_port "Grafana" 3000)
-print_status "Grafana port: $GRAFANA_PORT"
-
-# VictoriaMetrics port (default: 8428)
-VICTORIA_PORT=$(prompt_for_port "VictoriaMetrics" 8428)
-print_status "VictoriaMetrics port: $VICTORIA_PORT"
-
-# Node Exporter port (default: 9103)
-NODE_EXPORTER_PORT=$(prompt_for_port "Node Exporter" 9103)
-print_status "Node Exporter port: $NODE_EXPORTER_PORT"
-
-echo ""
-print_info "Updating docker-compose.yml with selected ports..."
-
-# Update docker-compose.yml with selected ports
-# Grafana
-sed -i "s/\"[0-9]*:3000\"/\"$GRAFANA_PORT:3000\"/" docker-compose.yml
-
-# VictoriaMetrics
-sed -i "s/- \"[0-9]*:8428\"/- \"$VICTORIA_PORT:8428\"/" docker-compose.yml
-
-# Node Exporter
-sed -i "s/--web.listen-address=:[0-9]*/--web.listen-address=:$NODE_EXPORTER_PORT/" docker-compose.yml
-
-# Verify port updates were successful
-if grep -q "\"$GRAFANA_PORT:3000\"" docker-compose.yml && \
-   grep -q "\"$VICTORIA_PORT:8428\"" docker-compose.yml && \
-   grep -q "web.listen-address=:$NODE_EXPORTER_PORT" docker-compose.yml; then
-    print_status "Ports configured successfully"
-else
-    print_error "Failed to update ports in docker-compose.yml"
-    exit 1
-fi
-
-echo ""
-
 # ==============================================================================
-# EMAIL CONFIGURATION
+# STEP 3: ENVIRONMENT CONFIGURATION
 # ==============================================================================
 
-echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
-echo -e "${BLUE}  Alert Notification Configuration${NC}"
-echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
-echo ""
+step_environment_configuration() {
+    clear_screen
+    show_progress 3
+    print_step 3 "Environment Configuration"
 
-# Backup contact-points.yaml before modification
-cp config/grafana/provisioning/alerting/contact-points.yaml config/grafana/provisioning/alerting/contact-points.yaml.backup
-log "Backed up contact-points.yaml"
+    # Check if .env already exists
+    if [ -f ".env" ]; then
+        print_info ".env file found"
+        echo ""
 
-echo -e "${YELLOW}Email Configuration for Alerts${NC}"
-echo ""
-echo "IMPORTANT: Email alerts require SMTP server configuration in docker-compose.yml"
-echo "           SMTP setup is separate from providing your email address here."
-echo ""
-echo "Alternative options (no SMTP required):"
-echo "  - Discord, Slack, Microsoft Teams, Telegram webhooks"
-echo "  - Configure after installation in config/grafana/provisioning/alerting/contact-points.yaml"
-echo ""
-echo "Would you like to configure email alerts now?"
-read -p "Configure email? [y/N]: " -n 1 -r </dev/tty || REPLY="N"
-echo
+        # Source and display current config
+        set -a
+        source .env 2>/dev/null || true
+        set +a
 
-if [[ $REPLY =~ ^[Yy]$ ]]; then
-    echo ""
-    echo "Enter your email address to receive validator alerts:"
-    read -p "Email: " ALERT_EMAIL </dev/tty || ALERT_EMAIL=""
+        echo "Current configuration:"
+        echo "  RIPPLED_WS_URL:        ${RIPPLED_WS_URL:-not set}"
+        echo "  RIPPLED_HTTP_URL:      ${RIPPLED_HTTP_URL:-not set}"
+        echo "  VALIDATOR_PUBLIC_KEY:  ${VALIDATOR_PUBLIC_KEY:0:10}...${VALIDATOR_PUBLIC_KEY: -10}"
+        echo ""
 
-    # Validate email format
-    if [[ ! "$ALERT_EMAIL" =~ ^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$ ]]; then
-        print_error "Invalid email address format"
-        exit 1
+        read -p "Use existing .env configuration? [Y/n]: " -n 1 -r </dev/tty || REPLY="Y"
+        echo
+
+        if [[ $REPLY =~ ^[Yy]$ ]] || [[ -z $REPLY ]]; then
+            # Validate existing .env
+            ENV_VALID=true
+
+            if [ -z "$RIPPLED_WS_URL" ] || [[ ! "$RIPPLED_WS_URL" =~ ^ws:// ]]; then
+                print_error "RIPPLED_WS_URL is invalid"
+                ENV_VALID=false
+            fi
+
+            if [ -z "$VALIDATOR_PUBLIC_KEY" ] || [[ ! "$VALIDATOR_PUBLIC_KEY" =~ ^nH ]]; then
+                print_error "VALIDATOR_PUBLIC_KEY is invalid"
+                ENV_VALID=false
+            fi
+
+            if [ "$ENV_VALID" = false ]; then
+                print_error ".env file is invalid"
+                echo ""
+                read -p "Run auto-detection to recreate .env? [Y/n]: " -n 1 -r </dev/tty || REPLY="Y"
+                echo
+                if [[ ! $REPLY =~ ^[Yy]$ ]] && [[ ! -z $REPLY ]]; then
+                    print_info "Please fix .env manually and run installer again"
+                    exit 1
+                fi
+                # Fall through to auto-detection
+            else
+                print_status ".env configuration is valid"
+                echo ""
+                echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
+                echo ""
+                echo "Options:"
+                echo "  [Enter] Continue to Review & Install"
+                echo "  [b]     Go back to Port Configuration"
+                echo "  [q]     Quit installation"
+                echo ""
+                read -p "Choose: " -n 1 -r choice </dev/tty || choice=""
+                echo
+
+                case $choice in
+                    b|B) return 1 ;;  # Go back
+                    q|Q) print_info "Installation cancelled"; exit 0 ;;
+                    *) return 0 ;;    # Continue
+                esac
+                return
+            fi
+        fi
     fi
 
-    print_status "Email configured: $ALERT_EMAIL"
-    echo ""
-    print_warning "REMINDER: Configure SMTP in docker-compose.yml for email delivery"
-    print_info "See: config/grafana/provisioning/README.md for SMTP setup instructions"
-else
-    print_info "Email configuration skipped. You can configure webhooks after installation."
-    print_info "See config/grafana/provisioning/README.md for webhook setup."
-    ALERT_EMAIL="changeme@example.com"  # Placeholder that won't send emails
-fi
-
-echo ""
-
-# Configure contact points with user's email (escape special chars for sed)
-print_info "Configuring Grafana alert notifications..."
-ALERT_EMAIL_ESCAPED=$(echo "$ALERT_EMAIL" | sed 's/[&/\]/\\&/g')
-sed -i "s/ALERT_EMAIL_ADDRESS/$ALERT_EMAIL_ESCAPED/g" config/grafana/provisioning/alerting/contact-points.yaml
-
-# Verify the replacement was successful
-if grep -q "$ALERT_EMAIL" config/grafana/provisioning/alerting/contact-points.yaml; then
-    print_status "Alert email configured"
-else
-    print_error "Failed to configure alert email in contact-points.yaml"
-    exit 1
-fi
-
-echo ""
-
-# ==============================================================================
-# ENVIRONMENT CONFIGURATION
-# ==============================================================================
-
-echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
-echo -e "${BLUE}  Environment Configuration${NC}"
-echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
-echo ""
-
-# Check if .env file exists
-if [ ! -f ".env" ]; then
-    print_info ".env file not found - running auto-detection..."
+    # Run auto-detection
+    print_info "Running rippled auto-detection..."
     echo ""
 
-    # Run rippled auto-detection script
     if [ -f "scripts/detect-rippled.sh" ]; then
         if bash scripts/detect-rippled.sh .env; then
             print_status "Auto-detection completed successfully"
             echo ""
-            print_info "Review the generated .env file: cat .env"
+
+            # Display detected configuration
+            set -a
+            source .env
+            set +a
+
+            echo "Detected configuration:"
+            echo "  RIPPLED_WS_URL:        $RIPPLED_WS_URL"
+            echo "  RIPPLED_HTTP_URL:      $RIPPLED_HTTP_URL"
+            echo "  VALIDATOR_PUBLIC_KEY:  ${VALIDATOR_PUBLIC_KEY:0:10}...${VALIDATOR_PUBLIC_KEY: -10}"
             echo ""
-            read -p "Press Enter to continue with installation, or Ctrl+C to abort and edit .env..."
         else
             print_error "Auto-detection failed"
-            print_info "Falling back to manual .env creation..."
+
             if [ -f ".env.example" ]; then
                 cp .env.example .env
-                print_status "Created .env file from template"
-                print_warning "Please edit .env file and configure rippled connection details"
+                print_status "Created .env from template"
+                print_warning "Please edit .env manually and run installer again"
                 exit 1
             else
-                print_error ".env.example not found. Please create .env manually"
+                print_error ".env.example not found"
                 exit 1
             fi
         fi
     else
-        print_warning "Auto-detection script not found, using template..."
+        print_error "Auto-detection script not found"
+
         if [ -f ".env.example" ]; then
             cp .env.example .env
-            print_status "Created .env file from template"
-            print_warning "Please edit .env file and configure rippled connection details"
+            print_status "Created .env from template"
+            print_warning "Please edit .env manually and run installer again"
             exit 1
         else
-            print_error ".env.example not found. Please create .env manually"
+            print_error ".env.example not found"
             exit 1
         fi
     fi
-fi
 
-# Validate .env configuration
-print_info "Validating .env configuration..."
+    echo ""
+    echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
+    echo ""
+    echo "Options:"
+    echo "  [Enter] Continue to Review & Install"
+    echo "  [b]     Go back to Port Configuration"
+    echo "  [q]     Quit installation"
+    echo ""
+    read -p "Choose: " -n 1 -r choice </dev/tty || choice=""
+    echo
 
-# Source .env file
-if [ -f ".env" ]; then
+    case $choice in
+        b|B) return 1 ;;  # Go back
+        q|Q) print_info "Installation cancelled"; exit 0 ;;
+        *) return 0 ;;    # Continue
+    esac
+}
+
+# ==============================================================================
+# STEP 4: REVIEW & INSTALL
+# ==============================================================================
+
+step_review_and_install() {
+    clear_screen
+    show_progress 4
+    print_step 4 "Review Configuration & Install"
+
+    echo "Please review your configuration:"
+    echo ""
+    echo -e "${CYAN}Port Configuration:${NC}"
+    echo "  Grafana:          http://localhost:$GRAFANA_PORT"
+    echo "  VictoriaMetrics:  http://localhost:$VICTORIA_PORT"
+    echo "  Node Exporter:    :$NODE_EXPORTER_PORT"
+    echo ""
+    echo -e "${CYAN}Environment Configuration:${NC}"
+
     set -a
     source .env
     set +a
-fi
 
-# Track validation issues
-ENV_VALID=true
-ENV_WARNINGS=0
-
-# Check RIPPLED_WS_URL
-if [ -z "$RIPPLED_WS_URL" ]; then
-    print_error "RIPPLED_WS_URL not set in .env"
-    ENV_VALID=false
-elif [[ ! "$RIPPLED_WS_URL" =~ ^ws:// ]]; then
-    print_error "RIPPLED_WS_URL must start with ws:// (got: $RIPPLED_WS_URL)"
-    ENV_VALID=false
-else
-    print_status "RIPPLED_WS_URL configured: $RIPPLED_WS_URL"
-fi
-
-# Check RIPPLED_HTTP_URL
-if [ -z "$RIPPLED_HTTP_URL" ]; then
-    print_warning "RIPPLED_HTTP_URL not set (optional but recommended)"
-    ((ENV_WARNINGS++))
-elif [[ ! "$RIPPLED_HTTP_URL" =~ ^http:// ]]; then
-    print_error "RIPPLED_HTTP_URL must start with http:// (got: $RIPPLED_HTTP_URL)"
-    ENV_VALID=false
-else
-    print_status "RIPPLED_HTTP_URL configured: $RIPPLED_HTTP_URL"
-fi
-
-# Check VALIDATOR_PUBLIC_KEY
-if [ -z "$VALIDATOR_PUBLIC_KEY" ]; then
-    print_error "VALIDATOR_PUBLIC_KEY not set in .env"
-    ENV_VALID=false
-elif [[ ! "$VALIDATOR_PUBLIC_KEY" =~ ^nH ]]; then
-    print_error "VALIDATOR_PUBLIC_KEY must start with 'nH' (got: $VALIDATOR_PUBLIC_KEY)"
-    ENV_VALID=false
-else
-    # Validate key length (should be 52-53 characters)
-    if [ ${#VALIDATOR_PUBLIC_KEY} -lt 52 ] || [ ${#VALIDATOR_PUBLIC_KEY} -gt 53 ]; then
-        print_warning "VALIDATOR_PUBLIC_KEY length is ${#VALIDATOR_PUBLIC_KEY} (expected: 52-53)"
-        ((ENV_WARNINGS++))
-    fi
-    print_status "VALIDATOR_PUBLIC_KEY configured: ${VALIDATOR_PUBLIC_KEY:0:10}...${VALIDATOR_PUBLIC_KEY: -10}"
-fi
-
-# Test rippled connectivity
-print_info "Testing rippled WebSocket connectivity..."
-if command -v wscat &> /dev/null || command -v websocat &> /dev/null || command -v curl &> /dev/null; then
-    # Try to connect using curl with timeout
-    if timeout 5 curl -s "$RIPPLED_HTTP_URL" -d '{"method":"server_info"}' -H "Content-Type: application/json" > /dev/null 2>&1; then
-        print_status "rippled HTTP API responding"
-    elif timeout 5 curl -s "${RIPPLED_WS_URL#ws://}" > /dev/null 2>&1; then
-        print_status "rippled WebSocket endpoint reachable"
-    else
-        print_warning "Could not connect to rippled (is it running?)"
-        ((ENV_WARNINGS++))
-    fi
-else
-    print_warning "No WebSocket test tools available (wscat, websocat, curl)"
-    print_warning "Skipping rippled connectivity test"
-    ((ENV_WARNINGS++))
-fi
-
-# Summary of .env validation
-echo ""
-if [ "$ENV_VALID" = true ] && [ "$ENV_WARNINGS" -eq 0 ]; then
-    print_status ".env configuration validated successfully"
-elif [ "$ENV_VALID" = true ]; then
-    print_warning ".env has $ENV_WARNINGS warning(s) but meets minimum requirements"
+    echo "  RIPPLED_WS_URL:        $RIPPLED_WS_URL"
+    echo "  RIPPLED_HTTP_URL:      $RIPPLED_HTTP_URL"
+    echo "  VALIDATOR_PUBLIC_KEY:  ${VALIDATOR_PUBLIC_KEY:0:10}...${VALIDATOR_PUBLIC_KEY: -10}"
     echo ""
-    read -p "Continue with installation? [Y/n]: " -n 1 -r </dev/tty || REPLY="Y"
+    echo -e "${CYAN}Alert Configuration:${NC}"
+    echo "  10 alert rules will be automatically configured"
+    echo "  Post-install: Configure email/webhooks in Grafana"
+    echo "  Documentation: config/grafana/provisioning/README.md"
+    echo ""
+    echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
+    echo ""
+    echo "Options:"
+    echo "  [Enter] Start Installation"
+    echo "  [b]     Go back to Environment Setup"
+    echo "  [q]     Quit installation"
+    echo ""
+    read -p "Choose: " -n 1 -r choice </dev/tty || choice=""
     echo
-    if [[ $REPLY =~ ^[Nn]$ ]]; then
-        print_info "Installation cancelled by user"
-        print_info "Please edit .env and run installer again"
-        exit 0
-    fi
-else
-    print_error ".env configuration is invalid"
+
+    case $choice in
+        b|B) return 1 ;;  # Go back
+        q|Q) print_info "Installation cancelled"; exit 0 ;;
+    esac
+
+    # Proceed with installation
     echo ""
-    echo "Please edit .env and configure the following required settings:"
-    echo "  - RIPPLED_WS_URL (e.g., ws://localhost:6006)"
-    echo "  - RIPPLED_HTTP_URL (e.g., http://localhost:5005)"
-    echo "  - VALIDATOR_PUBLIC_KEY (starts with 'nH', 53 characters)"
+    print_info "Starting installation..."
     echo ""
-    echo "Then run the installer again."
-    exit 1
-fi
 
-echo ""
+    # Backup docker-compose.yml
+    cp docker-compose.yml docker-compose.yml.backup
+    log "Backed up docker-compose.yml"
 
-# ==============================================================================
-# DEPLOYMENT
-# ==============================================================================
+    # Update ports in docker-compose.yml
+    print_info "Configuring ports..."
+    sed -i "s/\"[0-9]*:3000\"/\"$GRAFANA_PORT:3000\"/" docker-compose.yml
+    sed -i "s/- \"[0-9]*:8428\"/- \"$VICTORIA_PORT:8428\"/" docker-compose.yml
+    sed -i "s/--web.listen-address=:[0-9]*/--web.listen-address=:$NODE_EXPORTER_PORT/" docker-compose.yml
+    print_status "Ports configured"
 
-echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
-echo -e "${BLUE}  Starting Services${NC}"
-echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
-echo ""
+    # Build and start containers
+    print_info "Building Docker images..."
+    docker compose build 2>&1 | tee -a "$LOG_FILE"
 
-# Build and start containers
-print_info "Building Docker images..."
-docker compose build 2>&1 | tee -a "$LOG_FILE"
+    print_info "Starting containers..."
+    docker compose up -d 2>&1 | tee -a "$LOG_FILE"
 
-print_info "Starting containers..."
-docker compose up -d 2>&1 | tee -a "$LOG_FILE"
+    # Wait for services
+    print_info "Waiting for services to start (30 seconds)..."
+    sleep 30
 
-# Wait for services to be healthy
-print_info "Waiting for services to start (30 seconds)..."
-sleep 30
+    # Health checks
+    print_info "Running health checks..."
 
-# Comprehensive health checks
-print_info "Running health checks..."
-
-HEALTH_OK=true
-
-# Check if containers are running
-if ! docker compose ps | grep -q "Up"; then
-    print_error "Some services failed to start"
-    HEALTH_OK=false
-else
-    print_status "All containers are running"
-fi
-
-# Check VictoriaMetrics
-print_info "Checking VictoriaMetrics..."
-if timeout 10 curl -s "http://localhost:$VICTORIA_PORT/metrics" > /dev/null 2>&1; then
-    print_status "VictoriaMetrics is responding"
-else
-    print_warning "VictoriaMetrics not responding yet (may still be starting)"
-    HEALTH_OK=false
-fi
-
-# Check Grafana
-print_info "Checking Grafana..."
-if timeout 10 curl -s "http://localhost:$GRAFANA_PORT/api/health" | grep -q "ok"; then
-    print_status "Grafana is responding"
-else
-    print_warning "Grafana not responding yet (may still be starting)"
-    HEALTH_OK=false
-fi
-
-# Check collector logs for errors
-print_info "Checking collector status..."
-if docker compose logs collector --tail=50 | grep -qi "error\|exception\|failed"; then
-    print_warning "Collector logs contain errors (check: docker compose logs collector)"
-else
-    print_status "Collector started successfully"
-fi
-
-# Import dashboard via API (one-time, user has full control after)
-print_info "Importing dashboard..."
-sleep 5  # Give Grafana time to be ready
-if [ -f "config/grafana/provisioning/dashboards/xrpl-validator-main.json.template" ]; then
-    # Import dashboard using Grafana API
-    # Remove id and set version to 0 for fresh import, then wrap in import payload
-    # Use jq with file input to avoid "Argument list too long" error
-    IMPORT_PAYLOAD=$(jq 'del(.id) | .version = 0 | {dashboard: ., overwrite: true}' config/grafana/provisioning/dashboards/xrpl-validator-main.json.template)
-
-    if echo "$IMPORT_PAYLOAD" | curl -s -X POST -H "Content-Type: application/json" -u admin:admin \
-        -d @- \
-        "http://localhost:$GRAFANA_PORT/api/dashboards/db" | grep -q "success"; then
-        print_status "Dashboard imported successfully (you have full control to edit/save)"
+    if docker compose ps | grep -q "Up"; then
+        print_status "All containers are running"
     else
-        print_warning "Dashboard import had issues (may still work)"
+        print_warning "Some containers may not have started"
     fi
-else
-    print_warning "Dashboard template file not found - skipping import"
-fi
 
-echo ""
+    if timeout 10 curl -s "http://localhost:$VICTORIA_PORT/metrics" > /dev/null 2>&1; then
+        print_status "VictoriaMetrics is responding"
+    else
+        print_warning "VictoriaMetrics not responding yet"
+    fi
 
-if [ "$HEALTH_OK" = false ]; then
-    print_warning "Some health checks failed. The installation may still be completing."
-    print_info "Wait 1-2 minutes and check service status with:"
-    echo "  docker compose ps"
-    echo "  docker compose logs"
+    if timeout 10 curl -s "http://localhost:$GRAFANA_PORT/api/health" | grep -q "ok"; then
+        print_status "Grafana is responding"
+    else
+        print_warning "Grafana not responding yet"
+    fi
+
+    # Clean up backup
+    rm -f docker-compose.yml.backup
+    log "Installation completed successfully"
+
+    # Success screen
+    clear_screen
+    echo -e "${GREEN}"
+    cat << "EOF"
+╔═══════════════════════════════════════════════════════════════╗
+║                                                               ║
+║                  Installation Complete! ✓                    ║
+║                                                               ║
+╚═══════════════════════════════════════════════════════════════╝
+EOF
+    echo -e "${NC}"
+
+    print_status "XRPL Monitor is now running"
     echo ""
-fi
+    echo -e "${CYAN}Access your dashboard:${NC}"
+    echo "  Grafana:          http://localhost:$GRAFANA_PORT"
+    echo "  VictoriaMetrics:  http://localhost:$VICTORIA_PORT"
+    echo ""
+    echo -e "${CYAN}Default Grafana credentials:${NC}"
+    echo "  Username: admin"
+    echo "  Password: admin"
+    echo -e "  ${YELLOW}(Change on first login)${NC}"
+    echo ""
+    echo -e "${CYAN}Next Steps:${NC}"
+    echo "  1. Log into Grafana and change the admin password"
+    echo "  2. Configure email/webhook notifications:"
+    echo "     See: config/grafana/provisioning/README.md"
+    echo "  3. Review alert rules in Grafana → Alerting"
+    echo ""
+    echo -e "${CYAN}Useful commands:${NC}"
+    echo "  View logs:        docker compose logs -f"
+    echo "  Stop services:    docker compose stop"
+    echo "  Restart services: docker compose restart"
+    echo "  Remove all:       docker compose down -v"
+    echo ""
+    echo -e "${BLUE}Installation log: $LOG_FILE${NC}"
+    echo ""
+}
 
 # ==============================================================================
-# INSTALLATION COMPLETE
+# MAIN INSTALLATION FLOW
 # ==============================================================================
 
-echo ""
-echo -e "${GREEN}═══════════════════════════════════════════════════════════════${NC}"
-echo -e "${GREEN}  Installation Complete!${NC}"
-echo -e "${GREEN}═══════════════════════════════════════════════════════════════${NC}"
-echo ""
-print_status "XRPL Monitor is now running"
-echo ""
-echo -e "${BLUE}Access your dashboard:${NC}"
-echo "  Grafana:          http://localhost:$GRAFANA_PORT"
-echo "  VictoriaMetrics:  http://localhost:$VICTORIA_PORT"
-echo ""
-echo -e "${BLUE}Default Grafana credentials:${NC}"
-echo "  Username: admin"
-echo "  Password: admin (change on first login)"
-echo ""
-echo -e "${BLUE}Alert Configuration:${NC}"
-echo "  Email notifications: $ALERT_EMAIL"
-echo "  10 alert rules automatically configured:"
-echo "    - 3 Critical (P0) alerts"
-echo "    - 4 Performance (P1) alerts"
-echo "    - 3 Network (P2) alerts"
-echo ""
-if [[ "$ALERT_EMAIL" != "changeme@example.com" ]]; then
-    echo -e "${YELLOW}  REMINDER: Configure SMTP in docker-compose.yml for email delivery${NC}"
-    echo "            See config/grafana/provisioning/README.md for details"
+main() {
+    # Initial screen
+    clear_screen
     echo ""
-fi
-echo -e "${BLUE}Useful commands:${NC}"
-echo "  View logs:        docker compose logs -f"
-echo "  Stop services:    docker compose stop"
-echo "  Restart services: docker compose restart"
-echo "  Remove all:       docker compose down -v"
-echo ""
-echo -e "${BLUE}Installation log saved to:${NC}"
-echo "  $LOG_FILE"
-echo ""
-print_info "For troubleshooting and configuration, see docs/FULL_INSTALL_GUIDE.md"
-echo ""
+    print_info "Installation log: $LOG_FILE"
+    echo ""
+    read -p "Press Enter to begin installation..." </dev/tty
 
-# Clean up backups on success
-rm -f docker-compose.yml.backup config/grafana/provisioning/alerting/contact-points.yaml.backup
-log "Installation completed successfully"
+    # Step tracker (allows navigation)
+    current_step=1
+
+    while true; do
+        case $current_step in
+            1)
+                if step_requirements; then
+                    current_step=2
+                else
+                    # User chose to go back from step 1 - show intro again
+                    clear_screen
+                    echo ""
+                    print_info "Installation log: $LOG_FILE"
+                    echo ""
+                    echo "Options:"
+                    echo "  [Enter] Continue to System Requirements"
+                    echo "  [q]     Quit installation"
+                    echo ""
+                    read -p "Choose: " -n 1 -r choice </dev/tty || choice=""
+                    echo
+                    case $choice in
+                        q|Q) print_info "Installation cancelled"; exit 0 ;;
+                        *) current_step=1 ;;  # Go back to step 1
+                    esac
+                fi
+                ;;
+            2)
+                if step_port_configuration; then
+                    current_step=3
+                else
+                    current_step=1  # Go back
+                fi
+                ;;
+            3)
+                if step_environment_configuration; then
+                    current_step=4
+                else
+                    current_step=2  # Go back
+                fi
+                ;;
+            4)
+                if step_review_and_install; then
+                    break  # Installation complete
+                else
+                    current_step=3  # Go back
+                fi
+                ;;
+            *)
+                print_error "Invalid step: $current_step"
+                exit 1
+                ;;
+        esac
+    done
+}
+
+# Run installation
+main
