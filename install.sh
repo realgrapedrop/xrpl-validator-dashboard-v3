@@ -866,6 +866,16 @@ step_review_and_install() {
 
     if timeout 10 curl -s "http://localhost:$GRAFANA_PORT/api/health" | grep -q "ok"; then
         print_status "Grafana is responding"
+
+        # Wait a bit more for dashboard provisioning to complete
+        print_info "Waiting for dashboard provisioning (15 seconds)..."
+        sleep 15
+
+        # Remove the generated dashboard JSON file so user changes won't be overwritten
+        if [ -f "config/grafana/provisioning/dashboards/xrpl-validator-main.json" ]; then
+            rm -f config/grafana/provisioning/dashboards/xrpl-validator-main.json
+            print_info "Dashboard provisioned - JSON file removed to preserve future edits"
+        fi
     else
         print_warning "Grafana not responding yet"
     fi
