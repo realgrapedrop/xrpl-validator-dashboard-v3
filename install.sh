@@ -376,8 +376,30 @@ step_requirements() {
     if [ "$REQUIREMENTS_CHECKED" = true ] && [ "$SKIP_REQUIREMENTS" = true ]; then
         print_info "Requirements previously checked and met."
         echo ""
-        read -p "Press Enter to continue to Port Configuration..." </dev/tty
-        return 0
+        echo "Options:"
+        echo "  [Enter] Continue to Port Configuration"
+        echo "  [r]     Re-run requirements check"
+        echo "  [q]     Quit installation"
+        echo ""
+        read -p "Choose: " -n 1 -r choice </dev/tty || choice=""
+        echo
+
+        case $choice in
+            r|R)
+                # Re-run requirements
+                REQUIREMENTS_CHECKED=false
+                SKIP_REQUIREMENTS=false
+                # Continue with requirements check below
+                ;;
+            q|Q)
+                print_info "Installation cancelled"
+                exit 0
+                ;;
+            *)
+                # Continue to next step
+                return 0
+                ;;
+        esac
     fi
 
     echo ""
@@ -562,19 +584,46 @@ step_port_configuration() {
     echo ""
     echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
     echo ""
-    echo "Options:"
-    echo "  [Enter] Continue to Environment Setup"
-    echo "  [b]     Go back to Requirements"
-    echo "  [q]     Quit installation"
-    echo ""
-    read -p "Choose: " -n 1 -r choice </dev/tty || choice=""
-    echo
 
-    case $choice in
-        b|B) return 1 ;;  # Go back
-        q|Q) print_info "Installation cancelled"; exit 0 ;;
-        *) return 0 ;;    # Continue
-    esac
+    # Check if ports were already configured
+    if [ -n "$GRAFANA_PORT" ] && [ -n "$VICTORIA_PORT" ] && [ -n "$NODE_EXPORTER_PORT" ]; then
+        echo "Options:"
+        echo "  [Enter] Continue to Environment Setup"
+        echo "  [r]     Reconfigure ports"
+        echo "  [b]     Go back to Requirements"
+        echo "  [q]     Quit installation"
+        echo ""
+        read -p "Choose: " -n 1 -r choice </dev/tty || choice=""
+        echo
+
+        case $choice in
+            r|R)
+                # Clear ports and re-run this step
+                GRAFANA_PORT=""
+                VICTORIA_PORT=""
+                NODE_EXPORTER_PORT=""
+                step_port_configuration
+                return $?
+                ;;
+            b|B) return 1 ;;  # Go back
+            q|Q) print_info "Installation cancelled"; exit 0 ;;
+            *) return 0 ;;    # Continue
+        esac
+    else
+        echo "Options:"
+        echo "  [Enter] Continue to Environment Setup"
+        echo "  [b]     Go back to Requirements"
+        echo "  [q]     Quit installation"
+        echo ""
+        read -p "Choose: " -n 1 -r choice </dev/tty || choice=""
+        echo
+
+        case $choice in
+            b|B) return 1 ;;  # Go back
+            q|Q) print_info "Installation cancelled"; exit 0 ;;
+            *) return 0 ;;    # Continue
+        esac
+    fi
 }
 
 # ==============================================================================
