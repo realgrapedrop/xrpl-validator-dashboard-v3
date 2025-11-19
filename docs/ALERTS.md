@@ -122,9 +122,9 @@ XRPL Monitor includes **10 pre-configured alert rules** covering critical valida
 ### How Alerts Work (Flow Diagram)
 
 ```
-┌───────────────────────────────────────────────┐
-│             Alert Evaluation Flow             │
-└───────────────────────────────────────────────┘
+┌────────────────────────────────────────────────┐
+│            ─ Alert Evaluation Flow             │
+└────────────────────────────────────────────────┘
 
   Metric Collection (every 5-60s)
            ↓
