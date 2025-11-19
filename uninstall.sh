@@ -318,89 +318,155 @@ customize_removal() {
     echo -e "${YELLOW}Tip: Type 'quit' or 'q' at any prompt to exit${NC}"
     echo ""
 
-    # Containers
+    # Track which specific items to remove
+    CONTAINERS_TO_REMOVE=()
+    VOLUMES_TO_REMOVE=()
+    FILES_TO_REMOVE=()
+
+    # Individual Containers
     if [ ${#FOUND_CONTAINERS[@]} -gt 0 ]; then
-        read -p "Remove Docker containers (${#FOUND_CONTAINERS[@]} found)? (yes/no/quit): " choice </dev/tty
-        check_quit "$choice"
-        if [ "$choice" = "yes" ]; then
-            REMOVE_CONTAINERS=true
-            print_success "Will remove containers"
-        else
-            REMOVE_CONTAINERS=false
-            print_info "Will keep containers"
-        fi
+        echo -e "${CYAN}Docker Containers:${NC}"
+        for item in "${FOUND_CONTAINERS[@]}"; do
+            name=$(echo "$item" | cut -d'|' -f1)
+            status=$(echo "$item" | cut -d'|' -f2)
+            read -p "  Remove $name ($status)? (yes/no/quit): " choice </dev/tty
+            check_quit "$choice"
+            if [ "$choice" = "yes" ]; then
+                CONTAINERS_TO_REMOVE+=("$name")
+                echo -e "    ${GREEN}✓${NC} Will remove"
+            else
+                echo -e "    ${BLUE}ℹ${NC} Will keep"
+            fi
+        done
         echo ""
     fi
 
-    # Volumes
+    # Individual Volumes
     if [ ${#FOUND_VOLUMES[@]} -gt 0 ]; then
-        echo -e "${RED}Warning: Removing volumes will delete all metrics data!${NC}"
-        read -p "Remove Docker volumes (${#FOUND_VOLUMES[@]} found)? (yes/no/quit): " choice </dev/tty
-        check_quit "$choice"
-        if [ "$choice" = "yes" ]; then
-            REMOVE_VOLUMES=true
-            print_success "Will remove volumes"
-        else
-            REMOVE_VOLUMES=false
-            print_info "Will keep volumes"
-        fi
+        echo -e "${CYAN}Docker Volumes:${NC}"
+        echo -e "${RED}Warning: Removing volumes will delete all data!${NC}"
+        for item in "${FOUND_VOLUMES[@]}"; do
+            name=$(echo "$item" | cut -d'|' -f1)
+            size=$(echo "$item" | cut -d'|' -f2)
+            read -p "  Remove $name ($size)? (yes/no/quit): " choice </dev/tty
+            check_quit "$choice"
+            if [ "$choice" = "yes" ]; then
+                VOLUMES_TO_REMOVE+=("$name")
+                echo -e "    ${GREEN}✓${NC} Will remove"
+            else
+                echo -e "    ${BLUE}ℹ${NC} Will keep"
+            fi
+        done
         echo ""
     fi
 
     # Network
     if [ ${#FOUND_NETWORKS[@]} -gt 0 ]; then
-        read -p "Remove Docker network? (yes/no/quit): " choice </dev/tty
+        echo -e "${CYAN}Docker Network:${NC}"
+        read -p "  Remove xrpl-monitor-network? (yes/no/quit): " choice </dev/tty
         check_quit "$choice"
         if [ "$choice" = "yes" ]; then
             REMOVE_NETWORKS=true
-            print_success "Will remove network"
+            echo -e "    ${GREEN}✓${NC} Will remove"
         else
             REMOVE_NETWORKS=false
-            print_info "Will keep network"
+            echo -e "    ${BLUE}ℹ${NC} Will keep"
         fi
         echo ""
     fi
 
     # Files
     if [ ${#FOUND_FILES[@]} -gt 0 ]; then
-        read -p "Remove configuration files and logs (${#FOUND_FILES[@]} items)? (yes/no/quit): " choice </dev/tty
-        check_quit "$choice"
-        if [ "$choice" = "yes" ]; then
-            REMOVE_FILES=true
-            print_success "Will remove files"
-        else
-            REMOVE_FILES=false
-            print_info "Will keep files"
-        fi
+        echo -e "${CYAN}Configuration Files:${NC}"
+        for file in "${FOUND_FILES[@]}"; do
+            read -p "  Remove $file? (yes/no/quit): " choice </dev/tty
+            check_quit "$choice"
+            if [ "$choice" = "yes" ]; then
+                FILES_TO_REMOVE+=("$file")
+                echo -e "    ${GREEN}✓${NC} Will remove"
+            else
+                echo -e "    ${BLUE}ℹ${NC} Will keep"
+            fi
+        done
         echo ""
     fi
 
     # Docker itself (last option)
     if $DOCKER_INSTALLED || $DOCKER_COMPOSE_INSTALLED; then
-        echo -e "${CYAN}${BOLD}Optional: Remove Docker${NC}"
+        echo -e "${CYAN}${BOLD}Optional: Docker Software${NC}"
         echo "Docker is used to run containers. Only remove if you don't need it."
-        echo ""
-        read -p "Remove Docker and Docker Compose? (yes/no/quit): " choice </dev/tty
-        check_quit "$choice"
-        if [ "$choice" = "yes" ]; then
-            REMOVE_DOCKER=true
-            print_warning "Will remove Docker and Docker Compose"
-        else
-            REMOVE_DOCKER=false
-            print_info "Will keep Docker and Docker Compose"
+        if $DOCKER_INSTALLED; then
+            read -p "  Remove Docker? (yes/no/quit): " choice </dev/tty
+            check_quit "$choice"
+            if [ "$choice" = "yes" ]; then
+                REMOVE_DOCKER=true
+                echo -e "    ${YELLOW}⚠${NC} Will remove Docker"
+            else
+                echo -e "    ${BLUE}ℹ${NC} Will keep Docker"
+            fi
+        fi
+        if $DOCKER_COMPOSE_INSTALLED; then
+            read -p "  Remove Docker Compose? (yes/no/quit): " choice </dev/tty
+            check_quit "$choice"
+            if [ "$choice" = "yes" ]; then
+                REMOVE_DOCKER=true
+                echo -e "    ${YELLOW}⚠${NC} Will remove Docker Compose"
+            else
+                echo -e "    ${BLUE}ℹ${NC} Will keep Docker Compose"
+            fi
         fi
         echo ""
+    fi
+
+    # Update global flags based on selections
+    if [ ${#CONTAINERS_TO_REMOVE[@]} -gt 0 ]; then
+        REMOVE_CONTAINERS=true
+    else
+        REMOVE_CONTAINERS=false
+    fi
+
+    if [ ${#VOLUMES_TO_REMOVE[@]} -gt 0 ]; then
+        REMOVE_VOLUMES=true
+    else
+        REMOVE_VOLUMES=false
+    fi
+
+    if [ ${#FILES_TO_REMOVE[@]} -gt 0 ]; then
+        REMOVE_FILES=true
+    else
+        REMOVE_FILES=false
     fi
 
     # Summary
     echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
     echo ""
     echo "Summary of what will be removed:"
-    $REMOVE_CONTAINERS && [ ${#FOUND_CONTAINERS[@]} -gt 0 ] && echo "  ✓ Containers (${#FOUND_CONTAINERS[@]})"
-    $REMOVE_VOLUMES && [ ${#FOUND_VOLUMES[@]} -gt 0 ] && echo "  ✓ Volumes (${#FOUND_VOLUMES[@]})"
-    $REMOVE_NETWORKS && [ ${#FOUND_NETWORKS[@]} -gt 0 ] && echo "  ✓ Network"
-    $REMOVE_FILES && [ ${#FOUND_FILES[@]} -gt 0 ] && echo "  ✓ Files (${#FOUND_FILES[@]})"
-    $REMOVE_DOCKER && echo "  ✓ Docker & Docker Compose"
+    echo ""
+
+    if [ ${#CONTAINERS_TO_REMOVE[@]} -gt 0 ]; then
+        echo "  Containers:"
+        for container in "${CONTAINERS_TO_REMOVE[@]}"; do
+            echo "    • $container"
+        done
+    fi
+
+    if [ ${#VOLUMES_TO_REMOVE[@]} -gt 0 ]; then
+        echo "  Volumes:"
+        for item in "${VOLUMES_TO_REMOVE[@]}"; do
+            echo "    • $item"
+        done
+    fi
+
+    $REMOVE_NETWORKS && echo "  Network: xrpl-monitor-network"
+
+    if [ ${#FILES_TO_REMOVE[@]} -gt 0 ]; then
+        echo "  Files:"
+        for file in "${FILES_TO_REMOVE[@]}"; do
+            echo "    • $file"
+        done
+    fi
+
+    $REMOVE_DOCKER && echo "  Docker & Docker Compose"
     echo ""
 
     if ! $REMOVE_CONTAINERS && ! $REMOVE_VOLUMES && ! $REMOVE_NETWORKS && ! $REMOVE_FILES && ! $REMOVE_DOCKER; then
@@ -426,18 +492,17 @@ remove_components() {
     print_header "Removing Components"
 
     # Remove containers
-    if $REMOVE_CONTAINERS && [ ${#FOUND_CONTAINERS[@]} -gt 0 ]; then
+    if [ ${#CONTAINERS_TO_REMOVE[@]} -gt 0 ]; then
         print_info "Stopping and removing containers..."
         echo ""
 
-        # Try docker compose down first
-        if [ -f "docker-compose.yml" ]; then
+        # Try docker compose down first if removing all containers
+        if [ ${#CONTAINERS_TO_REMOVE[@]} -eq ${#FOUND_CONTAINERS[@]} ] && [ -f "docker-compose.yml" ]; then
             docker compose down 2>/dev/null || true
         fi
 
-        # Remove individual containers
-        for item in "${FOUND_CONTAINERS[@]}"; do
-            container=$(echo "$item" | cut -d'|' -f1)
+        # Remove selected containers
+        for container in "${CONTAINERS_TO_REMOVE[@]}"; do
             echo -n "  Removing $container... "
             if docker rm -f "$container" 2>/dev/null; then
                 echo -e "${GREEN}✓${NC}"
@@ -451,12 +516,11 @@ remove_components() {
     fi
 
     # Remove volumes
-    if $REMOVE_VOLUMES && [ ${#FOUND_VOLUMES[@]} -gt 0 ]; then
+    if [ ${#VOLUMES_TO_REMOVE[@]} -gt 0 ]; then
         print_info "Removing volumes (this may take a moment)..."
         echo ""
 
-        for item in "${FOUND_VOLUMES[@]}"; do
-            volume=$(echo "$item" | cut -d'|' -f1)
+        for volume in "${VOLUMES_TO_REMOVE[@]}"; do
             echo -n "  Removing $volume... "
             if docker volume rm "$volume" 2>/dev/null; then
                 echo -e "${GREEN}✓${NC}"
@@ -482,34 +546,18 @@ remove_components() {
     fi
 
     # Remove files
-    if $REMOVE_FILES && [ ${#FOUND_FILES[@]} -gt 0 ]; then
+    if [ ${#FILES_TO_REMOVE[@]} -gt 0 ]; then
         print_info "Cleaning up files..."
         echo ""
 
-        # Remove installation logs
-        if ls /tmp/xrpl-monitor-install-*.log 1> /dev/null 2>&1; then
-            rm -f /tmp/xrpl-monitor-install-*.log
-            echo -e "  ${GREEN}✓${NC} Installation logs removed"
-        fi
-
-        # Remove generated dashboard
-        if [ -f "config/grafana/provisioning/dashboards/xrpl-validator-main.json" ]; then
-            rm -f config/grafana/provisioning/dashboards/xrpl-validator-main.json
-            echo -e "  ${GREEN}✓${NC} Generated dashboard removed"
-        fi
-
-        # Ask about logs directory
-        if [ -d "logs" ] && [ "$(ls -A logs 2>/dev/null)" ]; then
-            echo ""
-            read -p "  Remove logs directory? (YES/no): " remove_logs </dev/tty
-            remove_logs=${remove_logs:-yes}  # Default to yes
-            if [ "$remove_logs" != "no" ]; then
-                rm -rf logs
-                echo -e "  ${GREEN}✓${NC} Logs directory removed"
+        for file in "${FILES_TO_REMOVE[@]}"; do
+            echo -n "  Removing $file... "
+            if rm -rf "$file" 2>/dev/null; then
+                echo -e "${GREEN}✓${NC}"
             else
-                echo -e "  ${BLUE}ℹ${NC} Logs directory kept"
+                echo -e "${YELLOW}skipped${NC}"
             fi
-        fi
+        done
 
         # Ask about .env file
         if [ -f ".env" ]; then
