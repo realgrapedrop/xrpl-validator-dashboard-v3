@@ -307,6 +307,22 @@ check_quit() {
     fi
 }
 
+# Helper function to get valid yes/no/quit response
+get_yes_no_quit() {
+    local prompt="$1"
+    local response
+    while true; do
+        read -p "$prompt" response </dev/tty
+        check_quit "$response"
+        if [ "$response" = "yes" ] || [ "$response" = "no" ]; then
+            echo "$response"
+            return 0
+        else
+            echo -e "    ${RED}Invalid input. Please type 'yes', 'no', or 'quit'${NC}"
+        fi
+    done
+}
+
 # ============================================================================
 # CUSTOMIZE MODE: Step-by-step selection
 # ============================================================================
@@ -329,8 +345,7 @@ customize_removal() {
         for item in "${FOUND_CONTAINERS[@]}"; do
             name=$(echo "$item" | cut -d'|' -f1)
             status=$(echo "$item" | cut -d'|' -f2)
-            read -p "  Remove $name ($status)? (yes/no/quit): " choice </dev/tty
-            check_quit "$choice"
+            choice=$(get_yes_no_quit "  Remove $name ($status)? (yes/no/quit): ")
             if [ "$choice" = "yes" ]; then
                 CONTAINERS_TO_REMOVE+=("$name")
                 echo -e "    ${GREEN}✓${NC} Will remove"
@@ -348,8 +363,7 @@ customize_removal() {
         for item in "${FOUND_VOLUMES[@]}"; do
             name=$(echo "$item" | cut -d'|' -f1)
             size=$(echo "$item" | cut -d'|' -f2)
-            read -p "  Remove $name ($size)? (yes/no/quit): " choice </dev/tty
-            check_quit "$choice"
+            choice=$(get_yes_no_quit "  Remove $name ($size)? (yes/no/quit): ")
             if [ "$choice" = "yes" ]; then
                 VOLUMES_TO_REMOVE+=("$name")
                 echo -e "    ${GREEN}✓${NC} Will remove"
@@ -363,8 +377,7 @@ customize_removal() {
     # Network
     if [ ${#FOUND_NETWORKS[@]} -gt 0 ]; then
         echo -e "${CYAN}Docker Network:${NC}"
-        read -p "  Remove xrpl-monitor-network? (yes/no/quit): " choice </dev/tty
-        check_quit "$choice"
+        choice=$(get_yes_no_quit "  Remove xrpl-monitor-network? (yes/no/quit): ")
         if [ "$choice" = "yes" ]; then
             REMOVE_NETWORKS=true
             echo -e "    ${GREEN}✓${NC} Will remove"
@@ -379,8 +392,7 @@ customize_removal() {
     if [ ${#FOUND_FILES[@]} -gt 0 ]; then
         echo -e "${CYAN}Configuration Files:${NC}"
         for file in "${FOUND_FILES[@]}"; do
-            read -p "  Remove $file? (yes/no/quit): " choice </dev/tty
-            check_quit "$choice"
+            choice=$(get_yes_no_quit "  Remove $file? (yes/no/quit): ")
             if [ "$choice" = "yes" ]; then
                 FILES_TO_REMOVE+=("$file")
                 echo -e "    ${GREEN}✓${NC} Will remove"
@@ -396,8 +408,7 @@ customize_removal() {
         echo -e "${CYAN}${BOLD}Optional: Docker Software${NC}"
         echo "Docker is used to run containers. Only remove if you don't need it."
         if $DOCKER_INSTALLED; then
-            read -p "  Remove Docker? (yes/no/quit): " choice </dev/tty
-            check_quit "$choice"
+            choice=$(get_yes_no_quit "  Remove Docker? (yes/no/quit): ")
             if [ "$choice" = "yes" ]; then
                 REMOVE_DOCKER=true
                 echo -e "    ${YELLOW}⚠${NC} Will remove Docker"
@@ -406,8 +417,7 @@ customize_removal() {
             fi
         fi
         if $DOCKER_COMPOSE_INSTALLED; then
-            read -p "  Remove Docker Compose? (yes/no/quit): " choice </dev/tty
-            check_quit "$choice"
+            choice=$(get_yes_no_quit "  Remove Docker Compose? (yes/no/quit): ")
             if [ "$choice" = "yes" ]; then
                 REMOVE_DOCKER=true
                 echo -e "    ${YELLOW}⚠${NC} Will remove Docker Compose"
