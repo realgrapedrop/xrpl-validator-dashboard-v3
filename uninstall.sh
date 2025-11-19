@@ -540,19 +540,37 @@ remove_components() {
         if [ "$final_confirm" = "REMOVE DOCKER" ]; then
             echo ""
             print_info "Uninstalling Docker..."
+            echo ""
 
             # Purge Docker packages
-            apt-get purge -y docker-ce docker-ce-cli containerd.io docker-compose-plugin docker-buildx-plugin 2>&1 | grep -E "Removing|Purging" || true
+            print_info "Removing Docker packages..."
+            if apt-get purge -y docker-ce docker-ce-cli containerd.io docker-compose-plugin docker-buildx-plugin 2>&1 | tee /tmp/docker-uninstall.log | grep -E "Removing|Purging"; then
+                print_success "Docker packages removed"
+            else
+                print_warning "No Docker packages found or removal incomplete"
+                echo "  (Check /tmp/docker-uninstall.log for details)"
+            fi
 
             # Remove Docker directories
+            echo ""
             print_info "Removing Docker data directories..."
             rm -rf /var/lib/docker /var/lib/containerd 2>/dev/null || true
+            print_success "Docker data directories removed"
 
             # Autoremove
+            echo ""
+            print_info "Cleaning up dependencies..."
             apt-get autoremove -y >/dev/null 2>&1 || true
+            print_success "Cleanup complete"
 
             echo ""
             print_success "Docker and Docker Compose removed"
+
+            # Verify removal
+            if command -v docker &> /dev/null; then
+                print_warning "Warning: docker command still found in PATH"
+                echo "  You may need to log out and back in, or run: hash -r"
+            fi
         else
             print_info "Docker removal cancelled - keeping Docker installed"
         fi
