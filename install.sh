@@ -353,6 +353,16 @@ install_missing_components() {
 
     echo ""
     print_status "All components installed successfully!"
+
+    # Show summary of what was installed
+    echo ""
+    echo -e "${CYAN}Installed Components:${NC}"
+    for component in "${MISSING_COMPONENTS[@]}"; do
+        echo "  ✓ $component"
+    done
+
+    echo ""
+    read -p "Press Enter to continue to Port Configuration..." </dev/tty
 }
 
 # ============================================================================
