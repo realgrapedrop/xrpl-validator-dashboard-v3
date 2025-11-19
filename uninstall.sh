@@ -280,8 +280,7 @@ review_and_confirm() {
     echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
     echo ""
     echo "Options:"
-    echo "  [Enter] Remove all dashboard components (keep Docker)"
-    echo "  [c]     Customize - choose what to remove (including Docker)"
+    echo "  [Enter] Continue to component selection"
     echo "  [q]     Cancel and exit"
     echo ""
     read -p "Choose: " -n 1 -r choice </dev/tty || choice=""
@@ -292,21 +291,9 @@ review_and_confirm() {
             print_info "Uninstall cancelled"
             exit 0
             ;;
-        c|C)
-            # Enter customize mode
-            customize_removal
-            ;;
         *)
-            # Quick remove all (except Docker)
-            echo ""
-            echo -e "${RED}${BOLD}WARNING: This action cannot be undone!${NC}"
-            echo ""
-            read -p "Type 'yes' to confirm removal: " confirm </dev/tty
-            if [ "$confirm" != "yes" ]; then
-                print_info "Uninstall cancelled"
-                exit 0
-            fi
-            # All dashboard components will be removed (Docker stays false by default)
+            # Always enter customize mode
+            customize_removal
             ;;
     esac
 }
