@@ -13,7 +13,7 @@ groups:
       relativeTimeRange:
         from: 600
         to: 0
-      datasourceUid: P4169E866C3094E38
+      datasourceUid: victoria
       model:
         editorMode: code
         expr: xrpl_peers_connected < 10
@@ -67,7 +67,7 @@ groups:
       relativeTimeRange:
         from: 600
         to: 0
-      datasourceUid: P4169E866C3094E38
+      datasourceUid: victoria
       model:
         editorMode: code
         expr: rate(xrpl_peers_disconnected_total[5m]) > 0.1
@@ -121,7 +121,7 @@ groups:
       relativeTimeRange:
         from: 600
         to: 0
-      datasourceUid: P4169E866C3094E38
+      datasourceUid: victoria
       model:
         editorMode: code
         expr: xrpl_peers_connected < 5
@@ -179,7 +179,7 @@ groups:
       relativeTimeRange:
         from: 600
         to: 0
-      datasourceUid: P4169E866C3094E38
+      datasourceUid: victoria
       model:
         editorMode: code
         expr: xrpl_validation_agreement_pct_24h < 90
@@ -233,7 +233,7 @@ groups:
       relativeTimeRange:
         from: 600
         to: 0
-      datasourceUid: P4169E866C3094E38
+      datasourceUid: victoria
       model:
         editorMode: code
         expr: xrpl_validator_state_value < 6
@@ -287,7 +287,7 @@ groups:
       relativeTimeRange:
         from: 600
         to: 0
-      datasourceUid: P4169E866C3094E38
+      datasourceUid: victoria
       model:
         editorMode: code
         expr: xrpl_validator_state_value
@@ -345,7 +345,7 @@ groups:
       relativeTimeRange:
         from: 600
         to: 0
-      datasourceUid: P4169E866C3094E38
+      datasourceUid: victoria
       model:
         editorMode: code
         expr: deriv(xrpl_io_latency_ms[1h]) > 0 and xrpl_io_latency_ms > 50
@@ -399,7 +399,7 @@ groups:
       relativeTimeRange:
         from: 600
         to: 0
-      datasourceUid: P4169E866C3094E38
+      datasourceUid: victoria
       model:
         editorMode: code
         expr: xrpl_load_factor > 1000
@@ -453,7 +453,7 @@ groups:
       relativeTimeRange:
         from: 600
         to: 0
-      datasourceUid: P4169E866C3094E38
+      datasourceUid: victoria
       model:
         editorMode: code
         expr: avg(xrpl_peer_latency_ms) > 500
@@ -507,7 +507,7 @@ groups:
       relativeTimeRange:
         from: 600
         to: 0
-      datasourceUid: P4169E866C3094E38
+      datasourceUid: victoria
       model:
         editorMode: code
         expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes))
