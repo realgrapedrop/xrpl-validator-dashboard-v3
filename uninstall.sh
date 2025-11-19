@@ -498,8 +498,9 @@ remove_components() {
         # Ask about logs directory
         if [ -d "logs" ] && [ "$(ls -A logs 2>/dev/null)" ]; then
             echo ""
-            read -p "  Remove logs directory? (yes/no): " remove_logs </dev/tty
-            if [ "$remove_logs" = "yes" ]; then
+            read -p "  Remove logs directory? (YES/no): " remove_logs </dev/tty
+            remove_logs=${remove_logs:-yes}  # Default to yes
+            if [ "$remove_logs" != "no" ]; then
                 rm -rf logs
                 echo -e "  ${GREEN}✓${NC} Logs directory removed"
             else
@@ -510,8 +511,9 @@ remove_components() {
         # Ask about .env file
         if [ -f ".env" ]; then
             echo ""
-            read -p "  Remove .env configuration file? (yes/no): " remove_env </dev/tty
-            if [ "$remove_env" = "yes" ]; then
+            read -p "  Remove .env configuration file? (YES/no): " remove_env </dev/tty
+            remove_env=${remove_env:-yes}  # Default to yes
+            if [ "$remove_env" != "no" ]; then
                 rm -f .env
                 echo -e "  ${GREEN}✓${NC} .env file removed"
             else
