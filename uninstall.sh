@@ -298,6 +298,15 @@ review_and_confirm() {
     esac
 }
 
+# Helper function to check for quit
+check_quit() {
+    local response="$1"
+    if [ "$response" = "quit" ] || [ "$response" = "q" ]; then
+        print_info "Uninstall cancelled by user"
+        exit 0
+    fi
+}
+
 # ============================================================================
 # CUSTOMIZE MODE: Step-by-step selection
 # ============================================================================
@@ -306,11 +315,13 @@ customize_removal() {
     print_header "Customize Removal"
 
     echo "Select which components to remove:"
+    echo -e "${YELLOW}Tip: Type 'quit' or 'q' at any prompt to exit${NC}"
     echo ""
 
     # Containers
     if [ ${#FOUND_CONTAINERS[@]} -gt 0 ]; then
-        read -p "Remove Docker containers (${#FOUND_CONTAINERS[@]} found)? (yes/no): " choice </dev/tty
+        read -p "Remove Docker containers (${#FOUND_CONTAINERS[@]} found)? (yes/no/quit): " choice </dev/tty
+        check_quit "$choice"
         if [ "$choice" = "yes" ]; then
             REMOVE_CONTAINERS=true
             print_success "Will remove containers"
@@ -324,7 +335,8 @@ customize_removal() {
     # Volumes
     if [ ${#FOUND_VOLUMES[@]} -gt 0 ]; then
         echo -e "${RED}Warning: Removing volumes will delete all metrics data!${NC}"
-        read -p "Remove Docker volumes (${#FOUND_VOLUMES[@]} found)? (yes/no): " choice </dev/tty
+        read -p "Remove Docker volumes (${#FOUND_VOLUMES[@]} found)? (yes/no/quit): " choice </dev/tty
+        check_quit "$choice"
         if [ "$choice" = "yes" ]; then
             REMOVE_VOLUMES=true
             print_success "Will remove volumes"
@@ -337,7 +349,8 @@ customize_removal() {
 
     # Network
     if [ ${#FOUND_NETWORKS[@]} -gt 0 ]; then
-        read -p "Remove Docker network? (yes/no): " choice </dev/tty
+        read -p "Remove Docker network? (yes/no/quit): " choice </dev/tty
+        check_quit "$choice"
         if [ "$choice" = "yes" ]; then
             REMOVE_NETWORKS=true
             print_success "Will remove network"
@@ -350,7 +363,8 @@ customize_removal() {
 
     # Files
     if [ ${#FOUND_FILES[@]} -gt 0 ]; then
-        read -p "Remove configuration files and logs (${#FOUND_FILES[@]} items)? (yes/no): " choice </dev/tty
+        read -p "Remove configuration files and logs (${#FOUND_FILES[@]} items)? (yes/no/quit): " choice </dev/tty
+        check_quit "$choice"
         if [ "$choice" = "yes" ]; then
             REMOVE_FILES=true
             print_success "Will remove files"
@@ -366,7 +380,8 @@ customize_removal() {
         echo -e "${CYAN}${BOLD}Optional: Remove Docker${NC}"
         echo "Docker is used to run containers. Only remove if you don't need it."
         echo ""
-        read -p "Remove Docker and Docker Compose? (yes/no): " choice </dev/tty
+        read -p "Remove Docker and Docker Compose? (yes/no/quit): " choice </dev/tty
+        check_quit "$choice"
         if [ "$choice" = "yes" ]; then
             REMOVE_DOCKER=true
             print_warning "Will remove Docker and Docker Compose"
@@ -395,7 +410,8 @@ customize_removal() {
         exit 0
     fi
 
-    read -p "Proceed with removal? Type 'yes' to confirm: " confirm </dev/tty
+    read -p "Proceed with removal? Type 'yes' to confirm (or 'quit' to cancel): " confirm </dev/tty
+    check_quit "$confirm"
     if [ "$confirm" != "yes" ]; then
         print_info "Uninstall cancelled"
         exit 0
