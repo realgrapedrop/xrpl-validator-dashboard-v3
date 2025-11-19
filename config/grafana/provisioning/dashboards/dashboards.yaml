@@ -1,4 +1,13 @@
-# Dashboard provisioning is DISABLED
-# Dashboards are imported once during installation via API
-# Users have full control to edit and save changes in Grafana UI
-# This file is kept for datasource provisioning compatibility only
+apiVersion: 1
+
+providers:
+  - name: 'XRPL Validator Dashboards'
+    orgId: 1
+    folder: ''
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 10
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/provisioning/dashboards
+      foldersFromFilesStructure: false
