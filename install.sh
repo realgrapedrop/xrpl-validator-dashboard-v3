@@ -870,12 +870,7 @@ step_review_and_install() {
         # Wait a bit more for dashboard provisioning to complete
         print_info "Waiting for dashboard provisioning (15 seconds)..."
         sleep 15
-
-        # Remove the generated dashboard JSON file so user changes won't be overwritten
-        if [ -f "config/grafana/provisioning/dashboards/xrpl-validator-main.json" ]; then
-            rm -f config/grafana/provisioning/dashboards/xrpl-validator-main.json
-            print_info "Dashboard provisioned - JSON file removed to preserve future edits"
-        fi
+        print_status "Dashboard provisioned and ready for use"
     else
         print_warning "Grafana not responding yet"
     fi
