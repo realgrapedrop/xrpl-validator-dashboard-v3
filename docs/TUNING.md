@@ -13,6 +13,7 @@ This guide covers resource tuning, performance optimization, and configuration a
 - [VictoriaMetrics Optimization](#victoriametrics-optimization)
 - [Grafana Performance](#grafana-performance)
 - [Collector Configuration](#collector-configuration)
+- [Log Verbosity & Storage](#log-verbosity--storage)
 - [Disk I/O Optimization](#disk-io-optimization)
 - [Network Tuning](#network-tuning)
 - [Monitoring Your Monitor](#monitoring-your-monitor)
@@ -59,7 +60,7 @@ Resource limits prevent containers from consuming excessive resources and protec
 
 ### Configuration File
 
-**Edit:** `docker-compose.yml`
+**Edit:** `docker-compose.yml` (project root)
 
 ### Default Limits (Optimized - Recommended)
 
@@ -167,7 +168,7 @@ For public-facing deployments (like Cloudflare setup):
 ### Apply Changes
 
 ```bash
-# Edit docker-compose.yml with your desired limits
+# Edit docker-compose.yml with your desired limits (in project root)
 nano docker-compose.yml
 
 # Recreate containers with new limits
@@ -185,7 +186,7 @@ VictoriaMetrics is the time-series database - optimizing it improves query speed
 
 ### Configuration File
 
-**Edit:** `docker-compose.yml` under `victoria-metrics` service `command:` section
+**Edit:** `docker-compose.yml` (project root) under `victoria-metrics` service `command:` section
 
 ### Key Parameters
 
@@ -306,7 +307,7 @@ victoria-metrics:
 ### Apply VictoriaMetrics Changes
 
 ```bash
-# Edit docker-compose.yml
+# Edit docker-compose.yml (in project root)
 nano docker-compose.yml
 
 # Restart VictoriaMetrics (queries will briefly pause)
@@ -324,7 +325,7 @@ Grafana serves the dashboards - optimize for responsiveness and concurrent viewe
 
 ### Configuration Files
 
-- `docker-compose.yml` - Resource limits
+- `docker-compose.yml` (project root) - Resource limits
 - Environment variables in `docker-compose.yml`
 
 ### Resource Allocation
@@ -346,7 +347,7 @@ grafana:
 
 ### Dashboard Refresh Rate
 
-**Edit:** Dashboard settings or `docker-compose.yml` environment
+**Edit:** Dashboard settings or `docker-compose.yml` (project root) environment
 
 ```yaml
 environment:
@@ -407,7 +408,7 @@ The collector gathers metrics from rippled - adjust polling intervals based on y
 
 ### Configuration File
 
-**Edit:** `.env` file (environment variables)
+**Edit:** `.env` (project root)
 
 ### Default Configuration
 
@@ -456,6 +457,198 @@ collector:
 ```
 
 **Trade-off:** May slow down metric processing during high validator activity
+
+---
+
+## Log Verbosity & Storage
+
+Understanding log output rates and storage requirements helps you plan capacity and adjust verbosity for your deployment.
+
+### Current Configuration
+
+XRPL Monitor uses Docker's built-in log rotation to automatically manage container logs:
+
+**Docker Log Driver Settings:**
+```yaml
+# Applied to all containers in docker-compose.yml
+logging:
+  driver: json-file
+  options:
+    max-size: "50m"     # Maximum size per log file
+    max-file: "3"       # Number of rotated files to keep
+```
+
+**Effective Limits:**
+- Maximum per log file: 50 MB
+- Maximum rotated files: 3
+- **Maximum per container: 150 MB** (50 MB × 3 files)
+- System maximum: ~1.03 GB (7 containers × 150 MB)
+
+**Log Level Configuration:**
+
+Edit `.env` (project root):
+```bash
+LOG_LEVEL=INFO  # Default setting
+```
+
+### Log Output Analysis
+
+Based on real-world measurements over 1 hour of operation:
+
+**Verbosity by Container:**
+
+| Container | Output Rate | % of Total | Time to 150MB Cap |
+|-----------|-------------|------------|-------------------|
+| **collector** | 152 KB/hour | 43.5% | ~42 days |
+| **grafana** | 115 KB/hour | 32.8% | ~56 days |
+| **uptime-exporter** | 80 KB/hour | 22.9% | ~80 days |
+| **autoheal** | 3 KB/hour | 0.8% | ~6 years |
+| **victoria-metrics** | 0 KB/hour | 0% | Never |
+| **vmagent** | 0 KB/hour | 0% | Never |
+| **node-exporter** | 0 KB/hour | 0% | Never |
+| **TOTAL** | **350 KB/hour** | 100% | — |
+
+**What's in the logs:**
+
+- **Collector (43.5%):** httpx INFO messages for VictoriaMetrics writes (HTTP 204 responses every ~4 seconds), aiohttp access logs for health checks
+- **Grafana (32.8%):** Dashboard query logs, user access logs, datasource health checks
+- **Uptime-Exporter (22.9%):** HTTP health check responses from rippled
+- **Autoheal (0.8%):** Container health monitoring events (minimal activity)
+- **Other containers:** Produce no logs or very minimal output
+
+### Storage Projections
+
+**Without Log Rotation** (hypothetical unlimited growth):
+
+| Time Period | Total Size | Notes |
+|-------------|------------|-------|
+| 1 hour | 0.34 MB | Baseline measurement |
+| 1 day | 8.21 MB | 24 hours of accumulation |
+| 1 week | 57.44 MB | Steady state growth |
+| 30 days | 246.16 MB | ~0.24 GB |
+| 90 days | 738.49 MB | ~0.72 GB |
+| 1 year | 2.92 GB | Maximum without rotation |
+
+**With Log Rotation** (actual behavior):
+
+Docker automatically rotates logs when they reach 50 MB, keeping only the 3 most recent files per container.
+
+| Container | Cap per Container | System Maximum |
+|-----------|-------------------|----------------|
+| Each container | 150 MB (3 × 50 MB) | — |
+| **Total (7 containers)** | — | **1.03 GB** |
+
+**Key Insight:** Once containers reach their 150 MB cap, log storage plateaus. The system will never exceed ~1.03 GB total, regardless of uptime.
+
+**Time to reach cap:**
+- **collector:** ~42 days (most verbose)
+- **grafana:** ~56 days
+- **uptime-exporter:** ~80 days
+- **autoheal:** ~6+ years (minimal logs)
+- **Other containers:** Never (no log output)
+
+### Changing Log Levels
+
+You can reduce log verbosity to minimize storage usage and logging overhead.
+
+**1. Edit the environment file:**
+
+```bash
+# From the project root directory
+nano .env
+```
+
+**2. Change LOG_LEVEL:**
+
+```bash
+# Current (recommended for production)
+LOG_LEVEL=INFO
+
+# Alternative options:
+# LOG_LEVEL=DEBUG    # More verbose (troubleshooting)
+# LOG_LEVEL=WARNING  # Less verbose (only warnings/errors)
+# LOG_LEVEL=ERROR    # Minimal (only errors)
+```
+
+**3. Restart the collector:**
+
+```bash
+docker compose restart collector
+```
+
+### Impact of Different Log Levels
+
+| Level | Verbosity | Use Case | Storage Impact | Troubleshooting Capability |
+|-------|-----------|----------|----------------|----------------------------|
+| **DEBUG** | Highest | Development, debugging issues | +50-100% size | Maximum detail |
+| **INFO** | Standard | Production (recommended) | Baseline (350 KB/hour) | Good balance |
+| **WARNING** | Reduced | Minimal logging preference | ~90% reduction | Limited context |
+| **ERROR** | Minimal | Critical errors only | ~95% reduction | Minimal context |
+
+**What changes at each level:**
+
+**DEBUG:**
+- Adds WebSocket message dumps
+- Adds detailed metric calculation steps
+- Adds connection state transitions
+- **Not recommended for production** (excessive detail)
+
+**INFO (Recommended):**
+- HTTP request/response logging (VictoriaMetrics writes)
+- Health check responses
+- Connection status changes
+- Metric collection confirmations
+- **Provides good troubleshooting context without excessive noise**
+
+**WARNING:**
+- Only logs warnings and errors
+- Eliminates routine operational messages
+- **Reduces collector logs by ~90%** (httpx INFO messages eliminated)
+- Makes it harder to diagnose performance issues
+
+**ERROR:**
+- Only logs critical failures
+- Minimal output (only when things break)
+- **Difficult to troubleshoot problems** without context
+
+### Recommendations
+
+**Production Deployment (Recommended):**
+```bash
+LOG_LEVEL=INFO
+```
+
+**Why INFO is recommended:**
+- ✅ Total growth: ~350 KB/hour (~8.4 MB/day) is very reasonable
+- ✅ System caps at 1.03 GB maximum with rotation
+- ✅ Most containers reach cap in 40-100+ days
+- ✅ Provides valuable troubleshooting context when issues occur
+- ✅ Shows VictoriaMetrics write confirmations (proves data is flowing)
+- ✅ Tracks WebSocket connection health
+- ✅ Minimal CPU/memory overhead
+
+**When to reduce to WARNING:**
+- Extremely limited disk space (< 5 GB available)
+- Running on very low-resource systems
+- Logs are cluttering your log aggregation system
+- You have external monitoring and don't need detailed logs
+
+**When to increase to DEBUG:**
+- Troubleshooting connectivity issues
+- Investigating missing metrics
+- Debugging collector behavior
+- Working with support to diagnose problems
+- **Always change back to INFO after troubleshooting**
+
+**Storage is NOT a concern:**
+
+With Docker log rotation configured:
+- System maximum: 1.03 GB (enforced automatically)
+- No manual cleanup required
+- No runaway disk usage
+- Logs automatically pruned when limits reached
+
+**Bottom Line:** Keep `LOG_LEVEL=INFO` for production. The storage footprint is minimal (~350 KB/hour), the system caps at 1 GB total, and the troubleshooting value is significant.
 
 ---
 
@@ -947,5 +1140,5 @@ If you're experiencing performance issues:
 
 ---
 
-**Last Updated:** November 13, 2025
+**Last Updated:** November 19, 2025
 **Tested With:** XRPL Validator Dashboard v3.0, VictoriaMetrics latest, Grafana 12.1.1
