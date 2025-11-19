@@ -39,7 +39,7 @@ The XRPL Monitor comes with **10 pre-configured alert rules** that cover the mos
 
 - **Alert Rules** - Define WHEN to alert (e.g., "when peer count < 10 for 20 minutes")
 - **Contact Points** - Define WHERE to send alerts (your email, Discord webhook, etc.)
-- **Notifications** - The actual messages you receive when alerts fire or resolve
+- **Notifications** - Define WHAT the actual messages you receive when alerts fire or resolve
 
 **No configuration required to use the dashboard** - alerts are optional. But once configured, they provide 24/7 peace of mind.
 
