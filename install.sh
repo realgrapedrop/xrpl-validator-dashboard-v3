@@ -766,6 +766,17 @@ step_review_and_install() {
     sed -i "s/--web.listen-address=:[0-9]*/--web.listen-address=:$NODE_EXPORTER_PORT/" docker-compose.yml
     print_status "Ports configured"
 
+    # Process dashboard template
+    print_info "Configuring dashboard..."
+    if [ -f "config/grafana/provisioning/dashboards/xrpl-validator-main.json.template" ]; then
+        sed "s/{{VALIDATOR_PUBLIC_KEY}}/$VALIDATOR_PUBLIC_KEY/g" \
+            config/grafana/provisioning/dashboards/xrpl-validator-main.json.template > \
+            config/grafana/provisioning/dashboards/xrpl-validator-main.json
+        print_status "Dashboard configured with validator public key"
+    else
+        print_warning "Dashboard template not found, skipping"
+    fi
+
     # Build and start containers
     print_info "Building Docker images..."
     docker compose build 2>&1 | tee -a "$LOG_FILE"
