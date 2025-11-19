@@ -122,35 +122,35 @@ XRPL Monitor includes **10 pre-configured alert rules** covering critical valida
 ### How Alerts Work (Flow Diagram)
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                    Alert Evaluation Flow                    │
-└─────────────────────────────────────────────────────────────┘
+┌───────────────────────────────────────────────┐
+│             Alert Evaluation Flow             │
+└───────────────────────────────────────────────┘
 
   Metric Collection (every 5-60s)
            ↓
   Store in VictoriaMetrics
            ↓
   Alert Evaluation (every 1 minute) ──────────────┐
-           ↓                                       │
-  Check Condition                                  │
-   • Query: xrpl_peers_connected < 10              │
-           ↓                                       │
-  Threshold Met?                                   │
-   • YES: Start timer                              │
+           ↓                                      │
+  Check Condition                                 │
+   • Query: xrpl_peers_connected < 10             │
+           ↓                                      │
+  Threshold Met?                                  │
+   • YES: Start timer                             │
    • NO: Reset timer ─────────────────────────────┘
            ↓
   Duration Elapsed? (e.g., 20 minutes)
    • YES: Fire Alert
    • NO: Keep waiting ────────────────────────────┐
-           ↓                                       │
+           ↓                                      │
   Send to Contact Points                          │
-   • Email                                         │
-   • Discord                                       │
-   • Slack                                         │
-   • etc.                                          │
-           ↓                                       │
+   • Email                                        │
+   • Discord                                      │
+   • Slack                                        │
+   • etc.                                         │
+           ↓                                      │
   Notifications Delivered                         │
-           ↓                                       │
+           ↓                                      │
   Condition Resolved?                             │
    • YES: Send "Resolved" notification            │
    • NO: Keep firing ─────────────────────────────┘
