@@ -86,18 +86,18 @@ XRPL Monitor includes **10 pre-configured alert rules** covering critical valida
 
 ### Complete Alert Rules Table
 
-| Alert Name | 🚨 | Severity | Condition | Duration | What It Means | Action Needed |
-|------------|---|----------|-----------|----------|---------------|---------------|
-| **Validator Not Proposing** | 🔴 | Critical | Server state ≠ proposing | 5 min | Validator stopped participating in consensus | Check rippled logs, verify validator keys, check network connectivity |
-| **Validation Agreement Below 90%** | 🔴 | Critical | Agreements < 90% in 1h | 10 min | Validator missing too many validations | Check network, verify rippled health, review UNL |
-| **State Transitions - Stuck Syncing** | 🔴 | Critical | State = syncing | 30 min | Node stuck downloading ledger history | Check disk space, network speed, rippled logs |
-| **Peer Count Low** | 🟡 | Warning | Connected peers < 10 | 20 min | Network connectivity issues | Check firewall, verify peer ports open, review rippled config |
-| **Peer Disconnections High** | 🟡 | Warning | Disconnect rate > 0.1/min | 15 min | Peers frequently disconnecting | Check network stability, review rippled logs for errors |
-| **Network Connectivity Issues** | 🟡 | Warning | Combined peer metrics degraded | 10 min | Multiple network health indicators poor | Check network, firewall, ISP issues |
-| **High Load Factor** | 🟡 | Warning | Load factor > 100 | 15 min | Server under heavy load | Check CPU, disk I/O, consider hardware upgrade |
-| **High IO Latency (Trending Up)** | 🔵 | Info | I/O latency trend increasing | 30 min | Disk performance degrading over time | Monitor disk health, consider SSD upgrade, check for failing disk |
-| **Peer Latency Degradation** | 🔵 | Info | Peer latency increasing | 20 min | Network performance decreasing | Check network quality, ISP issues, geographic routing |
-| **Memory Usage Critical** | 🔴 | Critical | Available memory < 500MB | 5 min | System running out of RAM | Stop non-essential services, investigate memory leak, add RAM |
+| # | Alert Name | 🚨 | Severity | Condition | Duration | What It Means | Action Needed |
+|---|------------|---|----------|-----------|----------|---------------|---------------|
+| 1 | **Validator Not Proposing** | 🔴 | Critical | Server state ≠ proposing | 5 min | Validator stopped participating in consensus | Check rippled logs, verify validator keys, check network connectivity |
+| 2 | **Validation Agreement Below 90%** | 🔴 | Critical | Agreements < 90% in 1h | 10 min | Validator missing too many validations | Check network, verify rippled health, review UNL |
+| 3 | **State Transitions - Stuck Syncing** | 🔴 | Critical | State = syncing | 30 min | Node stuck downloading ledger history | Check disk space, network speed, rippled logs |
+| 4 | **Peer Count Low** | 🟡 | Warning | Connected peers < 10 | 20 min | Network connectivity issues | Check firewall, verify peer ports open, review rippled config |
+| 5 | **Peer Disconnections High** | 🟡 | Warning | Disconnect rate > 0.1/min | 15 min | Peers frequently disconnecting | Check network stability, review rippled logs for errors |
+| 6 | **Network Connectivity Issues** | 🟡 | Warning | Combined peer metrics degraded | 10 min | Multiple network health indicators poor | Check network, firewall, ISP issues |
+| 7 | **High Load Factor** | 🟡 | Warning | Load factor > 100 | 15 min | Server under heavy load | Check CPU, disk I/O, consider hardware upgrade |
+| 8 | **High IO Latency (Trending Up)** | 🔵 | Info | I/O latency trend increasing | 30 min | Disk performance degrading over time | Monitor disk health, consider SSD upgrade, check for failing disk |
+| 9 | **Peer Latency Degradation** | 🔵 | Info | Peer latency increasing | 20 min | Network performance decreasing | Check network quality, ISP issues, geographic routing |
+| 10 | **Memory Usage Critical** | 🔴 | Critical | Available memory < 500MB | 5 min | System running out of RAM | Stop non-essential services, investigate memory leak, add RAM |
 
 ### Alert Categories
 
