@@ -166,6 +166,22 @@ Based on continuous operation on a production system monitoring an active XRPL v
 
 **NOTE:** Performance metrics measured on production hardware ([see Test Environment Specs](#test-environment-specs)). Results may vary on different hardware - slower CPUs or systems with less RAM may show higher resource usage. These numbers represent steady-state operation after 3+ days of continuous monitoring.
 
+**Understanding the CPU Numbers:**
+- CPU percentages shown are **per-container**, not total server usage
+- Grafana's ~22% is **bursty** - brief spikes during refresh cycles, idle between
+- When no one is viewing the dashboard, Grafana drops to <1% CPU
+- On a 24-core server, the entire stack uses approximately **1-2% of total server CPU**
+
+**Example: Full Server Context (Test Environment)**
+
+| Process | CPU % | Memory | Notes |
+|---------|-------|--------|-------|
+| **rippled** | ~9% | ~19 GB | XRPL validator (the main workload) |
+| **XRPL Monitor Stack** | ~2-6% | ~800 MB | All 7 containers combined |
+| **Server Idle** | ~85-90% | - | Plenty of headroom |
+
+*The monitoring stack adds minimal overhead relative to rippled itself. Your validator remains the primary workload.*
+
 **Disk Growth Rate:**
 - **30 days:** 325 MB (measured)
 - **90 days:** ~974 MB (projected)
