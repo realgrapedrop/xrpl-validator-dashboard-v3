@@ -1019,8 +1019,8 @@ services:
 
 **Network:**
 - Collector → rippled (host network - localhost)
-- Collector → VictoriaMetrics (Docker network)
-- Grafana → VictoriaMetrics (Docker network)
+- Collector → VictoriaMetrics (localhost:8428 via port mapping)
+- Grafana → VictoriaMetrics (Docker bridge network)
 - User → Grafana (exposed port 3000)
 
 **Volumes:**
