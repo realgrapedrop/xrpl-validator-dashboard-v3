@@ -168,19 +168,20 @@ Based on continuous operation on a production system monitoring an active XRPL v
 
 **Understanding the CPU Numbers:**
 - CPU percentages shown are **per-container**, not total server usage
-- Grafana's ~22% is **bursty** - brief spikes during refresh cycles, idle between
+- Grafana uses ~20-25% CPU **while actively viewing** real-time dashboards (1-second refresh)
 - When no one is viewing the dashboard, Grafana drops to <1% CPU
 - On a 24-core server, the entire stack uses approximately **1-2% of total server CPU**
+- **In perspective:** On a 92 GB RAM server, the monitor stack uses <1% of total memory
 
 **Example: Full Server Context (Test Environment)**
 
 | Process | CPU % | Memory | Notes |
 |---------|-------|--------|-------|
-| **rippled** | ~9% | ~19 GB | XRPL validator (the main workload) |
-| **XRPL Monitor Stack** | ~2-6% | ~800 MB | All 7 containers combined |
-| **Server Idle** | ~85-90% | - | Plenty of headroom |
+| **rippled** | ~10% | ~18 GB | XRPL validator (the main workload) |
+| **XRPL Monitor Stack** | ~8-12% | ~820 MB | All 7 containers combined (idle: ~2-4%) |
+| **Server Available** | ~80-90% | ~73 GB | Plenty of headroom |
 
-*The monitoring stack adds minimal overhead relative to rippled itself. Your validator remains the primary workload.*
+*The monitoring stack adds minimal overhead relative to rippled itself. Your validator remains the primary workload. When not actively viewing the dashboard, monitor CPU drops to ~2-4%.*
 
 **Disk Growth Rate:**
 - **30 days:** 325 MB (measured)
@@ -201,7 +202,7 @@ Based on continuous operation on a production system monitoring an active XRPL v
 | Resource | Minimum | Recommended | Notes |
 |----------|---------|-------------|-------|
 | **CPU** | 2 cores | 4+ cores | Additional headroom for rippled validator |
-| **RAM** | 2 GB free | 4+ GB free | Stack uses ~700 MB, leave room for rippled |
+| **RAM** | 2 GB free | 4+ GB free | Stack uses ~820 MB, leave room for rippled |
 | **Disk** | 1 GB free | 5+ GB free | ~325 MB/month growth rate (30-day retention) |
 | **OS** | Ubuntu 20.04+ | Ubuntu 22.04+ LTS | Ubuntu 24.04 recommended |
 
@@ -238,12 +239,12 @@ The stack includes safe resource limits to prevent runaway containers:
 |-----------|-----------|--------------|---------|
 | Grafana | 2.0 cores | 1 GB | Dashboard rendering and queries |
 | Node Exporter | 0.2 cores | 128 MB | System metrics collection |
-| Uptime Exporter | 0.1 cores | 128 MB | Uptime tracking |
+| Uptime Exporter | 0.1 cores | 256 MB | Uptime tracking |
 | VictoriaMetrics | - | 512 MB* | High-performance cache configuration |
 | Collector | Unlimited | Unlimited | Dynamic based on validator activity |
 | vmagent | Unlimited | Unlimited | Scrapes metrics from exporters |
 
-*VictoriaMetrics uses memory-mapped files, so actual resident memory (353 MB measured) may exceed configured limit. This is normal and expected behavior. The 512 MB allocation provides generous cache sizes for optimal query performance.
+*VictoriaMetrics uses memory-mapped files, so actual resident memory (~420 MB measured) may exceed configured limit. This is normal and expected behavior. The 512 MB allocation provides generous cache sizes for optimal query performance.
 
 ---
 

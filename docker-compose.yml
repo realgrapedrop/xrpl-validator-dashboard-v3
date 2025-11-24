@@ -101,7 +101,7 @@ services:
     restart: unless-stopped
     network_mode: "host"
     cpus: "0.1"
-    mem_limit: "128m"
+    mem_limit: "256m"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:9102/metrics"]
       interval: 30s
