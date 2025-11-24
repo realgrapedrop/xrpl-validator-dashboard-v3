@@ -1142,6 +1142,35 @@ jq '.panels[] | select(.title == "Validator CPU Load") | .targets[0].expr' \
   config/grafana/provisioning/dashboards/xrpl-validator-main.json
 ```
 
+### Dashboard Best Practices
+
+**Use Variables, Not Hardcoded Values:**
+All dashboard panels MUST use variables for portability:
+
+| Element | Variable | NOT Hardcoded |
+|---------|----------|---------------|
+| Datasource | `${DS_VICTORIAMETRICS}` | `victoria` or UID |
+| Instance | `$node` | `xrpl-validator` |
+| Job | `$job` | `node` |
+
+**Check for Hardcoded Datasources:**
+```bash
+# Should return ONLY "${DS_VICTORIAMETRICS}", no other values
+curl -s -u 'admin:admin2' 'http://localhost:3003/api/dashboards/uid/xrpl-validator-monitor-full' | \
+  jq '[.dashboard.panels[].targets[]?.datasource.uid // empty] | unique'
+```
+
+**List Dashboard Variables:**
+```bash
+curl -s -u 'admin:admin2' 'http://localhost:3003/api/dashboards/uid/xrpl-validator-monitor-full' | \
+  jq '.dashboard.templating.list[].name'
+```
+
+**Why This Matters:**
+- **Portability**: Dashboard works on any Grafana instance
+- **Provisioning**: Auto-provisioned datasources may have different UIDs
+- **Upgrades**: Datasource UIDs can change between versions
+
 ### System Health
 
 **Verify All Containers:**
