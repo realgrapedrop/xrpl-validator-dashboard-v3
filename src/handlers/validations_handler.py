@@ -375,11 +375,13 @@ class ValidationsHandler:
         As new validation events arrive, these gauges will update normally.
         The recovery just provides continuity across collector restarts.
         """
+        # Use max_over_time to get the highest value before restart
+        # This ensures we recover from the peak value, not a stale instant value
         metrics_to_recover = {
-            "xrpl_validation_agreements_1h": "1h agreements",
-            "xrpl_validation_missed_1h": "1h missed",
-            "xrpl_validation_agreements_24h": "24h agreements",
-            "xrpl_validation_missed_24h": "24h missed"
+            "xrpl_validation_agreements_1h": ("1h agreements", "1h"),
+            "xrpl_validation_missed_1h": ("1h missed", "1h"),
+            "xrpl_validation_agreements_24h": ("24h agreements", "24h"),
+            "xrpl_validation_missed_24h": ("24h missed", "24h")
         }
 
         # Store recovered values for percentage calculation and batch writing
@@ -387,10 +389,11 @@ class ValidationsHandler:
         recovered_count = 0
         recovered_metrics = []  # Collect all recovered metrics for batch write
 
-        for metric_name, display_name in metrics_to_recover.items():
+        for metric_name, (display_name, window) in metrics_to_recover.items():
             try:
-                # Query the last value of this gauge
-                result = await self.victoria_client.query(metric_name)
+                # Query the max value over the window period to recover from peak
+                query = f"max_over_time({metric_name}[{window}])"
+                result = await self.victoria_client.query(query)
 
                 if not result or result.get('status') != 'success':
                     logger.info(f"No previous {display_name} gauge found (will start fresh)")

@@ -1,10 +1,10 @@
 services:
   # VictoriaMetrics - Time-series database
-  # Uses host network mode so all services can access it on localhost:8428
   victoria-metrics:
     image: victoriametrics/victoria-metrics:v1.129.1
     container_name: xrpl-monitor-victoria
-    network_mode: "host"
+    ports:
+      - "8428:8428"
     volumes:
       - victoria_data:/victoria-metrics-data
     command:
@@ -26,13 +26,15 @@ services:
       - '--storage.cacheSizeIndexDBDataBlocks=64MB'
       - '--storage.cacheSizeStorageTSID=64MB'
     restart: unless-stopped
+    networks:
+      - xrpl-monitor-network
 
   # Grafana - Dashboards and visualization
   grafana:
     image: grafana/grafana:latest
     container_name: xrpl-monitor-grafana
     ports:
-      - "3004:3000"
+      - "3003:3000"
     volumes:
       - grafana_data:/var/lib/grafana
       # Mount entire provisioning directory (datasources, dashboards, alerting)
@@ -68,7 +70,7 @@ services:
       - '--path.procfs=/host/proc'
       - '--path.sysfs=/host/sys'
       - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
-      - '--web.listen-address=:9104'
+      - '--web.listen-address=:9103'
     volumes:
       - /:/host:ro,rslave
       - /proc:/host/proc:ro

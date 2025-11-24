@@ -434,6 +434,7 @@ class HTTPPoller:
 
         Metrics collected:
         - xrpl_rippled_cpu_percent: CPU usage percentage (0-100+)
+        - xrpl_rippled_cpu_cores: Number of CPU cores available to rippled
         """
         logger.info(f"CPU poller started (interval: {self.poll_interval_cpu}s)")
 
@@ -441,9 +442,11 @@ class HTTPPoller:
             while not self._shutdown_event.is_set():
                 try:
                     cpu_percent = self.cpu_monitor.get_cpu_percent()
+                    cpu_cores = self.cpu_monitor.get_cpu_cores()
+
+                    timestamp_ms = int(time.time() * 1000)
 
                     if cpu_percent is not None:
-                        timestamp_ms = int(time.time() * 1000)
                         metric = create_gauge(
                             "xrpl_rippled_cpu_percent",
                             cpu_percent,
@@ -453,6 +456,14 @@ class HTTPPoller:
                         logger.debug(f"rippled CPU: {cpu_percent:.1f}%")
                     else:
                         logger.debug("CPU metric unavailable (rippled process not found)")
+
+                    # Always report CPU cores (static value but needed for dashboard calculations)
+                    cores_metric = create_gauge(
+                        "xrpl_rippled_cpu_cores",
+                        cpu_cores,
+                        timestamp=timestamp_ms
+                    )
+                    await self.victoria_client.write_metric(cores_metric, flush_immediately=False)
 
                 except Exception as e:
                     logger.error(f"Error polling CPU: {e}")

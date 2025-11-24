@@ -307,6 +307,58 @@ class RippledCPUMonitor:
             logger.error(f"Error calculating CPU from proc files: {e}", exc_info=True)
             return None
 
+    def get_cpu_cores(self) -> int:
+        """
+        Get the number of CPU cores available to rippled.
+
+        For Docker: Returns container CPU limit (or system cores if unlimited)
+        For Native: Returns system cores
+
+        Returns:
+            Number of CPU cores available to rippled
+        """
+        try:
+            if self.docker_container:
+                # Docker: Query NanoCpus from container config
+                result = subprocess.run(
+                    ['docker', 'inspect', '-f', '{{.HostConfig.NanoCpus}}', self.docker_container],
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                    timeout=5
+                )
+                nanocpus = int(result.stdout.strip())
+
+                if nanocpus > 0:
+                    # Container has CPU limit set
+                    cores = nanocpus // 1_000_000_000
+                    logger.debug(f"Docker container CPU limit: {cores} cores")
+                    return cores
+                else:
+                    # No limit - container can use all system cores
+                    import os
+                    cores = os.cpu_count() or 1
+                    logger.debug(f"Docker container unlimited - using system cores: {cores}")
+                    return cores
+
+            else:
+                # Native: Use system cores
+                import os
+                cores = os.cpu_count() or 1
+                logger.debug(f"Native rippled - system cores: {cores}")
+                return cores
+
+        except subprocess.TimeoutExpired:
+            logger.error(f"Timeout getting CPU cores for container: {self.docker_container}")
+        except subprocess.CalledProcessError as e:
+            logger.error(f"Error getting CPU cores: {e}")
+        except Exception as e:
+            logger.error(f"Unexpected error getting CPU cores: {e}", exc_info=True)
+
+        # Fallback to system cores
+        import os
+        return os.cpu_count() or 1
+
     def __repr__(self) -> str:
         return (
             f"RippledCPUMonitor(pid={self._rippled_pid}, "
