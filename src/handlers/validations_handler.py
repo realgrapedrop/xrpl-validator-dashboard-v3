@@ -821,22 +821,44 @@ class ValidationsHandler:
             total_1h, agreed_1h, missed_1h, pct_1h = stats_1h
             total_24h, agreed_24h, missed_24h, pct_24h = stats_24h
 
-            # Agreement gauges use a hybrid approach:
-            # 1. On startup, we recover the last gauge values from VictoriaMetrics
-            # 2. As new validations arrive, the deques track the DELTA since restart
-            # 3. We report: recovered_value + deque_count (ONLY during recovery period)
-            # 4. After 1h/24h, the deques contain complete history, so we use only deque values
+            # Agreement gauges use LINEAR DECAY recovery:
+            # 1. On startup, recover last gauge values from VictoriaMetrics
+            # 2. As new validations arrive, deques track events since restart
+            # 3. Recovered values decay linearly over the window period:
+            #    - At T=0: 100% recovered + 0% deque
+            #    - At T=30min: 50% recovered + deque (for 1h window)
+            #    - At T=1h: 0% recovered + 100% deque
+            # 4. This models the sliding window correctly as old events age out
             #
-            # This ensures:
-            # - Values don't drop to 0 on restart (user frustration)
-            # - Values don't get stuck (counting continues)
-            # - Values self-correct after the window period
+            # Benefits:
+            # - Values don't drop to 0 on restart (user frustration eliminated)
+            # - No double-counting (decay prevents inflated values)
+            # - Smooth transition to deque-only values
+            # - Mathematically accurate sliding window behavior
 
-            # DON'T use gauge recovery - it can lead to inflated values
-            # Time-window gauges (1h/24h) should rebuild from 0 after restart
-            # This ensures accurate values at the cost of a brief reset period
-            #
-            # Recovery disabled to prevent perpetuating inflated baselines
+            # Apply linear decay to recovered gauge values
+            if self._recovery_time is not None:
+                recovery_age = current_time - self._recovery_time
+
+                # 1h window: decay recovered values over 3600 seconds
+                if recovery_age < 3600 and self._recovered_gauges.get("agreements_1h") is not None:
+                    decay_factor_1h = 1.0 - (recovery_age / 3600)
+                    recovered_agreed_1h = int(self._recovered_gauges["agreements_1h"] * decay_factor_1h)
+                    recovered_missed_1h = int((self._recovered_gauges.get("missed_1h") or 0) * decay_factor_1h)
+                    agreed_1h += recovered_agreed_1h
+                    missed_1h += recovered_missed_1h
+                    total_1h = agreed_1h + missed_1h
+                    pct_1h = (agreed_1h / total_1h * 100) if total_1h > 0 else 0.0
+
+                # 24h window: decay recovered values over 86400 seconds
+                if recovery_age < 86400 and self._recovered_gauges.get("agreements_24h") is not None:
+                    decay_factor_24h = 1.0 - (recovery_age / 86400)
+                    recovered_agreed_24h = int(self._recovered_gauges["agreements_24h"] * decay_factor_24h)
+                    recovered_missed_24h = int((self._recovered_gauges.get("missed_24h") or 0) * decay_factor_24h)
+                    agreed_24h += recovered_agreed_24h
+                    missed_24h += recovered_missed_24h
+                    total_24h = agreed_24h + missed_24h
+                    pct_24h = (agreed_24h / total_24h * 100) if total_24h > 0 else 0.0
 
             metrics = [
                 # Total validations checked from network (ALL validators)
