@@ -1,10 +1,10 @@
 services:
   # VictoriaMetrics - Time-series database
+  # Uses host network mode so all services can access it on localhost:8428
   victoria-metrics:
     image: victoriametrics/victoria-metrics:v1.129.1
     container_name: xrpl-monitor-victoria
-    ports:
-      - "8430:8428"
+    network_mode: "host"
     volumes:
       - victoria_data:/victoria-metrics-data
     command:
@@ -26,8 +26,6 @@ services:
       - '--storage.cacheSizeIndexDBDataBlocks=64MB'
       - '--storage.cacheSizeStorageTSID=64MB'
     restart: unless-stopped
-    networks:
-      - xrpl-monitor-network
 
   # Grafana - Dashboards and visualization
   grafana:
