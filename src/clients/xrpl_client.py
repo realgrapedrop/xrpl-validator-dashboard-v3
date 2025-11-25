@@ -88,6 +88,9 @@ class XRPLWebSocketClient:
         self._heartbeat_failures = 0
         self._connection_healthy = True
 
+        # Listen task tracking (for forced reconnection)
+        self._listen_task: Optional[asyncio.Task] = None
+
         logger.info(f"XRPL WebSocket client initialized: {self.url}")
         logger.info(f"XRPL HTTP API client configured: {self.http_url}")
         logger.info(f"Heartbeat configured: interval={heartbeat_interval}s, timeout={heartbeat_timeout}s")
@@ -180,10 +183,14 @@ class XRPLWebSocketClient:
                             self._connection_healthy = False
                             self._is_connected = False
 
-                            # Force close the WebSocket to trigger exception in listen loop
+                            # Cancel the listen task to force reconnection logic to run
+                            if self._listen_task and not self._listen_task.done():
+                                logger.info("Cancelling listen task to trigger reconnection...")
+                                self._listen_task.cancel()
+
+                            # Also close the WebSocket
                             if self._client:
                                 try:
-                                    logger.info("Forcefully closing stuck WebSocket connection...")
                                     await self._client.close()
                                 except Exception as e:
                                     logger.debug(f"Error closing stuck connection: {e}")
@@ -202,10 +209,14 @@ class XRPLWebSocketClient:
                         self._connection_healthy = False
                         self._is_connected = False
 
-                        # Force close the WebSocket to trigger exception in listen loop
+                        # Cancel the listen task to force reconnection logic to run
+                        if self._listen_task and not self._listen_task.done():
+                            logger.info("Cancelling listen task to trigger reconnection...")
+                            self._listen_task.cancel()
+
+                        # Also close the WebSocket
                         if self._client:
                             try:
-                                logger.info("Forcefully closing stuck WebSocket connection...")
                                 await self._client.close()
                             except Exception as e:
                                 logger.debug(f"Error closing stuck connection: {e}")
@@ -344,6 +355,9 @@ class XRPLWebSocketClient:
         if not self._client or not self._is_connected:
             raise RuntimeError("Not connected to rippled WebSocket")
 
+        # Store reference to this listen task for forced reconnection
+        self._listen_task = asyncio.current_task()
+
         logger.info("Starting to listen for WebSocket messages...")
 
         try:
@@ -417,6 +431,38 @@ class XRPLWebSocketClient:
                             f"Max reconnection attempts ({self._max_reconnect_attempts}) reached "
                             f"after graceful disconnect. Giving up."
                         )
+
+        except asyncio.CancelledError:
+            # Listen task was cancelled (likely by heartbeat monitor detecting stuck connection)
+            logger.warning("Listen task cancelled (forced reconnection)")
+            self._is_connected = False
+            self._connection_healthy = False
+
+            if self.auto_reconnect and self._reconnect_attempts < self._max_reconnect_attempts:
+                self._reconnect_attempts += 1
+                backoff_index = min(self._reconnect_attempts - 1, len(self._reconnect_backoff) - 1)
+                delay = self._reconnect_backoff[backoff_index]
+
+                logger.warning(
+                    f"Reconnection attempt {self._reconnect_attempts}/{self._max_reconnect_attempts} "
+                    f"in {delay} seconds (after forced reconnection)..."
+                )
+                await asyncio.sleep(delay)
+
+                if await self.connect():
+                    logger.info("✓ Reconnected successfully after forced reconnection, resubscribing...")
+                    await self.subscribe(streams=self._subscribed_streams)
+                    await self.listen(handlers, on_error)
+                else:
+                    logger.error("Reconnection failed after forced reconnection, will retry...")
+                    await self.listen(handlers, on_error)
+            else:
+                if self._reconnect_attempts >= self._max_reconnect_attempts:
+                    logger.error(
+                        f"Max reconnection attempts ({self._max_reconnect_attempts}) reached "
+                        f"after forced reconnection. Giving up."
+                    )
+                raise
 
         except Exception as e:
             logger.error(f"WebSocket listen error: {e}")
