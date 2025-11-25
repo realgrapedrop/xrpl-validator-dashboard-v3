@@ -386,11 +386,37 @@ class XRPLWebSocketClient:
                     # Unhandled message type (debug logging)
                     logger.debug(f"No handler for message type: {message_type}")
 
-            # If loop exits normally (no exception), connection was closed
+            # If loop exits normally (no exception), connection was closed gracefully
             if self._is_connected:
-                logger.warning("WebSocket message stream ended unexpectedly")
+                logger.warning("WebSocket message stream ended (connection closed by server)")
                 self._is_connected = False
                 self._connection_healthy = False
+
+                # Trigger reconnection for graceful disconnects (e.g., rippled restart)
+                if self.auto_reconnect and self._reconnect_attempts < self._max_reconnect_attempts:
+                    self._reconnect_attempts += 1
+                    backoff_index = min(self._reconnect_attempts - 1, len(self._reconnect_backoff) - 1)
+                    delay = self._reconnect_backoff[backoff_index]
+
+                    logger.warning(
+                        f"Reconnection attempt {self._reconnect_attempts}/{self._max_reconnect_attempts} "
+                        f"in {delay} seconds (graceful disconnect)..."
+                    )
+                    await asyncio.sleep(delay)
+
+                    if await self.connect():
+                        logger.info("✓ Reconnected successfully after graceful disconnect, resubscribing...")
+                        await self.subscribe(streams=self._subscribed_streams)
+                        await self.listen(handlers, on_error)
+                    else:
+                        logger.error("Reconnection failed after graceful disconnect, will retry...")
+                        await self.listen(handlers, on_error)
+                else:
+                    if self._reconnect_attempts >= self._max_reconnect_attempts:
+                        logger.error(
+                            f"Max reconnection attempts ({self._max_reconnect_attempts}) reached "
+                            f"after graceful disconnect. Giving up."
+                        )
 
         except Exception as e:
             logger.error(f"WebSocket listen error: {e}")
