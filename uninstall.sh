@@ -329,7 +329,7 @@ review_and_confirm() {
                         ;;
                     b|B)
                         print_info "Returning to component review..."
-                        show_review_screen
+                        review_and_confirm
                         return
                         ;;
                     q|Q)
