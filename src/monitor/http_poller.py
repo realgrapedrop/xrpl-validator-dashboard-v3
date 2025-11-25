@@ -7,6 +7,7 @@ Runs periodic polling tasks at different intervals.
 """
 
 import asyncio
+import httpx
 import json
 import logging
 import os
@@ -220,6 +221,60 @@ class HTTPPoller:
             f"cpu={poll_interval_cpu}s"
         )
 
+    async def _get_server_info_direct_http(self) -> Optional[Dict]:
+        """
+        Get server_info directly via HTTP API (bypasses WebSocket)
+
+        This method directly calls the rippled HTTP API, ensuring it works even when
+        the WebSocket connection is dead (e.g., during rippled restarts). This provides
+        near-instant state updates (5s polling) instead of waiting for WebSocket
+        reconnection (~60s heartbeat timeout).
+
+        Implements retry logic for connection failures during rippled restarts.
+
+        Returns:
+            Server info dict or None on error
+        """
+        max_retries = 2
+        retry_delay = 0.2  # 200ms between retries
+
+        for attempt in range(max_retries):
+            try:
+                async with httpx.AsyncClient() as client:
+                    response = await client.post(
+                        self.xrpl_client.http_url,
+                        json={"method": "server_info", "params": [{}]},
+                        headers={"Content-Type": "application/json"},
+                        timeout=2.0  # Fast timeout - rippled on localhost should respond instantly
+                    )
+
+                    if response.status_code == 200:
+                        data = response.json()
+                        if data.get('result', {}).get('status') == 'success':
+                            return data['result'].get('info', {})
+                        else:
+                            logger.error(f"server_info HTTP request failed: {data}")
+                            return None
+                    else:
+                        logger.error(f"HTTP error getting server_info: {response.status_code}")
+                        return None
+
+            except (httpx.ConnectError, httpx.TimeoutException) as e:
+                # Connection or timeout errors - rippled might be restarting
+                if attempt < max_retries - 1:
+                    logger.debug(f"Connection failed (attempt {attempt + 1}/{max_retries}), retrying in {retry_delay}s")
+                    await asyncio.sleep(retry_delay)
+                    # No exponential backoff - keep it fast for restarts
+                else:
+                    # Don't log warnings - rippled restarts are expected
+                    logger.debug(f"server_info HTTP failed after {max_retries} attempts (rippled may be restarting)")
+                    return None
+            except Exception as e:
+                logger.error(f"Error getting server_info via HTTP: {e}")
+                return None
+
+        return None
+
     async def start(self, shutdown_event: asyncio.Event):
         """
         Start all polling tasks
@@ -281,7 +336,8 @@ class HTTPPoller:
         try:
             while not self._shutdown_event.is_set():
                 try:
-                    server_info = await self.xrpl_client.get_server_info()
+                    # Use direct HTTP to bypass WebSocket (works even when WS is dead)
+                    server_info = await self._get_server_info_direct_http()
 
                     if server_info:
                         # Check if job_queue is missing and try docker fallback
@@ -582,8 +638,8 @@ class HTTPPoller:
             validation_quorum = server_info.get('validation_quorum', 0)
 
             # Server state (for State panel)
-            # Note: External APIs always return "full" for healthy validators,
-            # even when actively proposing. "proposing" is only visible via internal CLI.
+            # Note: We use direct HTTP API to localhost which shows true "proposing" state.
+            # External/remote APIs may return "full" for healthy validators even when proposing.
             server_state = server_info.get('server_state', 'unknown').lower()
             STATE_VALUES = {
                 'disconnected': 0, 'connected': 1, 'syncing': 2, 'tracking': 3,

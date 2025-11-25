@@ -51,6 +51,8 @@ USER monitor
 # Set Python path
 ENV PYTHONPATH=/app
 ENV PYTHONUNBUFFERED=1
+# Disable Python bytecode to prevent .pyc cache issues
+ENV PYTHONDONTWRITEBYTECODE=1
 
 # Default command
 CMD ["python", "-m", "src.monitor.main"]
