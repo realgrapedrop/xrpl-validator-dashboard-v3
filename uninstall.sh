@@ -211,6 +211,23 @@ review_and_confirm() {
         echo ""
         echo "The monitoring stack appears to be already uninstalled."
         echo ""
+
+        # Show what IS installed (Docker/Compose) to provide context
+        if $DOCKER_INSTALLED || $DOCKER_COMPOSE_INSTALLED; then
+            echo -e "${CYAN}What is still installed:${NC}"
+            if $DOCKER_INSTALLED; then
+                echo "  • Docker $(docker --version | cut -d' ' -f3 | tr -d ',')"
+            fi
+            if $DOCKER_COMPOSE_INSTALLED; then
+                COMPOSE_VERSION=$(docker compose version 2>/dev/null | cut -d' ' -f4 || docker-compose --version | cut -d' ' -f3 | tr -d ',')
+                echo "  • Docker Compose $COMPOSE_VERSION"
+            fi
+            echo ""
+            echo -e "${BLUE}Note:${NC} Docker and Docker Compose are still installed."
+            echo "      They can be used for other projects or containers."
+            echo ""
+        fi
+
         read -p "Press Enter to exit..." </dev/tty
         exit 0
     fi
