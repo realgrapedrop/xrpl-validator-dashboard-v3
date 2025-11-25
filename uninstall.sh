@@ -310,18 +310,14 @@ review_and_confirm() {
 
             if [ "$confirm" = "yes" ]; then
                 # Select all components for removal
-                REMOVE_CONTAINERS=true
-                REMOVE_VOLUMES=true
-                REMOVE_NETWORK=true
-                REMOVE_ENV=true
-                REMOVE_LOGS=true
-                REMOVE_INSTALL_LOGS=true
-                REMOVE_DASHBOARD=true
+                CONTAINERS_TO_REMOVE=("${FOUND_CONTAINERS[@]%%|*}")
+                VOLUMES_TO_REMOVE=("${FOUND_VOLUMES[@]%%|*}")
+                REMOVE_NETWORKS=true
+                REMOVE_FILES=true
                 REMOVE_DOCKER=false
-                REMOVE_COMPOSE=false
 
                 print_info "Proceeding with complete removal..."
-                perform_uninstall
+                remove_components
             else
                 print_warning "Complete removal cancelled - confirmation not received"
                 exit 0
