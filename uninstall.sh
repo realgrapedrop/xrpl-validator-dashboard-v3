@@ -322,6 +322,15 @@ review_and_confirm() {
                         REMOVE_NETWORKS=true
                         REMOVE_FILES=true
 
+                        # Populate FILES_TO_REMOVE with actual file paths
+                        FILES_TO_REMOVE=()
+                        [ -f ".env" ] && FILES_TO_REMOVE+=(".env")
+                        [ -d "logs" ] && FILES_TO_REMOVE+=("logs")
+                        if ls /tmp/xrpl-monitor-install-*.log 1> /dev/null 2>&1; then
+                            FILES_TO_REMOVE+=(/tmp/xrpl-monitor-install-*.log)
+                        fi
+                        [ -f "config/grafana/provisioning/dashboards/xrpl-validator-main.json" ] && FILES_TO_REMOVE+=("config/grafana/provisioning/dashboards/xrpl-validator-main.json")
+
                         # Ask about Docker/Compose if they were installed by the installer
                         REMOVE_DOCKER=false
                         if [ -n "$FOUND_DOCKER" ] || [ -n "$FOUND_COMPOSE" ]; then
