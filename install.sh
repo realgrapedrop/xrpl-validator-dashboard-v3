@@ -295,7 +295,7 @@ confirm_installation() {
         fi
 
         echo "Options:"
-        echo "  [Enter] Continue to install components"
+        echo "  [Enter] Install Docker, Docker Compose, and dashboard"
         echo "  [b]     Go back"
         echo "  [q]     Quit installation"
         echo ""
