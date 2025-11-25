@@ -464,13 +464,13 @@ get_yes_no_quit() {
 
         # Check for empty input
         if [ -z "$response" ]; then
-            echo -e "    ${RED}Invalid input. Please type 'yes', 'no', or 'quit'${NC}"
+            echo -e "    ${RED}Invalid input. Please type 'yes', 'no', or 'quit'${NC}" >/dev/tty
             continue
         fi
 
         # Check for quit
         if [ "$response" = "quit" ] || [ "$response" = "q" ]; then
-            echo ""
+            echo "" >/dev/tty
             print_info "Uninstall cancelled by user"
             exit 0
         fi
@@ -480,7 +480,7 @@ get_yes_no_quit() {
             echo "$response"
             return 0
         else
-            echo -e "    ${RED}Invalid input. Please type 'yes', 'no', or 'quit'${NC}"
+            echo -e "    ${RED}Invalid input. Please type 'yes', 'no', or 'quit'${NC}" >/dev/tty
         fi
     done
 }
