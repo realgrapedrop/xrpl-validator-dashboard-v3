@@ -444,7 +444,10 @@ review_and_confirm() {
 # Helper function to check for quit
 check_quit() {
     local response="$1"
+    # Convert to lowercase for case-insensitive comparison
+    response=$(echo "$response" | tr '[:upper:]' '[:lower:]' | xargs)
     if [ "$response" = "quit" ] || [ "$response" = "q" ]; then
+        echo ""
         print_info "Uninstall cancelled by user"
         exit 0
     fi
@@ -456,6 +459,8 @@ get_yes_no_quit() {
     local response
     while true; do
         read -p "$prompt" response </dev/tty
+        # Trim whitespace and convert to lowercase for comparison
+        response=$(echo "$response" | tr '[:upper:]' '[:lower:]' | xargs)
         check_quit "$response"
         if [ "$response" = "yes" ] || [ "$response" = "no" ]; then
             echo "$response"
