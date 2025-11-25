@@ -682,13 +682,22 @@ remove_components() {
         print_info "Removing Docker and Docker Compose..."
         echo ""
 
-        # Final warning
-        echo -e "${RED}${BOLD}FINAL WARNING:${NC} This will remove Docker from your system."
-        echo "Any other Docker containers and images will also be affected!"
-        echo ""
-        read -p "Are you absolutely sure? Type 'REMOVE DOCKER' to confirm: " final_confirm </dev/tty
+        # Final confirmation loop
+        while true; do
+            # Final warning
+            echo -e "${RED}${BOLD}FINAL WARNING:${NC} This will remove Docker from your system."
+            echo "Any other Docker containers and images will also be affected!"
+            echo ""
+            echo "Options:"
+            echo "  Type 'REMOVE DOCKER' to confirm and proceed"
+            echo "  Type 'skip' to keep Docker installed"
+            echo "  Type 'q' to quit"
+            echo ""
+            read -p "Choose: " final_confirm </dev/tty
+            echo
 
-        if [ "$final_confirm" = "REMOVE DOCKER" ]; then
+            case "$final_confirm" in
+                "REMOVE DOCKER")
             echo ""
             print_info "Uninstalling Docker..."
             echo ""
@@ -717,14 +726,30 @@ remove_components() {
             echo ""
             print_success "Docker and Docker Compose removed"
 
-            # Verify removal
-            if command -v docker &> /dev/null; then
-                print_warning "Warning: docker command still found in PATH"
-                echo "  You may need to log out and back in, or run: hash -r"
-            fi
-        else
-            print_info "Docker removal cancelled - keeping Docker installed"
-        fi
+                    # Verify removal
+                    if command -v docker &> /dev/null; then
+                        print_warning "Warning: docker command still found in PATH"
+                        echo "  You may need to log out and back in, or run: hash -r"
+                    fi
+                    break
+                    ;;
+                skip|SKIP)
+                    print_info "Docker removal skipped - keeping Docker installed"
+                    break
+                    ;;
+                q|Q)
+                    print_info "Uninstall cancelled"
+                    exit 0
+                    ;;
+                *)
+                    echo -e "${YELLOW}Invalid input: '$final_confirm'${NC}"
+                    echo "You must type exactly 'REMOVE DOCKER' to confirm, 'skip' to keep Docker, or 'q' to quit."
+                    echo ""
+                    read -p "Press Enter to try again..." </dev/tty
+                    echo ""
+                    ;;
+            esac
+        done
     fi
 }
 
