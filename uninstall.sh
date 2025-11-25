@@ -280,10 +280,11 @@ review_and_confirm() {
     echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
     echo ""
     echo "Options:"
-    echo "  [Enter] Continue to component selection"
+    echo "  [Enter] Continue to select components"
+    echo "  [a]     Remove ALL components (quick uninstall)"
     echo "  [q]     Cancel and exit"
     echo ""
-    read -p "Choose: " -n 1 -r choice </dev/tty || choice=""
+    read -p "Choose: " choice </dev/tty || choice=""
     echo
 
     case $choice in
@@ -291,8 +292,43 @@ review_and_confirm() {
             print_info "Uninstall cancelled"
             exit 0
             ;;
+        a|A)
+            # Confirm complete removal
+            echo ""
+            echo -e "${YELLOW}⚠️  WARNING: This will remove ALL components including data!${NC}"
+            echo ""
+            echo "This action will:"
+            echo "  • Stop and remove all 7 containers"
+            echo "  • Delete all 4 volumes (dashboards, metrics, state)"
+            echo "  • Remove network and configuration files"
+            echo "  • Clean up all installation logs"
+            echo ""
+            echo -e "${RED}ALL MONITORING DATA WILL BE PERMANENTLY LOST${NC}"
+            echo ""
+            read -p "Type 'yes' to confirm complete removal: " confirm </dev/tty
+            echo
+
+            if [ "$confirm" = "yes" ]; then
+                # Select all components for removal
+                REMOVE_CONTAINERS=true
+                REMOVE_VOLUMES=true
+                REMOVE_NETWORK=true
+                REMOVE_ENV=true
+                REMOVE_LOGS=true
+                REMOVE_INSTALL_LOGS=true
+                REMOVE_DASHBOARD=true
+                REMOVE_DOCKER=false
+                REMOVE_COMPOSE=false
+
+                print_info "Proceeding with complete removal..."
+                perform_uninstall
+            else
+                print_warning "Complete removal cancelled - confirmation not received"
+                exit 0
+            fi
+            ;;
         *)
-            # Always enter customize mode
+            # Enter customize mode
             customize_removal
             ;;
     esac
