@@ -359,7 +359,9 @@ review_and_confirm() {
 
                         print_info "Proceeding with complete removal..."
                         remove_components
-                        break
+                        verify_removal
+                        show_completion
+                        exit 0
                         ;;
                     b|B)
                         print_info "Returning to component review..."
