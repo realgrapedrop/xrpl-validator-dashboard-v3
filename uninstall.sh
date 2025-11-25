@@ -321,7 +321,31 @@ review_and_confirm() {
                         VOLUMES_TO_REMOVE=("${FOUND_VOLUMES[@]%%|*}")
                         REMOVE_NETWORKS=true
                         REMOVE_FILES=true
+
+                        # Ask about Docker/Compose if they were installed by the installer
                         REMOVE_DOCKER=false
+                        if [ -n "$FOUND_DOCKER" ] || [ -n "$FOUND_COMPOSE" ]; then
+                            echo ""
+                            echo -e "${CYAN}Docker & Docker Compose:${NC}"
+                            if [ -n "$FOUND_DOCKER" ]; then
+                                echo "  • Docker $FOUND_DOCKER (installed)"
+                            fi
+                            if [ -n "$FOUND_COMPOSE" ]; then
+                                echo "  • Docker Compose $FOUND_COMPOSE (installed)"
+                            fi
+                            echo ""
+                            echo -e "${YELLOW}Note: These may be used by other applications${NC}"
+                            echo ""
+                            read -p "Also remove Docker & Docker Compose? (yes/no): " docker_confirm </dev/tty
+                            echo
+
+                            if [ "$docker_confirm" = "yes" ]; then
+                                REMOVE_DOCKER=true
+                                print_info "Docker & Docker Compose will be removed"
+                            else
+                                print_info "Docker & Docker Compose will be kept"
+                            fi
+                        fi
 
                         print_info "Proceeding with complete removal..."
                         remove_components
