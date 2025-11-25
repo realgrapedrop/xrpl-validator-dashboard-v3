@@ -701,6 +701,33 @@ git config user.email
 
 ## 🔄 Change Log
 
+### 2025-11-25 - Dashboard Restart Monitoring Optimization
+- **Issue:** Dashboard took 52+ seconds to update state after rippled restart instead of target 5-10 seconds
+- **Root Cause Analysis:**
+  - HTTP polling configured to run every 5 seconds
+  - During restart, HTTP requests were failing with retry logic
+  - Original retry logic: 3 retries with 5s timeout, exponential backoff (0.5s, 1s, 2s)
+  - Total time per failed poll: ~10.5 seconds
+  - This caused 35+ second gaps between successful polls during restart window
+  - Example: Last success at 07:30:26, next success at 07:31:01 (35 second gap!)
+- **Fix Implemented:**
+  - Optimized retry logic in `src/monitor/http_poller.py`:
+    - Reduced retries from 3 to 2
+    - Reduced timeout from 5s to 2s (localhost should respond instantly)
+    - Changed retry delay from exponential backoff to fixed 0.2s
+    - Changed logging from WARNING to DEBUG (expected failures during restart)
+  - Total time per failed attempt: ~4.4s instead of ~10.5s
+  - Added `httpx` dependency for direct HTTP polling (bypasses WebSocket)
+  - Also added `PYTHONDONTWRITEBYTECODE=1` to Dockerfile (prevents bytecode cache issues)
+- **Expected Improvement:** Dashboard updates within 10-15 seconds instead of 52+ seconds
+- **Testing:** Deployed to OCI compute, awaiting next rippled restart for verification
+- **Git Commits:**
+  - `ffe149e` - "Optimize HTTP polling retry logic for faster state updates during rippled restarts"
+- **Documentation Updates:**
+  - Created `.CLAUDE` file with project context and reference to PROJECT.md
+  - Added `.CLAUDE` and `.project/` to `.gitignore`
+  - Updated this PROJECT.md with restart monitoring fix details
+
 ### 2025-11-12 - Dashboard Enhancements & Backup System Complete
 - **Uptime Panel Format Fixed:**
   - Implemented dedicated uptime exporter with custom formatting ("1d:18h:10m")
@@ -914,6 +941,89 @@ docker compose restart grafana
 jq -r '.refresh' config/grafana/provisioning/dashboards/xrpl-validator-main.json
 # Expected: 1s
 ```
+
+---
+
+#### Fix 7: Dashboard State Delays During rippled Restart
+
+**Symptom:** Dashboard takes 52+ seconds to update state after rippled restart instead of target 5-10 seconds
+**Location:** HTTP polling in `src/monitor/http_poller.py`
+**Reported:** 2025-11-25
+
+**Root Cause:**
+HTTP polling configured to run every 5 seconds, but retry logic was too slow:
+- Original retry logic: 3 retries with 5s timeout, exponential backoff (0.5s, 1s, 2s)
+- Total time per failed poll: ~10.5 seconds
+- During restart window, this caused 35+ second gaps between successful polls
+- Example timeline:
+  - 07:30:26 - Last successful poll before restart
+  - 07:30:29 - rippled goes OFFLINE
+  - 07:30:33 - First failed poll attempt (~10.5s total)
+  - 07:30:39 - Second failed poll attempt (~10.5s total)
+  - 07:30:46 - Third failed poll attempt (~10.5s total)
+  - 07:31:01 - First successful poll after restart (35 second gap!)
+
+**The Fix:**
+Optimized retry logic in `src/monitor/http_poller.py`:
+
+```python
+# BEFORE
+max_retries = 3
+retry_delay = 0.5  # Exponential backoff
+timeout = 5.0
+
+# AFTER
+max_retries = 2
+retry_delay = 0.2  # Fixed delay
+timeout = 2.0  # Localhost should respond instantly
+```
+
+Also changed logging from WARNING to DEBUG for expected failures during restart.
+
+**Result:**
+- Total time per failed attempt: ~4.4s instead of ~10.5s
+- Expected dashboard update time: 10-15 seconds instead of 52+ seconds
+
+**Files Modified:**
+- `src/monitor/http_poller.py` (lines 224-275) - Added `_get_server_info_direct_http()` method
+- `Dockerfile` (line 55) - Added `PYTHONDONTWRITEBYTECODE=1`
+- `requirements.txt` - Added `httpx` dependency
+
+**Verification Command:**
+```bash
+# Monitor restart on OCI compute
+ssh -i ~/.oci/ssh-key-oci.key ubuntu@64.181.206.190 'bash -s' << 'EOF'
+for i in {1..60}; do
+    TS=$(date '+%H:%M:%S')
+    RIPPLED=$(rippled server_info 2>/dev/null | jq -r '.result.info.server_state // "OFFLINE"')
+    VM=$(curl -s "http://localhost:8428/api/v1/query?query=xrpl_validator_state_value" | jq -r '.data.result[0].value[1] // "N/A"')
+
+    case $VM in
+        0) VM_STATE="disconnected" ;;
+        1) VM_STATE="connected" ;;
+        2) VM_STATE="syncing" ;;
+        3) VM_STATE="tracking" ;;
+        4) VM_STATE="full" ;;
+        5) VM_STATE="validating" ;;
+        6) VM_STATE="proposing" ;;
+        *) VM_STATE="N/A($VM)" ;;
+    esac
+
+    printf "[$TS] rippled: %-12s | dashboard: %-15s\n" "$RIPPLED" "$VM_STATE"
+    sleep 2
+done
+EOF
+```
+
+**Expected Behavior After Fix:**
+- rippled restart initiated
+- rippled goes OFFLINE
+- Dashboard shows "connected" within 10-15 seconds (was 52s)
+- Dashboard shows "syncing" shortly after
+- Dashboard shows "proposing" when validator fully recovered
+
+**Fix Committed:** 2025-11-25 (commit `ffe149e`)
+**Status:** Deployed to OCI, awaiting next rippled restart for verification
 
 ---
 

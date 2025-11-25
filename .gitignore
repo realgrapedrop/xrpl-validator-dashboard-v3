@@ -93,3 +93,7 @@ data/grafana-backups/
 # Dashboard template (not a backup, it's the source template)
 !config/grafana/provisioning/dashboards/*.template
 docs/CLOUDFLARE-GUIDE-XRPL-MONITOR.md
+
+# Claude Code project files (local development context)
+.CLAUDE
+.project/
