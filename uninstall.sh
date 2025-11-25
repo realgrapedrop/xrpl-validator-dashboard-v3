@@ -331,16 +331,17 @@ review_and_confirm() {
                         fi
                         [ -f "config/grafana/provisioning/dashboards/xrpl-validator-main.json" ] && FILES_TO_REMOVE+=("config/grafana/provisioning/dashboards/xrpl-validator-main.json")
 
-                        # Ask about Docker/Compose if they were installed by the installer
+                        # Ask about Docker/Compose if installed
                         REMOVE_DOCKER=false
-                        if [ -n "$FOUND_DOCKER" ] || [ -n "$FOUND_COMPOSE" ]; then
+                        if $DOCKER_INSTALLED || $DOCKER_COMPOSE_INSTALLED; then
                             echo ""
                             echo -e "${CYAN}Docker & Docker Compose:${NC}"
-                            if [ -n "$FOUND_DOCKER" ]; then
-                                echo "  • Docker $FOUND_DOCKER (installed)"
+                            if $DOCKER_INSTALLED; then
+                                DOCKER_VERSION=$(docker --version | cut -d' ' -f3 | tr -d ',')
+                                echo "  • Docker $DOCKER_VERSION (installed)"
                             fi
-                            if [ -n "$FOUND_COMPOSE" ]; then
-                                echo "  • Docker Compose $FOUND_COMPOSE (installed)"
+                            if $DOCKER_COMPOSE_INSTALLED; then
+                                echo "  • Docker Compose $COMPOSE_VERSION (installed)"
                             fi
                             echo ""
                             echo -e "${YELLOW}Note: These may be used by other applications${NC}"
