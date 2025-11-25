@@ -212,7 +212,7 @@ review_and_confirm() {
         echo "The monitoring stack appears to be already uninstalled."
         echo ""
 
-        # Show what IS installed (Docker/Compose) to provide context
+        # Show what IS installed (Docker/Compose) and offer to remove
         if $DOCKER_INSTALLED || $DOCKER_COMPOSE_INSTALLED; then
             echo -e "${CYAN}What is still installed:${NC}"
             if $DOCKER_INSTALLED; then
@@ -223,13 +223,49 @@ review_and_confirm() {
                 echo "  • Docker Compose $COMPOSE_VERSION"
             fi
             echo ""
-            echo -e "${BLUE}Note:${NC} Docker and Docker Compose are still installed."
-            echo "      They can be used for other projects or containers."
+            echo -e "${YELLOW}Note:${NC} Docker and Docker Compose may be used by other applications."
             echo ""
-        fi
+            echo "Options:"
+            echo "  [Enter] Exit without removing Docker"
+            echo "  [r]     Remove Docker and Docker Compose"
+            echo "  [q]     Quit"
+            echo ""
+            read -p "Choose: " docker_choice </dev/tty || docker_choice=""
+            echo
 
-        read -p "Press Enter to exit..." </dev/tty
-        exit 0
+            case "$docker_choice" in
+                r|R)
+                    # Set flag and call remove_components which handles Docker removal
+                    REMOVE_DOCKER=true
+                    remove_components
+
+                    # Verify Docker was removed
+                    echo ""
+                    print_header "Verification"
+                    if command -v docker &> /dev/null; then
+                        print_warning "Docker command still found in PATH"
+                        echo "  You may need to log out and back in, or run: hash -r"
+                    else
+                        print_success "Docker and Docker Compose successfully removed"
+                    fi
+                    echo ""
+                    read -p "Press Enter to exit..." </dev/tty
+                    exit 0
+                    ;;
+                q|Q)
+                    print_info "Uninstall cancelled"
+                    exit 0
+                    ;;
+                *)
+                    print_info "Docker and Docker Compose kept installed"
+                    exit 0
+                    ;;
+            esac
+        else
+            # Nothing installed at all
+            read -p "Press Enter to exit..." </dev/tty
+            exit 0
+        fi
     fi
 
     echo "The following components will be removed:"
