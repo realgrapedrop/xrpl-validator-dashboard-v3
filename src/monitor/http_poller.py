@@ -614,8 +614,9 @@ class HTTPPoller:
                 create_gauge("xrpl_job_queue_saturation_percent", saturation_pct, timestamp=timestamp_ms),
                 # State metrics (updated every 30s via HTTP polling)
                 create_gauge("xrpl_validator_state_value", state_value, timestamp=timestamp_ms),
+                # NOTE: xrpl_validator_state_info contains STATIC labels only (no state label)
+                # to prevent multiple time series. State is tracked via xrpl_validator_state_value.
                 create_info("xrpl_validator_state_info", {
-                    "state": server_state,
                     "build_version": build_version,
                     "pubkey_node": pubkey_node,
                     "pubkey_validator": pubkey_validator
