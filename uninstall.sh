@@ -461,7 +461,21 @@ get_yes_no_quit() {
         read -p "$prompt" response </dev/tty
         # Trim whitespace and convert to lowercase for comparison
         response=$(echo "$response" | tr '[:upper:]' '[:lower:]' | xargs)
-        check_quit "$response"
+
+        # Check for empty input
+        if [ -z "$response" ]; then
+            echo -e "    ${RED}Invalid input. Please type 'yes', 'no', or 'quit'${NC}"
+            continue
+        fi
+
+        # Check for quit
+        if [ "$response" = "quit" ] || [ "$response" = "q" ]; then
+            echo ""
+            print_info "Uninstall cancelled by user"
+            exit 0
+        fi
+
+        # Check for valid yes/no
         if [ "$response" = "yes" ] || [ "$response" = "no" ]; then
             echo "$response"
             return 0
