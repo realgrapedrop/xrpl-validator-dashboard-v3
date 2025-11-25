@@ -628,24 +628,24 @@ class HTTPPoller:
             peer_disconnects_int = int(peer_disconnects) if peer_disconnects else 0
             peer_disconnects_resources_int = int(peer_disconnects_resources) if peer_disconnects_resources else 0
 
-            # Write counter if value increased or if this is the first write (>= instead of >)
+            # Always write counters (including initial 0 values) to ensure metrics exist in VictoriaMetrics
+            # This prevents dashboard panels from showing "N/A" when counters haven't incremented yet
             if jq_trans_overflow_int >= self._last_jq_trans_overflow:
                 metrics.append(
                     create_counter("xrpl_jq_trans_overflow_total", jq_trans_overflow_int, timestamp=timestamp_ms)
                 )
                 self._last_jq_trans_overflow = jq_trans_overflow_int
 
-            if peer_disconnects_int >= self._last_peer_disconnects:
-                metrics.append(
-                    create_counter("xrpl_peer_disconnects_total", peer_disconnects_int, timestamp=timestamp_ms)
-                )
-                self._last_peer_disconnects = peer_disconnects_int
+            # Always write peer disconnect counters, even when 0
+            metrics.append(
+                create_counter("xrpl_peer_disconnects_total", peer_disconnects_int, timestamp=timestamp_ms)
+            )
+            self._last_peer_disconnects = peer_disconnects_int
 
-            if peer_disconnects_resources_int >= self._last_peer_disconnects_resources:
-                metrics.append(
-                    create_counter("xrpl_peer_disconnects_resources_total", peer_disconnects_resources_int, timestamp=timestamp_ms)
-                )
-                self._last_peer_disconnects_resources = peer_disconnects_resources_int
+            metrics.append(
+                create_counter("xrpl_peer_disconnects_resources_total", peer_disconnects_resources_int, timestamp=timestamp_ms)
+            )
+            self._last_peer_disconnects_resources = peer_disconnects_resources_int
 
             # Write metrics
             await self.victoria_client.write_metrics(metrics, flush_immediately=False)

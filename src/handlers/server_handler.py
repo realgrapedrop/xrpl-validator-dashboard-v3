@@ -116,11 +116,9 @@ class ServerHandler:
                     state_value,
                     timestamp=timestamp_ms
                 ),
-                create_info(
-                    "xrpl_validator_state_info",
-                    {"state": new_state},
-                    timestamp=timestamp_ms
-                ),
+                # NOTE: xrpl_validator_state_info is written by HTTPPoller with complete labels
+                # (pubkey_validator, pubkey_node, build_version). Not written here to avoid
+                # duplicate time series with different label sets.
                 create_gauge(
                     "xrpl_time_in_current_state_seconds",
                     time_in_state,
