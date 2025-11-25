@@ -294,34 +294,56 @@ review_and_confirm() {
             ;;
         a|A)
             # Confirm complete removal
-            echo ""
-            echo -e "${YELLOW}⚠️  WARNING: This will remove ALL components including data!${NC}"
-            echo ""
-            echo "This action will:"
-            echo "  • Stop and remove all 7 containers"
-            echo "  • Delete all 4 volumes (dashboards, metrics, state)"
-            echo "  • Remove network and configuration files"
-            echo "  • Clean up all installation logs"
-            echo ""
-            echo -e "${RED}ALL MONITORING DATA WILL BE PERMANENTLY LOST${NC}"
-            echo ""
-            read -p "Type 'yes' to confirm complete removal: " confirm </dev/tty
-            echo
+            while true; do
+                echo ""
+                echo -e "${YELLOW}⚠️  WARNING: This will remove ALL components including data!${NC}"
+                echo ""
+                echo "This action will:"
+                echo "  • Stop and remove all 7 containers"
+                echo "  • Delete all 4 volumes (dashboards, metrics, state)"
+                echo "  • Remove network and configuration files"
+                echo "  • Clean up all installation logs"
+                echo ""
+                echo -e "${RED}ALL MONITORING DATA WILL BE PERMANENTLY LOST${NC}"
+                echo ""
+                echo "Options:"
+                echo "  Type 'yes' to confirm complete removal"
+                echo "  Type 'b' to go back"
+                echo "  Type 'q' to quit"
+                echo ""
+                read -p "Choose: " confirm </dev/tty
+                echo
 
-            if [ "$confirm" = "yes" ]; then
-                # Select all components for removal
-                CONTAINERS_TO_REMOVE=("${FOUND_CONTAINERS[@]%%|*}")
-                VOLUMES_TO_REMOVE=("${FOUND_VOLUMES[@]%%|*}")
-                REMOVE_NETWORKS=true
-                REMOVE_FILES=true
-                REMOVE_DOCKER=false
+                case "$confirm" in
+                    yes)
+                        # Select all components for removal
+                        CONTAINERS_TO_REMOVE=("${FOUND_CONTAINERS[@]%%|*}")
+                        VOLUMES_TO_REMOVE=("${FOUND_VOLUMES[@]%%|*}")
+                        REMOVE_NETWORKS=true
+                        REMOVE_FILES=true
+                        REMOVE_DOCKER=false
 
-                print_info "Proceeding with complete removal..."
-                remove_components
-            else
-                print_warning "Complete removal cancelled - confirmation not received"
-                exit 0
-            fi
+                        print_info "Proceeding with complete removal..."
+                        remove_components
+                        break
+                        ;;
+                    b|B)
+                        print_info "Returning to component review..."
+                        show_review_screen
+                        return
+                        ;;
+                    q|Q)
+                        print_info "Uninstall cancelled"
+                        exit 0
+                        ;;
+                    *)
+                        echo -e "${YELLOW}Invalid input: '$confirm'${NC}"
+                        echo "You must type exactly 'yes' to confirm, 'b' to go back, or 'q' to quit."
+                        echo ""
+                        read -p "Press Enter to try again..." </dev/tty
+                        ;;
+                esac
+            done
             ;;
         *)
             # Enter customize mode
