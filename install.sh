@@ -283,7 +283,7 @@ confirm_installation() {
             *) return 0 ;;
         esac
     else
-        echo -e "${YELLOW}The following components need to be installed:${NC}"
+        echo -e "${YELLOW}The following required components were not found:${NC}"
         for component in "${MISSING_COMPONENTS[@]}"; do
             echo "  • $component"
         done
@@ -295,7 +295,7 @@ confirm_installation() {
         fi
 
         echo "Options:"
-        echo "  [Enter] Continue and install missing components"
+        echo "  [Enter] Continue to install components"
         echo "  [b]     Go back"
         echo "  [q]     Quit installation"
         echo ""
@@ -416,8 +416,6 @@ step_requirements() {
     echo ""
     echo "  Operating System:"
     echo "    • Ubuntu 20.04 LTS or later"
-    echo ""
-    echo "Missing components will be installed automatically."
     echo ""
     echo "Options:"
     echo "  [Enter] Run system check"
