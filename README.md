@@ -156,20 +156,22 @@ Based on continuous operation on a production system monitoring an active XRPL v
 | Component | Version | CPU | Memory | Disk (30d) | Notes |
 |-----------|---------|-----|---------|------------|-------|
 | **Docker + Compose** | 28.3.3 + v2.39.1 | <1% | ~50 MB | - | Container runtime (overhead) |
-| **Grafana** | 12.1.1 | 21.72% | 128 MB | 51 MB | Visualization with 1s refresh rate |
+| **Grafana** | 12.1.1 | 21.72% / <1%* | 128-141 MB | 51 MB | *Visualization: 20-25% when viewing dashboard, <1% when idle |
 | **VictoriaMetrics** | v1.129.1 | 2.90% | 402 MB | 325 MB | Time-series database, 30-day retention |
 | **vmagent** | v1.129.1 | <1% | 79 MB | - | Metrics scraper |
 | **Node Exporter** | v1.10.2 | <1% | 12 MB | - | System metrics |
 | **Collector** | 3.0.0 | 0.09% | 34 MB | - | Python app (WebSocket + HTTP polling) |
 | **Uptime Exporter** | 3.0.0 | <1% | 27 MB | - | rippled uptime tracking |
-| **Total** | - | **~26%** | **~732 MB** | **376 MB** | Entire monitoring stack (30d data) |
+| **Total** | - | **~26% / ~4%*** | **~732 MB** | **376 MB** | *~26% when viewing dashboard, ~4% when idle |
 
 **NOTE:** Performance metrics measured on production hardware ([see Test Environment Specs](#test-environment-specs)). Results may vary on different hardware - slower CPUs or systems with less RAM may show higher resource usage. These numbers represent steady-state operation after 3+ days of continuous monitoring.
 
 **Understanding the CPU Numbers:**
 - CPU percentages shown are **per-container**, not total server usage
-- Grafana uses ~20-25% CPU **while actively viewing** real-time dashboards (1-second refresh)
-- When no one is viewing the dashboard, Grafana drops to <1% CPU
+- **Grafana Resource Behavior:**
+  - **Viewing dashboard:** ~20-25% CPU (actively querying VictoriaMetrics, rendering panels, serving data)
+  - **Idle (no viewers):** <1% CPU (just waiting for requests)
+  - Memory stays consistent at ~130-140 MB regardless of viewing state
 - On a 24-core server, the entire stack uses approximately **1-2% of total server CPU**
 - **In perspective:** On a 92 GB RAM server, the monitor stack uses <1% of total memory
 
@@ -178,10 +180,10 @@ Based on continuous operation on a production system monitoring an active XRPL v
 | Process | CPU % | Memory | Notes |
 |---------|-------|--------|-------|
 | **rippled** | ~10% | ~18 GB | XRPL validator (the main workload) |
-| **XRPL Monitor Stack** | ~8-12% | ~820 MB | All 7 containers combined (idle: ~2-4%) |
+| **XRPL Monitor Stack** | ~8-12% / ~2-4%* | ~820 MB | *~8-12% when viewing dashboard, ~2-4% when idle |
 | **Server Available** | ~80-90% | ~73 GB | Plenty of headroom |
 
-*The monitoring stack adds minimal overhead relative to rippled itself. Your validator remains the primary workload. When not actively viewing the dashboard, monitor CPU drops to ~2-4%.*
+*The monitoring stack adds minimal overhead relative to rippled itself. Your validator remains the primary workload. The biggest difference is Grafana: it uses ~20-25% CPU when actively rendering the dashboard in your browser (queries running, panels updating every second), but drops to <1% when no one is viewing it. All other components maintain steady resource usage regardless of browser activity.*
 
 **Disk Growth Rate:**
 - **30 days:** 325 MB (measured)
