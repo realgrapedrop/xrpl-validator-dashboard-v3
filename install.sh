@@ -482,13 +482,45 @@ find_available_port() {
     echo "$current_port"
 }
 
+# Helper function to read port input with navigation support
+# Returns: "BACK" if user wants to go back, "QUIT" if user wants to quit, or the port number
+read_port_with_navigation() {
+    local prompt="$1"
+    local suggested_port="$2"
+    local user_input
+
+    read -p "$prompt" user_input </dev/tty || user_input=""
+
+    # Trim whitespace and convert to lowercase for comparison
+    user_input=$(echo "$user_input" | xargs)
+    local user_input_lower=$(echo "$user_input" | tr '[:upper:]' '[:lower:]')
+
+    # Check for navigation commands
+    if [ "$user_input_lower" = "b" ] || [ "$user_input_lower" = "back" ]; then
+        echo "BACK"
+        return
+    elif [ "$user_input_lower" = "q" ] || [ "$user_input_lower" = "quit" ]; then
+        echo "QUIT"
+        return
+    fi
+
+    # Empty input uses suggested port
+    if [ -z "$user_input" ]; then
+        echo "$suggested_port"
+        return
+    fi
+
+    # Return the port number
+    echo "$user_input"
+}
+
 step_port_configuration() {
     clear_screen
     show_progress 2
     print_step 2 "Port Configuration"
 
     echo "Configure ports for dashboard services."
-    echo "Press Enter to accept suggested port."
+    echo "Options: [Enter] use suggested port | [b] go back | [q] quit"
     echo ""
 
     # Grafana port
@@ -498,8 +530,17 @@ step_port_configuration() {
             print_warning "Port 3000 is in use"
         fi
         while true; do
-            read -p "Grafana port [$suggested_grafana]: " user_port </dev/tty || user_port=""
-            GRAFANA_PORT=${user_port:-$suggested_grafana}
+            local port_input=$(read_port_with_navigation "Grafana port [$suggested_grafana]: " "$suggested_grafana")
+
+            # Handle navigation
+            if [ "$port_input" = "BACK" ]; then
+                return 1  # Go back to Requirements
+            elif [ "$port_input" = "QUIT" ]; then
+                print_info "Installation cancelled"
+                exit 0
+            fi
+
+            GRAFANA_PORT=$port_input
 
             if ! [[ "$GRAFANA_PORT" =~ ^[0-9]+$ ]] || [ "$GRAFANA_PORT" -lt 1024 ] || [ "$GRAFANA_PORT" -gt 65535 ]; then
                 print_error "Invalid port. Enter a port between 1024-65535"
@@ -528,8 +569,17 @@ step_port_configuration() {
             print_warning "Port 8428 is in use"
         fi
         while true; do
-            read -p "VictoriaMetrics port [$suggested_victoria]: " user_port </dev/tty || user_port=""
-            VICTORIA_PORT=${user_port:-$suggested_victoria}
+            local port_input=$(read_port_with_navigation "VictoriaMetrics port [$suggested_victoria]: " "$suggested_victoria")
+
+            # Handle navigation
+            if [ "$port_input" = "BACK" ]; then
+                return 1  # Go back to Requirements
+            elif [ "$port_input" = "QUIT" ]; then
+                print_info "Installation cancelled"
+                exit 0
+            fi
+
+            VICTORIA_PORT=$port_input
 
             if ! [[ "$VICTORIA_PORT" =~ ^[0-9]+$ ]] || [ "$VICTORIA_PORT" -lt 1024 ] || [ "$VICTORIA_PORT" -gt 65535 ]; then
                 print_error "Invalid port. Enter a port between 1024-65535"
@@ -558,8 +608,17 @@ step_port_configuration() {
             print_warning "Port 9103 is in use"
         fi
         while true; do
-            read -p "Node Exporter port [$suggested_node]: " user_port </dev/tty || user_port=""
-            NODE_EXPORTER_PORT=${user_port:-$suggested_node}
+            local port_input=$(read_port_with_navigation "Node Exporter port [$suggested_node]: " "$suggested_node")
+
+            # Handle navigation
+            if [ "$port_input" = "BACK" ]; then
+                return 1  # Go back to Requirements
+            elif [ "$port_input" = "QUIT" ]; then
+                print_info "Installation cancelled"
+                exit 0
+            fi
+
+            NODE_EXPORTER_PORT=$port_input
 
             if ! [[ "$NODE_EXPORTER_PORT" =~ ^[0-9]+$ ]] || [ "$NODE_EXPORTER_PORT" -lt 1024 ] || [ "$NODE_EXPORTER_PORT" -gt 65535 ]; then
                 print_error "Invalid port. Enter a port between 1024-65535"
