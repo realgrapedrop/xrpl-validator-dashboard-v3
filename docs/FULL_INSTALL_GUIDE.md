@@ -45,7 +45,7 @@ This comprehensive guide covers everything you need to install, configure, and o
 | Requirement | Specification |
 |-------------|---------------|
 | **Operating System** | Ubuntu 20.04 LTS or later (required for auto-installation) |
-| **Docker** | Version 23.0+ (tested with 28.3.3) |
+| **Docker** | Version 23.0+ (tested with 28.3.3) - See [Docker installation modes](FAQ.md#what-docker-installation-mode-does-the-installer-use-can-i-use-rootless-mode) |
 | **Docker Compose** | Version 2.0+ (auto-installed on Ubuntu if missing) |
 | **rippled** | Running locally on same machine |
 | **Admin Access** | rippled WebSocket admin API on port 6006 |
@@ -132,6 +132,8 @@ Before running the installer, verify:
 - [ ] **Sudo access** - Installation requires sudo for Docker operations
 
 **Need to install Docker?** See [Docker Installation Guide](DOCKER_INSTALL.md).
+
+**About Docker Security Warning:** If the installer installs Docker for you, you'll see a security warning about Docker daemon privileges. This is normal - see [FAQ: Docker Installation Modes](FAQ.md#what-docker-installation-mode-does-the-installer-use-can-i-use-rootless-mode) for a detailed explanation of what this means and why Standard Mode is recommended for validator monitoring.
 
 💡 **Common Questions:**
 

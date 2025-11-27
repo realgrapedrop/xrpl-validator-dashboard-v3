@@ -10,6 +10,7 @@
 - [What are the system requirements?](#what-are-the-system-requirements)
 - [Why must XRPL Monitor run on the same machine as rippled?](#why-must-xrpl-monitor-run-on-the-same-machine-as-rippled)
 - [How do I install Docker if it's not already installed?](#how-do-i-install-docker-if-its-not-already-installed)
+- [What Docker installation mode does the installer use? Can I use rootless mode?](#what-docker-installation-mode-does-the-installer-use-can-i-use-rootless-mode)
 - [What does the installer do?](#what-does-the-installer-do)
 - [What if port 3000 is already in use?](#what-if-port-3000-is-already-in-use)
 - [Can I run v2.0 and v3.0 side by side?](#can-i-run-v20-and-v30-side-by-side)
@@ -133,6 +134,123 @@ The guide includes:
 - Post-installation verification steps
 
 **Note:** Docker Compose IS auto-installed by the XRPL Monitor installer on Ubuntu systems.
+
+### What Docker installation mode does the installer use? Can I use rootless mode?
+
+When the XRPL Monitor `install.sh` script installs Docker (if not already present), it uses **Standard Mode** - Docker's official recommended setup where the Docker daemon runs with root privileges, but regular users can access it by being added to the `docker` group.
+
+**What Mode the Installer Uses:**
+
+The installer runs Docker's official installation script (`curl -fsSL https://get.docker.com | sh`), which sets up:
+- Docker daemon running as root
+- Your user added to the `docker` group
+- Ability to run Docker commands without `sudo`
+
+**Security Warning You'll See:**
+
+After Docker installation, you'll see this message:
+
+```
+================================================================================
+
+To run Docker as a non-privileged user, consider setting up the
+Docker daemon in rootless mode for your user:
+
+    dockerd-rootless-setuptool.sh install
+
+Visit https://docs.docker.com/go/rootless/ to learn about rootless mode.
+
+
+To run the Docker daemon as a fully privileged service, but granting non-root
+users access, refer to https://docs.docker.com/go/daemon-access/
+
+WARNING: Access to the remote API on a privileged Docker daemon is equivalent
+         to root access on the host. Refer to the 'Docker daemon attack surface'
+         documentation for details: https://docs.docker.com/go/attack-surface/
+
+================================================================================
+```
+
+**Understanding Your Options:**
+
+| Mode | Security | Complexity | Dashboard Compatibility | Recommended For |
+|------|----------|------------|------------------------|-----------------|
+| **Standard** (what installer uses) | Anyone with Docker access has root | Simple | ✅ Fully supported | Single-user validators, production use |
+| **Rootless** | Docker runs without root | Complex | ⚠️ May have issues | High-security environments, multi-user systems |
+| **Locked Down** | Only root can run Docker | Restrictive | ❌ Not practical | Highly restricted environments |
+
+**Why Standard Mode is Recommended:**
+
+For validator monitoring, Standard Mode is the right choice because:
+1. You're the only user on your validator machine
+2. You already have sudo access
+3. All dashboard components work reliably
+4. Rootless mode can cause compatibility issues with:
+   - Docker socket access (needed for CPU monitoring of Docker-based rippled)
+   - Volume mounts to `/var/lib/rippled` (database size metrics)
+   - Network access patterns
+
+**If You Want Rootless Mode Anyway:**
+
+If you require rootless Docker for security compliance:
+
+1. **Uninstall current installation:**
+   ```bash
+   cd /path/to/xrpl-validator-dashboard-v3
+   sudo ./uninstall.sh
+   ```
+
+2. **Remove Docker (installed by installer):**
+   ```bash
+   sudo apt-get remove docker-ce docker-ce-cli containerd.io docker-compose-plugin
+   ```
+
+3. **Install Docker in rootless mode manually:**
+   ```bash
+   # Follow official rootless installation
+   curl -fsSL https://get.docker.com/rootless | sh
+
+   # Verify rootless mode
+   docker context use rootless
+   docker info | grep -i "rootless"
+   ```
+
+4. **Reconfigure dashboard for rootless:**
+   ```bash
+   # May need to modify docker-compose.yml:
+   # - Remove Docker socket mounts
+   # - Adjust filesystem permissions
+   # - Change network modes
+   ```
+
+5. **Run installer:**
+   ```bash
+   sudo ./install.sh
+   ```
+
+**Access Requirements for Dashboard:**
+
+XRPL Monitor requires these Docker capabilities to function properly:
+
+| Capability | Why Required | Affected Metrics |
+|------------|--------------|------------------|
+| **Docker socket access** | CPU monitoring of Docker-based rippled | `xrpl_rippled_cpu_percent`, `xrpl_rippled_cpu_cores` |
+| **Filesystem read access** | Database size tracking | `xrpl_db_size_bytes`, `xrpl_nudb_size_bytes` |
+| **Network access** | Connect to rippled APIs | All WebSocket and HTTP metrics |
+| **User in docker group** | Run containers without sudo | All functionality |
+
+**Security Best Practices:**
+
+Whether using Standard or Rootless mode:
+- Don't give Docker access to untrusted users
+- Keep Docker and containers updated
+- Use firewall rules to restrict port access
+- Monitor Docker logs for suspicious activity
+- Never expose Docker socket over network
+
+**Bottom Line:**
+
+The installer uses Standard Mode because it's the most reliable, well-tested configuration for single-user validator operations. The security warning is primarily for shared servers with multiple users - for a single-operator validator, this mode is appropriate and recommended.
 
 ### What does the installer do?
 

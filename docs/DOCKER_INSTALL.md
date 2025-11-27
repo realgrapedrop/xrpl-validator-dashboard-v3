@@ -117,6 +117,34 @@ docker run hello-world
 
 **Important:** Log out and back in for group changes to take full effect.
 
+### About Docker Security and Installation Modes
+
+After installing Docker using the official method above, you're running in **Standard Mode** - the Docker daemon runs with root privileges, and users in the `docker` group can access it.
+
+**You may see this security warning during installation:**
+
+> WARNING: Access to the remote API on a privileged Docker daemon is equivalent to root access on the host.
+
+**What this means:** Anyone with Docker access (anyone in the `docker` group) effectively has root privileges, because they can mount the host filesystem, access the Docker socket, etc.
+
+**Is this a problem for validator monitoring?**
+
+For single-user validator setups, **Standard Mode is the recommended and appropriate choice** because:
+- You're the only user on the machine
+- You already have sudo access
+- The dashboard requires specific Docker capabilities (socket access, filesystem mounts)
+- Rootless mode can cause compatibility issues
+
+**Want to learn more or need rootless Docker for security compliance?**
+
+See the comprehensive guide: [FAQ: Docker Installation Modes](FAQ.md#what-docker-installation-mode-does-the-installer-use-can-i-use-rootless-mode)
+
+This FAQ covers:
+- Detailed comparison of Docker installation modes
+- Why Standard Mode is recommended for validators
+- Complete instructions for switching to rootless mode if required
+- Dashboard access requirements and security best practices
+
 ---
 
 ## Common Issues and Fixes
