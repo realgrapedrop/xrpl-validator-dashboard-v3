@@ -9,40 +9,32 @@ This comprehensive guide covers everything you need to install, configure, and o
 
 ## Table of Contents
 
-### Getting Started
-1. [Prerequisites](#prerequisites)
-2. [Pre-Installation Checklist](#pre-installation-checklist)
-
-### Installation
-3. [Installation Steps](#installation-steps)
-4. [Installation Flow Diagram](#installation-flow-diagram)
-5. [What the Installer Does](#what-the-installer-does)
-
-### Configuration
-6. [Post-Installation Setup](#post-installation-setup)
-7. [Dashboard Customization](#dashboard-customization)
-8. [Alert Configuration](#alert-configuration)
-
-### Operations
-9. [Daily Operations](#daily-operations)
-10. [Backup and Restore](#backup-and-restore)
-11. [Upgrading](#upgrading)
-12. [Uninstalling](#uninstalling)
-
-### Advanced Topics
-13. [Performance Tuning](#performance-tuning)
-14. [Advanced Deployments](#advanced-deployments)
-15. [Security Hardening](#security-hardening)
-
-### Support
-16. [Troubleshooting](#troubleshooting)
-17. [FAQ](#faq)
-18. [Getting Help](#getting-help)
-
-### Reference
-19. [Additional Documentation](#additional-documentation)
-20. [System Architecture](#system-architecture)
-21. [Metrics Reference](#metrics-reference)
+- [Prerequisites](#prerequisites)
+- [Non-Intrusive Installation & Isolation](#non-intrusive-installation--isolation)
+- [Pre-Installation Checklist](#pre-installation-checklist)
+- [Installation Steps](#installation-steps)
+- [Installation Flow Diagram](#installation-flow-diagram)
+- [What the Installer Does](#what-the-installer-does)
+- [What the Installer Does NOT Do](#what-the-installer-does-not-do)
+- [Advanced Deployment Scenarios](#advanced-deployment-scenarios)
+- [Post-Installation Setup](#post-installation-setup)
+- [Dashboard Customization](#dashboard-customization)
+- [Alert Configuration](#alert-configuration)
+- [Daily Operations](#daily-operations)
+- [Backup and Restore](#backup-and-restore)
+- [Upgrading](#upgrading)
+- [Uninstalling](#uninstalling)
+- [Performance Tuning](#performance-tuning)
+- [Advanced Deployments](#advanced-deployments)
+- [Security Hardening](#security-hardening)
+- [FAQ](#faq)
+- [Troubleshooting](#troubleshooting)
+- [Upgrade Instructions](#upgrade-instructions)
+- [Next Steps](#next-steps)
+- [Getting Help](#getting-help)
+- [Additional Documentation](#additional-documentation)
+- [System Architecture](#system-architecture)
+- [Metrics Reference](#metrics-reference)
 
 ---
 
