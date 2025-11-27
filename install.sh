@@ -603,9 +603,9 @@ step_port_configuration() {
 
     # Node Exporter port
     if [ -z "$NODE_EXPORTER_PORT" ]; then
-        local suggested_node=$(find_available_port 9103)
-        if [ "$suggested_node" -ne 9103 ]; then
-            print_warning "Port 9103 is in use"
+        local suggested_node=$(find_available_port 9100)
+        if [ "$suggested_node" -ne 9100 ]; then
+            print_warning "Port 9100 is in use"
         fi
         while true; do
             local port_input=$(read_port_with_navigation "Node Exporter port [$suggested_node]: " "$suggested_node")
