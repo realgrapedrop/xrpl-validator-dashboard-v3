@@ -310,7 +310,7 @@ The stack includes safe resource limits to prevent runaway containers:
 | **Database** | 2 (SQLite + Prometheus) | 1 (VictoriaMetrics) | 🛠️ Single database |
 | **RAM Usage** | ~609 MB | ~729 MB | +120 MB (negligible)* |
 | **Disk Usage (30d)** | 9.5 GB | 70 MB | ⬇️ **99% reduction** |
-| **Maintenance** | We maintain | XRPL team (xrpl-py) | 🆕 Lower burden |
+| **Maintenance** | I maintain | XRPL team (xrpl-py) | 🆕 Lower burden |
 | **Deployment** | Mixed (filesystem + Docker) | Fully containerized | 🛠️ `docker compose` only |
 | **Type Safety** | None | Full type hints | 🆕 Better IDE support & type checking |
 | **Alerting** | None | 10 auto-provisioned rules | 🆕 Built-in monitoring |
