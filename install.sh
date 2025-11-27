@@ -639,11 +639,50 @@ step_port_configuration() {
     fi
 
     echo ""
+
+    # Uptime Exporter port
+    if [ -z "$UPTIME_EXPORTER_PORT" ]; then
+        local suggested_uptime=$(find_available_port 9102)
+        if [ "$suggested_uptime" -ne 9102 ]; then
+            print_warning "Port 9102 is in use"
+        fi
+        while true; do
+            local port_input=$(read_port_with_navigation "Uptime Exporter port [$suggested_uptime]: " "$suggested_uptime")
+
+            # Handle navigation
+            if [ "$port_input" = "BACK" ]; then
+                return 1  # Go back to Requirements
+            elif [ "$port_input" = "QUIT" ]; then
+                print_info "Installation cancelled"
+                exit 0
+            fi
+
+            UPTIME_EXPORTER_PORT=$port_input
+
+            if ! is_valid_port "$UPTIME_EXPORTER_PORT"; then
+                print_error "Invalid port number. Must be between 1024-65535"
+                continue
+            fi
+
+            if check_port "$UPTIME_EXPORTER_PORT"; then
+                suggested_uptime=$(find_available_port $((UPTIME_EXPORTER_PORT + 1)))
+                print_warning "Port $UPTIME_EXPORTER_PORT is in use. Try $suggested_uptime"
+                continue
+            fi
+
+            break
+        done
+        print_status "Uptime Exporter port: $UPTIME_EXPORTER_PORT"
+    else
+        print_status "Uptime Exporter port: $UPTIME_EXPORTER_PORT (previously configured)"
+    fi
+
+    echo ""
     echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
     echo ""
 
     # Check if ports were already configured
-    if [ -n "$GRAFANA_PORT" ] && [ -n "$VICTORIA_PORT" ] && [ -n "$NODE_EXPORTER_PORT" ]; then
+    if [ -n "$GRAFANA_PORT" ] && [ -n "$VICTORIA_PORT" ] && [ -n "$NODE_EXPORTER_PORT" ] && [ -n "$UPTIME_EXPORTER_PORT" ]; then
         echo "Options:"
         echo "  [Enter] Continue to Environment Setup"
         echo "  [r]     Reconfigure ports"
@@ -882,6 +921,8 @@ step_review_and_install() {
     sed -i "s/\"[0-9]*:3000\"/\"$GRAFANA_PORT:3000\"/" docker-compose.yml
     sed -i "s/- \"[0-9]*:8428\"/- \"$VICTORIA_PORT:8428\"/" docker-compose.yml
     sed -i "s/--web.listen-address=:[0-9]*/--web.listen-address=:$NODE_EXPORTER_PORT/" docker-compose.yml
+    sed -i "s/- EXPORTER_PORT=[0-9]*/- EXPORTER_PORT=$UPTIME_EXPORTER_PORT/" docker-compose.yml
+    sed -i "s|http://localhost:[0-9]*/metrics|http://localhost:$UPTIME_EXPORTER_PORT/metrics|" docker-compose.yml
     print_status "Ports configured"
 
     # Process dashboard template

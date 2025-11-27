@@ -23,6 +23,7 @@ SERVICES=("collector" "grafana" "victoria-metrics" "vmagent" "node-exporter" "up
 GRAFANA_PORT=$(grep -A5 "^  grafana:" docker-compose.yml | grep -oP '(?<=- ")[0-9]+(?=:3000")' 2>/dev/null || echo "3003")
 VICTORIA_PORT=$(grep -A10 "^  victoria-metrics:" docker-compose.yml | grep -oP '(?<=- ")[0-9]+(?=:8428")' 2>/dev/null || echo "8428")
 NODE_EXPORTER_PORT=$(grep -A5 "^  node-exporter:" docker-compose.yml | grep -oP '(?<=- ")[0-9]+(?=:9100")' 2>/dev/null || echo "9100")
+UPTIME_EXPORTER_PORT=$(grep -A10 "^  uptime-exporter:" docker-compose.yml | grep -oP '(?<=- ")[0-9]+(?=:9102")' 2>/dev/null || echo "9102")
 
 # Print functions
 print_status() {

@@ -96,13 +96,15 @@ services:
     environment:
       - XRPL_WS_URL=${RIPPLED_WS_URL:-ws://localhost:6006}
       - SCRAPE_INTERVAL=5
-      - EXPORTER_PORT=9102
+      - EXPORTER_PORT=${UPTIME_EXPORTER_PORT:-9102}
       - INSTANCE_LABEL=validator
       - LOG_LEVEL=${LOG_LEVEL:-INFO}
     restart: unless-stopped
     network_mode: "host"
     cpus: "0.1"
     mem_limit: "256m"
+    ports:
+      - "${UPTIME_EXPORTER_PORT:-9102}:9102"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:9102/metrics"]
       interval: 30s
