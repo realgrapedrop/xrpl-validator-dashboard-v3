@@ -80,8 +80,8 @@ v3.0 is a **complete architectural rewrite** featuring:
 ### Deployment & Operations
 - ⚡ **< 5 Minute Installation** - Automated setup with rippled auto-detection (tested on Ubuntu 22.04+)
 - 🐳 **Fully Containerized** - Single `docker compose up` deployment
+- 🛡️ **Non-Intrusive Installation** - See [Installation & Isolation Guide](docs/FULL_INSTALL_GUIDE.md#non-intrusive-installation--isolation)
 - 🔒 **Type Safety** - Full Python type hints for better IDE support
-- 🛡️ **Non-Intrusive Installation** - Runs alongside rippled with complete isolation and zero interference. Read-only monitoring with no validator configuration changes required. See [Installation & Isolation Guide](docs/FULL_INSTALL_GUIDE.md#non-intrusive-installation--isolation)
 - 📝 **Comprehensive Docs** - Architecture guides, metrics reference, troubleshooting
 - 🛠️ **Lower Maintenance** - XRPL team maintains xrpl-py library
 
