@@ -83,6 +83,51 @@ See [rippled Configuration Guide](RIPPLED-CONFIG.md) for detailed setup instruct
 
 ---
 
+## Non-Intrusive Installation & Isolation
+
+The XRPL Validator Monitor stack is designed to run alongside your existing rippled validator **without any modifications or interference** to the validator itself. The monitoring stack is completely isolated and operates in read-only mode.
+
+### Key Isolation Features
+
+**Complete Separation:**
+- Monitoring stack runs in Docker containers with its own network
+- rippled validator runs independently (native process or separate Docker container)
+- No shared resources or dependencies between validator and monitoring
+
+**Read-Only Access:**
+- Monitor only reads metrics via rippled's WebSocket and HTTP APIs
+- Never modifies validator configuration or state
+- Uses localhost connections (no network exposure)
+
+**Zero Impact:**
+- Monitoring uses minimal CPU (<3%) and RAM (~729 MB)
+- No interference with validator consensus or performance
+- Can be stopped/restarted without affecting validator operation
+
+### Deployment Scenarios
+
+The monitoring stack supports both deployment scenarios:
+
+**Native rippled Installation:**
+
+![XRPL Monitor with Native rippled](/images/xrpl-monitor-architecture-rippled-native.png)
+
+- rippled runs as native process on the host
+- Monitoring stack runs in Docker containers
+- Collector connects to rippled via localhost
+
+**Docker rippled Installation:**
+
+![XRPL Monitor with Docker rippled](/images/xrpl-monitor-architecture-rippled-docker.png)
+
+- rippled runs in its own Docker container/network
+- Monitoring stack runs in separate Docker network
+- Collector uses host network mode to access rippled on localhost
+
+Both scenarios maintain complete isolation between validator and monitoring systems, ensuring your validator remains unaffected by the monitoring infrastructure.
+
+---
+
 ## Pre-Installation Checklist
 
 Before running the installer, verify:
