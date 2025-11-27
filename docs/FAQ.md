@@ -124,7 +124,7 @@ The installer checks for Docker but does not auto-install it. You must install D
 docker --version
 ```
 
-If Docker is not installed, see our comprehensive installation guide: **[DOCKER_INSTALL.md](DOCKER_INSTALL.md)**
+If Docker is not installed, see my comprehensive installation guide: **[DOCKER_INSTALL.md](DOCKER_INSTALL.md)**
 
 The guide includes:
 - Official Docker installation steps for Ubuntu 20.04+
@@ -384,7 +384,7 @@ The Collector uses two methods depending on the metric:
 
 ### Why use Grafana for dashboards?
 
-Grafana is the industry-standard open-source visualization platform, and we chose it for several compelling reasons:
+Grafana is the industry-standard open-source visualization platform, and I chose it for several compelling reasons:
 
 **1. Battle-Tested & Stable**
 - Over 1 million active installations worldwide
@@ -418,7 +418,7 @@ Grafana is the industry-standard open-source visualization platform, and we chos
 - Variable templating for dynamic dashboards
 - Playlist mode for cycling through dashboards
 
-**Alternatives We Considered:**
+**Alternatives I Considered:**
 - **Custom web UI:** Would require significant development/maintenance effort
 - **Prometheus UI:** Limited visualization capabilities
 - **VictoriaMetrics UI:** Basic, not suitable for complex dashboards
@@ -428,7 +428,7 @@ Grafana is the industry-standard open-source visualization platform, and we chos
 
 ### Why use the official xrpl-py Python library?
 
-We chose the official `xrpl-py` library maintained by the XRPL Foundation for critical technical and operational reasons:
+I chose the official `xrpl-py` library maintained by the XRPL Foundation for critical technical and operational reasons:
 
 **1. Dual Protocol Support**
 - **WebSocket Client:** Real-time event streams for instant notifications
@@ -460,7 +460,7 @@ We chose the official `xrpl-py` library maintained by the XRPL Foundation for cr
 - Large community of developers
 - Extensive documentation and examples
 
-**What We Get vs Manual Implementation:**
+**What I Get vs Manual Implementation:**
 
 | Feature | xrpl-py | Manual JSON |
 |---------|---------|-------------|
@@ -469,9 +469,9 @@ We chose the official `xrpl-py` library maintained by the XRPL Foundation for cr
 | **Type Safety** | Full types | None |
 | **Protocol Updates** | Auto-updated | Manual tracking |
 | **Testing** | Extensively tested | Self-tested |
-| **Maintenance** | XRPL team | Us |
+| **Maintenance** | XRPL team | Me |
 
-**Real Example from Our Code:**
+**Real Example from My Code:**
 ```python
 # With xrpl-py (clean & type-safe)
 async with AsyncWebsocketClient(url) as client:
@@ -494,7 +494,7 @@ while True:
 
 ### Why use VictoriaMetrics database?
 
-VictoriaMetrics is a high-performance time-series database that replaced our dual-database approach (SQLite + Prometheus) from v2.0:
+VictoriaMetrics is a high-performance time-series database that replaced my dual-database approach (SQLite + Prometheus) from v2.0:
 
 **1. Purpose-Built for Metrics**
 - Optimized for time-series data (timestamps + values)
@@ -555,7 +555,7 @@ v3.0: One database, 70 MB for 30 days, instant queries
 Result: 99% less disk, simpler operations, better performance
 ```
 
-**Bottom Line:** VictoriaMetrics gives us enterprise-grade time-series storage with consumer-grade resource usage. It's the sweet spot between performance, simplicity, and operational efficiency.
+**Bottom Line:** VictoriaMetrics gives me enterprise-grade time-series storage with consumer-grade resource usage. It's the sweet spot between performance, simplicity, and operational efficiency.
 
 ### How does the Collector work?
 
@@ -647,7 +647,7 @@ The Collector is the heart of XRPL Monitor - a Python application that gathers m
 **Key Design Decisions:**
 
 **1. Event-Driven Architecture:**
-- WebSocket streams push events to us (vs polling)
+- WebSocket streams push events to me (vs polling)
 - Immediate notification of critical changes
 - Lower CPU usage (no constant polling)
 - <100ms latency for real-time metrics
@@ -712,7 +712,7 @@ These are two infrastructure components that provide **system-level monitoring**
 - Exposes metrics on port 9103 in Prometheus format
 - Metrics include: CPU usage, RAM usage, SWAP usage, disk space, disk I/O, network traffic, system load, uptime
 
-**Why we need it:**
+**Why I need it:**
 - The Collector focuses on validator metrics (ledgers, validations, consensus)
 - Node Exporter provides OS-level context: "Is high load factor caused by CPU saturation?"
 - Enables correlation: validator performance vs system resource usage
@@ -729,7 +729,7 @@ These are two infrastructure components that provide **system-level monitoring**
 - Transforms Prometheus metrics to VictoriaMetrics format
 - Writes system metrics to VictoriaMetrics database
 
-**Why we need it:**
+**Why I need it:**
 - VictoriaMetrics doesn't have built-in scraping (unlike Prometheus)
 - Acts as a lightweight scraper specifically designed for VictoriaMetrics
 - Handles the "pull model" for system metrics (vs Collector's "push model" for validator metrics)
