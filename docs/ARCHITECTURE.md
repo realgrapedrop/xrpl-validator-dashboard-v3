@@ -645,7 +645,7 @@ Time    Heartbeat Monitor    Listen Loop    Supervisor    Healthcheck    Autohea
         │                   │             │             │              │
 130s    │ [CONTAINER RESTART]──────────────────────────────────────────────────>│
         │                   │             │             │              │
-        │ reconnect to rippled           │             │              │
+        │ reconnect to rippled            │             │              │
         │ subscribe streams               │             │              │
         │                   │             │             │              │
 140s    │ ping rippled ✓    │ receiving   │ running     │ 200 OK       │
