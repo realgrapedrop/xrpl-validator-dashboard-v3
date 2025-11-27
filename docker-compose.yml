@@ -71,7 +71,7 @@ services:
       - '--path.procfs=/host/proc'
       - '--path.sysfs=/host/sys'
       - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
-      - '--web.listen-address=:9103'
+      - '--web.listen-address=:9100'
     volumes:
       - /:/host:ro,rslave
       - /proc:/host/proc:ro
@@ -80,7 +80,7 @@ services:
     cpus: "0.2"
     mem_limit: "128m"
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:9103/metrics"]
+      test: ["CMD", "wget", "-qO-", "http://localhost:9100/metrics"]
       interval: 30s
       timeout: 10s
       retries: 3
