@@ -659,8 +659,8 @@ step_port_configuration() {
 
             UPTIME_EXPORTER_PORT=$port_input
 
-            if ! is_valid_port "$UPTIME_EXPORTER_PORT"; then
-                print_error "Invalid port number. Must be between 1024-65535"
+            if ! [[ "$UPTIME_EXPORTER_PORT" =~ ^[0-9]+$ ]] || [ "$UPTIME_EXPORTER_PORT" -lt 1024 ] || [ "$UPTIME_EXPORTER_PORT" -gt 65535 ]; then
+                print_error "Invalid port. Enter a port between 1024-65535"
                 continue
             fi
 
