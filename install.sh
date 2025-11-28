@@ -875,7 +875,8 @@ step_review_and_install() {
     echo -e "${CYAN}Port Configuration:${NC}"
     echo "  Grafana:          http://localhost:$GRAFANA_PORT"
     echo "  VictoriaMetrics:  http://localhost:$VICTORIA_PORT"
-    echo "  Node Exporter:    :$NODE_EXPORTER_PORT"
+    echo "  Node Exporter:    http://localhost:$NODE_EXPORTER_PORT"
+    echo "  Uptime Exporter:  http://localhost:$UPTIME_EXPORTER_PORT"
     echo ""
     echo -e "${CYAN}Environment Configuration:${NC}"
 
