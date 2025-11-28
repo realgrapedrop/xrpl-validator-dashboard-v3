@@ -73,7 +73,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "P4169E866C3094E38"
+        "uid": "victoria"
       },
       "description": "Overall health of the monitoring system state management. Checks if state backups are functioning and critical metrics are being persisted. 0=Failed,\n  0.5=Degraded, 1=OK.",
       "fieldConfig": {
@@ -156,7 +156,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "P4169E866C3094E38"
+        "uid": "victoria"
       },
       "description": "WebSocket connection health to rippled. Monitors heartbeat (ping every 30s), connection status, and auto-reconnection. If unhealthy, automatic\n  reconnection will attempt to restore connection.",
       "fieldConfig": {
@@ -243,7 +243,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "P4169E866C3094E38"
+        "uid": "victoria"
       },
       "description": "HTTP JSON-RPC connection health to rippled. Monitors uptime exporter scraping rippled's HTTP endpoint every 5 seconds. Detects failures within 3-6\n  seconds.",
       "fieldConfig": {
@@ -326,7 +326,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "P4169E866C3094E38"
+        "uid": "victoria"
       },
       "description": "Python collector process health. Monitors if the main monitoring application (main.py) is running and emitting metrics every 30 seconds. Container crash\n   or stop detected immediately.",
       "fieldConfig": {
@@ -409,7 +409,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "P4169E866C3094E38"
+        "uid": "victoria"
       },
       "description": "Active data collection status. Checks if ledger events are being received and processed from WebSocket stream. Verifies data freshness (updated within\n  last 60 seconds).",
       "fieldConfig": {
@@ -493,7 +493,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "P4169E866C3094E38"
+        "uid": "victoria"
       },
       "description": "VictoriaMetrics database health. Verifies database can respond to queries and store metrics. If down, all dashboard panels will show 'No data'.",
       "fieldConfig": {
@@ -1769,7 +1769,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "P4169E866C3094E38"
+        "uid": "victoria"
       },
       "description": "Current operational state of your XRPL validator. Proposing (green) means actively participating in consensus. Full means synced and ready. Yellow states indicate syncing or connecting.",
       "fieldConfig": {
@@ -1881,7 +1881,7 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "P4169E866C3094E38"
+            "uid": "victoria"
           },
           "editorMode": "code",
           "exemplar": false,
@@ -21198,7 +21198,7 @@
       {
         "current": {
           "text": "VictoriaMetrics",
-          "value": "P4169E866C3094E38"
+          "value": "victoria"
         },
         "includeAll": false,
         "label": "Datasource",
