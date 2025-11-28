@@ -5,9 +5,19 @@ datasources:
     type: prometheus
     access: proxy
     uid: victoria
-    url: http://victoria-metrics:8428
+    url: http://localhost:8428
     isDefault: true
     editable: false
     jsonData:
       timeInterval: 5s
       httpMethod: POST
+
+  - name: StateExporter
+    type: prometheus
+    access: proxy
+    uid: state-exporter
+    url: http://localhost:9103
+    editable: false
+    jsonData:
+      timeInterval: 2s
+      httpMethod: GET

@@ -33,8 +33,6 @@ services:
   grafana:
     image: grafana/grafana:latest
     container_name: xrpl-monitor-grafana
-    ports:
-      - "3006:3000"
     volumes:
       - grafana_data:/var/lib/grafana
       # Mount entire provisioning directory (datasources, dashboards, alerting)
@@ -55,8 +53,7 @@ services:
     restart: unless-stopped
     depends_on:
       - victoria-metrics
-    networks:
-      - xrpl-monitor-network
+    network_mode: "host"
     cpus: "2.0"
     mem_limit: "1g"
 
@@ -110,6 +107,31 @@ services:
       retries: 3
       start_period: 10s
 
+  # State Exporter - Real-time rippled state metrics (bypasses VictoriaMetrics)
+  state-exporter:
+    image: xrpl-validator-dashboard-v3
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: xrpl-monitor-state-exporter
+    command: ["python", "-m", "src.exporters.state_exporter"]
+    environment:
+      - XRPL_HTTP_URL=${RIPPLED_HTTP_URL:-http://localhost:5005}
+      - POLL_INTERVAL=1
+      - EXPORTER_PORT=9103
+      - INSTANCE_LABEL=validator
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    restart: unless-stopped
+    network_mode: "host"
+    cpus: "0.1"
+    mem_limit: "128m"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9103/metrics"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
   # vmagent - Scrapes node-exporter and pushes to VictoriaMetrics
   vmagent:
     image: victoriametrics/vmagent:v1.129.1
@@ -125,6 +147,7 @@ services:
       - victoria-metrics
       - node-exporter
       - uptime-exporter
+      - state-exporter
     network_mode: "host"
 
   # Autoheal - Automatically restart unhealthy containers

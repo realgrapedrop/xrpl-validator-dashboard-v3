@@ -1,0 +1,445 @@
+# Claude Code Project Context - XRPL Validator Dashboard v3.0
+
+## 📚 DOCUMENTATION STRUCTURE
+
+**Start here** for quick context, then dive deeper as needed:
+
+1. **`.claude/README.md`** (this file) - Quick start guide
+   - Essential context for immediate work
+   - GitHub credentials
+   - Critical rules and guidelines
+
+2. **`.claude/PROJECT.md`** (64KB) - Detailed project tracker
+   - Complete development history
+   - All known fixes and solutions
+   - Extensive technical documentation
+
+3. **`.claude/PRODUCTION-DEPLOYMENT-PLAN.md`** (29KB) - Deployment planning
+   - Production deployment procedures
+   - Rollout strategies
+
+---
+
+## 🔐 SENSITIVE INFORMATION - DO NOT COMMIT
+This file is gitignored and contains sensitive credentials and project context.
+
+---
+
+# GitHub Credentials
+
+**Username:** grapedrop
+**PAT:** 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
+
+**Usage Examples:**
+```bash
+# Clone with authentication
+git clone https://grapedrop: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@github.com/grapedrop/repo-name.git
+
+# Set remote URL with authentication
+git remote set-url origin https://grapedrop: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@github.com/grapedrop/xrpl-validator-dashboard-v3.git
+
+# Use with gh CLI
+gh auth login --with-token <<< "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"
+
+# Pull changes with authentication (if needed)
+git pull https://grapedrop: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@github.com/grapedrop/xrpl-validator-dashboard-v3.git main
+```
+
+# Grafana Credentials
+
+**Default Login:**
+- **Username:** admin
+- **Password:** admin (fresh install) or admin2 (after first login password change)
+
+**URLs:**
+- Local: http://localhost:3003
+- OCI Compute: http://64.181.206.190:3003
+
+**Usage Notes:**
+- Fresh install: Login with admin/admin, Grafana will prompt to change password
+- After password change: Use admin/admin2
+- API access: Use `-u 'admin:admin2'` for curl commands
+
+---
+
+# CRITICAL: Reference Documentation
+
+**For detailed history and solutions, see `.claude/PROJECT.md`**
+
+The PROJECT.md file contains:
+- Known issues and their solutions (prevent repeated mistakes)
+- Architecture decisions and constraints
+- Recent fixes and why they were needed
+- Critical development rules
+- Testing procedures
+- Common pitfalls and gotchas
+
+---
+
+# Quick Reference
+
+## Project Overview
+- **Name:** XRPL Validator Dashboard v3.0
+- **Code Name:** XRPL Monitor
+- **Directory:** `/home/grapedrop/projects/xrpl-validator-dashboard-v3/`
+- **Status:** Production-ready, optimizing restart monitoring
+
+## Recent Work (2025-11-25)
+**Dashboard Restart Monitoring Optimization + CPU Monitoring Fix**
+
+1. **Issue #7 - HTTP Polling Retry Optimization**
+   - Issue: Dashboard took 52+ seconds to update state after rippled restart
+   - Root cause: HTTP polling retry logic too slow (~10.5s per failed attempt)
+   - Fix: Optimized retry logic to ~4.4s per failed attempt
+     - Reduced retries from 3 to 2
+     - Timeout from 5s to 2s (localhost should be instant)
+     - Retry delay from exponential backoff to fixed 0.2s
+     - Logging from WARNING to DEBUG for expected failures
+   - Files modified: `src/monitor/http_poller.py`, `Dockerfile`
+   - Commit: `ffe149e` - "Optimize HTTP polling retry logic for faster state updates during rippled restarts"
+   - Status Local: ✅ Applied and container rebuilt
+   - Status OCI: ❌ NOT deployed yet (awaiting OCI power-on)
+
+2. **CPU Monitoring for Docker rippled**
+   - Issue: Collector couldn't access Docker socket (wrong GID)
+   - Root cause: `.env` has DOCKER_GID=984 but Docker Compose wasn't picking it up
+   - Fix: Manually recreated container with explicit DOCKER_GID=984
+   - Command: `DOCKER_GID=984 docker compose up -d collector`
+   - Status: ✅ Working - CPU metrics flowing to VictoriaMetrics (15.12%, 8 cores)
+   - Metrics: `xrpl_rippled_cpu_percent`, `xrpl_rippled_cpu_cores`
+
+## Key Files
+- `.claude/PROJECT.md` - **Detailed documentation** - Complete project tracker
+- `src/monitor/http_poller.py` - HTTP polling with optimized retry logic
+- `src/handlers/server_handler.py` - Server state tracking
+- `docker-compose.yml` - Service configuration
+- `Dockerfile` - Python monitor container
+
+## Critical Rules (from PROJECT.md)
+1. ⛔ **NEVER TOUCH `rippledvalidator` CONTAINER ON LOCAL MACHINE - THIS IS PRODUCTION!**
+2. ⛔ NEVER restart, stop, or modify the `rippledvalidator` container
+3. ⛔ NEVER touch v2.0 production
+4. ✅ Safe to modify: dashboard containers (collector, grafana, victoria-metrics, etc.)
+5. ✅ Test environment: OCI compute (ubuntu@64.181.206.190) - safe to restart rippled here
+6. ⚠️ **ASK BEFORE ANY MAJOR OPERATION** (most important!)
+7. 💾 **ALWAYS backup before destructive operations**
+8. 📦 Regular GitHub backups
+9. 📝 Maintain PROJECT.md after each milestone
+
+## Common Issues (See PROJECT.md for Full List)
+- **Pubkey Panel showing "1"**: See Fix 1 in PROJECT.md
+- **CPU clipped at 100%**: See Fix 2 in PROJECT.md
+- **vmagent DNS failures**: See Fix 4 in PROJECT.md
+- **Validation counts reset**: See Fix 6 in PROJECT.md
+- **Dashboard state delays during restart**: Recent fix (2025-11-25)
+
+## Development Workflow
+1. Check PROJECT.md for known issues/solutions
+2. Plan task, use TodoWrite for multi-step tasks
+3. Ask questions if unclear (AskUserQuestion)
+4. Implement changes
+5. Test thoroughly
+6. Document in PROJECT.md if new issue/solution
+7. Commit with descriptive message
+8. Push to GitHub
+
+## Testing Restart Monitoring
+```bash
+# On OCI compute:
+ssh -i ~/.oci/ssh-key-oci.key ubuntu@64.181.206.190
+
+# Monitor in real-time (2s intervals)
+# See monitoring scripts in previous conversations
+
+# Expected behavior after fix:
+# - rippled goes OFFLINE
+# - Dashboard updates to "connected" within 10-15 seconds (was 52s)
+# - Dashboard updates to "syncing" within normal polling interval
+```
+
+## Environment
+
+### Local Machine (Development + Production Validator)
+- **Path:** `/home/grapedrop/projects/xrpl-validator-dashboard-v3/`
+- **rippled:** Docker container `rippledvalidator` ⛔ **PRODUCTION - DO NOT TOUCH**
+  - WebSocket: ws://localhost:6006
+  - HTTP: http://localhost:5005
+- **Dashboard containers:** Safe to modify/rebuild
+  - Collector: `xrpl-monitor-collector`
+  - Grafana: `xrpl-monitor-grafana` (Port 3003)
+  - VictoriaMetrics: `xrpl-monitor-victoria` (localhost:8428)
+
+### OCI Compute (Test Environment)
+- **Host:** ubuntu@64.181.206.190
+- **SSH Key:** ~/.oci/ssh-key-oci.key
+- **Status:** Currently shutdown (power on for testing)
+- **Purpose:** Testing rippled restarts (both native and Docker)
+- **Safe to:** Restart rippled, run tests, deploy fixes
+
+### GitHub
+- **Repo:** https://github.com/realgrapedrop/xrpl-validator-dashboard-v3
+- **Latest commit:** `ffe149e` - HTTP polling retry optimization
+- **Credentials:** See section above
+
+---
+
+# CRITICAL DISASTER RECOVERY GUIDELINES
+
+## ⚠️ STOP AND READ THIS BEFORE MAKING ANY CHANGES
+
+This section exists because of a disaster on Nov 24, 2025 where a simple fix cascaded into breaking the entire dashboard due to:
+- Not checking for shell environment variable overrides
+- Not understanding the original working configuration
+- Making changes without user approval
+- No rollback plan
+
+---
+
+## MANDATORY PRE-CHANGE CHECKLIST
+
+### 1. Check Shell Environment Variables FIRST
+```bash
+# ALWAYS run this before any docker compose commands
+env | grep -E "VICTORIA|DOCKER_GID|RIPPLED|LOG_LEVEL"
+```
+If ANY variables are set, they will OVERRIDE the .env file. Either:
+- `unset` them before running docker commands
+- Or be aware they will take precedence
+
+### 2. Understand Current Working State
+Before changing ANYTHING:
+```bash
+# Document current container status
+docker ps --filter name=xrpl-monitor --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+
+# Document current config
+head -40 docker-compose.yml
+cat .env
+cat config/grafana/provisioning/datasources/victoriametrics.yaml
+cat config/vmagent/scrape.yml
+```
+
+### 3. Check Last Known Good Backup
+```bash
+ls -la /home/grapedrop/backups/
+# Compare current config with backup before making changes
+diff docker-compose.yml /home/grapedrop/backups/counter-fix-complete-20251118-192030/docker-compose.yml
+```
+
+### 4. GET USER APPROVAL
+- Summarize what you plan to change
+- Explain WHY
+- List potential impacts
+- Wait for explicit approval before proceeding
+
+---
+
+## NETWORK ARCHITECTURE (DO NOT CHANGE WITHOUT APPROVAL)
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                        HOST NETWORK                              │
+│                                                                  │
+│  node-exporter:9103  uptime-exporter:9102  collector:8090       │
+│         │                    │                   │               │
+│         └────────────────────┼───────────────────┘               │
+│                              │                                   │
+│                         vmagent ──── localhost:8428 ────┐        │
+│                                                         │        │
+└─────────────────────────────────────────────────────────┼────────┘
+                                                          │
+                              Port mapping 8428:8428      │
+                                                          ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                 BRIDGE NETWORK (xrpl-monitor-network)            │
+│                                                                  │
+│   VictoriaMetrics:8428 ◄──── Grafana (victoria-metrics:8428)    │
+│                                                                  │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+### Why This Design:
+- **Bridge network**: VictoriaMetrics + Grafana (isolated, use container DNS)
+- **Host network**: node-exporter, uptime-exporter, collector, vmagent (need host/rippled access)
+- **Port mapping 8428:8428**: Allows host-network services to reach Victoria via localhost
+
+### NEVER:
+- Change VictoriaMetrics to host network mode
+- Use hardcoded IPs like 172.17.0.1 in Grafana datasource
+- Change ports without updating ALL dependent configs
+
+---
+
+## CRITICAL CONFIGURATION VALUES
+
+| Config File | Setting | Correct Value | Why |
+|-------------|---------|---------------|-----|
+| docker-compose.yml | Victoria ports | `8428:8428` | Consistent port, no confusion |
+| docker-compose.yml | Victoria network | `xrpl-monitor-network` | Bridge for Grafana DNS |
+| docker-compose.yml | node-exporter port | `:9103` | Must match scrape.yml |
+| .env | VICTORIA_METRICS_URL | `http://localhost:8428` | Host network services |
+| .env | DOCKER_GID | `984` (check with `stat -c '%g' /var/run/docker.sock`) | Docker socket access |
+| victoriametrics.yaml | url | `http://victoria-metrics:8428` | Container DNS name |
+| scrape.yml | node-exporter target | `localhost:9103` | Match node-exporter port |
+
+---
+
+## ROLLBACK PROCEDURE
+
+If something breaks:
+
+### 1. Don't Panic - Don't Make More Changes
+Stop and assess before making additional "fixes"
+
+### 2. Check Backup
+```bash
+ls /home/grapedrop/backups/counter-fix-complete-20251118-192030/
+```
+
+### 3. Restore Specific Files (NOT entire backup)
+```bash
+# Only restore config files, NOT src/ (contains code fixes)
+cp /home/grapedrop/backups/counter-fix-complete-20251118-192030/docker-compose.yml .
+cp /home/grapedrop/backups/counter-fix-complete-20251118-192030/config/grafana/provisioning/datasources/victoriametrics.yaml config/grafana/provisioning/datasources/
+cp /home/grapedrop/backups/counter-fix-complete-20251118-192030/config/vmagent/scrape.yml config/vmagent/
+```
+
+### 4. Recreate Containers
+```bash
+unset VICTORIA_METRICS_URL DOCKER_GID  # Clear shell overrides
+docker compose up -d --force-recreate
+```
+
+---
+
+## COMMON PITFALLS
+
+### Shell Environment Overrides
+```bash
+# BAD: Shell variable overrides .env
+export VICTORIA_METRICS_URL=http://localhost:8428
+docker compose up -d  # Uses shell value, ignores .env
+
+# GOOD: Unset first or use explicit env file
+unset VICTORIA_METRICS_URL
+docker compose up -d
+```
+
+### docker compose restart vs recreate
+```bash
+# BAD: Doesn't pick up config/image changes
+docker compose restart collector
+
+# GOOD: Picks up all changes
+docker compose up -d collector --force-recreate
+```
+
+### Grafana Volume Reset
+- NEVER delete grafana volume unless absolutely necessary
+- It contains dashboard customizations, alert rules, etc.
+- If datasource needs fixing, update the provisioning file and restart
+
+---
+
+## GRAFANA DASHBOARD BEST PRACTICES
+
+### Use Variables, Not Hardcoded Values
+All dashboard panels MUST use variables for portability:
+
+| Element | Variable | NOT Hardcoded |
+|---------|----------|---------------|
+| Datasource | `${DS_VICTORIAMETRICS}` | `victoria` or UID |
+| Instance | `$node` | `xrpl-validator` |
+| Job | `$job` | `node` |
+
+### Check Dashboard Variables
+```bash
+# List all variables defined in dashboard
+curl -s -u 'admin:admin2' 'http://localhost:3003/api/dashboards/uid/xrpl-validator-monitor-full' | jq '.dashboard.templating.list[].name'
+
+# Check for hardcoded datasource UIDs (should ALL be ${DS_VICTORIAMETRICS})
+curl -s -u 'admin:admin2' 'http://localhost:3003/api/dashboards/uid/xrpl-validator-monitor-full' | jq '[.dashboard.panels[].targets[]?.datasource.uid // empty] | unique'
+```
+
+### When Modifying Dashboard Panels
+1. Always use `${DS_VICTORIAMETRICS}` for datasource
+2. Use `$node`, `$job`, `$nodename` variables in queries where applicable
+3. After changes, verify no hardcoded values crept in:
+   ```bash
+   # Should return ONLY "${DS_VICTORIAMETRICS}", no other values
+   curl -s -u 'admin:admin2' 'http://localhost:3003/api/dashboards/uid/xrpl-validator-monitor-full' | \
+     jq '[.dashboard.panels[].targets[]?.datasource.uid // empty] | unique'
+   ```
+
+### Why This Matters
+- **Portability**: Dashboard works on any Grafana instance with any datasource name
+- **Provisioning**: Auto-provisioned datasources may have different UIDs
+- **Upgrades**: Datasource UIDs can change between versions
+
+---
+
+## BEFORE COMMITTING CHANGES
+
+1. Verify all containers are healthy:
+   ```bash
+   docker ps --filter name=xrpl-monitor
+   ```
+
+2. Verify metrics are flowing:
+   ```bash
+   curl -s "http://localhost:8428/api/v1/query?query=up" | jq '.data.result'
+   curl -s "http://localhost:8428/api/v1/query?query=xrpl_validation_agreements_24h" | jq '.data.result[0].value[1]'
+   curl -s "http://localhost:8428/api/v1/query?query=node_load1" | jq '.data.result[0].value[1]'
+   ```
+
+3. Verify Grafana datasource works:
+   ```bash
+   curl -s -u 'admin:PASSWORD' "http://localhost:3004/api/datasources/proxy/uid/victoria/api/v1/query?query=up"
+   ```
+
+4. Get user confirmation that dashboard looks correct
+
+---
+
+## EMERGENCY CONTACTS / RESOURCES
+
+- Backup location: `/home/grapedrop/backups/`
+- Last known good backup: `counter-fix-complete-20251118-192030`
+- Git history: `git log --oneline -20`
+- Revert to commit: `git checkout <commit> -- <file>`
+
+---
+
+## Notes for Claude Code Sessions
+
+### On Session Start
+1. Read `.project/PROJECT.md` to understand current project state
+2. Review recent commits: `git log --oneline -5`
+3. Check for running background processes
+4. Ask user for current task if unclear
+
+### Before Any Code Change
+1. Check if similar issue was fixed before (see PROJECT.md "Known Fixes")
+2. Understand why previous solution was chosen
+3. Don't repeat known mistakes
+
+### When Adding New Fixes
+1. Update PROJECT.md "Known Fixes & Solutions" section
+2. Include root cause analysis
+3. Provide verification commands
+4. Document why this approach was chosen
+
+### Deployment Process
+1. Test locally first
+2. Use scp to copy to OCI compute
+3. Rebuild Docker container: `docker compose up -d --build collector`
+4. Verify logs: `docker compose logs -f collector`
+5. Monitor metrics in Grafana
+
+---
+
+**Last Updated:** 2025-11-27
+**Current Focus:**
+- Local environment: ✅ Issue #7 fix applied, CPU monitoring working
+- Next: Deploy Issue #7 fix to OCI compute and test with rippled restarts
+- Remember: ⛔ NEVER touch `rippledvalidator` container on local machine

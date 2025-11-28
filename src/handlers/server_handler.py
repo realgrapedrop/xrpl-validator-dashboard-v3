@@ -15,15 +15,18 @@ from clients.victoria_client import VictoriaMetricsClient, create_gauge, create_
 logger = logging.getLogger(__name__)
 
 
-# State value mapping (aligned with v2.0)
+# State value mapping (aligned with state_exporter.py)
+# 0 = DOWN (rippled not responding or null status)
+# 1-7 = rippled states
 STATE_VALUES = {
-    'disconnected': 0,
-    'connected': 1,
-    'syncing': 2,
-    'tracking': 3,
-    'full': 4,
-    'validating': 5,
-    'proposing': 6
+    'down': 0,
+    'disconnected': 1,
+    'connected': 2,
+    'syncing': 3,
+    'tracking': 4,
+    'full': 5,
+    'validating': 6,
+    'proposing': 7
 }
 
 
