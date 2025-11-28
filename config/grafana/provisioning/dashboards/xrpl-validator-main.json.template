@@ -2030,7 +2030,7 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "xrpl_validator_state_info{state=\"proposing\"}",
+          "expr": "xrpl_validator_state_info",
           "format": "table",
           "hide": false,
           "instant": true,
