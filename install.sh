@@ -922,7 +922,7 @@ step_review_and_install() {
     sed -i "s/\"[0-9]*:3000\"/\"$GRAFANA_PORT:3000\"/" docker-compose.yml
     sed -i "s/- \"[0-9]*:8428\"/- \"$VICTORIA_PORT:8428\"/" docker-compose.yml
     sed -i "s/--web.listen-address=:[0-9]*/--web.listen-address=:$NODE_EXPORTER_PORT/" docker-compose.yml
-    sed -i "s/- EXPORTER_PORT=[0-9]*/- EXPORTER_PORT=$UPTIME_EXPORTER_PORT/" docker-compose.yml
+    sed -i "s/EXPORTER_PORT=\${UPTIME_EXPORTER_PORT:-[0-9]*}/EXPORTER_PORT=$UPTIME_EXPORTER_PORT/" docker-compose.yml
     sed -i "s|http://localhost:[0-9]*/metrics|http://localhost:$UPTIME_EXPORTER_PORT/metrics|" docker-compose.yml
     print_status "Ports configured"
 
