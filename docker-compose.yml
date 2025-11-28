@@ -103,8 +103,6 @@ services:
     network_mode: "host"
     cpus: "0.1"
     mem_limit: "256m"
-    ports:
-      - "${UPTIME_EXPORTER_PORT:-9102}:9102"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:9102/metrics"]
       interval: 30s
