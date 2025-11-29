@@ -1128,6 +1128,20 @@ class ValidationsHandler:
                     # No validation from us - mark as missed (unsent)
                     self._missed_total += 1
                     record.finalized_as_missed_at = now  # Enable late repair
+
+                    # Add missed validation to deques for time-windowed gauge metrics
+                    # This ensures Missed (1h) and Missed (24h) panels show actual misses
+                    missed_record = ValidationRecord(
+                        timestamp=time.time(),
+                        ledger_index=ledger_index,
+                        agreed=False  # Missed = not agreed
+                    )
+                    self._validations_1h.append(missed_record)
+                    self._validations_24h.append(missed_record)
+
+                    # Write missed event to VictoriaMetrics for persistence/recovery
+                    await self._write_validation_event(missed_record)
+
                     logger.debug(
                         f"Ledger {ledger_index}: MISSED (reconciled) - "
                         f"no validation sent (grace period expired)"
