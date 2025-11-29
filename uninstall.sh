@@ -115,23 +115,13 @@ scan_system() {
     print_info "Scanning for dashboard components..."
     echo ""
 
-    # Scan containers
-    CONTAINER_NAMES=(
-        "xrpl-monitor-collector"
-        "xrpl-monitor-grafana"
-        "xrpl-monitor-victoria"
-        "xrpl-monitor-vmagent"
-        "xrpl-monitor-node-exporter"
-        "xrpl-monitor-uptime-exporter"
-        "xrpl-monitor-autoheal"
-    )
-
-    for container in "${CONTAINER_NAMES[@]}"; do
-        if docker ps -a --format '{{.Names}}' 2>/dev/null | grep -q "^${container}$"; then
+    # Scan containers dynamically (find all containers with xrpl-monitor prefix)
+    while IFS= read -r container; do
+        if [ -n "$container" ]; then
             STATUS=$(docker ps -a --filter "name=${container}" --format "{{.Status}}")
             FOUND_CONTAINERS+=("$container|$STATUS")
         fi
-    done
+    done < <(docker ps -a --format '{{.Names}}' 2>/dev/null | grep "^xrpl-monitor-" || true)
 
     if [ ${#FOUND_CONTAINERS[@]} -gt 0 ]; then
         print_success "Found ${#FOUND_CONTAINERS[@]} container(s)"
@@ -139,20 +129,13 @@ scan_system() {
         print_info "No containers found"
     fi
 
-    # Scan volumes
-    VOLUME_NAMES=(
-        "xrpl-monitor-victoria-data"
-        "xrpl-monitor-grafana-data"
-        "xrpl-monitor-vmagent-data"
-        "xrpl-monitor-collector-state"
-    )
-
-    for volume in "${VOLUME_NAMES[@]}"; do
-        if docker volume ls --format '{{.Name}}' 2>/dev/null | grep -q "^${volume}$"; then
+    # Scan volumes dynamically (find all volumes with xrpl-monitor prefix)
+    while IFS= read -r volume; do
+        if [ -n "$volume" ]; then
             SIZE=$(docker volume inspect "$volume" --format '{{.Mountpoint}}' 2>/dev/null | xargs du -sh 2>/dev/null | cut -f1 || echo "unknown")
             FOUND_VOLUMES+=("$volume|$SIZE")
         fi
-    done
+    done < <(docker volume ls --format '{{.Name}}' 2>/dev/null | grep "^xrpl-monitor-" || true)
 
     if [ ${#FOUND_VOLUMES[@]} -gt 0 ]; then
         print_success "Found ${#FOUND_VOLUMES[@]} volume(s)"
@@ -352,8 +335,8 @@ review_and_confirm() {
                 echo -e "${YELLOW}⚠️  WARNING: This will remove ALL components including data!${NC}"
                 echo ""
                 echo "This action will:"
-                echo "  • Stop and remove all 7 containers"
-                echo "  • Delete all 4 volumes (dashboards, metrics, state)"
+                echo "  • Stop and remove all ${#FOUND_CONTAINERS[@]} containers"
+                echo "  • Delete all ${#FOUND_VOLUMES[@]} volumes (dashboards, metrics, state)"
                 echo "  • Remove network and configuration files"
                 echo "  • Clean up all installation logs"
                 echo ""
