@@ -93,7 +93,7 @@ services:
     environment:
       - XRPL_WS_URL=${RIPPLED_WS_URL:-ws://localhost:6006}
       - SCRAPE_INTERVAL=5
-      - EXPORTER_PORT=${UPTIME_EXPORTER_PORT:-9102}
+      - EXPORTER_PORT=9102
       - INSTANCE_LABEL=validator
       - LOG_LEVEL=${LOG_LEVEL:-INFO}
     restart: unless-stopped

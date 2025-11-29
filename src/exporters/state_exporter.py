@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """
-Real-time State Exporter for rippled
+Real-time State and Peers Exporter for rippled
 
-Polls rippled HTTP API every 2 seconds for server state.
+Polls rippled HTTP API for:
+- Server state every 2 seconds
+- Peer metrics every 5 seconds
+
 Exposes both /metrics and /api/v1/query endpoints for Grafana.
 
-Purpose: Provide instant state updates for Grafana dashboard (2-3s latency)
+Purpose: Provide instant state and peer updates for Grafana dashboard (2-5s latency)
 bypassing VictoriaMetrics storage lag (20-30s latency).
 
 Key feature: Implements minimal Prometheus query API so Grafana can query
@@ -25,6 +28,7 @@ import httpx
 # Configuration
 HTTP_URL = os.getenv("XRPL_HTTP_URL", "http://localhost:5005")
 POLL_INTERVAL = float(os.getenv("POLL_INTERVAL", "2"))
+PEERS_POLL_INTERVAL = float(os.getenv("PEERS_POLL_INTERVAL", "5"))
 EXPORTER_PORT = int(os.getenv("EXPORTER_PORT", "9103"))
 INSTANCE = os.getenv("INSTANCE_LABEL", "validator")
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
@@ -54,7 +58,14 @@ STATE_VALUES = {
 current_metrics = {
     'state_value': 0,
     'state_name': 'down',
-    'timestamp': time.time()
+    'timestamp': time.time(),
+    # Peer metrics
+    'peer_count': 0,
+    'peers_inbound': 0,
+    'peers_outbound': 0,
+    'peers_insane': 0,
+    'peer_latency_p90': 0,
+    'peers_timestamp': time.time()
 }
 metrics_lock = threading.Lock()
 
@@ -105,9 +116,15 @@ class MetricsHandler(BaseHTTPRequestHandler):
         with metrics_lock:
             state_value = current_metrics['state_value']
             state_name = current_metrics['state_name']
+            peer_count = current_metrics['peer_count']
+            peers_inbound = current_metrics['peers_inbound']
+            peers_outbound = current_metrics['peers_outbound']
+            peers_insane = current_metrics['peers_insane']
+            peer_latency_p90 = current_metrics['peer_latency_p90']
 
         lines = []
 
+        # === State metrics ===
         # xrpl_state_realtime_value
         lines.append('# HELP xrpl_state_realtime_value Real-time validator state as numeric value (0-7)')
         lines.append('# TYPE xrpl_state_realtime_value gauge')
@@ -119,6 +136,32 @@ class MetricsHandler(BaseHTTPRequestHandler):
         for name in STATE_VALUES.keys():
             value = 1 if name == state_name else 0
             lines.append(f'xrpl_state_realtime{{instance="{INSTANCE}",state="{name}"}} {value}')
+
+        # === Peer metrics ===
+        # xrpl_peer_count_realtime
+        lines.append('# HELP xrpl_peer_count_realtime Real-time total peer count')
+        lines.append('# TYPE xrpl_peer_count_realtime gauge')
+        lines.append(f'xrpl_peer_count_realtime{{instance="{INSTANCE}"}} {peer_count}')
+
+        # xrpl_peers_inbound_realtime
+        lines.append('# HELP xrpl_peers_inbound_realtime Real-time inbound peer count')
+        lines.append('# TYPE xrpl_peers_inbound_realtime gauge')
+        lines.append(f'xrpl_peers_inbound_realtime{{instance="{INSTANCE}"}} {peers_inbound}')
+
+        # xrpl_peers_outbound_realtime
+        lines.append('# HELP xrpl_peers_outbound_realtime Real-time outbound peer count')
+        lines.append('# TYPE xrpl_peers_outbound_realtime gauge')
+        lines.append(f'xrpl_peers_outbound_realtime{{instance="{INSTANCE}"}} {peers_outbound}')
+
+        # xrpl_peers_insane_realtime
+        lines.append('# HELP xrpl_peers_insane_realtime Real-time insane peer count')
+        lines.append('# TYPE xrpl_peers_insane_realtime gauge')
+        lines.append(f'xrpl_peers_insane_realtime{{instance="{INSTANCE}"}} {peers_insane}')
+
+        # xrpl_peer_latency_p90_realtime
+        lines.append('# HELP xrpl_peer_latency_p90_realtime Real-time P90 peer latency in milliseconds')
+        lines.append('# TYPE xrpl_peer_latency_p90_realtime gauge')
+        lines.append(f'xrpl_peer_latency_p90_realtime{{instance="{INSTANCE}"}} {peer_latency_p90}')
 
         content = '\n'.join(lines) + '\n'
 
@@ -140,6 +183,12 @@ class MetricsHandler(BaseHTTPRequestHandler):
             state_value = current_metrics['state_value']
             state_name = current_metrics['state_name']
             timestamp = current_metrics['timestamp']
+            peer_count = current_metrics['peer_count']
+            peers_inbound = current_metrics['peers_inbound']
+            peers_outbound = current_metrics['peers_outbound']
+            peers_insane = current_metrics['peers_insane']
+            peer_latency_p90 = current_metrics['peer_latency_p90']
+            peers_timestamp = current_metrics['peers_timestamp']
 
         # Handle different queries
         result = []
@@ -172,6 +221,46 @@ class MetricsHandler(BaseHTTPRequestHandler):
                     },
                     "value": [timestamp, str(value)]
                 })
+        elif 'xrpl_peer_count_realtime' in query:
+            result.append({
+                "metric": {
+                    "__name__": "xrpl_peer_count_realtime",
+                    "instance": INSTANCE
+                },
+                "value": [peers_timestamp, str(peer_count)]
+            })
+        elif 'xrpl_peers_inbound_realtime' in query:
+            result.append({
+                "metric": {
+                    "__name__": "xrpl_peers_inbound_realtime",
+                    "instance": INSTANCE
+                },
+                "value": [peers_timestamp, str(peers_inbound)]
+            })
+        elif 'xrpl_peers_outbound_realtime' in query:
+            result.append({
+                "metric": {
+                    "__name__": "xrpl_peers_outbound_realtime",
+                    "instance": INSTANCE
+                },
+                "value": [peers_timestamp, str(peers_outbound)]
+            })
+        elif 'xrpl_peers_insane_realtime' in query:
+            result.append({
+                "metric": {
+                    "__name__": "xrpl_peers_insane_realtime",
+                    "instance": INSTANCE
+                },
+                "value": [peers_timestamp, str(peers_insane)]
+            })
+        elif 'xrpl_peer_latency_p90_realtime' in query:
+            result.append({
+                "metric": {
+                    "__name__": "xrpl_peer_latency_p90_realtime",
+                    "instance": INSTANCE
+                },
+                "value": [peers_timestamp, str(peer_latency_p90)]
+            })
         else:
             # Unknown metric - return empty result
             pass
@@ -247,46 +336,158 @@ async def fetch_server_state(client: httpx.AsyncClient) -> dict:
         return {'server_state': 'down', 'state_value': 0}
 
 
+async def fetch_peers(client: httpx.AsyncClient) -> dict:
+    """
+    Fetch peers from rippled HTTP API
+
+    Returns:
+        dict with keys: peer_count, peers_inbound, peers_outbound, peers_insane, peer_latency_p90
+        Returns zeros if rippled is not responding
+    """
+    try:
+        response = await client.post(
+            HTTP_URL,
+            json={"method": "peers", "params": [{}]},
+            timeout=5.0
+        )
+
+        if response.status_code == 200:
+            data = response.json()
+
+            if 'result' in data and 'peers' in data['result']:
+                peers = data['result']['peers']
+
+                peer_count = len(peers)
+                peers_inbound = sum(1 for p in peers if p.get('inbound') is True)
+                peers_outbound = sum(1 for p in peers if p.get('inbound') is False)
+
+                # Insane peers: sanity field exists and is not 'sane'
+                peers_insane = sum(1 for p in peers if p.get('sanity') and p.get('sanity') != 'sane')
+
+                # Calculate P90 latency
+                latencies = [p.get('latency', 0) for p in peers if 'latency' in p]
+                if latencies:
+                    sorted_lat = sorted(latencies)
+                    p90_idx = int(len(latencies) * 0.9)
+                    peer_latency_p90 = sorted_lat[min(p90_idx, len(sorted_lat) - 1)]
+                else:
+                    peer_latency_p90 = 0
+
+                return {
+                    'peer_count': peer_count,
+                    'peers_inbound': peers_inbound,
+                    'peers_outbound': peers_outbound,
+                    'peers_insane': peers_insane,
+                    'peer_latency_p90': peer_latency_p90
+                }
+            else:
+                # No peers or unexpected format
+                return {
+                    'peer_count': 0,
+                    'peers_inbound': 0,
+                    'peers_outbound': 0,
+                    'peers_insane': 0,
+                    'peer_latency_p90': 0
+                }
+        else:
+            logger.error(f"Peers HTTP {response.status_code}: {response.text}")
+            return None
+
+    except httpx.ConnectError:
+        logger.debug("rippled not reachable for peers (connection refused)")
+        return None
+    except httpx.TimeoutException:
+        logger.warning("rippled peers HTTP timeout")
+        return None
+    except Exception as e:
+        logger.error(f"Error fetching peers: {e}", exc_info=True)
+        return None
+
+
 # Track last state for change detection
 last_state = None
+last_peer_count = None
 
 
-async def run_polling_loop():
-    """
-    Main loop: Poll rippled HTTP API every 2 seconds and update metrics
-    """
+async def run_state_polling_loop(client: httpx.AsyncClient):
+    """Poll rippled for state every POLL_INTERVAL seconds"""
     global last_state, current_metrics
 
+    logger.info(f"Starting state polling loop: {HTTP_URL} every {POLL_INTERVAL}s")
+
+    while True:
+        try:
+            result = await fetch_server_state(client)
+
+            if result:
+                server_state = result['server_state']
+                state_value = result['state_value']
+
+                # Update global metrics (thread-safe)
+                with metrics_lock:
+                    current_metrics['state_value'] = state_value
+                    current_metrics['state_name'] = server_state
+                    current_metrics['timestamp'] = time.time()
+
+                # Log state changes
+                if last_state != server_state:
+                    if last_state is not None:
+                        logger.info(f"State changed: {last_state} → {server_state} (value={state_value})")
+                    else:
+                        logger.info(f"Initial state: {server_state} (value={state_value})")
+                    last_state = server_state
+
+            await asyncio.sleep(POLL_INTERVAL)
+
+        except Exception as e:
+            logger.error(f"Error in state polling loop: {e}", exc_info=True)
+            await asyncio.sleep(POLL_INTERVAL)
+
+
+async def run_peers_polling_loop(client: httpx.AsyncClient):
+    """Poll rippled for peers every PEERS_POLL_INTERVAL seconds"""
+    global last_peer_count, current_metrics
+
+    logger.info(f"Starting peers polling loop: {HTTP_URL} every {PEERS_POLL_INTERVAL}s")
+
+    while True:
+        try:
+            result = await fetch_peers(client)
+
+            if result:
+                # Update global metrics (thread-safe)
+                with metrics_lock:
+                    current_metrics['peer_count'] = result['peer_count']
+                    current_metrics['peers_inbound'] = result['peers_inbound']
+                    current_metrics['peers_outbound'] = result['peers_outbound']
+                    current_metrics['peers_insane'] = result['peers_insane']
+                    current_metrics['peer_latency_p90'] = result['peer_latency_p90']
+                    current_metrics['peers_timestamp'] = time.time()
+
+                # Log peer count changes
+                if last_peer_count != result['peer_count']:
+                    if last_peer_count is not None:
+                        logger.info(f"Peer count changed: {last_peer_count} → {result['peer_count']} "
+                                    f"(in={result['peers_inbound']}, out={result['peers_outbound']})")
+                    else:
+                        logger.info(f"Initial peer count: {result['peer_count']} "
+                                    f"(in={result['peers_inbound']}, out={result['peers_outbound']})")
+                    last_peer_count = result['peer_count']
+
+            await asyncio.sleep(PEERS_POLL_INTERVAL)
+
+        except Exception as e:
+            logger.error(f"Error in peers polling loop: {e}", exc_info=True)
+            await asyncio.sleep(PEERS_POLL_INTERVAL)
+
+
+async def run_polling_loops():
+    """Run both state and peers polling loops concurrently"""
     async with httpx.AsyncClient() as client:
-        logger.info(f"Starting state polling loop: {HTTP_URL} every {POLL_INTERVAL}s")
-
-        while True:
-            try:
-                result = await fetch_server_state(client)
-
-                if result:
-                    server_state = result['server_state']
-                    state_value = result['state_value']
-
-                    # Update global metrics (thread-safe)
-                    with metrics_lock:
-                        current_metrics['state_value'] = state_value
-                        current_metrics['state_name'] = server_state
-                        current_metrics['timestamp'] = time.time()
-
-                    # Log state changes
-                    if last_state != server_state:
-                        if last_state is not None:
-                            logger.info(f"State changed: {last_state} → {server_state} (value={state_value})")
-                        else:
-                            logger.info(f"Initial state: {server_state} (value={state_value})")
-                        last_state = server_state
-
-                await asyncio.sleep(POLL_INTERVAL)
-
-            except Exception as e:
-                logger.error(f"Error in polling loop: {e}", exc_info=True)
-                await asyncio.sleep(POLL_INTERVAL)
+        await asyncio.gather(
+            run_state_polling_loop(client),
+            run_peers_polling_loop(client)
+        )
 
 
 def run_http_server():
@@ -298,14 +499,14 @@ def run_http_server():
 
 
 def main():
-    """Start HTTP server and run polling loop"""
+    """Start HTTP server and run polling loops"""
     try:
         # Start HTTP server in background thread
         server_thread = threading.Thread(target=run_http_server, daemon=True)
         server_thread.start()
 
-        # Run polling loop in main thread
-        asyncio.run(run_polling_loop())
+        # Run polling loops in main thread
+        asyncio.run(run_polling_loops())
 
     except KeyboardInterrupt:
         logger.info("Exporter stopped by user")
