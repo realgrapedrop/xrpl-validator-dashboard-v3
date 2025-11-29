@@ -624,16 +624,16 @@ Time since rippled server started.
 
 **Type**: Info (label-only metric)
 **Unit**: N/A
-**Source**: WebSocket `server` stream (event-driven, ~3-10s)
+**Source**: HTTP polling (every 5 seconds)
 
-String representation of the current validator state with additional metadata.
+Static node identification metadata.
 
-**What it measures**: Provides human-readable state labels like "proposing", "syncing", "connected". This is a supplementary metric that accompanies `xrpl_validator_state_value`.
+**What it measures**: Provides static node identification labels for correlation with other metrics.
 
 **Labels**:
-- `state`: Current state name (e.g., "proposing", "full", "syncing")
-- `build_version`: rippled build version
-- `pubkey_node`: Node public key
+- `pubkey_node`: Node public key (for node identification)
+
+> **Note**: `build_version` and `pubkey_validator` were moved to State Exporter metrics (`xrpl_build_version_realtime`, `xrpl_pubkey_realtime`) for real-time display without VictoriaMetrics stale series issues.
 
 ### `xrpl_time_in_current_state_seconds`
 
@@ -1210,6 +1210,50 @@ xrpl_peers_outbound_realtime{instance="validator"} 10
 xrpl_peers_insane_realtime{instance="validator"} 1
 xrpl_peer_latency_p90_realtime{instance="validator"} 245
 ```
+
+### Real-Time Server Info Metrics
+
+The State Exporter provides real-time server info metrics for the Release Version and Pubkey dashboard panels. These bypass VictoriaMetrics to avoid the "stale series" issue where both old and new values would briefly display during rippled version changes.
+
+### `xrpl_build_version_realtime`
+
+**Type**: Gauge (info-style with label)
+**Unit**: Always 1 (version in label)
+**Source**: State Exporter (HTTP poll every 1s)
+**Port**: 9103
+
+Current rippled build version. The version is stored in the `version` label.
+
+**Labels**:
+- `instance`: Validator instance (default: "validator")
+- `version`: rippled version string (e.g., "2.3.0")
+
+**Example**:
+```
+xrpl_build_version_realtime{instance="validator",version="2.3.0"} 1
+```
+
+**Why this exists**: When rippled upgrades, VictoriaMetrics would briefly show both old and new version values as separate time series. The State Exporter always returns only the current value.
+
+### `xrpl_pubkey_realtime`
+
+**Type**: Gauge (info-style with label)
+**Unit**: Always 1 (pubkey in label)
+**Source**: State Exporter (HTTP poll every 1s)
+**Port**: 9103
+
+Current validator public key. The pubkey is stored in the `pubkey` label.
+
+**Labels**:
+- `instance`: Validator instance (default: "validator")
+- `pubkey`: Validator public key (base58 encoded)
+
+**Example**:
+```
+xrpl_pubkey_realtime{instance="validator",pubkey="nHD3hEnshArWJFtFoHtDKbMdoTr1FyKTyLWFE55jLM245uAfTa1v"} 1
+```
+
+**Why this exists**: Same as build_version - avoids VictoriaMetrics stale series showing both old and new pubkey values during key rotation.
 
 ---
 

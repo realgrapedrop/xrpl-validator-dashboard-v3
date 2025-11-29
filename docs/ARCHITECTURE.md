@@ -852,6 +852,8 @@ Tested with simulated rippled failure (stopped container):
 **Metrics Exported:**
 - `xrpl_state_realtime_value{instance="validator"}` - Numeric state value (0-7)
 - `xrpl_state_realtime{instance="validator",state="..."}` - Per-state gauge (1=current, 0=other)
+- `xrpl_build_version_realtime{instance="validator",version="..."}` - Current rippled version (always 1)
+- `xrpl_pubkey_realtime{instance="validator",pubkey="..."}` - Validator public key (always 1)
 
 **State Value Mapping:**
 | State | Value | Description |
