@@ -541,10 +541,10 @@ class HTTPPoller:
         Poll server_state once at startup for server info labels
 
         Writes xrpl_server_info metric with labels:
-        - build_version
         - node_size
-        - pubkey_validator
         - complete_ledgers
+
+        NOTE: build_version and pubkey_validator moved to State Exporter for real-time updates
         """
         try:
             from xrpl.models.requests.server_state import ServerState
@@ -555,9 +555,8 @@ class HTTPPoller:
                 state_data = response.result.get('state', {})
 
                 # Extract server info
-                build_version = state_data.get('build_version', 'unknown')
+                # NOTE: build_version and pubkey_validator now handled by State Exporter
                 node_size = state_data.get('node_size', 'unknown')
-                pubkey_validator = state_data.get('pubkey_validator', '')
                 complete_ledgers = state_data.get('complete_ledgers', '')
 
                 # Write server info metric
@@ -566,9 +565,7 @@ class HTTPPoller:
                 metric = create_info(
                     "xrpl_server_info",
                     {
-                        "build_version": build_version,
                         "node_size": node_size,
-                        "pubkey_validator": pubkey_validator,
                         "complete_ledgers": complete_ledgers
                     },
                     timestamp=timestamp_ms
@@ -577,10 +574,7 @@ class HTTPPoller:
                 await self.victoria_client.write_metric(metric, flush_immediately=False)
                 self._server_info_written = True
 
-                logger.info(
-                    f"Server info: version={build_version}, node_size={node_size}, "
-                    f"pubkey={pubkey_validator[:10]}..."
-                )
+                logger.info(f"Server info: node_size={node_size}, complete_ledgers={complete_ledgers}")
 
         except Exception as e:
             logger.error(f"Error polling server_state at startup: {e}")
@@ -647,10 +641,9 @@ class HTTPPoller:
             }
             state_value = STATE_VALUES.get(server_state, 0)
 
-            # Build version and pubkeys for Release/Pubkey panels
-            build_version = server_info.get('build_version', 'unknown')
+            # pubkey_node for node identification
+            # NOTE: build_version and pubkey_validator moved to State Exporter for real-time updates
             pubkey_node = server_info.get('pubkey_node', '')
-            pubkey_validator = server_info.get('pubkey_validator', '')
 
             # Prepare metrics
             metrics = [
@@ -670,12 +663,10 @@ class HTTPPoller:
                 create_gauge("xrpl_job_queue_saturation_percent", saturation_pct, timestamp=timestamp_ms),
                 # State metrics (updated every 30s via HTTP polling)
                 create_gauge("xrpl_validator_state_value", state_value, timestamp=timestamp_ms),
-                # NOTE: xrpl_validator_state_info contains STATIC labels only (no state label)
-                # to prevent multiple time series. State is tracked via xrpl_validator_state_value.
+                # NOTE: xrpl_validator_state_info contains STATIC labels only
+                # build_version and pubkey_validator moved to State Exporter (real-time, no stale series)
                 create_info("xrpl_validator_state_info", {
-                    "build_version": build_version,
-                    "pubkey_node": pubkey_node,
-                    "pubkey_validator": pubkey_validator
+                    "pubkey_node": pubkey_node
                 }, timestamp=timestamp_ms),
                 create_gauge("xrpl_time_in_current_state_seconds", server_state_duration_s, timestamp=timestamp_ms)
             ]
