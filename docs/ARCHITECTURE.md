@@ -850,10 +850,19 @@ Tested with simulated rippled failure (stopped container):
 - Handles DOWN state when rippled is unreachable or starting up
 
 **Metrics Exported:**
+
+*State metrics (1s polling):*
 - `xrpl_state_realtime_value{instance="validator"}` - Numeric state value (0-7)
 - `xrpl_state_realtime{instance="validator",state="..."}` - Per-state gauge (1=current, 0=other)
 - `xrpl_build_version_realtime{instance="validator",version="..."}` - Current rippled version (always 1)
 - `xrpl_pubkey_realtime{instance="validator",pubkey="..."}` - Validator public key (always 1)
+
+*Peer metrics (5s polling):*
+- `xrpl_peer_count_realtime{instance="validator"}` - Total connected peers
+- `xrpl_peers_inbound_realtime{instance="validator"}` - Inbound peer connections
+- `xrpl_peers_outbound_realtime{instance="validator"}` - Outbound peer connections
+- `xrpl_peers_insane_realtime{instance="validator"}` - Peers on wrong fork
+- `xrpl_peer_latency_p90_realtime{instance="validator"}` - P90 peer latency (ms)
 
 **State Value Mapping:**
 | State | Value | Description |
