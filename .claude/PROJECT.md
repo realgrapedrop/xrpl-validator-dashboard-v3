@@ -1770,6 +1770,68 @@ Monitoring captured THREE actual rippled restarts showing the issue is STILL PRE
 
 ---
 
+#### Issue #8: Double Display of Release Version and Pubkey During rippled Version Change (2025-11-29)
+
+**Symptom:**
+When rippled was upgraded/downgraded (e.g., 2.6.1 → 2.6.2), the Release Version and Pubkey panels briefly showed BOTH the old and new values for ~30 seconds before settling to the new value. This looked unprofessional and confusing.
+
+**Root Cause:**
+VictoriaMetrics keeps time series "alive" for a staleness period after the last sample. When the `build_version` label changed (from 2.6.1 to 2.6.2), these became TWO separate time series:
+- `xrpl_validator_state_info{build_version="2.6.1"}` (stale but still "alive")
+- `xrpl_validator_state_info{build_version="2.6.2"}` (new)
+
+Both were returned by instant queries until the old series aged out.
+
+**Attempted Fixes (What DIDN'T Work):**
+1. ❌ **`last_over_time()` query wrapper** - Still returned multiple series because it returns the last sample PER series, not the single most recent series overall.
+
+2. ❌ **`topk(1, ...)` query** - Still showed doubles briefly because both series had the same value (1) during the overlap period.
+
+3. ❌ **Grafana `limit` transformation** - Broke other panels (Agreements showed "unknown") because it affected the data pipeline in unexpected ways. Required full reinstall to recover.
+
+**Final Solution (What WORKED):**
+Move Release Version and Pubkey to the **State Exporter** instead of VictoriaMetrics:
+- State Exporter already calls `server_info` every 2 seconds for state
+- Added extraction of `build_version` and `pubkey_validator` from same response
+- New metrics: `xrpl_build_version_realtime`, `xrpl_pubkey_realtime`
+- Dashboard panels now query State Exporter datasource directly
+- Result: Always returns exactly ONE value (no stale series issue)
+- Bonus: Real-time updates (~2s instead of 5-60s)
+
+**Verification:**
+```bash
+# Check State Exporter exposes the new metrics
+curl -s http://localhost:9103/metrics | grep -E "xrpl_build_version|xrpl_pubkey"
+
+# Expected output:
+# xrpl_build_version_realtime{instance="validator",version="2.6.2"} 1
+# xrpl_pubkey_realtime{instance="validator",pubkey="nHD3h..."} 1
+
+# Test query API
+curl -s 'http://localhost:9103/api/v1/query' --data-urlencode 'query=xrpl_build_version_realtime' | jq '.data.result | length'
+# Expected: 1 (single result)
+
+# Test by restarting rippled and watching dashboard - should show single value only
+```
+
+**Prevention:**
+- For metrics that need real-time display of label values, use State Exporter (bypasses VictoriaMetrics stale series behavior)
+- Never use VictoriaMetrics instant queries for metrics where label values change frequently
+- Test Grafana transformations carefully - they can have cascading effects on other panels
+- Always backup dashboard before making query/transformation changes
+
+**Files Modified:**
+- `src/exporters/state_exporter.py` - Added build_version and pubkey_validator extraction and metrics
+- `config/grafana/provisioning/dashboards/xrpl-validator-main.json` - Updated panels to use State Exporter
+- `config/grafana/provisioning/dashboards/xrpl-validator-main.json.template` - Same updates
+
+**Additional Changes:**
+- Changed `noValue` from "N/A" to "Unknown" for Release Version, Pubkey, Ledger DB, and Ledger NuDB panels
+
+**Commit:** `b2e431d`
+
+---
+
 #### Issue #6: Validation Counts Reset After Restart (2025-11-15)
 
 **Symptom:**
