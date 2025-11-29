@@ -68,18 +68,22 @@ git pull https://grapedrop:github_pat_11BWX2YMY07drHpSIzokUy_ubwhifYrxYrRd1zFvPq
 
 # Grafana Credentials
 
-**Default Login:**
-- **Username:** admin
-- **Password:** admin (fresh install) or admin2 (after first login password change)
+**IMPORTANT - Try passwords in this order:**
+1. **First try:** admin/admin (fresh install)
+2. **Second try:** admin/admin2 (after password change)
+
+These are the ONLY passwords used in development. Do not use any other passwords.
 
 **URLs:**
-- Local: http://localhost:3003
-- OCI Compute: http://64.181.206.190:3003
+- Local: http://localhost:3000 (default) or http://localhost:3003
+- OCI Compute: http://64.181.206.190:3000
 
-**Usage Notes:**
-- Fresh install: Login with admin/admin, Grafana will prompt to change password
-- After password change: Use admin/admin2
-- API access: Use `-u 'admin:admin2'` for curl commands
+**API Access Examples:**
+```bash
+# Try admin/admin first, then admin/admin2
+curl -s -u admin:admin http://localhost:3000/api/search?type=dash-db
+curl -s -u admin:admin2 http://localhost:3000/api/search?type=dash-db
+```
 
 ---
 
@@ -365,38 +369,39 @@ docker compose up -d collector --force-recreate
 
 ## GRAFANA DASHBOARD BEST PRACTICES
 
-### Use Variables, Not Hardcoded Values
-All dashboard panels MUST use variables for portability:
+### Datasource UID Requirements (CRITICAL)
 
-| Element | Variable | NOT Hardcoded |
-|---------|----------|---------------|
-| Datasource | `${DS_VICTORIAMETRICS}` | `victoria` or UID |
-| Instance | `$node` | `xrpl-validator` |
-| Job | `$job` | `node` |
+**For PROVISIONED dashboards (our setup), use hardcoded UIDs that match datasource.yml:**
 
-### Check Dashboard Variables
+| Datasource | UID in dashboard | Defined in datasource.yml |
+|------------|------------------|---------------------------|
+| VictoriaMetrics | `victoria` | `uid: victoria` |
+| StateExporter | `state-exporter` | `uid: state-exporter` |
+
+**WHY NOT `${DS_VICTORIAMETRICS}`?**
+- `${DS_VICTORIAMETRICS}` is a Grafana template variable that only works for **imported** dashboards
+- For **provisioned** dashboards, Grafana doesn't resolve these variables
+- Using `${DS_VICTORIAMETRICS}` in provisioned dashboards causes "No data" errors
+
+### Check Dashboard Datasource UIDs
 ```bash
-# List all variables defined in dashboard
-curl -s -u 'admin:admin2' 'http://localhost:3003/api/dashboards/uid/xrpl-validator-monitor-full' | jq '.dashboard.templating.list[].name'
+# Verify datasource UIDs match what's in datasource.yml
+curl -s -u 'admin:admin2' 'http://localhost:3000/api/dashboards/uid/xrpl-validator-monitor-full' | \
+  jq '[.dashboard.panels[].targets[]?.datasource.uid // empty] | unique'
 
-# Check for hardcoded datasource UIDs (should ALL be ${DS_VICTORIAMETRICS})
-curl -s -u 'admin:admin2' 'http://localhost:3003/api/dashboards/uid/xrpl-validator-monitor-full' | jq '[.dashboard.panels[].targets[]?.datasource.uid // empty] | unique'
+# Expected output: ["victoria", "state-exporter"] (hardcoded UIDs, NOT ${DS_...} variables)
 ```
 
 ### When Modifying Dashboard Panels
-1. Always use `${DS_VICTORIAMETRICS}` for datasource
-2. Use `$node`, `$job`, `$nodename` variables in queries where applicable
-3. After changes, verify no hardcoded values crept in:
-   ```bash
-   # Should return ONLY "${DS_VICTORIAMETRICS}", no other values
-   curl -s -u 'admin:admin2' 'http://localhost:3003/api/dashboards/uid/xrpl-validator-monitor-full' | \
-     jq '[.dashboard.panels[].targets[]?.datasource.uid // empty] | unique'
-   ```
+1. Use `victoria` for VictoriaMetrics datasource UID
+2. Use `state-exporter` for StateExporter datasource UID
+3. Use `$node`, `$job`, `$nodename` variables in queries (these ARE resolved)
+4. After changes, verify UIDs are correct (not template variables)
 
-### Why This Matters
-- **Portability**: Dashboard works on any Grafana instance with any datasource name
-- **Provisioning**: Auto-provisioned datasources may have different UIDs
-- **Upgrades**: Datasource UIDs can change between versions
+### Common Mistake: Monitor Component Health Broken
+If "Monitor Component Health" panels show "No data":
+- **Cause**: Datasource UID is `${DS_VICTORIAMETRICS}` instead of `victoria`
+- **Fix**: Replace all `${DS_VICTORIAMETRICS}` with `victoria` in dashboard JSON
 
 ---
 

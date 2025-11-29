@@ -678,11 +678,50 @@ step_port_configuration() {
     fi
 
     echo ""
+
+    # State Exporter port
+    if [ -z "$STATE_EXPORTER_PORT" ]; then
+        local suggested_state=$(find_available_port 9103)
+        if [ "$suggested_state" -ne 9103 ]; then
+            print_warning "Port 9103 is in use"
+        fi
+        while true; do
+            local port_input=$(read_port_with_navigation "State Exporter port [$suggested_state]: " "$suggested_state")
+
+            # Handle navigation
+            if [ "$port_input" = "BACK" ]; then
+                return 1  # Go back to Requirements
+            elif [ "$port_input" = "QUIT" ]; then
+                print_info "Installation cancelled"
+                exit 0
+            fi
+
+            STATE_EXPORTER_PORT=$port_input
+
+            if ! [[ "$STATE_EXPORTER_PORT" =~ ^[0-9]+$ ]] || [ "$STATE_EXPORTER_PORT" -lt 1024 ] || [ "$STATE_EXPORTER_PORT" -gt 65535 ]; then
+                print_error "Invalid port. Enter a port between 1024-65535"
+                continue
+            fi
+
+            if check_port "$STATE_EXPORTER_PORT"; then
+                suggested_state=$(find_available_port $((STATE_EXPORTER_PORT + 1)))
+                print_warning "Port $STATE_EXPORTER_PORT is in use. Try $suggested_state"
+                continue
+            fi
+
+            break
+        done
+        print_status "State Exporter port: $STATE_EXPORTER_PORT"
+    else
+        print_status "State Exporter port: $STATE_EXPORTER_PORT (previously configured)"
+    fi
+
+    echo ""
     echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
     echo ""
 
     # Check if ports were already configured
-    if [ -n "$GRAFANA_PORT" ] && [ -n "$VICTORIA_PORT" ] && [ -n "$NODE_EXPORTER_PORT" ] && [ -n "$UPTIME_EXPORTER_PORT" ]; then
+    if [ -n "$GRAFANA_PORT" ] && [ -n "$VICTORIA_PORT" ] && [ -n "$NODE_EXPORTER_PORT" ] && [ -n "$UPTIME_EXPORTER_PORT" ] && [ -n "$STATE_EXPORTER_PORT" ]; then
         echo "Options:"
         echo "  [Enter] Continue to Environment Setup"
         echo "  [r]     Reconfigure ports"
@@ -698,6 +737,8 @@ step_port_configuration() {
                 GRAFANA_PORT=""
                 VICTORIA_PORT=""
                 NODE_EXPORTER_PORT=""
+                UPTIME_EXPORTER_PORT=""
+                STATE_EXPORTER_PORT=""
                 step_port_configuration
                 return $?
                 ;;
@@ -877,6 +918,7 @@ step_review_and_install() {
     echo "  VictoriaMetrics:  http://localhost:$VICTORIA_PORT"
     echo "  Node Exporter:    http://localhost:$NODE_EXPORTER_PORT"
     echo "  Uptime Exporter:  http://localhost:$UPTIME_EXPORTER_PORT"
+    echo "  State Exporter:   http://localhost:$STATE_EXPORTER_PORT"
     echo ""
     echo -e "${CYAN}Environment Configuration:${NC}"
 
@@ -922,8 +964,17 @@ step_review_and_install() {
     sed -i "s/\"[0-9]*:3000\"/\"$GRAFANA_PORT:3000\"/" docker-compose.yml
     sed -i "s/- \"[0-9]*:8428\"/- \"$VICTORIA_PORT:8428\"/" docker-compose.yml
     sed -i "s/--web.listen-address=:[0-9]*/--web.listen-address=:$NODE_EXPORTER_PORT/" docker-compose.yml
+    # Update Uptime Exporter port (9102)
     sed -i "s/EXPORTER_PORT=\${UPTIME_EXPORTER_PORT:-[0-9]*}/EXPORTER_PORT=$UPTIME_EXPORTER_PORT/" docker-compose.yml
-    sed -i "s|http://localhost:[0-9]*/metrics|http://localhost:$UPTIME_EXPORTER_PORT/metrics|" docker-compose.yml
+    # Update State Exporter port (9103) - need to handle both the env var and healthcheck URL
+    sed -i "/state-exporter/,/healthcheck/{ s/EXPORTER_PORT=9103/EXPORTER_PORT=$STATE_EXPORTER_PORT/; }" docker-compose.yml
+    sed -i "s|http://localhost:9103/metrics|http://localhost:$STATE_EXPORTER_PORT/metrics|" docker-compose.yml
+    # Update uptime exporter healthcheck URL (comes after state exporter in file)
+    sed -i "/uptime-exporter/,/healthcheck/{ s|http://localhost:[0-9]*/metrics|http://localhost:$UPTIME_EXPORTER_PORT/metrics|; }" docker-compose.yml
+    # Update State Exporter datasource URL in Grafana
+    sed -i "s|url: http://localhost:9103|url: http://localhost:$STATE_EXPORTER_PORT|" config/grafana/provisioning/datasources/datasource.yml
+    # Update State Exporter target in vmagent scrape config
+    sed -i "s|targets: \['localhost:9103'\]|targets: ['localhost:$STATE_EXPORTER_PORT']|" config/vmagent/scrape.yml
     print_status "Ports configured"
 
     # Process dashboard template

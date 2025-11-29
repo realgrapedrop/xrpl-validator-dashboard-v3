@@ -1262,32 +1262,29 @@ jq '.panels[] | select(.title == "Validator CPU Load") | .targets[0].expr' \
 
 ### Dashboard Best Practices
 
-**Use Variables, Not Hardcoded Values:**
-All dashboard panels MUST use variables for portability:
+**Datasource UID Requirements (CRITICAL for Provisioned Dashboards):**
 
-| Element | Variable | NOT Hardcoded |
-|---------|----------|---------------|
-| Datasource | `${DS_VICTORIAMETRICS}` | `victoria` or UID |
-| Instance | `$node` | `xrpl-validator` |
-| Job | `$job` | `node` |
+For PROVISIONED dashboards (our setup), use hardcoded UIDs that match datasource.yml:
 
-**Check for Hardcoded Datasources:**
+| Datasource | UID in dashboard | Defined in datasource.yml |
+|------------|------------------|---------------------------|
+| VictoriaMetrics | `victoria` | `uid: victoria` |
+| StateExporter | `state-exporter` | `uid: state-exporter` |
+
+**WHY NOT `${DS_VICTORIAMETRICS}`?**
+- `${DS_VICTORIAMETRICS}` only works for **imported** dashboards (user uploads JSON)
+- For **provisioned** dashboards, Grafana doesn't resolve these variables
+- Using `${DS_VICTORIAMETRICS}` causes "No data" errors in provisioned dashboards
+
+**Check Dashboard Datasource UIDs:**
 ```bash
-# Should return ONLY "${DS_VICTORIAMETRICS}", no other values
-curl -s -u 'admin:admin2' 'http://localhost:3003/api/dashboards/uid/xrpl-validator-monitor-full' | \
+# Should return hardcoded UIDs like ["victoria", "state-exporter"], NOT ${DS_...} variables
+curl -s -u 'admin:admin2' 'http://localhost:3000/api/dashboards/uid/xrpl-validator-monitor-full' | \
   jq '[.dashboard.panels[].targets[]?.datasource.uid // empty] | unique'
 ```
 
-**List Dashboard Variables:**
-```bash
-curl -s -u 'admin:admin2' 'http://localhost:3003/api/dashboards/uid/xrpl-validator-monitor-full' | \
-  jq '.dashboard.templating.list[].name'
-```
-
-**Why This Matters:**
-- **Portability**: Dashboard works on any Grafana instance
-- **Provisioning**: Auto-provisioned datasources may have different UIDs
-- **Upgrades**: Datasource UIDs can change between versions
+**Common Fix - Monitor Component Health Broken:**
+If panels show "No data", replace `${DS_VICTORIAMETRICS}` with `victoria` in dashboard JSON
 
 ### System Health
 
