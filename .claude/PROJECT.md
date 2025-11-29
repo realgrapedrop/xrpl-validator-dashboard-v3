@@ -484,6 +484,9 @@ RIPPLED_HTTP_URL=http://localhost:5005
 #### Remote Monitoring Deployment
 If monitor runs on a different machine than rippled:
 
+> **See also:** `docs/dev/HYBRID_DEPLOYMENT.md` for detailed hybrid architecture where
+> dashboard runs on a separate server with vmagent/Alloy pushing metrics from validator.
+
 **Required firewall rules (on rippled host):**
 ```bash
 # Allow from monitor IP only
@@ -663,6 +666,13 @@ None yet.
 ## 💡 Future Enhancements (Post-v3.0)
 
 Ideas for v3.1+:
+- [ ] **Hybrid deployment** - Dashboard on remote server, lightweight exporters on validator
+  - Documentation: `docs/dev/HYBRID_DEPLOYMENT.md`
+  - Architecture diagram: `images/xrpl-monitor-architecture-hybrid.jpg`
+  - Use case: Reduce validator resource usage, centralize monitoring
+  - Components on validator: node-exporter, state-exporter, uptime-exporter, vmagent/Alloy
+  - Components on dashboard server: VictoriaMetrics, Grafana, Collector
+  - Status: Planning complete, implement after alert testing
 - [ ] Multi-validator support (monitor multiple validators)
 - [ ] Custom metric exporters
 - [ ] Prometheus remote write support
@@ -708,6 +718,20 @@ git config user.email
 ---
 
 ## 🔄 Change Log
+
+### 2025-11-29 - Hybrid Deployment Architecture Documentation
+- **Purpose:** Document hybrid deployment approach for future implementation
+- **Use Case:** Run dashboard on remote server, minimize validator resource usage
+- **Created Files:**
+  - `docs/dev/HYBRID_DEPLOYMENT.md` - Complete implementation guide
+  - `images/xrpl-monitor-architecture-hybrid.jpg` - Architecture diagram
+- **Architecture:**
+  - Validator server: rippled + node-exporter + state-exporter + uptime-exporter + vmagent/Alloy (~115MB RAM)
+  - Dashboard server: VictoriaMetrics + Grafana + Collector (~800MB RAM)
+  - vmagent pushes metrics via HTTPS :8428 remote write
+  - Collector connects remotely to rippled WebSocket/HTTP APIs
+- **Status:** Planning complete, awaiting alert testing before implementation
+- **Next Steps:** Test alerts first, then implement hybrid deployment if needed
 
 ### 2025-11-25 - Dashboard Restart Monitoring Optimization
 - **Issue:** Dashboard took 52+ seconds to update state after rippled restart instead of target 5-10 seconds
