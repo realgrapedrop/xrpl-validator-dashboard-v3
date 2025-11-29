@@ -1986,7 +1986,7 @@
             "mode": "thresholds"
           },
           "mappings": [],
-          "noValue": "N/A",
+          "noValue": "Unknown",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2016,7 +2016,7 @@
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "/^build_version$/",
+          "fields": "/^version$/",
           "values": true
         },
         "showPercentChange": false,
@@ -2031,11 +2031,11 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "victoria"
+            "uid": "state-exporter"
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "xrpl_validator_state_info{build_version=~\".+\"}",
+          "expr": "xrpl_build_version_realtime",
           "format": "table",
           "hide": false,
           "instant": true,
@@ -2051,7 +2051,7 @@
           "options": {
             "include": {
               "names": [
-                "build_version"
+                "version"
               ]
             }
           }
@@ -2062,7 +2062,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "victoria"
+        "uid": "state-exporter"
       },
       "description": "Validator server information including public key, rippled version, node size, and ledger range.",
       "fieldConfig": {
@@ -2074,11 +2074,11 @@
             {
               "targetBlank": true,
               "title": "View on XRPScan",
-              "url": "https://xrpscan.com/validator/${__data.fields.pubkey_validator}"
+              "url": "https://xrpscan.com/validator/${__data.fields.pubkey}"
             }
           ],
           "mappings": [],
-          "noValue": "N/A",
+          "noValue": "Unknown",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2108,7 +2108,7 @@
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "/^pubkey_validator$/",
+          "fields": "/^pubkey$/",
           "values": true
         },
         "showPercentChange": false,
@@ -2121,11 +2121,11 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "victoria"
+            "uid": "state-exporter"
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "xrpl_validator_state_info{pubkey_validator!=\"\"}",
+          "expr": "xrpl_pubkey_realtime",
           "format": "table",
           "hide": false,
           "instant": true,
@@ -2141,7 +2141,7 @@
           "options": {
             "include": {
               "names": [
-                "pubkey_validator"
+                "pubkey"
               ]
             }
           }
@@ -2768,7 +2768,7 @@
           "mappings": [],
           "max": 100000000,
           "min": 0,
-          "noValue": "N/A",
+          "noValue": "Unknown",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2851,7 +2851,7 @@
           "mappings": [],
           "max": 107374182400,
           "min": 0,
-          "noValue": "N/A",
+          "noValue": "Unknown",
           "thresholds": {
             "mode": "absolute",
             "steps": [

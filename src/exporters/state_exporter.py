@@ -59,6 +59,9 @@ current_metrics = {
     'state_value': 0,
     'state_name': 'down',
     'timestamp': time.time(),
+    # Server info metrics
+    'build_version': '',
+    'pubkey_validator': '',
     # Peer metrics
     'peer_count': 0,
     'peers_inbound': 0,
@@ -116,6 +119,8 @@ class MetricsHandler(BaseHTTPRequestHandler):
         with metrics_lock:
             state_value = current_metrics['state_value']
             state_name = current_metrics['state_name']
+            build_version = current_metrics['build_version']
+            pubkey_validator = current_metrics['pubkey_validator']
             peer_count = current_metrics['peer_count']
             peers_inbound = current_metrics['peers_inbound']
             peers_outbound = current_metrics['peers_outbound']
@@ -136,6 +141,19 @@ class MetricsHandler(BaseHTTPRequestHandler):
         for name in STATE_VALUES.keys():
             value = 1 if name == state_name else 0
             lines.append(f'xrpl_state_realtime{{instance="{INSTANCE}",state="{name}"}} {value}')
+
+        # === Server info metrics ===
+        # xrpl_build_version_realtime
+        if build_version:
+            lines.append('# HELP xrpl_build_version_realtime Real-time rippled build version (1=current)')
+            lines.append('# TYPE xrpl_build_version_realtime gauge')
+            lines.append(f'xrpl_build_version_realtime{{instance="{INSTANCE}",version="{build_version}"}} 1')
+
+        # xrpl_pubkey_realtime
+        if pubkey_validator:
+            lines.append('# HELP xrpl_pubkey_realtime Real-time validator public key (1=current)')
+            lines.append('# TYPE xrpl_pubkey_realtime gauge')
+            lines.append(f'xrpl_pubkey_realtime{{instance="{INSTANCE}",pubkey="{pubkey_validator}"}} 1')
 
         # === Peer metrics ===
         # xrpl_peer_count_realtime
@@ -183,6 +201,8 @@ class MetricsHandler(BaseHTTPRequestHandler):
             state_value = current_metrics['state_value']
             state_name = current_metrics['state_name']
             timestamp = current_metrics['timestamp']
+            build_version = current_metrics['build_version']
+            pubkey_validator = current_metrics['pubkey_validator']
             peer_count = current_metrics['peer_count']
             peers_inbound = current_metrics['peers_inbound']
             peers_outbound = current_metrics['peers_outbound']
@@ -261,6 +281,26 @@ class MetricsHandler(BaseHTTPRequestHandler):
                 },
                 "value": [peers_timestamp, str(peer_latency_p90)]
             })
+        elif 'xrpl_build_version_realtime' in query:
+            if build_version:
+                result.append({
+                    "metric": {
+                        "__name__": "xrpl_build_version_realtime",
+                        "instance": INSTANCE,
+                        "version": build_version
+                    },
+                    "value": [timestamp, "1"]
+                })
+        elif 'xrpl_pubkey_realtime' in query:
+            if pubkey_validator:
+                result.append({
+                    "metric": {
+                        "__name__": "xrpl_pubkey_realtime",
+                        "instance": INSTANCE,
+                        "pubkey": pubkey_validator
+                    },
+                    "value": [timestamp, "1"]
+                })
         else:
             # Unknown metric - return empty result
             pass
@@ -286,7 +326,7 @@ async def fetch_server_state(client: httpx.AsyncClient) -> dict:
     Fetch server_info from rippled HTTP API
 
     Returns:
-        dict with keys: server_state (str), state_value (int)
+        dict with keys: server_state (str), state_value (int), build_version (str), pubkey_validator (str)
         Returns 'down' state if rippled is not responding or returns null
     """
     try:
@@ -308,32 +348,40 @@ async def fetch_server_state(client: httpx.AsyncClient) -> dict:
                     logger.debug("rippled returned null server_state (still starting up)")
                     return {
                         'server_state': 'down',
-                        'state_value': 0
+                        'state_value': 0,
+                        'build_version': '',
+                        'pubkey_validator': ''
                     }
 
                 server_state = server_state.lower()
                 state_value = STATE_VALUES.get(server_state, 0)
 
+                # Extract build_version and pubkey_validator
+                build_version = info.get('build_version', '')
+                pubkey_validator = info.get('pubkey_validator', '')
+
                 return {
                     'server_state': server_state,
-                    'state_value': state_value
+                    'state_value': state_value,
+                    'build_version': build_version,
+                    'pubkey_validator': pubkey_validator
                 }
             else:
                 logger.warning(f"Unexpected response format: {data}")
-                return {'server_state': 'down', 'state_value': 0}
+                return {'server_state': 'down', 'state_value': 0, 'build_version': '', 'pubkey_validator': ''}
         else:
             logger.error(f"HTTP {response.status_code}: {response.text}")
-            return {'server_state': 'down', 'state_value': 0}
+            return {'server_state': 'down', 'state_value': 0, 'build_version': '', 'pubkey_validator': ''}
 
     except httpx.ConnectError:
         logger.debug("rippled not reachable (connection refused)")
-        return {'server_state': 'down', 'state_value': 0}
+        return {'server_state': 'down', 'state_value': 0, 'build_version': '', 'pubkey_validator': ''}
     except httpx.TimeoutException:
         logger.warning("rippled HTTP timeout")
-        return {'server_state': 'down', 'state_value': 0}
+        return {'server_state': 'down', 'state_value': 0, 'build_version': '', 'pubkey_validator': ''}
     except Exception as e:
         logger.error(f"Error fetching server_info: {e}", exc_info=True)
-        return {'server_state': 'down', 'state_value': 0}
+        return {'server_state': 'down', 'state_value': 0, 'build_version': '', 'pubkey_validator': ''}
 
 
 async def fetch_peers(client: httpx.AsyncClient) -> dict:
@@ -422,11 +470,15 @@ async def run_state_polling_loop(client: httpx.AsyncClient):
             if result:
                 server_state = result['server_state']
                 state_value = result['state_value']
+                build_version = result.get('build_version', '')
+                pubkey_validator = result.get('pubkey_validator', '')
 
                 # Update global metrics (thread-safe)
                 with metrics_lock:
                     current_metrics['state_value'] = state_value
                     current_metrics['state_name'] = server_state
+                    current_metrics['build_version'] = build_version
+                    current_metrics['pubkey_validator'] = pubkey_validator
                     current_metrics['timestamp'] = time.time()
 
                 # Log state changes
