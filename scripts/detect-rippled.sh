@@ -161,12 +161,18 @@ echo ""
 print_info "Detecting rippled data directory..."
 
 if [ "$RIPPLED_TYPE" = "docker" ]; then
-    # For Docker, try to find the mounted volume
-    DATA_VOLUME=$(docker inspect "$RIPPLED_CONTAINER" 2>/dev/null | \
-        grep -A 10 '"Mounts"' | grep '"Source"' | grep -o '"/[^"]*"' | tr -d '"' | \
-        grep -E '/(rippled|data)' | head -1)
+    # For Docker, find the host path mounted to /var/lib/rippled inside container
+    # This is where rippled stores its data (db/, nudb/, etc.)
+    if command -v jq &> /dev/null; then
+        DATA_VOLUME=$(docker inspect "$RIPPLED_CONTAINER" 2>/dev/null | \
+            jq -r '.[0].Mounts[] | select(.Destination=="/var/lib/rippled") | .Source' 2>/dev/null)
+    else
+        # Fallback if jq not available - use grep with more specific pattern
+        DATA_VOLUME=$(docker inspect "$RIPPLED_CONTAINER" 2>/dev/null | \
+            grep -B2 '"/var/lib/rippled"' | grep '"Source"' | grep -o '"/[^"]*"' | tr -d '"' | head -1)
+    fi
 
-    if [ -n "$DATA_VOLUME" ]; then
+    if [ -n "$DATA_VOLUME" ] && [ -d "$DATA_VOLUME" ]; then
         RIPPLED_DATA_PATH="$DATA_VOLUME"
         print_status "Data directory detected: $RIPPLED_DATA_PATH (Docker volume mount)"
     else
