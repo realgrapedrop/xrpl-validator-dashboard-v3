@@ -80,8 +80,8 @@ All XRPL validator metrics at a glance. For detailed explanations, see the secti
 | 7 | **Consensus** | Performance | Gauge | Consensus health and performance metrics (24-hour view) |
 | 8 | **Consensus Converge Time** | Performance | Time Series | Time it takes to reach consensus (historical trend) |
 | 9 | **Current Ledger** | Ledger | Stat | Current validated ledger index (blockchain height) |
-| 10 | **Inbound Peers** | Network | Gauge | Peers connecting TO your validator |
-| 11 | **Insane Peers** | Network | Gauge | Peers with divergent ledger views |
+| 10 | **Inbound Peers** | Network | Gauge | Peers connecting TO your validator (real-time, updates every 5s) |
+| 11 | **Insane Peers** | Network | Gauge | Peers with divergent ledger views (real-time, updates every 5s) |
 | 12 | **IO Latency** | Performance | Time Series | I/O operation latency in milliseconds |
 | 13 | **Job Queue** | Performance | Gauge | Job queue status (threads, queued, in progress, saturation) |
 | 14 | **Ledger Age** | Ledger | Gauge | Age of the last validated ledger in seconds |
@@ -93,16 +93,16 @@ All XRPL validator metrics at a glance. For detailed explanations, see the secti
 | 20 | **Missed (1h)** | Validation | Stat | Validation rounds YOUR validator missed in the last hour |
 | 21 | **Missed (24h)** | Validation | Stat | Validation rounds YOUR validator missed in the last 24 hours |
 | 22 | **Network TCP In / Out** | Network | Time Series | TCP network traffic in and out |
-| 23 | **Outbound Peers** | Network | Gauge | Peers your validator connects TO |
+| 23 | **Outbound Peers** | Network | Gauge | Peers your validator connects TO (real-time, updates every 5s) |
 | 24 | **Peer Count Over Time** | Network | Time Series | Historical trend of peer connections |
 | 25 | **Peer Disconnects** | Network | Stat | Cumulative peer disconnections |
-| 26 | **Peer Latency** | Network | Gauge | Average network latency to peers in milliseconds |
+| 26 | **Peer Latency** | Network | Gauge | P90 network latency to peers in milliseconds (real-time, updates every 5s) |
 | 27 | **Proposers** | Performance | Gauge | Number of trusted validators proposing |
-| 28 | **Pubkey** | Server | Stat | Your validator public key |
+| 28 | **Pubkey** | Server | Stat | Your validator public key (updates every 5-60s) |
 | 29 | **Quorum** | Performance | Gauge | Number of validations needed for quorum |
-| 30 | **Release Version** | Server | Stat | rippled build version |
+| 30 | **Release Version** | Server | Stat | rippled build version (updates every 5-60s after upgrade) |
 | 31 | **State** | Server | Stat | Current rippled state (DISCONNECTED, FULL, PROPOSING, etc.) - Real-time via State Exporter (~1s latency) |
-| 32 | **Total Peers** | Network | Gauge | Number of peer connections (healthy: 10-30) |
+| 32 | **Total Peers** | Network | Gauge | Number of peer connections (healthy: 10-30, real-time updates every 5s) |
 | 33 | **Transaction Rate** (1h) | Ledger | Gauge | Transactions per second on the network (1-hour view) |
 | 34 | **Transaction Rate** (24h) | Ledger | Time Series | Transactions per second on the network (24-hour view) |
 | 35 | **Uptime** | Server | Stat | Time since rippled started (displayed as Xd:Xh:Xm) |
@@ -110,7 +110,7 @@ All XRPL validator metrics at a glance. For detailed explanations, see the secti
 | 37 | **Validation Rate** (24h) | Validation | Time Series | How many validations YOUR validator sends per minute (24-hour view) |
 | 38 | **Validator CPU Load** | Performance | Time Series | CPU load of the rippled validator process |
 | 39 | **Validations Sent** | Validation | Stat | Validations sent by YOUR validator since rippled restarted (smart counter with restart detection) |
-| 40 | **XRP Fees** | Info | Stat | Network fee information |
+| 40 | **XRP Fees** | Info | Stat | Network fee information (updates every 5-60s) |
 
 **Total: 40 panels** in the XRPL Validator dashboard row covering all aspects of validator monitoring.
 
@@ -174,17 +174,28 @@ You'll see values naturally oscillate by ±2-3 as the sliding window moves forwa
 
 **Type**: Gauge
 **Unit**: Count
-**Source**: Derived from validation events
+**Source**: Derived from validation reconciliation
 
 Number of validation rounds YOUR validator missed in the last 1 hour or 24 hours.
 
-**What it measures**: Ledgers that closed without your validator publishing a validation message. Calculated by comparing network ledger count with your validation count.
+**What it measures**: Ledgers that closed without your validator publishing a validation message, tracked via the reconciliation system. When a ledger closes and your validator doesn't send a validation within the 8-second grace period, it's counted as "missed."
+
+**Time-windowed behavior**:
+- **Increments**: When ledgers are missed (e.g., during rippled restart/downtime)
+- **Stays elevated**: For the duration of the time window (1h or 24h)
+- **Rolls back to 0**: As missed records age out of the window (if no new misses occur)
+
+**Example during rippled restart**:
+- Rippled is down for 30 seconds → ~6-10 ledgers missed
+- Missed (1h) shows 6-10 for 1 hour
+- After 1 hour, Missed (1h) returns to 0 (those records aged out)
 
 **Healthy values**: 0-5 per hour (occasional misses are normal)
 
 **Warning signs**:
 - Consistently >10/hour → Performance or connectivity issues
 - Sudden spike → Temporary outage or sync problem
+- Not returning to 0 after 1h → Ongoing validation issues
 
 ---
 
@@ -1140,6 +1151,64 @@ Per-state gauges where the current state has value 1 and all others have value 0
 xrpl_state_realtime{instance="validator",state="proposing"} 1
 xrpl_state_realtime{instance="validator",state="full"} 0
 xrpl_state_realtime{instance="validator",state="syncing"} 0
+```
+
+### Real-Time Peer Metrics
+
+The State Exporter also provides real-time peer metrics with ~5 second update latency, enabling rapid peer count updates during rippled restarts.
+
+### `xrpl_peer_count_realtime`
+
+**Type**: Gauge
+**Unit**: Count
+**Source**: State Exporter (HTTP poll every 5s)
+**Port**: 9103
+
+Total number of connected peers. Used by the "Total Peers" dashboard panel.
+
+### `xrpl_peers_inbound_realtime`
+
+**Type**: Gauge
+**Unit**: Count
+**Source**: State Exporter (HTTP poll every 5s)
+**Port**: 9103
+
+Number of inbound peer connections (peers that connected TO your validator).
+
+### `xrpl_peers_outbound_realtime`
+
+**Type**: Gauge
+**Unit**: Count
+**Source**: State Exporter (HTTP poll every 5s)
+**Port**: 9103
+
+Number of outbound peer connections (peers your validator connected TO).
+
+### `xrpl_peers_insane_realtime`
+
+**Type**: Gauge
+**Unit**: Count
+**Source**: State Exporter (HTTP poll every 5s)
+**Port**: 9103
+
+Number of peers on a different ledger chain (wrong fork). Usually 0-3 during normal operation.
+
+### `xrpl_peer_latency_p90_realtime`
+
+**Type**: Gauge
+**Unit**: Milliseconds
+**Source**: State Exporter (HTTP poll every 5s)
+**Port**: 9103
+
+P90 (90th percentile) peer latency. Shows the latency that 90% of peers experience or better, filtering out the slowest 10% outliers.
+
+**Example**:
+```
+xrpl_peer_count_realtime{instance="validator"} 21
+xrpl_peers_inbound_realtime{instance="validator"} 11
+xrpl_peers_outbound_realtime{instance="validator"} 10
+xrpl_peers_insane_realtime{instance="validator"} 1
+xrpl_peer_latency_p90_realtime{instance="validator"} 245
 ```
 
 ---

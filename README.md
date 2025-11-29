@@ -44,7 +44,7 @@ As an engineer at one of the world's largest software companies and an XRPL vali
 
 - **Uptime Exporter v3.0.0** - Lightweight WebSocket-based exporter that formats rippled uptime as "1d:18h:15m" for clean Grafana display, separate from the main collector for reliability.
 
-- **State Exporter v3.0.0** - Real-time state monitoring exporter that polls rippled HTTP API every 1 second and implements a minimal Prometheus query API (`/api/v1/query`). Grafana queries this exporter directly for the State panel, bypassing VictoriaMetrics to achieve ~1 second state update latency (vs 20-30s through the normal metrics pipeline). Resource overhead: ~0.4% CPU, ~22MB memory.
+- **State Exporter v3.0.0** - Real-time state and peer metrics exporter that polls rippled HTTP API every 1-5 seconds and implements a minimal Prometheus query API (`/api/v1/query`). Grafana queries this exporter directly for the State panel (~1s latency) and peer panels (~5s latency), bypassing VictoriaMetrics storage lag. Resource overhead: ~0.4% CPU, ~22MB memory.
 
 **Why This Stack?**
 Every component is battle-tested, open source, and professionally maintained by large communities. The official xrpl-py library ensures automatic compatibility with rippled updates. Docker provides one-command deployment with consistent behavior. This delivers enterprise reliability without enterprise costs. For detailed technical rationale, see [FAQ: Architecture & Technology](docs/FAQ.md#architecture--technology).
