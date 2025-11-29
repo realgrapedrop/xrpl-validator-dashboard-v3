@@ -4,6 +4,7 @@
 
 **Start here** for quick context, then dive deeper as needed:
 
+### Claude Context Files (`.claude/`)
 1. **`.claude/README.md`** (this file) - Quick start guide
    - Essential context for immediate work
    - GitHub credentials
@@ -11,12 +12,32 @@
 
 2. **`.claude/PROJECT.md`** (64KB) - Detailed project tracker
    - Complete development history
-   - All known fixes and solutions
+   - **Known fixes and solutions (WHAT WORKED)**
+   - **Failed approaches (WHAT DIDN'T WORK)** - Prevent repeating mistakes!
    - Extensive technical documentation
 
 3. **`.claude/PRODUCTION-DEPLOYMENT-PLAN.md`** (29KB) - Deployment planning
    - Production deployment procedures
    - Rollout strategies
+
+### Developer/Research Documentation (`docs/dev/`)
+**IMPORTANT:** For any research or development work, check `docs/dev/` first!
+
+This directory contains 37 internal documents including:
+- **Research notes** - V3 planning, architecture analysis, API research
+- **Metrics analysis** - Gap analysis, comparison tables
+- **Development notes** - Status tracking, test plans, installer requirements
+- **Historical docs** - Changelogs, performance reports, validation tracking
+
+Key files to check before implementing new features:
+- `docs/dev/V3_PLANNING_PROJECT.md` - Original v3 architecture decisions
+- `docs/dev/METRICS_GAP_ANALYSIS.md` - Metrics coverage analysis
+- `docs/dev/WEBSOCKET_VS_HTTP_ANALYSIS.md` - API design decisions
+- `docs/dev/XRPL_API_COMPLETE_REFERENCE.md` - rippled API reference
+
+### User-Facing Documentation (`docs/`)
+- 15 GA end-user documents (installation, alerts, metrics, FAQ, etc.)
+- These will be copied to the public repo at GA
 
 ---
 
@@ -134,14 +155,15 @@ The PROJECT.md file contains:
 - **Dashboard state delays during restart**: Recent fix (2025-11-25)
 
 ## Development Workflow
-1. Check PROJECT.md for known issues/solutions
-2. Plan task, use TodoWrite for multi-step tasks
-3. Ask questions if unclear (AskUserQuestion)
-4. Implement changes
-5. Test thoroughly
-6. Document in PROJECT.md if new issue/solution
-7. Commit with descriptive message
-8. Push to GitHub
+1. **Check `.claude/PROJECT.md`** for known issues/solutions and failed approaches
+2. **Check `docs/dev/`** for related research, analysis, or prior work
+3. Plan task, use TodoWrite for multi-step tasks
+4. Ask questions if unclear (AskUserQuestion)
+5. Implement changes
+6. Test thoroughly
+7. **Document in PROJECT.md** if new issue/solution (include what DIDN'T work!)
+8. Commit with descriptive message
+9. Push to GitHub
 
 ## Testing Restart Monitoring
 ```bash
@@ -413,21 +435,23 @@ curl -s -u 'admin:admin2' 'http://localhost:3003/api/dashboards/uid/xrpl-validat
 ## Notes for Claude Code Sessions
 
 ### On Session Start
-1. Read `.project/PROJECT.md` to understand current project state
+1. Read `.claude/PROJECT.md` to understand current project state
 2. Review recent commits: `git log --oneline -5`
 3. Check for running background processes
 4. Ask user for current task if unclear
 
 ### Before Any Code Change
-1. Check if similar issue was fixed before (see PROJECT.md "Known Fixes")
-2. Understand why previous solution was chosen
-3. Don't repeat known mistakes
+1. **Check `.claude/PROJECT.md`** - Look for similar issues in "Known Fixes" section
+2. **Check `docs/dev/`** - Search for related research or prior analysis
+3. Understand why previous solution was chosen
+4. **Don't repeat known mistakes** - Check "Attempted Fixes (What DIDN'T Work)" sections
 
 ### When Adding New Fixes
 1. Update PROJECT.md "Known Fixes & Solutions" section
 2. Include root cause analysis
-3. Provide verification commands
-4. Document why this approach was chosen
+3. **Document what DIDN'T work** - Save future sessions from repeating failures
+4. Provide verification commands
+5. Document why this approach was chosen over alternatives
 
 ### Deployment Process
 1. Test locally first
