@@ -44,6 +44,8 @@ As an engineer at one of the world's largest software companies and an XRPL vali
 
 - **Uptime Exporter v3.0.0** - Lightweight WebSocket-based exporter that formats rippled uptime as "1d:18h:15m" for clean Grafana display, separate from the main collector for reliability.
 
+- **State Exporter v3.0.0** - Real-time state monitoring exporter that polls rippled HTTP API every 1 second and implements a minimal Prometheus query API (`/api/v1/query`). Grafana queries this exporter directly for the State panel, bypassing VictoriaMetrics to achieve ~1 second state update latency (vs 20-30s through the normal metrics pipeline). Resource overhead: ~0.4% CPU, ~22MB memory.
+
 **Why This Stack?**
 Every component is battle-tested, open source, and professionally maintained by large communities. The official xrpl-py library ensures automatic compatibility with rippled updates. Docker provides one-command deployment with consistent behavior. This delivers enterprise reliability without enterprise costs. For detailed technical rationale, see [FAQ: Architecture & Technology](docs/FAQ.md#architecture--technology).
 
@@ -94,44 +96,51 @@ v3.0 is a **complete architectural rewrite** featuring:
 ### Overview
 
 ```
-┌────────────────────────────────────────────────────────────────┐
-│  Docker Containers (All Services)                              │
-│                                                                │
-│  ┌──────────────────┐         ┌────────────────────┐           │
-│  │ Grafana          │         │ VictoriaMetrics    │           │
-│  │                  │◄────────│                    │           │
-│  └──────────────────┘         └────────────────────┘           │
-│           ▲                              ▲                     │
-│           │ HTTP :3000                   │ HTTP :8428          │
-│           │ (Web UI)                     │ POST /api/v1/import │
-│           │                              │                     │
-│  ┌────────┴──────────────────────────────┴──────────┐          │
-│  │ Collector (Python app - xrpl-py)                 │          │
-│  │                                                  │          │
-│  │                                                  │          │
-│  │ ┌─────────────────────┐  ┌─────────────────────┐ │          │
-│  │ │ AsyncWebsocketClient│  │ AsyncJsonRpcClient  │ │          │
-│  │ │ • ledger stream     │  │ • server_info (5s)  │ │          │
-│  │ │ • server stream     │  │ • peers (60s)       │ │          │
-│  │ │ • peer_status       │  │ • server_state (5m) │ │          │
-│  │ │ • validations       │  │                     │ │          │
-│  │ │ • consensus         │  │                     │ │          │
-│  │ └─────────────────────┘  └─────────────────────┘ │          │
-│  │                                                  │          │
-│  │ Filesystem: Docker volume mount /rippled-data    │          │
-│  │ • db size, nudb size (every 5m)                  │          │
-│  └──────────┬──────────────────────┬────────────────┘          │
-│             │                      │                           │
-│  ┌──────────┴──────────┐   ┌───────┴─────────────┐             │
-│  │ vmagent             │   │ Node Exporter       │             │
-│  │                     │──►│                     │             │
-│  └─────────────────────┘   └─────────────────────┘             │
-│                  │                    │                        │
-│                  │ HTTP :9103         │ HTTP :9103             │
-│                  │ (scrapes metrics)  │ (exposes /metrics)     │
-│                  └────────────────────┘                        │
-│                                                                │
-└──────────┬─────────────────────┬──────────────────┬────────────┘
+┌────────────────────────────────────────────────────────────────────┐
+│  Docker Containers (All Services)                                  │
+│                                                                    │
+│  ┌──────────────────┐         ┌────────────────────┐               │
+│  │ Grafana          │◄────────│ VictoriaMetrics    │               │
+│  │                  │         │ (historical data)  │               │
+│  └──────────────────┘         └────────────────────┘               │
+│           ▲    ▲                         ▲                         │
+│           │    │ HTTP :9103              │ HTTP :8428              │
+│           │    │ (direct query)          │ POST /api/v1/import     │
+│           │    │                         │                         │
+│           │  ┌─┴────────────────┐        │                         │
+│           │  │ State Exporter   │        │                         │
+│           │  │ • Polls HTTP API │        │                         │
+│           │  │   every 1s       │        │                         │
+│           │  │ • /api/v1/query  │        │                         │
+│           │  │ (bypasses VM)    │        │                         │
+│           │  └──────────────────┘        │                         │
+│           │ HTTP :3000                   │                         │
+│           │ (Web UI)                     │                         │
+│  ┌────────┴──────────────────────────────┴──────────┐              │
+│  │ Collector (Python app - xrpl-py)                 │              │
+│  │                                                  │              │
+│  │ ┌─────────────────────┐  ┌─────────────────────┐ │              │
+│  │ │ AsyncWebsocketClient│  │ AsyncJsonRpcClient  │ │              │
+│  │ │ • ledger stream     │  │ • server_info (5s)  │ │              │
+│  │ │ • server stream     │  │ • peers (60s)       │ │              │
+│  │ │ • peer_status       │  │ • server_state (5m) │ │              │
+│  │ │ • validations       │  │                     │ │              │
+│  │ │ • consensus         │  │                     │ │              │
+│  │ └─────────────────────┘  └─────────────────────┘ │              │
+│  │                                                  │              │
+│  │ Filesystem: Docker volume mount /rippled-data    │              │
+│  │ • db size, nudb size (every 5m)                  │              │
+│  └──────────┬──────────────────────┬────────────────┘              │
+│             │                      │                               │
+│  ┌──────────┴──────────┐   ┌───────┴─────────────┐                 │
+│  │ vmagent             │   │ Node Exporter       │                 │
+│  │                     │──►│                     │                 │
+│  └─────────────────────┘   └─────────────────────┘                 │
+│                  │                    │                            │
+│                  │ HTTP :9100-9103    │ (scrapes /metrics)         │
+│                  └────────────────────┘                            │
+│                                                                    │
+└──────────┬─────────────────────┬──────────────────┬────────────────┘
            │                     │                  │
            │ WebSocket :6006     │ HTTP :5005       │ Volume mount
            │ (subscribe/listen)  │ (polling)        │ /var/lib/rippled
@@ -163,7 +172,8 @@ Based on continuous operation on a production system monitoring an active XRPL v
 | **Node Exporter** | v1.10.2 | <1% | 12 MB | - | System metrics |
 | **Collector** | 3.0.0 | 0.09% | 34 MB | - | Python app (WebSocket + HTTP polling) |
 | **Uptime Exporter** | 3.0.0 | <1% | 27 MB | - | rippled uptime tracking |
-| **Total** | - | **~26% / ~4%*** | **~732 MB** | **376 MB** | *~26% when viewing dashboard, ~4% when idle |
+| **State Exporter** | 3.0.0 | ~0.4% | 22 MB | - | Real-time state panel (1s updates) |
+| **Total** | - | **~26% / ~4%*** | **~754 MB** | **376 MB** | *~26% when viewing dashboard, ~4% when idle |
 
 **NOTE:** Performance metrics measured on production hardware ([see Test Environment Specs](#test-environment-specs)). Results may vary on different hardware - slower CPUs or systems with less RAM may show higher resource usage. These numbers represent steady-state operation after 3+ days of continuous monitoring.
 
@@ -243,6 +253,7 @@ The stack includes safe resource limits to prevent runaway containers:
 | Grafana | 2.0 cores | 1 GB | Dashboard rendering and queries |
 | Node Exporter | 0.2 cores | 128 MB | System metrics collection |
 | Uptime Exporter | 0.1 cores | 256 MB | Uptime tracking |
+| State Exporter | 0.1 cores | 128 MB | Real-time state updates (1s polling) |
 | VictoriaMetrics | - | 512 MB* | High-performance cache configuration |
 | Collector | Unlimited | Unlimited | Dynamic based on validator activity |
 | vmagent | Unlimited | Unlimited | Scrapes metrics from exporters |

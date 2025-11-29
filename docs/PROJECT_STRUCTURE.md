@@ -50,6 +50,7 @@ xrpl-validator-dashboard-v3/
 │   │   └── alerter.py          # Alert handling (future)
 │   ├── exporters/
 │   │   ├── __init__.py
+│   │   ├── state_exporter.py   # Real-time state exporter (bypasses VictoriaMetrics)
 │   │   └── uptime_exporter.py  # Dedicated uptime metrics exporter
 │   └── utils/
 │       ├── __init__.py

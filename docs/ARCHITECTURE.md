@@ -833,7 +833,105 @@ Tested with simulated rippled failure (stopped container):
 
 ---
 
-### 3.5. Uptime Exporter (src/exporters/uptime_exporter.py)
+### 3.5. State Exporter (src/exporters/state_exporter.py)
+
+**Role:** Real-time state monitoring with sub-second latency for Grafana dashboard
+
+**Purpose:** The State Exporter was created to solve VictoriaMetrics storage lag. When metrics flow through the normal pipeline (Collector → VictoriaMetrics → Grafana), there's a 20-30 second delay due to scrape intervals, storage writes, and query caching. For the State panel, which shows the current validator state (PROPOSING, FULL, SYNCING, etc.), this delay is unacceptable - operators need instant visibility when state changes.
+
+**Solution:** The State Exporter polls rippled's HTTP API every 1 second and implements a minimal Prometheus query API (`/api/v1/query`). Grafana is configured with a dedicated "StateExporter" datasource that queries this exporter directly, bypassing VictoriaMetrics entirely.
+
+**Key Features:**
+- 1-second polling interval for near-real-time state updates
+- Custom HTTP server with `/metrics`, `/api/v1/query`, and `/health` endpoints
+- Implements Prometheus query API format so Grafana can query directly
+- Thread-safe state storage with mutex protection
+- State change detection and logging
+- Handles DOWN state when rippled is unreachable or starting up
+
+**Metrics Exported:**
+- `xrpl_state_realtime_value{instance="validator"}` - Numeric state value (0-7)
+- `xrpl_state_realtime{instance="validator",state="..."}` - Per-state gauge (1=current, 0=other)
+
+**State Value Mapping:**
+| State | Value | Description |
+|-------|-------|-------------|
+| down | 0 | rippled not responding or starting up |
+| disconnected | 1 | Not connected to peer network |
+| connected | 2 | Connected but not synced |
+| syncing | 3 | Downloading ledgers |
+| tracking | 4 | Synced, passive observer |
+| full | 5 | Fully synced, ready for consensus |
+| validating | 6 | Signing validations (legacy) |
+| proposing | 7 | Actively proposing in consensus |
+
+**Architecture:**
+```
+┌─────────────────────────────────────────────────────────────┐
+│  State Exporter Container (port 9103)                       │
+│                                                             │
+│  ┌───────────────────┐      ┌──────────────────────────┐    │
+│  │  Polling Loop     │      │  HTTP Server (threaded)  │    │
+│  │  (async, 1s)      │─────►│                          │    │
+│  │                   │      │  GET /metrics            │    │
+│  │  Fetches          │      │  GET /api/v1/query       │◄───┼── Grafana
+│  │  server_info      │      │  GET /health             │    │
+│  │  from rippled     │      │                          │    │
+│  └───────────────────┘      └──────────────────────────┘    │
+│           │                                                 │
+│           │ Global state (thread-safe)                      │
+│           └──► current_metrics{state_value, state_name}     │
+│                                                             │
+└─────────────────────────────────────────────────────────────┘
+            │
+            │ HTTP POST :5005
+            ▼
+    ┌───────────────────┐
+    │  rippled          │
+    │  (server_info)    │
+    └───────────────────┘
+```
+
+**Performance:**
+- CPU: ~0.4% (polling + HTTP serving)
+- Memory: ~22 MB
+- Latency: ~1 second state update (vs 20-30s via VictoriaMetrics)
+
+**Key Implementation:**
+```python
+# HTTP handler serves Prometheus query API format
+def serve_query(self, parsed, post_params=None):
+    """Serve Prometheus query API response for Grafana"""
+    response = {
+        "status": "success",
+        "data": {
+            "resultType": "vector",
+            "result": [{
+                "metric": {"__name__": "xrpl_state_realtime_value"},
+                "value": [timestamp, str(state_value)]
+            }]
+        }
+    }
+```
+
+**Grafana Datasource Configuration:**
+```yaml
+- name: StateExporter
+  type: prometheus
+  url: http://localhost:9103
+  access: proxy
+  isDefault: false
+```
+
+**Dashboard Panel Query:**
+The State panel uses `StateExporter` datasource with query:
+```promql
+xrpl_state_realtime_value{instance="validator"}
+```
+
+---
+
+### 3.6. Uptime Exporter (src/exporters/uptime_exporter.py)
 
 **Role:** Dedicated lightweight exporter for formatted uptime metrics
 
@@ -1013,8 +1111,20 @@ services:
 
   grafana:
     # Dashboards and alerts
-    # Queries VictoriaMetrics
+    # Queries VictoriaMetrics + StateExporter
     # Web UI on :3000
+
+  state-exporter:
+    # Real-time state monitoring
+    # Polls rippled HTTP API every 1s
+    # Exposes /api/v1/query for direct Grafana queries
+    # Bypasses VictoriaMetrics for ~1s state latency
+    # HTTP API on :9103
+
+  uptime-exporter:
+    # Formatted uptime metrics
+    # WebSocket connection to rippled
+    # HTTP API on :9102
 ```
 
 **Network:**

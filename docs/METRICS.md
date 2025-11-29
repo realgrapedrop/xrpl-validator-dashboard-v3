@@ -101,7 +101,7 @@ All XRPL validator metrics at a glance. For detailed explanations, see the secti
 | 28 | **Pubkey** | Server | Stat | Your validator public key |
 | 29 | **Quorum** | Performance | Gauge | Number of validations needed for quorum |
 | 30 | **Release Version** | Server | Stat | rippled build version |
-| 31 | **State** | Server | Stat | Current rippled state (DISCONNECTED, FULL, PROPOSING, etc.) |
+| 31 | **State** | Server | Stat | Current rippled state (DISCONNECTED, FULL, PROPOSING, etc.) - Real-time via State Exporter (~1s latency) |
 | 32 | **Total Peers** | Network | Gauge | Number of peer connections (healthy: 10-30) |
 | 33 | **Transaction Rate** (1h) | Ledger | Gauge | Transactions per second on the network (1-hour view) |
 | 34 | **Transaction Rate** (24h) | Ledger | Time Series | Transactions per second on the network (24-hour view) |
@@ -533,7 +533,7 @@ Current state of the rippled server. This metric comes from the real-time WebSoc
 
 #### Understanding Real-Time State Monitoring
 
-**v3.0's real-time advantage**: The 1-second dashboard refresh is fast enough to capture the actual state transitions that occur during consensus.
+**v3.0's real-time advantage**: The State Exporter provides ~1 second state update latency by polling rippled directly and implementing a Prometheus query API that Grafana queries without going through VictoriaMetrics. This bypasses the 20-30 second storage lag of the normal metrics pipeline.
 
 **What you'll observe**:
 - During active consensus, validators rapidly flip between state 4 (`full`) and state 6 (`proposing`)
@@ -1094,6 +1094,53 @@ Participation % = (Validation Rate / Ledgers Per Minute) × 100
 **Healthy**: >94%
 **Warning**: 80-94% (occasional misses)
 **Critical**: <80% (frequent misses, investigate immediately)
+
+---
+
+## State Exporter Metrics
+
+The State Exporter provides real-time state monitoring with ~1 second latency, bypassing VictoriaMetrics for instant state updates.
+
+### `xrpl_state_realtime_value`
+
+**Type**: Gauge
+**Unit**: Numeric state value (0-7)
+**Source**: State Exporter (HTTP poll every 1s)
+**Port**: 9103
+
+Current validator state as a numeric value. This is the primary metric used by the State panel.
+
+**Value mapping**:
+- 0 = DOWN (rippled not responding)
+- 1 = DISCONNECTED
+- 2 = CONNECTED
+- 3 = SYNCING
+- 4 = TRACKING
+- 5 = FULL
+- 6 = VALIDATING
+- 7 = PROPOSING
+
+**Why State Exporter exists**: Normal metrics flow through Collector → VictoriaMetrics → Grafana with 20-30 second latency. The State Exporter polls rippled directly every 1 second and implements a Prometheus query API (`/api/v1/query`) that Grafana can query directly, achieving ~1 second state update latency.
+
+### `xrpl_state_realtime`
+
+**Type**: Gauge (per-state)
+**Unit**: Boolean (0 or 1)
+**Source**: State Exporter (HTTP poll every 1s)
+**Port**: 9103
+
+Per-state gauges where the current state has value 1 and all others have value 0.
+
+**Labels**:
+- `instance`: Validator instance (default: "validator")
+- `state`: State name (down, disconnected, connected, syncing, tracking, full, validating, proposing)
+
+**Example**:
+```
+xrpl_state_realtime{instance="validator",state="proposing"} 1
+xrpl_state_realtime{instance="validator",state="full"} 0
+xrpl_state_realtime{instance="validator",state="syncing"} 0
+```
 
 ---
 
