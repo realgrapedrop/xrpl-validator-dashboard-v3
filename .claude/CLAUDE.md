@@ -22,6 +22,23 @@ Examples of SAFE containers (OK to modify/restart):
 
 ---
 
+## 📂 WHY `.claude/` IS COMMITTED TO GITHUB
+
+**This `.claude/` directory is intentionally committed to the private GitHub repo.**
+
+**Reasons:**
+1. **Private repo** - This GitHub repo is private and will remain private. When GA (General Availability), a NEW public repo will be created with only relevant files (no history, no credentials, no `.claude/`).
+
+2. **Multi-machine development** - We work on TWO machines:
+   - **Ubuntu (local)** - Has PRODUCTION `rippledvalidator` - NEVER restart/test here
+   - **OCI Compute (ubuntu@64.181.206.190)** - Test environment - safe to bounce rippled
+
+3. **Context sync** - By committing `.claude/`, Claude maintains full context on BOTH machines when pulling from GitHub. This prevents losing important project history, known fixes, and critical rules.
+
+**ALWAYS commit `.claude/` changes** when making significant updates to project context.
+
+---
+
 ## 📚 DOCUMENTATION STRUCTURE
 
 **Start here** for quick context, then dive deeper as needed:
