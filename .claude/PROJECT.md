@@ -228,27 +228,58 @@ Nothing currently in progress.
 
 **Focus: Making v3.0 "Rock Solid"**
 
-Stability & Release Prep:
-1. [x] Documentation accuracy audit
-   - ✅ Updated resource usage claims with actual measurements (~650 MiB total)
-   - ✅ PROJECT.md updated with recent work (uptime, themes, backup system)
+#### Pre-GA Testing Checklist
+
+**1. Alert Testing** ⬜ (Priority: HIGH)
+   - [ ] Test all 10 alert rules fire correctly
+   - [ ] Verify alert notifications reach configured channels
+   - [ ] Test alert resolution (alerts clear when condition resolves)
+   - [ ] Document alert trigger thresholds and expected behavior
+   - Alert rules to test:
+     - [ ] Validator State Unhealthy (state < 7 for 1m)
+     - [ ] WebSocket Unhealthy (connection down for 1m)
+     - [ ] HTTP RPC Unhealthy (connection down for 1m)
+     - [ ] Server State Not Proposing (state < 7 for 5m)
+     - [ ] High Load Factor (load_factor > 1000 for 5m)
+     - [ ] Low Peer Count (peers < 10 for 5m)
+     - [ ] Peer Disconnects Spike (rate > 5/min for 5m)
+     - [ ] Validation Agreement Drop (agreement < 95% for 15m)
+     - [ ] High IO Latency (latency > 100ms for 5m)
+     - [ ] High System Load (load1 > 8 for 5m)
+
+**2. Restart Monitoring Test** ⬜ (Priority: HIGH)
+   - [ ] Test rippled restart detection on OCI compute
+   - [ ] Verify dashboard updates within 10-15 seconds (was 52s before fix)
+   - [ ] Confirm state transitions: proposing → down → connected → syncing → proposing
+   - [ ] Document actual timing results
+   - Reference: Issue #7 fix in `src/monitor/http_poller.py`
+
+**3. Dashboard Panel Verification** ⬜ (Priority: MEDIUM)
+   - [ ] All panels show data (no "No data" errors)
+   - [ ] State panel updates in real-time (~1s latency)
+   - [ ] Uptime panel format correct ("Xd:Xh:Xm")
+   - [ ] Validation agreement percentages accurate
+   - [ ] Peer metrics updating (count, latency, disconnects)
+   - [ ] System metrics working (CPU, RAM, Disk, Network)
+
+**4. Installation Validation** ⬜ (Priority: MEDIUM)
+   - [ ] Test install.sh on clean Ubuntu system
+   - [ ] Verify all dependencies captured
+   - [ ] Test detect-rippled.sh finds both Docker and native rippled
+   - [ ] Confirm .env auto-configuration works
+
+**5. Long-running Stability Test** ⬜ (Priority: LOW - optional)
+   - [ ] Monitor for 7+ days for memory leaks
+   - [ ] Verify no data loss or corruption
+   - [ ] Check VictoriaMetrics disk usage growth rate
+
+**6. Documentation Accuracy** ⬜ (Priority: LOW)
+   - [x] Updated resource usage claims with actual measurements (~650 MiB total)
+   - [x] PROJECT.md updated with recent work (uptime, themes, backup system)
    - [ ] Verify all setup instructions work on clean system
    - [ ] Confirm metric descriptions accurate in dashboards
 
-2. [ ] Formal testing suite (optional but recommended)
-   - Unit tests for metric collectors
-   - Integration tests for WebSocket streams
-   - Test graceful failure scenarios
-
-3. [ ] Installation validation
-   - Test install.sh on clean Ubuntu system
-   - Verify all dependencies captured
-
-4. [ ] Long-running stability test (optional)
-   - Monitor for 7+ days for memory leaks
-   - Verify no data loss or corruption
-
-5. [ ] Migration script from v2.0 (optional - clean install recommended)
+**7. Migration script from v2.0** ⬜ (Priority: LOW - optional, clean install recommended)
 
 ---
 
