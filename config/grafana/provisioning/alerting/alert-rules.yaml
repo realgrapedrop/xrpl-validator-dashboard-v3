@@ -16,7 +16,7 @@ groups:
       datasourceUid: victoria
       model:
         editorMode: code
-        expr: xrpl_peers_connected < 10
+        expr: xrpl_peer_count < 10
         format: table
         instant: true
         intervalMs: 1000
@@ -55,7 +55,7 @@ groups:
         type: threshold
     noDataState: NoData
     execErrState: Error
-    for: 20m
+    for: 1m
     annotations: {}
     labels: {}
   - uid: df3s82tkth1q8f
@@ -70,7 +70,7 @@ groups:
       datasourceUid: victoria
       model:
         editorMode: code
-        expr: rate(xrpl_peers_disconnected_total[5m]) > 0.1
+        expr: rate(xrpl_peer_disconnects_total[5m]) > 0.1
         format: table
         instant: true
         intervalMs: 1000
@@ -109,7 +109,7 @@ groups:
         type: threshold
     noDataState: NoData
     execErrState: Error
-    for: 15m
+    for: 1m
     annotations: {}
     labels: {}
   - uid: cf3s82tlfy4u8e
@@ -124,7 +124,7 @@ groups:
       datasourceUid: victoria
       model:
         editorMode: code
-        expr: xrpl_peers_connected < 5
+        expr: xrpl_peer_count < 5
         format: table
         instant: true
         intervalMs: 1000
@@ -163,7 +163,7 @@ groups:
         type: threshold
     noDataState: NoData
     execErrState: Error
-    for: 10m
+    for: 1m
     annotations: {}
     labels: {}
 - name: Critical Monitoring
@@ -221,61 +221,7 @@ groups:
         type: threshold
     noDataState: NoData
     execErrState: Error
-    for: 15m
-    annotations: {}
-    labels: {}
-  - uid: bf3s7mtb7rq4gc
-    title: State Transitions - Stuck Syncing
-    condition: C
-    data:
-    - refId: A
-      queryType: ''
-      relativeTimeRange:
-        from: 600
-        to: 0
-      datasourceUid: victoria
-      model:
-        editorMode: code
-        expr: xrpl_validator_state_value < 6
-        format: table
-        instant: true
-        intervalMs: 1000
-        legendFormat: __auto
-        maxDataPoints: 43200
-        range: false
-        refId: A
-    - refId: C
-      queryType: ''
-      relativeTimeRange:
-        from: 0
-        to: 0
-      datasourceUid: __expr__
-      model:
-        conditions:
-        - evaluator:
-            params:
-            - 6
-            type: lt
-          operator:
-            type: and
-          query:
-            params:
-            - C
-          reducer:
-            params: []
-            type: last
-          type: query
-        datasource:
-          type: __expr__
-          uid: __expr__
-        expression: A
-        intervalMs: 1000
-        maxDataPoints: 43200
-        refId: C
-        type: threshold
-    noDataState: NoData
-    execErrState: Error
-    for: 30m
+    for: 1m
     annotations: {}
     labels: {}
   - uid: ef3s78scaqdc0e
@@ -290,7 +236,7 @@ groups:
       datasourceUid: victoria
       model:
         editorMode: code
-        expr: xrpl_validator_state_value
+        expr: xrpl_validator_state_value < 7
         format: table
         instant: true
         intervalMs: 1000
@@ -308,7 +254,7 @@ groups:
         conditions:
         - evaluator:
             params:
-            - 6
+            - 7
             type: lt
           operator:
             type: and
@@ -329,7 +275,169 @@ groups:
         type: threshold
     noDataState: NoData
     execErrState: Error
-    for: 5m
+    for: 1m
+    annotations: {}
+    labels: {}
+  - uid: vf3s82tk9j30sb
+    title: Validator State Unhealthy
+    condition: C
+    data:
+    - refId: A
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: victoria
+      model:
+        editorMode: code
+        expr: xrpl_state_realtime_value <= 4
+        format: table
+        instant: true
+        intervalMs: 1000
+        legendFormat: __auto
+        maxDataPoints: 43200
+        range: false
+        refId: A
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 4
+            type: lte
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+    noDataState: NoData
+    execErrState: Error
+    for: 1m
+    annotations: {}
+    labels: {}
+  - uid: wf3s82tk0k41tc
+    title: WebSocket Unhealthy
+    condition: C
+    data:
+    - refId: A
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: victoria
+      model:
+        editorMode: code
+        expr: xrpl_websocket_healthy != 1
+        format: table
+        instant: true
+        intervalMs: 1000
+        legendFormat: __auto
+        maxDataPoints: 43200
+        range: false
+        refId: A
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 1
+            type: lt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+    noDataState: NoData
+    execErrState: Error
+    for: 1m
+    annotations: {}
+    labels: {}
+  - uid: xf3s82tk1l52ud
+    title: HTTP RPC Unhealthy
+    condition: C
+    data:
+    - refId: A
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: victoria
+      model:
+        editorMode: code
+        expr: clamp_max(xrpl_validator_uptime_seconds > bool 0, 1) != 1
+        format: table
+        instant: true
+        intervalMs: 1000
+        legendFormat: __auto
+        maxDataPoints: 43200
+        range: false
+        refId: A
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 1
+            type: lt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+    noDataState: NoData
+    execErrState: Error
+    for: 1m
     annotations: {}
     labels: {}
 - name: Performance Monitoring
@@ -387,7 +495,7 @@ groups:
         type: threshold
     noDataState: NoData
     execErrState: Error
-    for: 30m
+    for: 1m
     annotations: {}
     labels: {}
   - uid: af3s82thz37k0b
@@ -441,7 +549,7 @@ groups:
         type: threshold
     noDataState: NoData
     execErrState: Error
-    for: 15m
+    for: 1m
     annotations: {}
     labels: {}
   - uid: cf3s82tit1zpca
@@ -456,7 +564,7 @@ groups:
       datasourceUid: victoria
       model:
         editorMode: code
-        expr: avg(xrpl_peer_latency_ms) > 500
+        expr: xrpl_peer_latency_p90_ms > 500
         format: table
         instant: true
         intervalMs: 1000
@@ -495,7 +603,7 @@ groups:
         type: threshold
     noDataState: NoData
     execErrState: Error
-    for: 20m
+    for: 1m
     annotations: {}
     labels: {}
   - uid: af3s82tjfj2tcf
@@ -550,6 +658,6 @@ groups:
         type: threshold
     noDataState: NoData
     execErrState: Error
-    for: 10m
+    for: 1m
     annotations: {}
     labels: {}

@@ -636,8 +636,8 @@ class HTTPPoller:
             # External/remote APIs may return "full" for healthy validators even when proposing.
             server_state = server_info.get('server_state', 'unknown').lower()
             STATE_VALUES = {
-                'disconnected': 0, 'connected': 1, 'syncing': 2, 'tracking': 3,
-                'full': 4, 'validating': 5, 'proposing': 6
+                'down': 0, 'disconnected': 1, 'connected': 2, 'syncing': 3,
+                'tracking': 4, 'full': 5, 'validating': 6, 'proposing': 7
             }
             state_value = STATE_VALUES.get(server_state, 0)
 

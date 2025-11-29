@@ -1,5 +1,27 @@
 # Claude Code Project Context - XRPL Validator Dashboard v3.0
 
+## ⛔ CRITICAL: CONTAINER SAFETY RULES
+
+**v3 XRPL Validator Monitor dashboard containers are ALL prefixed with `xrpl-monitor-`**
+
+Examples of SAFE containers (OK to modify/restart):
+- `xrpl-monitor-collector`
+- `xrpl-monitor-grafana`
+- `xrpl-monitor-victoria`
+- `xrpl-monitor-vmagent`
+- `xrpl-monitor-state-exporter`
+- `xrpl-monitor-uptime-exporter`
+- `xrpl-monitor-node-exporter`
+- `xrpl-monitor-autoheal`
+
+**DO NOT touch ANY other containers** - they may be PRODUCTION systems:
+- `rippledvalidator` - PRODUCTION validator node
+- Any container without `xrpl-monitor-` prefix
+
+**Before ANY docker command, verify you are targeting the correct container!**
+
+---
+
 ## 📚 DOCUMENTATION STRUCTURE
 
 **Start here** for quick context, then dive deeper as needed:
