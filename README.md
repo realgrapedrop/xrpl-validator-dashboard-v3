@@ -331,7 +331,7 @@ The stack includes safe resource limits to prevent runaway containers:
 
 ***Performance Analysis:** v3.0 uses **120 MB more RAM** (~20% increase) because it powers real-time WebSocket streams, event-driven architecture, and VictoriaMetrics' superior time-series compression. In return, it delivers **9.2 GB less disk usage** (97% reduction). **The trade-off is worth it:** negligible RAM cost for massive disk savings, instant monitoring, 92% fewer API calls, and modern containerized infrastructure.
 
-**Performance Reports:** See [PERFORMANCE_REPORT.md](docs/PERFORMANCE_REPORT.md) for comprehensive performance analysis with real-world metrics. Current production monitoring shows even better results than baseline: **~21% CPU** (47% reduction from v2.0), **~606 MB RAM** (50% reduction), and **325 MB disk** for 30-day retention (97% reduction). The monitoring stack continues to improve in efficiency despite additional state persistence features.
+**Performance:** Current production monitoring shows excellent results: **~21% CPU** (47% reduction from v2.0), **~606 MB RAM** (50% reduction), and **325 MB disk** for 30-day retention (97% reduction).
 
 ---
 
@@ -438,14 +438,12 @@ The uninstall script will:
 - **[FAQ](docs/FAQ.md)** - Frequently asked questions and troubleshooting
 - **[Performance Tuning Guide](docs/TUNING.md)** - Optimize for your hardware and workload
 - **[v2.0 vs v3.0 Comparison](docs/V2_VS_V3_COMPARISON.md)** - Comprehensive comparison guide
-- **[Dashboard Themes](docs/DASHBOARD_THEMES.md)** - Theme switching guide and customization
 
 ### Configuration & Deployment
 - [Complete Installation Guide](docs/FULL_INSTALL_GUIDE.md) - Detailed installation instructions with system requirements
 - [rippled Configuration Guide](docs/RIPPLED-CONFIG.md) - Admin access setup and example configs
 - [Docker Installation](docs/DOCKER_INSTALL.md) - Docker setup for Ubuntu
-- [Docker Advanced Deployment](docs/DOCKER_ADVANCED_DEPLOYMENT.md) - Containerized deployment options and Rippled-In-A-Box
-- [Cloudflare Public Dashboard](docs/CLOUDFLARE-GUIDE-XRPL-MONITOR.md) - Deploy public monitoring with Cloudflare Tunnel
+- [Docker Advanced Deployment](docs/DOCKER_ADVANCED_DEPLOYMENT.md) - Containerized deployment options
 - [Architecture Overview](docs/ARCHITECTURE.md) - Technical architecture and design decisions
 
 ### Operations & Maintenance
@@ -456,30 +454,7 @@ The uninstall script will:
 
 ### Reference
 - [Metrics Reference](docs/METRICS.md) - Complete metrics documentation (40 panels)
-- [Alert Rules Reference](docs/GRAFANA_ALERT_RULES.md) - Technical alert rule specifications (10 auto-provisioned rules)
-- [Changelog](docs/CHANGELOG.md) - Version history and changes
-- [Release Notes](docs/RELEASE_NOTES.md) - Detailed release information
-
----
-
-## 🏗️ Development History
-
-This project follows semantic versioning:
-
-- **v1.0** - Original dashboard (basic monitoring)
-- **v2.0** - Current stable release (SQLite + Prometheus, HTTP polling)
-  - Repository: [xrpl-validator-dashboard](https://github.com/realgrapedrop/xrpl-validator-dashboard)
-  - Status: Maintenance mode (bug fixes only)
-- **v3 planning phase** - Architecture analysis and technology validation
-  - Location: `/home/grapedrop/projects/xrpl-validator-dashboard-v3`
-  - Purpose: Planning docs, POC tests, decision rationale
-  - Status: Archived (reference only, never released)
-- **v3.0** - Complete rewrite (this repository) 🎯
-  - Code Name: "XRPL Monitor" 🛡️
-  - Event-driven WebSocket architecture
-  - xrpl-py integration (WebSocket + HTTP API)
-  - VictoriaMetrics single database
-  - Based on v3 planning and research
+- [Release Notes](docs/RELEASE_NOTES.md) - Version history and release information
 
 ---
 
@@ -534,39 +509,6 @@ Maximum freedom with minimal restrictions. Use it, modify it, distribute it, eve
 - **Issues:** [GitHub Issues](https://github.com/realgrapedrop/xrpl-validator-dashboard-v3/issues)
 - **Discussions:** [GitHub Discussions](https://github.com/realgrapedrop/xrpl-validator-dashboard-v3/discussions)
 - **XRPL Discord:** `#validators` channel
-
----
-
-## 🗺️ Roadmap
-
-### v3.0.0 (Current Development)
-- [x] Architecture planning and validation
-- [x] xrpl-py integration validation
-- [x] Project setup and structure
-- [x] VictoriaMetrics integration
-- [x] WebSocket stream handlers (5 streams: ledger, server, peer_status, validations, consensus)
-- [x] HTTP polling implementation (server_info, peers, server_state)
-- [x] Filesystem monitoring (db/nudb size tracking)
-- [x] Grafana dashboard creation and provisioning
-- [x] Alert rules provisioning (10 rules auto-configured)
-- [x] Multi-channel alert notifications (Email, Discord, Slack, Teams, Telegram, PagerDuty, Webhooks)
-- [x] Real-time dashboard updates (1-second refresh, instant queries)
-- [x] Dashboard theme system (transparent/opaque with instant switching)
-- [x] Installation scripts
-- [x] Documentation (README, METRICS, INSTALLATION, COMPARISON, THEMES)
-- [ ] **Formal testing suite (pytest, integration tests) - HIGH PRIORITY**
-- [ ] Production deployment testing and validation
-
-### v3.1.0 (Future)
-- [ ] Multi-validator support
-- [ ] Custom alert rules
-- [ ] Mobile-responsive dashboards
-- [ ] Historical data comparison
-
-### v3.2.0 (Future)
-- [ ] Prometheus remote write support
-- [ ] Custom metric exporters
-- [ ] API for external integrations
 
 ---
 
