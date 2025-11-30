@@ -156,7 +156,7 @@ Issues:
 │             │                      │                           │
 │  ┌──────────┴──────────┐   ┌───────┴─────────────┐             │
 │  │ vmagent             │   │ Node Exporter       │             │
-│  │ (scrapes :9103)     │──►│ :9103               │             │
+│  │ (scrapes :9100)     │──►│ :9100               │             │
 │  └─────────────────────┘   └─────────────────────┘             │
 │                                                                │
 └──────────┬─────────────────────┬──────────────────┬────────────┘
@@ -645,9 +645,9 @@ You can run v3.0 alongside v2.0 during transition:
 Grafana: 3000
 Prometheus: 9090
 
-# v3.0 on alternate ports
-Grafana: 3003
-VictoriaMetrics: 8428
+# v3.0 on alternate ports (when running side-by-side)
+Grafana: 3001
+VictoriaMetrics: 8429
 ```
 
 **Use cases:**

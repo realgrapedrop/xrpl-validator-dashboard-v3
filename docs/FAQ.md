@@ -302,7 +302,7 @@ The installer includes smart port conflict detection:
 4. Press Enter to accept the suggested port, or enter a custom port
 5. If your custom port is also occupied, the installer will suggest an alternative
 
-The same logic applies to VictoriaMetrics (8428) and Node Exporter (9103).
+The same logic applies to VictoriaMetrics (8428) and Node Exporter (9100).
 
 **Note:** The installer auto-updates `docker-compose.yml` with your selected ports, so no manual configuration is needed.
 
@@ -1488,7 +1488,7 @@ If empty: Collector isn't writing data (check rippled connection)
 
 ### "Port already in use" error during installation
 
-**Cause:** Another service is using the default port (3000, 8428, or 9103)
+**Cause:** Another service is using the default port (3000, 8428, or 9100)
 
 **Solution 1:** Use the installer's auto-detection (recommended)
 - The installer automatically detects conflicts

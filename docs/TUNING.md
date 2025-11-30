@@ -755,7 +755,7 @@ curl -s http://localhost:8428/metrics | grep -E "vm_cache|vm_rows|vm_blocks"
 Check Grafana's own metrics:
 
 ```bash
-curl -s http://localhost:3003/metrics | grep grafana_
+curl -s http://localhost:3000/metrics | grep grafana_
 ```
 
 ### Check Logs

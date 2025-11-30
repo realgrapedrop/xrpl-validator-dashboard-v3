@@ -114,7 +114,7 @@ docker exec xrpl-monitor-grafana grafana-cli --version
 curl -s http://localhost:8428/metrics | grep 'vm_app_version'
 
 # Node Exporter version
-curl -s http://localhost:9103/metrics | grep 'node_exporter_build_info'
+curl -s http://localhost:9100/metrics | grep 'node_exporter_build_info'
 ```
 
 ### 2. Create Backup

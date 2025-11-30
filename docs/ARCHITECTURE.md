@@ -32,115 +32,93 @@ v3.0 is built on three core principles:
 ## High-Level Architecture
 
 ```
-          ┌────────────────────────────────────────────────────────────────────────┐
-          │                     XRPL Validator Node (rippled)                      │
-          │                                                                        │
-          │  ┌──────────────────────┐           ┌───────────────────────────┐      │
-          │  │  WebSocket API       │           │  HTTP JSON-RPC API        │      │
-          │  │                      │           │                           │      │
-          │  │  Streams:            │           │  Methods:                 │      │
-          │  │  • ledger            │           │  • server_info            │      │
-          │  │  • server            │           │  • peers                  │      │
-          │  │  • validations       │           │  • server_state           │      │
-          │  └──────────────────────┘           └───────────────────────────┘      │
-          └────────────────────────────────────────────────────────────────────────┘
-                 ▲    ▲                                      ▲
- WebSocket :6006 │    │ WebSocket :6006                      │ HTTP :5005
-poll (uptime 5s) │    │ subscribe + listen                   │ poll (5s, 60s, 5min)
-       ┌─────────┘    │ (persistent connection)              │ (HTTP POST requests)
-       │              │                                      │
-┌──────┼──────────────┼──────────────────────────────────────┼──────────────────────┐
-│      │              │                                      │                      │
-│      │              │   DOCKER CONTAINERS (All Services)   │                      │
-│      │              │                                      │                      │
-│      │  ┌───────────┴──────────────────────────────────────┴───────────────────┐  │
-│      │  │          XRPL Monitor - Collector (Python Container)                 │  │
-│      │  │                                                                      │  │
-│      │  │  ┌──────────────────────────────────────────────────────────────┐    │  │
-│      │  │  │                    main.py (Orchestrator)                    │    │  │
-│      │  │  │                                                              │    │  │
-│      │  │  │  • Initializes all clients and handlers                      │    │  │
-│      │  │  │  • Manages async event loop                                  │    │  │
-│      │  │  │  • Coordinates WebSocket + HTTP data collection              │    │  │
-│      │  │  │  • Handles graceful shutdown                                 │    │  │
-│      │  │  └──────────────────────────────────────────────────────────────┘    │  │
-│      │  │                                 │                                    │  │
-│      │  │            ┌────────────────────┼─────────────────────┐              │  │
-│      │  │            │                    │                     │              │  │
-│      │  │            ▼                    ▼                     ▼              │  │
-│      │  │    ┌─────────────────┐  ┌─────────────────┐  ┌────────────────────┐  │  │
-│      │  │    │ XRPLWebSocket   │  │  HTTPPoller     │  │  Event Handlers    │  │  │
-│      │  │    │ Client          │  │                 │  │                    │  │  │
-│      │  │    │                 │  │  Polls:         │  │  • LedgerHandler   │  │  │
-│      │  │    │ (xrpl-py        │  │  • server_info  │  │  • ServerHandler   │  │  │
-│      │  │    │  WebSocket)     │  │    (5s)         │  │  • Validations     │  │  │
-│      │  │    │                 │  │  • peers (60s)  │  │    Handler         │  │  │
-│      │  │    │ Listens to:     │  │  • server_state │  │                    │  │  │
-│      │  │    │ • ledger        │  │    (5min)       │  │  Parse events,     │  │  │
-│      │  │    │ • server        │  │                 │  │  extract metrics   │  │  │
-│      │  │    │ • validations   │  │  (xrpl-py HTTP) │  │                    │  │  │
-│      │  │    └─────────────────┘  └─────────────────┘  └────────────────────┘  │  │
-│      │  │              │                   │                     │             │  │
-│      │  │              └───────────────────┼─────────────────────┘             │  │
-│      │  │                                  │                                   │  │
-│      │  │                                  ▼                                   │  │
-│      │  │                       ┌────────────────────────┐                     │  │
-│      │  │                       │  VictoriaMetrics       │                     │  │
-│      │  │                       │  Client                │                     │  │
-│      │  │                       │                        │                     │  │
-│      │  │                       │  • Format metrics      │                     │  │
-│      │  │                       │  • Batch writes        │                     │  │
-│      │  │                       │  • HTTP POST           │                     │  │
-│      │  │                       └────────────────────────┘                     │  │
-│      │  └────────────────────────────────────┬─────────────────────────────────┘  │
-│      │                                       │                                    │
-│      │                                       │ HTTP :8428                         │
-│      │                                       │ POST /api/v1/import/prometheus     │
-│      │                                       │ (Prometheus exposition format)     │
-│      │                                       ▼                                    │
-│      │  ┌─────────────────────────────────────────────────────────────────────┐   │
-│      │  │                          VictoriaMetrics (Docker)                   │   │
-│      │  │                                                                     │   │
-│      │  │  Time-series database storing all metrics                           │   │
-│      │  │  • PromQL query interface                                           │   │
-│      │  │  • 30-day retention                                                 │   │
-│      │  │  • Automatic compression (7x better than Prometheus)                │   │
-│      │  └─────────────────────────────────────────────────────────────────────┘   │
-│      │                                      ▲                                     │
-│      │                                      │ Scraped by vmagent (:8427)          │
-│      │                                      │ Prometheus format                   │
-│      │                                      │                                     │
-│      │  ┌───────────────────────────────────┴─────────────────────────────────┐   │
-│      │  │     XRPL Monitor - Uptime Exporter (Python Container) :9101         │   │
-│      └──┤                                                                     │   │
-│         │  • WebSocket connection to rippled (:6006)                          │   │
-│         │  • Fetch uptime every 5s via server_state command                   │   │
-│         │  • Format as "1d:18h:15m" (floor to minute, with colons)            │   │
-│         │  • Export as Prometheus gauge with formatted label                  │   │
-│         │  • Expose metrics on :9101/metrics                                  │   │
-│         │  • Clear old time series to prevent metric proliferation            │   │
-│         └─────────────────────────────────────────────────────────────────────┘   │
-│                                             │                                     │
-│                                             │ HTTP :8428                          │
-│                                             │ POST /api/v1/query                  │
-│                                             │ (PromQL queries)                    │
-│                                             ▼                                     │
-│         ┌─────────────────────────────────────────────────────────────────────┐   │
-│         │                         Grafana (Docker)                            │   │
-│         │                                                                     │   │
-│         │  Visualization and alerting platform                                │   │
-│         │  • Pre-configured VictoriaMetrics datasource                        │   │
-│         │  • Auto-provisioned dashboards                                      │   │
-│         │  • Email alert rules                                                │   │
-│         └─────────────────────────────────────────────────────────────────────┘   │
-│                                             │                                     │
-│                                             │ HTTP :3000                          │
-│                                             │ (Web UI)                            │
-│                                             │                                     │
-└─────────────────────────────────────────────┼─────────────────────────────────────┘
-                                              ▼
-                                       [User Browser]
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│                           XRPL Validator Node (rippled)                             │
+│                                                                                     │
+│   ┌─────────────────────────┐              ┌─────────────────────────┐              │
+│   │  WebSocket API :6006    │              │  HTTP JSON-RPC :5005    │              │
+│   │                         │              │                         │              │
+│   │  Streams:               │              │  Methods:               │              │
+│   │  • ledger               │              │  • server_info          │              │
+│   │  • server               │              │  • peers                │              │
+│   │  • validations          │              │  • server_state         │              │
+│   └─────────────────────────┘              └─────────────────────────┘              │
+└─────────────────────────────────────────────────────────────────────────────────────┘
+          ▲              ▲                              ▲              ▲
+          │              │                              │              │
+          │ WS :6006     │ WS :6006                     │ HTTP :5005   │ HTTP :5005
+          │ (uptime)     │ (streams)                    │ (polling)    │ (real-time)
+          │              │                              │              │
+┌─────────┼──────────────┼──────────────────────────────┼──────────────┼──────────────┐
+│         │              │                              │              │              │
+│         │              │    DOCKER CONTAINERS         │              │              │
+│         │              │                              │              │              │
+│  ┌──────┴──────┐  ┌────┴────────────────────────┐  ┌──┴───────┐  ┌───┴────────────┐ │
+│  │   Uptime    │  │        Collector            │  │  State   │  │     Node       │ │
+│  │  Exporter   │  │       (Python app)          │  │ Exporter │  │   Exporter     │ │
+│  │   :9101     │  │         :8090               │  │  :9102   │  │    :9100       │ │
+│  │             │  │                             │  │          │  │                │ │
+│  │ • Uptime    │  │ • WebSocket streams         │  │ • State  │  │ • CPU, RAM     │ │
+│  │   formatted │  │ • HTTP polling (5s/60s/5m)  │  │   (2s)   │  │ • Disk, Net    │ │
+│  │ • 5s poll   │  │ • Event handlers            │  │ • Peers  │  │ • System load  │ │
+│  │             │  │ • Validation tracking       │  │   (5s)   │  │                │ │
+│  └──────┬──────┘  └─────────────┬───────────────┘  └────┬─────┘  └───────┬────────┘ │
+│         │                       │                       │                │          │
+│         │ /metrics              │ POST metrics          │ /metrics       │ /metrics │
+│         │                       │                       │ /api/v1/query  │          │
+│         ▼                       ▼                       ▼                ▼          │
+│  ┌──────────────────────────────────────────────────────────────────────────────┐   │
+│  │                        vmagent :8427                                         │   │
+│  │                                                                              │   │
+│  │   Scrapes all exporters → Pushes to VictoriaMetrics                          │   │
+│  │   • Node Exporter :9100 (every 15s)                                          │   │
+│  │   • Uptime Exporter :9101 (every 10s)                                        │   │
+│  │   • State Exporter :9102 (every 5s)                                          │   │
+│  └──────────────────────────────────┬───────────────────────────────────────────┘   │
+│                                     │                                               │
+│                                     │ HTTP POST :8428                               │
+│                                     │ /api/v1/write                                 │
+│                                     ▼                                               │
+│  ┌──────────────────────────────────────────────────────────────────────────────┐   │
+│  │                     VictoriaMetrics :8428                                    │   │
+│  │                                                                              │   │
+│  │   Time-series database                                                       │   │
+│  │   • Stores all historical metrics                                            │   │
+│  │   • PromQL query interface                                                   │   │
+│  │   • 365-day retention                                                        │   │
+│  │   • 7x better compression than Prometheus                                    │   │
+│  └──────────────────────────────────┬───────────────────────────────────────────┘   │
+│                                     │                                               │
+│                                     │ PromQL queries                                │
+│                                     ▼                                               │
+│  ┌──────────────────────────────────────────────────────────────────────────────┐   │
+│  │                        Grafana :3000                                         │   │
+│  │                                                                              │   │
+│  │   Dashboard & Alerting                                                       │   │
+│  │   • Queries VictoriaMetrics (historical data)                                │   │
+│  │   • Queries State Exporter directly (real-time state/peers)                  │   │
+│  │   • Auto-provisioned dashboards                                              │   │
+│  │   • Email/webhook alerts                                                     │   │
+│  └──────────────────────────────────┬───────────────────────────────────────────┘   │
+│                                     │                                               │
+│                                     │ HTTP :3000                                    │
+│                                     │ (Web UI)                                      │
+└─────────────────────────────────────┼───────────────────────────────────────────────┘
+                                      ▼
+                               [User Browser]
 ```
+
+**Port Summary:**
+
+| Service | Port | Purpose |
+|---------|------|---------|
+| Grafana | 3000 | Web dashboard UI |
+| VictoriaMetrics | 8428 | Time-series database |
+| vmagent | 8427 | Metrics scraper |
+| Node Exporter | 9100 | System metrics (CPU, RAM, disk) |
+| Uptime Exporter | 9101 | Formatted uptime display |
+| State Exporter | 9102 | Real-time state & peer metrics |
+| Collector | 8090 | Health check endpoint |
 
 ---
 
