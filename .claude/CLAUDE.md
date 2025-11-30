@@ -70,6 +70,7 @@ git show v3.0-stable-20251130:install.sh
 | Tag | Date | Description |
 |-----|------|-------------|
 | `v3.0-stable-20251130` | 2025-11-30 | Stable install/uninstall with port conflict detection, all docs updated |
+| `v3.0-stable-alerts-tested` | 2025-11-30 | All 12 alert rules fixed, tested and verified on OCI test environment |
 
 **ALWAYS create a tag when the user requests a "last known good backup"!**
 
