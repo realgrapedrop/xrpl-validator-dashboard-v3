@@ -266,7 +266,7 @@ groups:
         conditions:
         - evaluator:
             params:
-            - 7
+            - 5
             type: lt
           operator:
             type: and
@@ -289,7 +289,7 @@ groups:
     execErrState: Error
     for: 30s
     annotations:
-      description: Validator state is {{ $values.A.Value }} (not proposing, expected 7)
+      description: Validator state is {{ $values.A.Value }} (expected 5=full or 7=proposing)
       summary: Validator is not in proposing state
     labels:
       severity: critical
