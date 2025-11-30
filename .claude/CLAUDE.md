@@ -571,39 +571,48 @@ If "Monitor Component Health" panels show "No data":
 5. Monitor metrics in Grafana
 
 ### Update Process (for users)
-Users update their installation with:
+Users update their installation in two steps:
 ```bash
-./manage.sh update
+# Step 1: Pull latest code (user can see what changed)
+git pull
+
+# Step 2: Run management console and select option 10
+./manage.sh
+# → Select "10) Update Dashboard (after git pull)"
 ```
 
-This command:
-1. Pulls latest code from GitHub
-2. Regenerates `scrape.yml` from template using their `.env` port settings
-3. Rebuilds containers with code changes
-4. Restarts all services
-5. Verifies health
+The update (option 10) will:
+1. Ask user to confirm they ran `git pull`
+2. Regenerate `scrape.yml` from template using their `.env` port settings
+3. Regenerate `datasource.yml` from template using their `.env` port settings
+4. Rebuild containers with code changes
+5. Restart all services
+6. Verify health
+
+**Why menu-driven?** Technical users prefer to run `git pull` manually so they can see what files changed before applying updates.
 
 **Key files for updates:**
 - `docs/UPDATING.md` - User guide for updates
 - `.claude/CHANGE-CHECKLIST.md` - Developer checklist (includes port architecture)
 - `config/vmagent/scrape.yml.template` - Template for scrape config (ports are placeholders)
 - `config/vmagent/scrape.yml` - Generated file (gitignored, never edit directly)
+- `config/grafana/provisioning/datasources/datasource.yml.template` - Template for datasources
+- `config/grafana/provisioning/datasources/datasource.yml` - Generated file (gitignored)
 
 ---
 
 **Last Updated:** 2025-11-30
 **Current Focus:**
 - ✅ All 14 alert rules tested (firing + resolved emails verified)
-- ✅ ALERTS.md documentation updated and verified working
-- 🔜 Next: Webhook testing using requestbin.com
+- ✅ Template-based config: scrape.yml.template + datasource.yml.template
+- ✅ Menu-driven updates: `./manage.sh` → option 10 (after git pull)
+- ✅ manage.sh status shows all 8 services with correct ports
 - Remember: ⛔ NEVER touch `rippledvalidator` container on local machine
 
-**Webhook Testing Approach (Next Session):**
-1. Go to requestbin.com and create a new endpoint
-2. Copy the unique URL (e.g., https://xxx.requestbin.com/xxx)
-3. In Grafana: Alerting → Contact points → Add contact point
-4. Type: Webhook, URL: paste requestbin URL
-5. Temporarily lower alert thresholds to trigger alerts
-6. Check requestbin.com to see the payload
-7. Document payload format in ALERTS.md
-8. Restore production thresholds after testing
+**Recent Session (2025-11-30):**
+1. Fixed scrape.yml empty ports bug (envsubst needs exported variables)
+2. Fixed StateExporter datasource pointing to wrong port (9102 → 9103)
+3. Created datasource.yml.template for port configurability
+4. Updated install.sh to generate configs from templates
+5. Changed manage.sh update flow to menu-driven (option 10)
+6. Updated UPDATING.md documentation

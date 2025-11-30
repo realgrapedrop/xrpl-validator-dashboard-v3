@@ -4,20 +4,26 @@ This guide explains how to safely update your XRPL Monitor installation to the l
 
 ## Quick Update (Recommended)
 
-The easiest way to update is using the built-in update command:
+The update process is designed for technical users who want visibility into what's changing:
 
 ```bash
 cd /path/to/xrpl-validator-dashboard-v3
-./manage.sh update
+
+# Step 1: Pull latest code (see what changed)
+git pull
+
+# Step 2: Run management console
+./manage.sh
+
+# Step 3: Select option 10 "Update Dashboard (after git pull)"
 ```
 
-This command will:
-1. Check for local changes and warn you
-2. Pull the latest code from GitHub
-3. Regenerate configuration files using your custom ports (from `.env`)
-4. Rebuild containers that have code changes
-5. Restart all services
-6. Verify everything is healthy
+The update will:
+1. Regenerate configuration files using your custom ports (from `.env`)
+2. Regenerate datasource configuration for Grafana
+3. Rebuild containers that have code changes
+4. Restart all services
+5. Verify everything is healthy
 
 ## What Gets Updated
 
@@ -28,6 +34,7 @@ This command will:
 | Alert rules | File update + Grafana restart | Preserved in Grafana volume |
 | docker-compose.yml | File update | Ports read from `.env` |
 | scrape.yml | Regenerated from template | Ports read from `.env` |
+| datasource.yml | Regenerated from template | Ports read from `.env` |
 
 ## Your Customizations Are Safe
 
@@ -39,9 +46,20 @@ The update process preserves your customizations:
 - **Metrics data**: Stored in VictoriaMetrics volume
 - **Grafana settings**: Stored in Grafana volume (including password changes)
 
+## Template-Based Configuration
+
+XRPL Monitor uses templates for configuration files that contain port numbers:
+
+| Template | Generated File | Purpose |
+|----------|----------------|---------|
+| `config/vmagent/scrape.yml.template` | `config/vmagent/scrape.yml` | vmagent scrape targets |
+| `config/grafana/provisioning/datasources/datasource.yml.template` | `datasource.yml` | Grafana datasources |
+
+**Generated files are in `.gitignore`** - this means `git pull` will never conflict with your local port settings.
+
 ## Manual Update Steps
 
-If you prefer manual control, here's what `./manage.sh update` does:
+If you prefer manual control, here's what the update process does:
 
 ```bash
 # 1. Pull latest code
@@ -50,7 +68,7 @@ git pull origin main
 # 2. Load your environment variables
 source .env
 
-# 3. Set defaults for any unset variables
+# 3. Export variables for envsubst (required!)
 export NODE_EXPORTER_PORT=${NODE_EXPORTER_PORT:-9100}
 export UPTIME_EXPORTER_PORT=${UPTIME_EXPORTER_PORT:-9101}
 export STATE_EXPORTER_PORT=${STATE_EXPORTER_PORT:-9102}
@@ -59,8 +77,9 @@ export GRAFANA_PORT=${GRAFANA_PORT:-3000}
 export COLLECTOR_PORT=${COLLECTOR_PORT:-8090}
 export VMAGENT_PORT=${VMAGENT_PORT:-8427}
 
-# 4. Regenerate scrape.yml from template
+# 4. Regenerate config files from templates
 envsubst < config/vmagent/scrape.yml.template > config/vmagent/scrape.yml
+envsubst < config/grafana/provisioning/datasources/datasource.yml.template > config/grafana/provisioning/datasources/datasource.yml
 
 # 5. Rebuild containers with code changes
 docker compose build collector state-exporter uptime-exporter
@@ -76,15 +95,20 @@ docker compose up -d --force-recreate
 
 If you need to change default ports (e.g., port 3000 conflicts with another service):
 
-1. Edit `.env` and uncomment/set the port variables:
+1. Edit `.env` and set the port variables:
    ```bash
    # Example: Change Grafana to port 3003
    GRAFANA_PORT=3003
+
+   # Example: Change exporters to avoid conflicts
+   NODE_EXPORTER_PORT=9104
+   UPTIME_EXPORTER_PORT=9102
+   STATE_EXPORTER_PORT=9103
    ```
 
 2. Run the update to apply changes:
    ```bash
-   ./manage.sh update
+   ./manage.sh   # Select option 10
    ```
 
 Available port variables:
@@ -105,13 +129,14 @@ If `git pull` fails due to local changes:
 ```bash
 # Option 1: Stash your changes
 git stash
-./manage.sh update
+git pull
+./manage.sh   # Select option 10
 git stash pop  # Reapply your changes
 
 # Option 2: Reset to upstream (CAUTION: loses local changes)
 git fetch origin
 git reset --hard origin/main
-./manage.sh update
+./manage.sh   # Select option 10
 ```
 
 ### Services unhealthy after update
@@ -140,6 +165,12 @@ git reset --hard origin/main
    docker logs xrpl-monitor-collector --tail 20
    ```
 
+4. Check if scrape.yml has correct ports:
+   ```bash
+   cat config/vmagent/scrape.yml
+   # Ports should match your .env settings, not be empty
+   ```
+
 ### Rollback to previous version
 
 If an update causes issues:
@@ -151,8 +182,8 @@ git tag -l | grep stable
 # Restore to a specific version
 git checkout v3.0-stable-20251130 -- .
 
-# Restart services
-docker compose up -d --force-recreate
+# Regenerate configs and restart
+./manage.sh   # Select option 10
 ```
 
 ## Checking for Updates
@@ -172,7 +203,7 @@ git diff HEAD..origin/main --stat
 
 ## Version History
 
-Check the [CHANGELOG](./CHANGELOG.md) for release notes and breaking changes.
+Check the [RELEASE_NOTES](./RELEASE_NOTES.md) for release notes and breaking changes.
 
 ---
 

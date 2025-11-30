@@ -1970,4 +1970,103 @@ curl -s 'http://localhost:8428/api/v1/query?query=xrpl_validation_agreements_24h
 
 ---
 
-**Last Updated:** 2025-11-25
+#### Issue #9: Empty Ports in scrape.yml and StateExporter Wrong Port (2025-11-30)
+
+**Symptom:**
+After git pull and running `./manage.sh update`, multiple dashboard panels showed "-" (no data):
+- State, Pubkey, Total Peers, Outbound/Inbound/Insane Peers, Peer Latency, Proposers, Quorum, Consensus
+- CPU Busy showed "N/A"
+- All scrape targets showed `up=0`
+
+**Root Cause (Two Issues):**
+
+1. **scrape.yml had empty ports** - The `envsubst` command was used without `export`:
+   ```bash
+   # What manage.sh was doing (BROKEN):
+   NODE_EXPORTER_PORT=9100  # Not exported!
+   envsubst < template > output  # envsubst only sees EXPORTED variables
+   # Result: targets: ['localhost:'] - empty port!
+
+   # What it should do (FIXED):
+   export NODE_EXPORTER_PORT=9100  # Must be exported
+   envsubst < template > output
+   # Result: targets: ['localhost:9100'] - correct!
+   ```
+
+2. **StateExporter datasource pointed to wrong port** - datasource.yml had:
+   ```yaml
+   # WRONG:
+   url: http://localhost:9102  # This is uptime-exporter!
+
+   # CORRECT:
+   url: http://localhost:9103  # state-exporter
+   ```
+
+**Attempted Fixes (What DIDN'T Work):**
+1. ❌ **Restarting containers** - Didn't help because the underlying config files were wrong
+2. ❌ **Just fixing scrape.yml manually** - Fixed vmagent but StateExporter datasource was still wrong
+
+**Final Solution (What WORKED):**
+
+1. **Added `export` to all port variables** in manage.sh:
+   ```bash
+   export NODE_EXPORTER_PORT=${NODE_EXPORTER_PORT:-9100}
+   export STATE_EXPORTER_PORT=${STATE_EXPORTER_PORT:-9102}
+   # etc.
+   ```
+
+2. **Created datasource.yml.template** with port placeholders:
+   ```yaml
+   url: http://localhost:${STATE_EXPORTER_PORT}
+   ```
+
+3. **Updated install.sh** to generate both configs from templates:
+   ```bash
+   envsubst < scrape.yml.template > scrape.yml
+   envsubst < datasource.yml.template > datasource.yml
+   ```
+
+4. **Added both generated files to .gitignore** - Prevents git pull conflicts
+
+5. **Changed update flow to menu-driven** (option 10):
+   - User runs `git pull` first (sees what changed)
+   - Then `./manage.sh` → option 10 (applies update)
+   - Technical users prefer visibility over automation
+
+**Verification:**
+```bash
+# Check scrape.yml has correct ports (not empty)
+cat config/vmagent/scrape.yml | grep "targets:"
+# Should show: - targets: ['localhost:9104'] (or whatever port)
+
+# Check datasource.yml has correct StateExporter port
+cat config/grafana/provisioning/datasources/datasource.yml | grep -A2 "StateExporter"
+# Should show: url: http://localhost:9103
+
+# Check all targets are up
+curl -s http://localhost:8427/targets | head -10
+# All should show "state=up"
+
+# Test state metric via Grafana
+curl -s -u admin:admin2 'http://localhost:3003/api/datasources/proxy/uid/state-exporter/api/v1/query?query=xrpl_state_realtime_value' | jq '.data.result[0].value[1]'
+# Should return "7" (proposing)
+```
+
+**Prevention:**
+- Always use `export` before calling `envsubst`
+- Test template generation with: `source .env && export VAR=value && envsubst < template`
+- Keep generated files in .gitignore to prevent merge conflicts
+- Document the template → generated file relationship
+
+**Files Modified:**
+- `manage.sh` - Added export, added update_dashboard_menu, enhanced show_status
+- `install.sh` - Added template generation logic
+- `.gitignore` - Added datasource.yml
+- `config/grafana/provisioning/datasources/datasource.yml.template` - New file
+- `docs/UPDATING.md` - Updated documentation
+
+**Commit:** `71d4d60`
+
+---
+
+**Last Updated:** 2025-11-30
