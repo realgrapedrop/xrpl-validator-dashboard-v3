@@ -2271,7 +2271,7 @@
           "decimals": 0,
           "mappings": [],
           "min": 0,
-          "noValue": "Unknown",
+          "noValue": "syncing",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2346,7 +2346,7 @@
           "mappings": [],
           "max": 20,
           "min": 0,
-          "noValue": "Syncing...",
+          "noValue": "syncing",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2934,7 +2934,7 @@
           "mappings": [],
           "max": 100,
           "min": 0,
-          "noValue": "Unknown",
+          "noValue": "syncing",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -3017,7 +3017,7 @@
           },
           "decimals": 0,
           "mappings": [],
-          "noValue": "Unknown",
+          "noValue": "syncing",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -3093,7 +3093,7 @@
           "decimals": 0,
           "mappings": [],
           "min": 0,
-          "noValue": "Unknown",
+          "noValue": "syncing",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -3583,7 +3583,7 @@
           "mappings": [],
           "max": 100,
           "min": 0,
-          "noValue": "Unknown",
+          "noValue": "syncing",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -3665,7 +3665,7 @@
             "mode": "thresholds"
           },
           "mappings": [],
-          "noValue": "Unknown",
+          "noValue": "syncing",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -3740,7 +3740,7 @@
           },
           "mappings": [],
           "min": 0,
-          "noValue": "Unknown",
+          "noValue": "syncing",
           "thresholds": {
             "mode": "absolute",
             "steps": [
