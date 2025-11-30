@@ -254,9 +254,38 @@ echo ""
 
 ENV_FILE="${1:-.env}"
 
+# Preserve existing settings that user may have configured
+EXISTING_SMTP_ENABLED=""
+EXISTING_SMTP_HOST=""
+EXISTING_SMTP_USER=""
+EXISTING_SMTP_PASSWORD=""
+EXISTING_SMTP_FROM=""
+EXISTING_GRAFANA_PORT=""
+EXISTING_VICTORIA_PORT=""
+EXISTING_COLLECTOR_PORT=""
+EXISTING_VMAGENT_PORT=""
+EXISTING_NODE_EXPORTER_PORT=""
+EXISTING_UPTIME_EXPORTER_PORT=""
+EXISTING_STATE_EXPORTER_PORT=""
+
 if [ -f "$ENV_FILE" ]; then
-    print_warning "$ENV_FILE already exists - creating backup"
+    print_warning "$ENV_FILE already exists - preserving custom settings"
     cp "$ENV_FILE" "$ENV_FILE.backup-$(date +%Y%m%d-%H%M%S)"
+
+    # Read existing values to preserve
+    source "$ENV_FILE" 2>/dev/null || true
+    EXISTING_SMTP_ENABLED="${GF_SMTP_ENABLED:-}"
+    EXISTING_SMTP_HOST="${GF_SMTP_HOST:-}"
+    EXISTING_SMTP_USER="${GF_SMTP_USER:-}"
+    EXISTING_SMTP_PASSWORD="${GF_SMTP_PASSWORD:-}"
+    EXISTING_SMTP_FROM="${GF_SMTP_FROM_ADDRESS:-}"
+    EXISTING_GRAFANA_PORT="${GRAFANA_PORT:-}"
+    EXISTING_VICTORIA_PORT="${VICTORIA_METRICS_PORT:-}"
+    EXISTING_COLLECTOR_PORT="${COLLECTOR_PORT:-}"
+    EXISTING_VMAGENT_PORT="${VMAGENT_PORT:-}"
+    EXISTING_NODE_EXPORTER_PORT="${NODE_EXPORTER_PORT:-}"
+    EXISTING_UPTIME_EXPORTER_PORT="${UPTIME_EXPORTER_PORT:-}"
+    EXISTING_STATE_EXPORTER_PORT="${STATE_EXPORTER_PORT:-}"
 fi
 
 print_info "Generating $ENV_FILE with detected settings..."
@@ -294,6 +323,39 @@ DOCKER_GID=999
 # Log level (DEBUG, INFO, WARNING, ERROR)
 LOG_LEVEL=INFO
 EOF
+
+# Append port configuration if any custom ports were set
+if [ -n "$EXISTING_GRAFANA_PORT" ] || [ -n "$EXISTING_VICTORIA_PORT" ] || \
+   [ -n "$EXISTING_COLLECTOR_PORT" ] || [ -n "$EXISTING_VMAGENT_PORT" ] || \
+   [ -n "$EXISTING_NODE_EXPORTER_PORT" ] || [ -n "$EXISTING_UPTIME_EXPORTER_PORT" ] || \
+   [ -n "$EXISTING_STATE_EXPORTER_PORT" ]; then
+    cat >> "$ENV_FILE" << EOF
+
+# Custom port configuration (preserved from previous .env)
+EOF
+    [ -n "$EXISTING_GRAFANA_PORT" ] && echo "GRAFANA_PORT=$EXISTING_GRAFANA_PORT" >> "$ENV_FILE"
+    [ -n "$EXISTING_VICTORIA_PORT" ] && echo "VICTORIA_METRICS_PORT=$EXISTING_VICTORIA_PORT" >> "$ENV_FILE"
+    [ -n "$EXISTING_COLLECTOR_PORT" ] && echo "COLLECTOR_PORT=$EXISTING_COLLECTOR_PORT" >> "$ENV_FILE"
+    [ -n "$EXISTING_VMAGENT_PORT" ] && echo "VMAGENT_PORT=$EXISTING_VMAGENT_PORT" >> "$ENV_FILE"
+    [ -n "$EXISTING_NODE_EXPORTER_PORT" ] && echo "NODE_EXPORTER_PORT=$EXISTING_NODE_EXPORTER_PORT" >> "$ENV_FILE"
+    [ -n "$EXISTING_UPTIME_EXPORTER_PORT" ] && echo "UPTIME_EXPORTER_PORT=$EXISTING_UPTIME_EXPORTER_PORT" >> "$ENV_FILE"
+    [ -n "$EXISTING_STATE_EXPORTER_PORT" ] && echo "STATE_EXPORTER_PORT=$EXISTING_STATE_EXPORTER_PORT" >> "$ENV_FILE"
+    print_status "Custom port settings preserved"
+fi
+
+# Append SMTP configuration if it existed
+if [ -n "$EXISTING_SMTP_ENABLED" ]; then
+    cat >> "$ENV_FILE" << EOF
+
+# SMTP Configuration for Grafana email alerts (preserved from previous .env)
+GF_SMTP_ENABLED=$EXISTING_SMTP_ENABLED
+GF_SMTP_HOST=$EXISTING_SMTP_HOST
+GF_SMTP_USER=$EXISTING_SMTP_USER
+GF_SMTP_PASSWORD=$EXISTING_SMTP_PASSWORD
+GF_SMTP_FROM_ADDRESS=$EXISTING_SMTP_FROM
+EOF
+    print_status "SMTP email settings preserved"
+fi
 
 print_status "$ENV_FILE created successfully"
 echo ""

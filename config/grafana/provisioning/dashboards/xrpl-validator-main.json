@@ -85,7 +85,7 @@
             {
               "options": {
                 "0": {
-                  "color": "red",
+                  "color": "dark-red",
                   "index": 0,
                   "text": "Failed"
                 },
@@ -103,7 +103,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 0
               }
             ]
@@ -168,7 +168,7 @@
             {
               "options": {
                 "0": {
-                  "color": "red",
+                  "color": "dark-red",
                   "index": 0,
                   "text": "Unhealthy"
                 },
@@ -181,7 +181,7 @@
               "type": "value"
             }
           ],
-          "noValue": "Disconnected",
+          "noValue": "WebSocket: Disconnected",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -190,7 +190,7 @@
                 "value": 0
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 80
               }
             ]
@@ -255,7 +255,7 @@
             {
               "options": {
                 "0": {
-                  "color": "red",
+                  "color": "dark-red",
                   "index": 0,
                   "text": "Unhealthy"
                 },
@@ -273,7 +273,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 0
               }
             ]
@@ -338,7 +338,7 @@
             {
               "options": {
                 "0": {
-                  "color": "red",
+                  "color": "dark-red",
                   "index": 0,
                   "text": "Unhealthy"
                 },
@@ -356,7 +356,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 0
               }
             ]
@@ -421,7 +421,7 @@
             {
               "options": {
                 "0": {
-                  "color": "red",
+                  "color": "dark-red",
                   "index": 0,
                   "text": "Unhealthy"
                 },
@@ -439,7 +439,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 0
               }
             ]
@@ -505,7 +505,7 @@
             {
               "options": {
                 "0": {
-                  "color": "red",
+                  "color": "dark-red",
                   "index": 0,
                   "text": "Unhealthy"
                 },
@@ -523,7 +523,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 0
               }
             ]
@@ -1277,7 +1277,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 0
               },
               {
@@ -1373,7 +1373,7 @@
                 "value": 0
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 80
               }
             ]
@@ -1539,7 +1539,7 @@
                 "value": 0
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 80
               }
             ]
@@ -1625,7 +1625,7 @@
                 "value": 0
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 80
               }
             ]
@@ -1829,7 +1829,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 0
               },
               {
@@ -2170,7 +2170,7 @@
                 "value": 0
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 80
               }
             ]
@@ -2346,16 +2346,16 @@
           "mappings": [],
           "max": 20,
           "min": 0,
-          "noValue": "-",
+          "noValue": "waiting",
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 0
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 4
               },
               {
@@ -2432,12 +2432,12 @@
           "mappings": [],
           "max": 100,
           "min": 0,
-          "noValue": "-",
+          "noValue": "waiting",
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 0
               },
               {
@@ -2530,7 +2530,7 @@
                 "value": 30
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 31
               }
             ]
@@ -2608,7 +2608,7 @@
                 "value": 100
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 500
               }
             ]
@@ -2693,7 +2693,7 @@
                 "value": 0.1
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 0.11
               }
             ]
@@ -2772,7 +2772,7 @@
                 "value": 42949672960
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 57266230613.3
               }
             ]
@@ -2855,7 +2855,7 @@
                 "value": 42949672960
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 64424509440
               }
             ]
@@ -2930,7 +2930,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 0
               },
               {
@@ -3166,11 +3166,11 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 0
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 10
               },
               {
@@ -3248,11 +3248,11 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 0
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 2
               },
               {
@@ -3329,11 +3329,11 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 0
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 2
               },
               {
@@ -3418,7 +3418,7 @@
                 "value": 10
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 20
               }
             ]
@@ -3499,7 +3499,7 @@
                 "value": 500
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 501
               }
             ]
@@ -3579,7 +3579,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 0
               },
               {
@@ -3825,7 +3825,7 @@
                 "value": 201
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 500
               }
             ]
@@ -3894,11 +3894,11 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 0
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 4
               },
               {
@@ -3986,7 +3986,7 @@
                 "value": 20
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 41
               }
             ]
@@ -4067,7 +4067,7 @@
                 "value": 6
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 7
               }
             ]
@@ -4144,7 +4144,7 @@
                 "value": 10
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 50
               }
             ]
@@ -4254,7 +4254,7 @@
                 "value": 60
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 80
               }
             ]
@@ -4358,7 +4358,7 @@
                 "value": 0
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 80
               }
             ]
@@ -4602,7 +4602,7 @@
                 "value": 0
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 80
               }
             ]
@@ -4700,7 +4700,7 @@
                 "value": 0
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 80
               }
             ]
@@ -4799,7 +4799,7 @@
                 "value": 0
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 80
               }
             ]
@@ -4907,7 +4907,7 @@
                 "value": 0
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 80
               }
             ]
@@ -5016,7 +5016,7 @@
                 "value": 0
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 80
               }
             ]
@@ -5114,7 +5114,7 @@
                 "value": 0
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 80
               }
             ]
@@ -9406,7 +9406,7 @@
                     "color": "green"
                   },
                   {
-                    "color": "red",
+                    "color": "dark-red",
                     "value": 80
                   }
                 ]
@@ -11162,7 +11162,7 @@
                     "color": "green"
                   },
                   {
-                    "color": "red",
+                    "color": "dark-red",
                     "value": 80
                   }
                 ]
@@ -11331,7 +11331,7 @@
                     "color": "green"
                   },
                   {
-                    "color": "red",
+                    "color": "dark-red",
                     "value": 80
                   }
                 ]
@@ -11744,7 +11744,7 @@
                     "color": "green"
                   },
                   {
-                    "color": "red",
+                    "color": "dark-red",
                     "value": 80
                   }
                 ]
@@ -13380,7 +13380,7 @@
                     "color": "green"
                   },
                   {
-                    "color": "red",
+                    "color": "dark-red",
                     "value": 80
                   }
                 ]
@@ -18553,7 +18553,7 @@
                     "color": "green"
                   },
                   {
-                    "color": "red",
+                    "color": "dark-red",
                     "value": 80
                   }
                 ]
@@ -18948,7 +18948,7 @@
                     "value": 0
                   },
                   {
-                    "color": "red",
+                    "color": "dark-red",
                     "value": 80
                   }
                 ]
@@ -19223,7 +19223,7 @@
                     "value": 0
                   },
                   {
-                    "color": "red",
+                    "color": "dark-red",
                     "value": 80
                   }
                 ]
@@ -19571,7 +19571,7 @@
                     "value": 0
                   },
                   {
-                    "color": "red",
+                    "color": "dark-red",
                     "value": 80
                   }
                 ]
@@ -20576,7 +20576,7 @@
                     "color": "green"
                   },
                   {
-                    "color": "red",
+                    "color": "dark-red",
                     "value": 80
                   }
                 ]
