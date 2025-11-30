@@ -3,7 +3,7 @@
 # XRPL Validator Dashboard v3.0 - Uninstall Script
 # Interactive uninstaller with component scanning and selection
 #
-# Version: 3.1.0
+# Version: 3.0.0
 # Last Updated: 2025-11-18
 #
 
@@ -25,7 +25,7 @@ clear_screen() {
     cat << "EOF"
 ╔═══════════════════════════════════════════════════════════════╗
 ║                                                               ║
-║           XRPL Monitor v3.1 - Uninstall Wizard                ║
+║           XRPL Monitor v3.0 - Uninstall Wizard                ║
 ║          Remove monitoring stack components safely            ║
 ║                                                               ║
 ╚═══════════════════════════════════════════════════════════════╝
