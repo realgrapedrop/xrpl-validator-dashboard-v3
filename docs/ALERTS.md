@@ -347,12 +347,12 @@ Wait ~15 seconds for Grafana to fully start.
 
 <screenshot: Example test email in inbox>
 
-**Troubleshooting - Orphaned Contact Point:**
+**Optional Cleanup - Orphaned Contact Point:**
 
 If you see a second contact point called `grafana-default-email` marked as "Unused":
 - This is Grafana's built-in default that appears when SMTP is enabled
-- Click **More** → **Delete** to remove it
-- It won't affect your alerts (it's not connected to any notification policy)
+- It's harmless and won't affect your alerts (not connected to any notification policy)
+- You can optionally delete it: Click **More** → **Delete**
 
 **If email doesn't arrive:**
 - Check spam/junk folder
