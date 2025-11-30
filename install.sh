@@ -1075,6 +1075,33 @@ step_review_and_install() {
     # Update ports in docker-compose.yml
     print_info "Configuring ports..."
 
+    # === GENERATE CONFIG FILES FROM TEMPLATES ===
+    # Export port variables for envsubst
+    export VICTORIA_METRICS_PORT=$VICTORIA_PORT
+    export NODE_EXPORTER_PORT
+    export UPTIME_EXPORTER_PORT
+    export STATE_EXPORTER_PORT
+    export VMAGENT_PORT
+    export COLLECTOR_PORT
+
+    # Generate scrape.yml from template
+    if [ -f "config/vmagent/scrape.yml.template" ]; then
+        envsubst < config/vmagent/scrape.yml.template > config/vmagent/scrape.yml
+        log "Generated config/vmagent/scrape.yml from template"
+    else
+        print_error "scrape.yml.template not found!"
+        exit 1
+    fi
+
+    # Generate datasource.yml from template
+    if [ -f "config/grafana/provisioning/datasources/datasource.yml.template" ]; then
+        envsubst < config/grafana/provisioning/datasources/datasource.yml.template > config/grafana/provisioning/datasources/datasource.yml
+        log "Generated config/grafana/provisioning/datasources/datasource.yml from template"
+    else
+        print_error "datasource.yml.template not found!"
+        exit 1
+    fi
+
     # === GRAFANA PORT ===
     # Update GF_SERVER_HTTP_PORT (Grafana uses host network mode, so this is the actual listening port)
     sed -i "s/GF_SERVER_HTTP_PORT=[0-9]*/GF_SERVER_HTTP_PORT=$GRAFANA_PORT/" docker-compose.yml
@@ -1090,34 +1117,27 @@ step_review_and_install() {
     sed -i "s|VICTORIA_METRICS_URL=\${VICTORIA_METRICS_URL:-http://localhost:[0-9]*}|VICTORIA_METRICS_URL=\${VICTORIA_METRICS_URL:-http://localhost:$VICTORIA_PORT}|" docker-compose.yml
     # Update collector VICTORIA_METRICS_URL in .env file (use regex to match any port)
     sed -i "s|VICTORIA_METRICS_URL=http://localhost:[0-9]*|VICTORIA_METRICS_URL=http://localhost:$VICTORIA_PORT|" .env
-    # Update Grafana VictoriaMetrics datasource (first url in file, for VictoriaMetrics) - regex for reinstall support
-    sed -i "0,/url: http:\/\/localhost:[0-9]*/{s|url: http://localhost:[0-9]*|url: http://localhost:$VICTORIA_PORT|}" config/grafana/provisioning/datasources/datasource.yml
+    # Note: datasource.yml is now generated from template above
 
     # === NODE EXPORTER PORT ===
     # Update listen address - regex for reinstall support
     sed -i "s/--web.listen-address=:[0-9]*/--web.listen-address=:$NODE_EXPORTER_PORT/" docker-compose.yml
     # Update healthcheck URL - use context from node-exporter to uptime-exporter section
     sed -i "/node-exporter/,/uptime-exporter/{s|http://localhost:[0-9]*/metrics|http://localhost:$NODE_EXPORTER_PORT/metrics|}" docker-compose.yml
-    # Update vmagent scrape target for node-exporter (use job_name context)
-    sed -i "/job_name: 'node-exporter'/,/job_name:/{s|targets: \['localhost:[0-9]*'\]|targets: ['localhost:$NODE_EXPORTER_PORT']|}" config/vmagent/scrape.yml
+    # Note: scrape.yml is now generated from template above
 
     # === UPTIME EXPORTER PORT ===
     # Update EXPORTER_PORT env var in uptime-exporter section (use context)
     sed -i "/uptime-exporter/,/state-exporter/{s/EXPORTER_PORT=[0-9]*/EXPORTER_PORT=$UPTIME_EXPORTER_PORT/}" docker-compose.yml
     # Update healthcheck URL in uptime-exporter section
     sed -i "/uptime-exporter/,/state-exporter/{s|http://localhost:[0-9]*/metrics|http://localhost:$UPTIME_EXPORTER_PORT/metrics|}" docker-compose.yml
-    # Update vmagent scrape target for uptime-exporter (use job_name context)
-    sed -i "/job_name: 'uptime-exporter'/,/job_name:/{s|targets: \['localhost:[0-9]*'\]|targets: ['localhost:$UPTIME_EXPORTER_PORT']|}" config/vmagent/scrape.yml
 
     # === STATE EXPORTER PORT ===
     # Update EXPORTER_PORT env var in state-exporter section (use context)
     sed -i "/state-exporter/,/vmagent:/{s/EXPORTER_PORT=[0-9]*/EXPORTER_PORT=$STATE_EXPORTER_PORT/}" docker-compose.yml
     # Update healthcheck URL in state-exporter section
     sed -i "/state-exporter/,/vmagent:/{s|http://localhost:[0-9]*/metrics|http://localhost:$STATE_EXPORTER_PORT/metrics|}" docker-compose.yml
-    # Update Grafana StateExporter datasource - use StateExporter name context
-    sed -i "/name: StateExporter/,/editable:/{s|url: http://localhost:[0-9]*|url: http://localhost:$STATE_EXPORTER_PORT|}" config/grafana/provisioning/datasources/datasource.yml
-    # Update vmagent scrape target for state-exporter (use job_name context)
-    sed -i "/job_name: 'state-exporter'/,\$s|targets: \['localhost:[0-9]*'\]|targets: ['localhost:$STATE_EXPORTER_PORT']|" config/vmagent/scrape.yml
+    # Note: datasource.yml and scrape.yml are generated from templates above
 
     # === VMAGENT PORT ===
     # Update vmagent httpListenAddr (use context to target vmagent section, not VictoriaMetrics)

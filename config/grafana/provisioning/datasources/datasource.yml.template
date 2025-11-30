@@ -5,7 +5,7 @@ datasources:
     type: prometheus
     access: proxy
     uid: victoria
-    url: http://localhost:8428
+    url: http://localhost:${VICTORIA_METRICS_PORT}
     isDefault: true
     editable: false
     jsonData:
@@ -16,7 +16,7 @@ datasources:
     type: prometheus
     access: proxy
     uid: state-exporter
-    url: http://localhost:9102
+    url: http://localhost:${STATE_EXPORTER_PORT}
     editable: false
     jsonData:
       timeInterval: 2s

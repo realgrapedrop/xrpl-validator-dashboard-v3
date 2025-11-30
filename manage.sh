@@ -17,13 +17,18 @@ BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
 # Service names
-SERVICES=("collector" "grafana" "victoria-metrics" "vmagent" "node-exporter" "uptime-exporter")
+SERVICES=("collector" "grafana" "victoria-metrics" "vmagent" "node-exporter" "uptime-exporter" "state-exporter" "autoheal")
 
-# Get ports from docker-compose.yml
-GRAFANA_PORT=$(grep -A5 "^  grafana:" docker-compose.yml | grep -oP '(?<=- ")[0-9]+(?=:3000")' 2>/dev/null || echo "3003")
-VICTORIA_PORT=$(grep -A10 "^  victoria-metrics:" docker-compose.yml | grep -oP '(?<=- ")[0-9]+(?=:8428")' 2>/dev/null || echo "8428")
-NODE_EXPORTER_PORT=$(grep -A5 "^  node-exporter:" docker-compose.yml | grep -oP '(?<=- ")[0-9]+(?=:9100")' 2>/dev/null || echo "9100")
-UPTIME_EXPORTER_PORT=$(grep -A10 "^  uptime-exporter:" docker-compose.yml | grep -oP '(?<=- ")[0-9]+(?=:9102")' 2>/dev/null || echo "9102")
+# Load ports from .env file (with defaults)
+if [ -f .env ]; then
+    source .env
+fi
+GRAFANA_PORT=${GRAFANA_PORT:-3000}
+VICTORIA_PORT=${VICTORIA_METRICS_PORT:-8428}
+NODE_EXPORTER_PORT=${NODE_EXPORTER_PORT:-9100}
+UPTIME_EXPORTER_PORT=${UPTIME_EXPORTER_PORT:-9101}
+STATE_EXPORTER_PORT=${STATE_EXPORTER_PORT:-9102}
+COLLECTOR_PORT=${COLLECTOR_PORT:-8090}
 
 # Print functions
 print_status() {
@@ -72,18 +77,21 @@ Commands:
   status                Show service status
   logs [SERVICE]        View logs (default: collector)
   rebuild [SERVICE]     Rebuild and restart service
-  update                Pull latest code and update services
   --help, -h            Show this help message
 
 Services:
-  collector, grafana, victoria-metrics, vmagent, node-exporter
+  collector, grafana, victoria-metrics, vmagent, node-exporter,
+  uptime-exporter, state-exporter, autoheal
 
 Examples:
   ./manage.sh start                # Start all services
   ./manage.sh restart collector    # Restart only collector
   ./manage.sh logs                 # View collector logs (default)
   ./manage.sh logs grafana         # View grafana logs
-  ./manage.sh update               # Update to latest version
+
+Update:
+  To update after pulling latest code, run './manage.sh' and select
+  option 10 "Update Dashboard (after git pull)"
 
 EOF
 }
@@ -143,6 +151,30 @@ show_status() {
         get_service_status "victoria-metrics" || true
     fi
 
+    # Collector
+    printf "  %-20s " "Collector:"
+    if docker ps --format '{{.Names}}' 2>/dev/null | grep -q "^xrpl-monitor-collector$"; then
+        echo -e "${GREEN}Running${NC} (http://localhost:${COLLECTOR_PORT})"
+    else
+        get_service_status "collector" || true
+    fi
+
+    # State Exporter
+    printf "  %-20s " "State Exporter:"
+    if docker ps --format '{{.Names}}' 2>/dev/null | grep -q "^xrpl-monitor-state-exporter$"; then
+        echo -e "${GREEN}Running${NC} (http://localhost:${STATE_EXPORTER_PORT})"
+    else
+        get_service_status "state-exporter" || true
+    fi
+
+    # Uptime Exporter
+    printf "  %-20s " "Uptime Exporter:"
+    if docker ps --format '{{.Names}}' 2>/dev/null | grep -q "^xrpl-monitor-uptime-exporter$"; then
+        echo -e "${GREEN}Running${NC} (http://localhost:${UPTIME_EXPORTER_PORT})"
+    else
+        get_service_status "uptime-exporter" || true
+    fi
+
     # Node Exporter
     printf "  %-20s " "Node Exporter:"
     if docker ps --format '{{.Names}}' 2>/dev/null | grep -q "^xrpl-monitor-node-exporter$"; then
@@ -151,35 +183,20 @@ show_status() {
         get_service_status "node-exporter" || true
     fi
 
-    # Internal services (show descriptions)
-    # Collector
-    printf "  %-20s " "Collector:"
-    local collector_status
-    collector_status=$(get_service_status "collector" 2>/dev/null || echo -e "${YELLOW}Not found${NC}")
-    if docker ps --format '{{.Names}}' 2>/dev/null | grep -q "^xrpl-monitor-collector$"; then
-        echo -e "${collector_status} (Metrics collection)"
-    else
-        echo -e "${collector_status}"
-    fi
-
-    # vmagent
+    # vmagent (internal, no web UI)
     printf "  %-20s " "vmagent:"
-    local vmagent_status
-    vmagent_status=$(get_service_status "vmagent" 2>/dev/null || echo -e "${YELLOW}Not found${NC}")
     if docker ps --format '{{.Names}}' 2>/dev/null | grep -q "^xrpl-monitor-vmagent$"; then
-        echo -e "${vmagent_status} (Metrics scraper)"
+        echo -e "${GREEN}Running${NC} (Metrics scraper)"
     else
-        echo -e "${vmagent_status}"
+        get_service_status "vmagent" || true
     fi
 
-    # Uptime Exporter
-    printf "  %-20s " "Uptime Exporter:"
-    local uptime_status
-    uptime_status=$(get_service_status "uptime-exporter" 2>/dev/null || echo -e "${YELLOW}Not found${NC}")
-    if docker ps --format '{{.Names}}' 2>/dev/null | grep -q "^xrpl-monitor-uptime-exporter$"; then
-        echo -e "${uptime_status} (System uptime)"
+    # Autoheal (internal, no web UI)
+    printf "  %-20s " "Autoheal:"
+    if docker ps --format '{{.Names}}' 2>/dev/null | grep -q "^xrpl-monitor-autoheal$"; then
+        echo -e "${GREEN}Running${NC} (Container recovery)"
     else
-        echo -e "${uptime_status}"
+        get_service_status "autoheal" || true
     fi
 
     echo ""
@@ -245,82 +262,6 @@ rebuild_service() {
     sleep 3
     print_status "${service} rebuilt and restarted"
     show_status
-}
-
-# Update to latest version
-update_services() {
-    echo ""
-    print_info "XRPL Monitor Update"
-    echo "===================="
-    echo ""
-
-    # Check for uncommitted changes
-    if ! git diff --quiet 2>/dev/null; then
-        print_warning "You have uncommitted local changes:"
-        git status --short
-        echo ""
-        read -p "Continue anyway? Changes may be overwritten. (y/N): " confirm
-        if [[ ! "$confirm" =~ ^[Yy]$ ]]; then
-            print_info "Update cancelled"
-            return 1
-        fi
-    fi
-
-    # Pull latest code
-    print_info "Pulling latest code from GitHub..."
-    if ! git pull origin main; then
-        print_error "Failed to pull latest code"
-        print_info "You may need to resolve conflicts manually"
-        return 1
-    fi
-    print_status "Code updated"
-
-    # Load environment variables with defaults
-    if [ -f .env ]; then
-        source .env
-    fi
-
-    # Set defaults for any unset port variables
-    NODE_EXPORTER_PORT=${NODE_EXPORTER_PORT:-9100}
-    UPTIME_EXPORTER_PORT=${UPTIME_EXPORTER_PORT:-9101}
-    STATE_EXPORTER_PORT=${STATE_EXPORTER_PORT:-9102}
-    VICTORIA_METRICS_PORT=${VICTORIA_METRICS_PORT:-8428}
-    GRAFANA_PORT=${GRAFANA_PORT:-3000}
-    COLLECTOR_PORT=${COLLECTOR_PORT:-8090}
-    VMAGENT_PORT=${VMAGENT_PORT:-8427}
-
-    # Regenerate scrape.yml from template
-    print_info "Regenerating vmagent scrape configuration..."
-    if [ -f config/vmagent/scrape.yml.template ]; then
-        envsubst < config/vmagent/scrape.yml.template > config/vmagent/scrape.yml
-        print_status "scrape.yml regenerated with your port settings"
-    else
-        print_warning "scrape.yml.template not found, skipping regeneration"
-    fi
-
-    # Rebuild containers with code changes
-    print_info "Rebuilding containers..."
-    docker compose build collector state-exporter uptime-exporter
-    print_status "Containers rebuilt"
-
-    # Restart all services to pick up changes
-    print_info "Restarting services..."
-    docker compose up -d --force-recreate
-    print_status "Services restarted"
-
-    # Wait for services to stabilize
-    print_info "Waiting for services to stabilize..."
-    sleep 10
-
-    # Verify health
-    echo ""
-    print_info "Verifying service health..."
-    show_status
-
-    echo ""
-    print_status "Update complete!"
-    echo ""
-    print_info "If you see any unhealthy services, check logs with: ./manage.sh logs <service>"
 }
 
 # Service management submenu
@@ -848,6 +789,90 @@ restore_dashboard_backup() {
     read -p "Press Enter to continue..."
 }
 
+# Update Dashboard menu (after user runs git pull)
+update_dashboard_menu() {
+    clear
+    echo ""
+    echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
+    echo -e "${BLUE}                    Update Dashboard                           ${NC}"
+    echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
+    echo ""
+    echo "This will regenerate configuration files and rebuild containers"
+    echo "to apply any updates from the latest code."
+    echo ""
+    echo -e "${YELLOW}IMPORTANT: You should run 'git pull' first to get the latest code.${NC}"
+    echo ""
+    read -p "Have you already run 'git pull'? [y/N]: " git_pulled
+
+    if [[ ! $git_pulled =~ ^[Yy]$ ]]; then
+        echo ""
+        print_info "Please run 'git pull' first, then come back to update."
+        echo ""
+        echo "Commands to run:"
+        echo "  git pull"
+        echo "  ./manage.sh"
+        echo ""
+        return
+    fi
+
+    echo ""
+    print_info "Proceeding with update..."
+    echo ""
+
+    # Load environment variables with defaults and EXPORT them for envsubst
+    if [ -f .env ]; then
+        source .env
+    fi
+    export NODE_EXPORTER_PORT=${NODE_EXPORTER_PORT:-9100}
+    export UPTIME_EXPORTER_PORT=${UPTIME_EXPORTER_PORT:-9101}
+    export STATE_EXPORTER_PORT=${STATE_EXPORTER_PORT:-9102}
+    export VICTORIA_METRICS_PORT=${VICTORIA_METRICS_PORT:-8428}
+    export GRAFANA_PORT=${GRAFANA_PORT:-3000}
+    export COLLECTOR_PORT=${COLLECTOR_PORT:-8090}
+    export VMAGENT_PORT=${VMAGENT_PORT:-8427}
+
+    # Regenerate scrape.yml from template
+    print_info "Regenerating configuration files from templates..."
+    if [ -f config/vmagent/scrape.yml.template ]; then
+        envsubst < config/vmagent/scrape.yml.template > config/vmagent/scrape.yml
+        print_status "scrape.yml regenerated"
+    else
+        print_warning "scrape.yml.template not found, skipping"
+    fi
+
+    # Regenerate datasource.yml from template
+    if [ -f config/grafana/provisioning/datasources/datasource.yml.template ]; then
+        envsubst < config/grafana/provisioning/datasources/datasource.yml.template > config/grafana/provisioning/datasources/datasource.yml
+        print_status "datasource.yml regenerated"
+    else
+        print_warning "datasource.yml.template not found, skipping"
+    fi
+
+    # Rebuild containers with code changes
+    print_info "Rebuilding containers..."
+    docker compose build collector state-exporter uptime-exporter
+    print_status "Containers rebuilt"
+
+    # Restart all services to pick up changes
+    print_info "Restarting services..."
+    docker compose up -d --force-recreate
+    print_status "Services restarted"
+
+    # Wait for services to stabilize
+    print_info "Waiting for services to stabilize..."
+    sleep 10
+
+    # Verify health
+    echo ""
+    print_info "Verifying service health..."
+    show_status
+
+    echo ""
+    print_status "Update complete!"
+    echo ""
+    print_info "If you see any unhealthy services, check logs with option 6"
+}
+
 # Advanced settings menu
 advanced_settings_menu() {
     clear
@@ -899,11 +924,12 @@ show_menu() {
     echo "  7) Check service status"
     echo "  8) Rebuild service"
     echo "  9) Backup & Restore"
-    echo "  10) Advanced settings"
-    echo "  11) Exit"
+    echo "  10) Update Dashboard (after git pull)"
+    echo "  11) Advanced settings"
+    echo "  12) Exit"
     echo ""
 
-    read -p "Enter your choice [1-11]: " choice
+    read -p "Enter your choice [1-12]: " choice
 
     case $choice in
         1)
@@ -956,22 +982,25 @@ show_menu() {
             backup_restore_menu
             ;;
         10)
-            advanced_settings_menu
+            update_dashboard_menu
             ;;
         11)
+            advanced_settings_menu
+            ;;
+        12)
             echo ""
             print_info "Goodbye!"
             exit 0
             ;;
         *)
             echo ""
-            print_error "Invalid choice. Please select 1-11."
+            print_error "Invalid choice. Please select 1-12."
             sleep 2
             ;;
     esac
 
     # Return to menu unless exiting
-    if [ "$choice" != "11" ]; then
+    if [ "$choice" != "12" ]; then
         echo ""
         read -p "Press Enter to return to menu..."
         show_menu
@@ -1012,10 +1041,6 @@ main() {
         rebuild)
             show_banner
             rebuild_service "$2"
-            ;;
-        update)
-            show_banner
-            update_services
             ;;
         --help|-h|help)
             show_help

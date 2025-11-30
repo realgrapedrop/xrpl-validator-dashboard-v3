@@ -82,6 +82,7 @@ alerts/*.state
 
 # Generated config files (generated from .template files)
 config/vmagent/scrape.yml
+config/grafana/provisioning/datasources/datasource.yml
 
 # Documentation build
 docs/_build/
