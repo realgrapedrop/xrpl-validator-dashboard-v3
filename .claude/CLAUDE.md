@@ -87,22 +87,22 @@ This file is gitignored and contains sensitive credentials and project context.
 
 # GitHub Credentials
 
-**Username:** grapedrop
-**PAT:** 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
+**Username:** realgrapedrop
+**PAT:** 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
 
 **Usage Examples:**
 ```bash
 # Clone with authentication
-git clone https://grapedrop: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@github.com/grapedrop/repo-name.git
+git clone https://realgrapedrop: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@github.com/realgrapedrop/repo-name.git
 
 # Set remote URL with authentication
-git remote set-url origin https://grapedrop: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@github.com/grapedrop/xrpl-validator-dashboard-v3.git
+git remote set-url origin https://realgrapedrop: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@github.com/realgrapedrop/xrpl-validator-dashboard-v3.git
 
 # Use with gh CLI
-gh auth login --with-token <<< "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"
+gh auth login --with-token <<< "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"
 
 # Pull changes with authentication (if needed)
-git pull https://grapedrop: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@github.com/grapedrop/xrpl-validator-dashboard-v3.git main
+git pull https://realgrapedrop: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@github.com/realgrapedrop/xrpl-validator-dashboard-v3.git main
 ```
 
 # Grafana Credentials
