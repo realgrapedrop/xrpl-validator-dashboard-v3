@@ -741,9 +741,9 @@ See [Integration Examples](#integration-examples) for custom webhook scripts.
 contactPoints:
   # Email (enabled)
   - orgId: 1
-    name: grafana-default-email
+    name: xrpl-monitor-email
     receivers:
-      - uid: default-email
+      - uid: xrpl-email
         type: email
         settings:
           addresses: YOUR_EMAIL_HERE
@@ -843,9 +843,9 @@ contactPoints:
 contactPoints:
   # Email (enabled)
   - orgId: 1
-    name: grafana-default-email
+    name: xrpl-monitor-email
     receivers:
-      - uid: default-email
+      - uid: xrpl-email
         type: email
         settings:
           addresses: admin@example.com
@@ -1849,7 +1849,7 @@ Configure in `config/grafana/provisioning/alerting/notification-policies.yaml`:
 
 ```yaml
 policies:
-- receiver: grafana-default-email
+- receiver: xrpl-monitor-email
   group_by: ['alertname']
   group_wait: 30s
   group_interval: 5m
