@@ -5,7 +5,7 @@ groups:
   interval: 1m
   rules:
   - uid: df3s82tk4i29sb
-    title: Peer Count Low
+    title: Peer Count Dropping
     condition: C
     data:
     - refId: A
@@ -16,7 +16,7 @@ groups:
       datasourceUid: victoria
       model:
         editorMode: code
-        expr: xrpl_peer_count
+        expr: (xrpl_peer_count offset 30s - xrpl_peer_count) / xrpl_peer_count offset 30s * 100
         format: table
         instant: true
         intervalMs: 1000
@@ -35,63 +35,6 @@ groups:
         - evaluator:
             params:
             - 10
-            type: lt
-          operator:
-            type: and
-          query:
-            params:
-            - C
-          reducer:
-            params: []
-            type: last
-          type: query
-        datasource:
-          type: __expr__
-          uid: __expr__
-        expression: A
-        intervalMs: 1000
-        maxDataPoints: 43200
-        refId: C
-        type: threshold
-    noDataState: Alerting
-    execErrState: Error
-    for: 1m
-    annotations:
-      description: Peer count is {{ $values.A.Value }}, below minimum threshold of 10
-      summary: Low peer count detected on XRPL validator
-    labels:
-      severity: warning
-  - uid: df3s82tkth1q8f
-    title: Peer Disconnections High
-    condition: C
-    data:
-    - refId: A
-      queryType: ''
-      relativeTimeRange:
-        from: 600
-        to: 0
-      datasourceUid: victoria
-      model:
-        editorMode: code
-        expr: rate(xrpl_peer_disconnects_total[5m]) * 60
-        format: table
-        instant: true
-        intervalMs: 1000
-        legendFormat: __auto
-        maxDataPoints: 43200
-        range: false
-        refId: A
-    - refId: C
-      queryType: ''
-      relativeTimeRange:
-        from: 0
-        to: 0
-      datasourceUid: __expr__
-      model:
-        conditions:
-        - evaluator:
-            params:
-            - 6
             type: gt
           operator:
             type: and
@@ -112,12 +55,69 @@ groups:
         type: threshold
     noDataState: OK
     execErrState: Error
-    for: 2m
+    for: 30s
     annotations:
-      description: Peer disconnection rate is {{ $values.A.Value | printf "%.1f" }} per minute
-      summary: High peer disconnection rate detected
+      description: Peer count dropped by {{ $values.A.Value | printf "%.1f" }}% in last 30 seconds
+      summary: Peer count dropping - potential network issue
     labels:
       severity: warning
+  - uid: df3s82tkth1q8f
+    title: Peer Count Critical Drop
+    condition: C
+    data:
+    - refId: A
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: victoria
+      model:
+        editorMode: code
+        expr: (xrpl_peer_count offset 30s - xrpl_peer_count) / xrpl_peer_count offset 30s * 100
+        format: table
+        instant: true
+        intervalMs: 1000
+        legendFormat: __auto
+        maxDataPoints: 43200
+        range: false
+        refId: A
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 30
+            type: gt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+    noDataState: OK
+    execErrState: Error
+    for: 30s
+    annotations:
+      description: Peer count dropped by {{ $values.A.Value | printf "%.1f" }}% in last 30 seconds - severe connectivity loss
+      summary: Critical peer count drop - immediate attention required
+    labels:
+      severity: critical
   - uid: cf3s82tlfy4u8e
     title: Network Connectivity Issues
     condition: C
@@ -172,7 +172,7 @@ groups:
     for: 1m
     annotations:
       description: Peer count is {{ $values.A.Value }}, critically low (below 5)
-      summary: Critical network connectivity issue - very few peers connected
+      summary: Critical network connectivity issue - validator nearly isolated
     labels:
       severity: critical
 - name: Critical Monitoring

@@ -93,9 +93,9 @@ XRPL Monitor includes **13 pre-configured alert rules** covering critical valida
 | 3 | **Validation Agreement Below 90%** | 🔴 | Critical | Agreements < 90% in 24h | 2 min | Validator missing too many validations | Check network, verify rippled health, review UNL |
 | 4 | **WebSocket Unhealthy** | 🔴 | Critical | WebSocket connection down | 30s | Monitor lost connection to rippled | Check rippled is running, verify WebSocket port |
 | 5 | **HTTP RPC Unhealthy** | 🔴 | Critical | HTTP RPC endpoint down | 30s | Monitor lost API access to rippled | Check rippled is running, verify HTTP port |
-| 6 | **Peer Count Low** | 🟡 | Warning | Connected peers < 10 | 1 min | Network connectivity issues | Check firewall, verify peer ports open, review rippled config |
-| 7 | **Peer Disconnections High** | 🟡 | Warning | Disconnect rate > 6/min | 2 min | Peers frequently disconnecting | Check network stability, review rippled logs for errors |
-| 8 | **Network Connectivity Issues** | 🔴 | Critical | Peers < 5 (critically low) | 1 min | Severe network connectivity problem | Check network, firewall, ISP issues immediately |
+| 6 | **Peer Count Dropping** | 🟡 | Warning | > 10% peer loss in 30s | 30s | Network connectivity degrading | Check firewall, network stability, ISP issues |
+| 7 | **Peer Count Critical Drop** | 🔴 | Critical | > 30% peer loss in 30s | 30s | Severe network connectivity loss | Immediate attention - check network, firewall, rippled logs |
+| 8 | **Network Connectivity Issues** | 🔴 | Critical | Peers < 5 (critically low) | 1 min | Validator nearly isolated | Check network, firewall, ISP issues immediately |
 | 9 | **High Load Factor** | 🟡 | Warning | Load factor > 1000 | 2 min | Server under heavy load | Check CPU, disk I/O, consider hardware upgrade |
 | 10 | **High IO Latency (Trending Up)** | 🟡 | Warning | I/O latency > 50ms | 3 min | Disk performance degrading | Monitor disk health, consider SSD upgrade, check for failing disk |
 | 11 | **Peer Latency Degradation** | 🟡 | Warning | P90 peer latency > 500ms | 2 min | Network performance decreasing | Check network quality, ISP issues, geographic routing |
@@ -112,9 +112,9 @@ XRPL Monitor includes **13 pre-configured alert rules** covering critical valida
 - HTTP RPC Unhealthy
 
 **Network Monitoring (3 alerts):**
-- Peer Count Low
-- Peer Disconnections High
-- Network Connectivity Issues
+- Peer Count Dropping (> 10% loss in 30s)
+- Peer Count Critical Drop (> 30% loss in 30s)
+- Network Connectivity Issues (< 5 peers)
 
 **Performance Monitoring (5 alerts):**
 - High Load Factor
