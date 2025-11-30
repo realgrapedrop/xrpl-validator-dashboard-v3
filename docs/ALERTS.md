@@ -288,20 +288,26 @@ services:
 
 Edit `config/grafana/provisioning/alerting/contact-points.yaml`:
 
+```bash
+sudo nano config/grafana/provisioning/alerting/contact-points.yaml
+```
+
 Find the email section (around line 27) and update the email address:
 
 ```yaml
 contactPoints:
   - orgId: 1
-    name: grafana-default-email
+    name: xrpl-monitor-email
     receivers:
-      - uid: default-email
+      - uid: xrpl-email
         type: email
         settings:
-          addresses: YOUR_EMAIL_HERE  # ← Change this
+          addresses: YOUR_EMAIL_HERE  # ← Change this to your email
           singleEmail: false
         disableResolveMessage: false
 ```
+
+**IMPORTANT:** The contact point must be named `xrpl-monitor-email` (NOT `grafana-default-email`). Using `grafana-default-email` causes conflicts with Grafana's built-in default.
 
 **For multiple recipients:**
 ```yaml
@@ -310,27 +316,45 @@ addresses: admin@example.com;ops@example.com;alerts@example.com
 
 **Note:** Semicolon-separated, no spaces between emails.
 
-### Step 4: Restart Grafana
+### Step 4: Recreate Grafana Container
+
+**Important:** Use `--force-recreate` to pick up the new environment variables (a simple restart won't work):
 
 ```bash
-docker compose restart grafana
+cd /path/to/xrpl-validator-dashboard-v3
+docker compose up -d grafana --force-recreate
 ```
 
-Wait ~10 seconds for Grafana to fully restart.
+**Expected output:**
+```
+[+] Running 2/2
+ ✔ Container xrpl-monitor-victoria  Running
+ ✔ Container xrpl-monitor-grafana   Started
+```
+
+Wait ~15 seconds for Grafana to fully start.
 
 ### Step 5: Test Email Delivery
 
 <screenshot: Grafana Alerting > Contact points showing test button>
 
 1. Open Grafana: http://localhost:3000
-2. Go to **Alerting** → **Contact points** (in left sidebar)
-3. Find "grafana-default-email"
-4. Click **"Test"** button
-5. Check your email inbox
+2. Login (default: admin/admin, change password when prompted)
+3. Go to **Alerting** → **Contact points** (in left sidebar)
+4. Find **"xrpl-monitor-email"**
+5. Click **"Test"** button → **"Send test notification"**
+6. Check your email inbox
 
-**Expected result:** Email with subject "Test notification" arrives within 1-2 minutes.
+**Expected result:** Email with subject "[FIRING:1] TestAlert..." arrives within 1-2 minutes.
 
 <screenshot: Example test email in inbox>
+
+**Troubleshooting - Orphaned Contact Point:**
+
+If you see a second contact point called `grafana-default-email` marked as "Unused":
+- This is Grafana's built-in default that appears when SMTP is enabled
+- Click **More** → **Delete** to remove it
+- It won't affect your alerts (it's not connected to any notification policy)
 
 **If email doesn't arrive:**
 - Check spam/junk folder
