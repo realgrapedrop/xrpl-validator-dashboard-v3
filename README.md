@@ -100,15 +100,16 @@ v3.0 is a **complete architectural rewrite** featuring:
 │  Docker Containers (All Services)                                  │
 │                                                                    │
 │  ┌──────────────────┐         ┌────────────────────┐               │
-│  │ Grafana          │◄────────│ VictoriaMetrics    │               │
-│  │                  │         │ (historical data)  │               │
+│  │ Grafana :3000    │◄────────│ VictoriaMetrics    │               │
+│  │                  │         │ :8428              │               │
 │  └──────────────────┘         └────────────────────┘               │
 │           ▲    ▲                         ▲                         │
-│           │    │ HTTP :9103              │ HTTP :8428              │
+│           │    │ HTTP :9102              │ HTTP :8428              │
 │           │    │ (direct query)          │ POST /api/v1/import     │
 │           │    │                         │                         │
 │           │  ┌─┴────────────────┐        │                         │
 │           │  │ State Exporter   │        │                         │
+│           │  │ :9102            │        │                         │
 │           │  │ • Polls HTTP API │        │                         │
 │           │  │   every 1s       │        │                         │
 │           │  │ • /api/v1/query  │        │                         │
@@ -133,11 +134,12 @@ v3.0 is a **complete architectural rewrite** featuring:
 │  └──────────┬──────────────────────┬────────────────┘              │
 │             │                      │                               │
 │  ┌──────────┴──────────┐   ┌───────┴─────────────┐                 │
-│  │ vmagent             │   │ Node Exporter       │                 │
-│  │                     │──►│                     │                 │
+│  │ vmagent :8427       │   │ Node Exporter :9100 │                 │
+│  │ (scrapes exporters) │──►│ Uptime Exp :9101    │                 │
+│  │                     │   │ State Exp :9102     │                 │
 │  └─────────────────────┘   └─────────────────────┘                 │
 │                  │                    │                            │
-│                  │ HTTP :9100-9103    │ (scrapes /metrics)         │
+│                  │ scrapes /metrics   │                            │
 │                  └────────────────────┘                            │
 │                                                                    │
 └──────────┬─────────────────────┬──────────────────┬────────────────┘
