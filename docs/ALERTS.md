@@ -250,36 +250,47 @@ Password: (from Mailgun dashboard)
 From: YOUR_EMAIL_HERE
 ```
 
-### Step 2: Configure SMTP in docker-compose.yml
+### Step 2: Configure SMTP in .env File
 
-Edit `docker-compose.yml` in the project root:
+Add your SMTP settings to the `.env` file in the project root:
 
 ```bash
-sudo nano docker-compose.yml
+nano .env
 ```
 
-Find the SMTP section in the Grafana service (search for "SMTP"). The lines are already there but commented out. **Uncomment and update them:**
+Add these lines at the end of the file:
 
-```yaml
-      # Enable SMTP for email alerts
-      - GF_SMTP_ENABLED=true
-      - GF_SMTP_HOST=smtp.gmail.com:587
-      - GF_SMTP_USER=your-email@gmail.com
-      - GF_SMTP_PASSWORD=your 16char app password
-      - GF_SMTP_FROM_ADDRESS=your-email@gmail.com
+```bash
+# Email Alert Configuration
+GF_SMTP_ENABLED=true
+GF_SMTP_HOST=smtp.gmail.com:587
+GF_SMTP_USER=your-email@gmail.com
+GF_SMTP_PASSWORD=your-16-char-app-password
+GF_SMTP_FROM_ADDRESS=your-email@gmail.com
 ```
+
+**Common SMTP Servers:**
+| Provider | SMTP Host |
+|----------|-----------|
+| Gmail | smtp.gmail.com:587 |
+| Outlook/O365 | smtp.office365.com:587 |
+| Yahoo | smtp.mail.yahoo.com:587 |
+| AWS SES | email-smtp.us-east-1.amazonaws.com:587 |
+| SendGrid | smtp.sendgrid.net:587 |
+| Mailgun | smtp.mailgun.org:587 |
 
 **Tips:**
 - Use port 587 (STARTTLS) - most compatible
 - `FROM_ADDRESS` should match your SMTP username
+- **Settings are preserved** during updates (`git pull` + `./manage.sh`)
 
 **Example for Gmail:**
-```yaml
-      - GF_SMTP_ENABLED=true
-      - GF_SMTP_HOST=smtp.gmail.com:587
-      - GF_SMTP_USER=validator@gmail.com
-      - GF_SMTP_PASSWORD=abcd efgh ijkl mnop
-      - GF_SMTP_FROM_ADDRESS=validator@gmail.com
+```bash
+GF_SMTP_ENABLED=true
+GF_SMTP_HOST=smtp.gmail.com:587
+GF_SMTP_USER=validator@gmail.com
+GF_SMTP_PASSWORD=abcd efgh ijkl mnop
+GF_SMTP_FROM_ADDRESS=validator@gmail.com
 ```
 
 ### Step 3: Configure Email Contact Point
@@ -2025,35 +2036,27 @@ Protecting your notification credentials and preventing alert spam.
 
 ### Avoid Committing Secrets to Git
 
-**Problem:** Accidentally committing `docker-compose.yml` with SMTP password to public GitHub.
+**Problem:** Accidentally committing secrets to a public GitHub repository.
 
-**Solution 1: Use .env file (Recommended)**
+**Solution: Use .env file (Already Configured)**
 
-Create `.env` file in project root:
+XRPL Monitor is already configured to use `.env` for secrets. The `.env` file is gitignored by default.
+
 ```bash
-# .env (never commit this!)
-SMTP_USER=YOUR_EMAIL_HERE
-SMTP_PASSWORD=your-app-password-here
-DISCORD_WEBHOOK=https://discord.com/api/webhooks/...
+# .env (gitignored - never committed)
+GF_SMTP_ENABLED=true
+GF_SMTP_HOST=smtp.gmail.com:587
+GF_SMTP_USER=your-email@gmail.com
+GF_SMTP_PASSWORD=your-app-password
+GF_SMTP_FROM_ADDRESS=your-email@gmail.com
 ```
 
-Reference in `docker-compose.yml`:
-```yaml
-services:
-  grafana:
-    environment:
-      - GF_SMTP_USER=${SMTP_USER}
-      - GF_SMTP_PASSWORD=${SMTP_PASSWORD}
-```
+**Benefits:**
+- Secrets stay out of git history
+- Settings are preserved during updates (`git pull` + `./manage.sh`)
+- Easy to backup separately from code
 
-Add to `.gitignore`:
-```
-.env
-```
-
-**Solution 2: Use Docker secrets (Advanced)**
-
-See [Docker Secrets Documentation](https://docs.docker.com/engine/swarm/secrets/)
+**Note:** The `docker-compose.yml` references these via `${GF_SMTP_USER:-}` syntax - you don't need to edit it
 
 ### Preventing Alert Spam
 
@@ -2441,9 +2444,9 @@ A: They can send messages to your Discord channel. **Immediately:**
 3. Update `contact-points.yaml`
 4. Restart Grafana
 
-**Q: Should I commit docker-compose.yml with SMTP passwords to git?**
+**Q: Should I commit SMTP passwords to git?**
 
-A: NO! Use `.env` file for secrets and add to `.gitignore`. Or use environment variables.
+A: NO! XRPL Monitor uses `.env` for secrets (already gitignored). Your SMTP settings in `.env` are preserved during updates.
 
 ### Advanced
 
@@ -2488,5 +2491,5 @@ A: Grafana → **Alerting** (left sidebar) → **Alert rules** → Click on any 
 
 ---
 
-**Last Updated:** November 19, 2025
+**Last Updated:** November 30, 2025
 **XRPL Monitor Version:** 3.0
