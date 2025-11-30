@@ -570,6 +570,25 @@ If "Monitor Component Health" panels show "No data":
 4. Verify logs: `docker compose logs -f collector`
 5. Monitor metrics in Grafana
 
+### Update Process (for users)
+Users update their installation with:
+```bash
+./manage.sh update
+```
+
+This command:
+1. Pulls latest code from GitHub
+2. Regenerates `scrape.yml` from template using their `.env` port settings
+3. Rebuilds containers with code changes
+4. Restarts all services
+5. Verifies health
+
+**Key files for updates:**
+- `docs/UPDATING.md` - User guide for updates
+- `.claude/CHANGE-CHECKLIST.md` - Developer checklist (includes port architecture)
+- `config/vmagent/scrape.yml.template` - Template for scrape config (ports are placeholders)
+- `config/vmagent/scrape.yml` - Generated file (gitignored, never edit directly)
+
 ---
 
 **Last Updated:** 2025-11-30

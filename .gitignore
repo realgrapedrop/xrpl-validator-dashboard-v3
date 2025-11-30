@@ -80,6 +80,9 @@ config/secrets.yaml
 config/local.yaml
 alerts/*.state
 
+# Generated config files (generated from .template files)
+config/vmagent/scrape.yml
+
 # Documentation build
 docs/_build/
 

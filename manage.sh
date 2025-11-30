@@ -72,6 +72,7 @@ Commands:
   status                Show service status
   logs [SERVICE]        View logs (default: collector)
   rebuild [SERVICE]     Rebuild and restart service
+  update                Pull latest code and update services
   --help, -h            Show this help message
 
 Services:
@@ -82,6 +83,7 @@ Examples:
   ./manage.sh restart collector    # Restart only collector
   ./manage.sh logs                 # View collector logs (default)
   ./manage.sh logs grafana         # View grafana logs
+  ./manage.sh update               # Update to latest version
 
 EOF
 }
@@ -243,6 +245,82 @@ rebuild_service() {
     sleep 3
     print_status "${service} rebuilt and restarted"
     show_status
+}
+
+# Update to latest version
+update_services() {
+    echo ""
+    print_info "XRPL Monitor Update"
+    echo "===================="
+    echo ""
+
+    # Check for uncommitted changes
+    if ! git diff --quiet 2>/dev/null; then
+        print_warning "You have uncommitted local changes:"
+        git status --short
+        echo ""
+        read -p "Continue anyway? Changes may be overwritten. (y/N): " confirm
+        if [[ ! "$confirm" =~ ^[Yy]$ ]]; then
+            print_info "Update cancelled"
+            return 1
+        fi
+    fi
+
+    # Pull latest code
+    print_info "Pulling latest code from GitHub..."
+    if ! git pull origin main; then
+        print_error "Failed to pull latest code"
+        print_info "You may need to resolve conflicts manually"
+        return 1
+    fi
+    print_status "Code updated"
+
+    # Load environment variables with defaults
+    if [ -f .env ]; then
+        source .env
+    fi
+
+    # Set defaults for any unset port variables
+    NODE_EXPORTER_PORT=${NODE_EXPORTER_PORT:-9100}
+    UPTIME_EXPORTER_PORT=${UPTIME_EXPORTER_PORT:-9101}
+    STATE_EXPORTER_PORT=${STATE_EXPORTER_PORT:-9102}
+    VICTORIA_METRICS_PORT=${VICTORIA_METRICS_PORT:-8428}
+    GRAFANA_PORT=${GRAFANA_PORT:-3000}
+    COLLECTOR_PORT=${COLLECTOR_PORT:-8090}
+    VMAGENT_PORT=${VMAGENT_PORT:-8427}
+
+    # Regenerate scrape.yml from template
+    print_info "Regenerating vmagent scrape configuration..."
+    if [ -f config/vmagent/scrape.yml.template ]; then
+        envsubst < config/vmagent/scrape.yml.template > config/vmagent/scrape.yml
+        print_status "scrape.yml regenerated with your port settings"
+    else
+        print_warning "scrape.yml.template not found, skipping regeneration"
+    fi
+
+    # Rebuild containers with code changes
+    print_info "Rebuilding containers..."
+    docker compose build collector state-exporter uptime-exporter
+    print_status "Containers rebuilt"
+
+    # Restart all services to pick up changes
+    print_info "Restarting services..."
+    docker compose up -d --force-recreate
+    print_status "Services restarted"
+
+    # Wait for services to stabilize
+    print_info "Waiting for services to stabilize..."
+    sleep 10
+
+    # Verify health
+    echo ""
+    print_info "Verifying service health..."
+    show_status
+
+    echo ""
+    print_status "Update complete!"
+    echo ""
+    print_info "If you see any unhealthy services, check logs with: ./manage.sh logs <service>"
 }
 
 # Service management submenu
@@ -934,6 +1012,10 @@ main() {
         rebuild)
             show_banner
             rebuild_service "$2"
+            ;;
+        update)
+            show_banner
+            update_services
             ;;
         --help|-h|help)
             show_help

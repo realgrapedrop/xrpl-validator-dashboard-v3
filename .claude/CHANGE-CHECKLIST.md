@@ -87,8 +87,36 @@ When behavior changes:
 |-------------|------------------|-------|
 | `config/grafana/provisioning/dashboards/xrpl-validator-main.json` | `xrpl-validator-main.json.template` | Dashboard definition |
 | `.env` | `.env.example` | Environment variables |
-| `docker-compose.yml` | `docker-compose.yml.template` (if exists) | Container config |
+| `config/vmagent/scrape.yml` | `scrape.yml.template` | Generated from template - DO NOT edit scrape.yml directly |
 | `config/grafana/provisioning/datasources/victoriametrics.yaml` | Template in install.sh | Datasource config |
+
+## Port Configuration Architecture
+
+**IMPORTANT:** All ports are now configurable via `.env` file.
+
+### How It Works:
+1. `docker-compose.yml` uses environment variables with defaults: `${GRAFANA_PORT:-3000}`
+2. `config/vmagent/scrape.yml.template` uses placeholders: `${NODE_EXPORTER_PORT}`
+3. `./manage.sh update` regenerates `scrape.yml` from template using `envsubst`
+4. User's `.env` file is gitignored - their port customizations are never overwritten
+
+### Port Variables:
+| Variable | Default | Used By |
+|----------|---------|---------|
+| `GRAFANA_PORT` | 3000 | Grafana web UI |
+| `VICTORIA_METRICS_PORT` | 8428 | VictoriaMetrics, collector, vmagent |
+| `COLLECTOR_PORT` | 8090 | Collector health endpoint |
+| `VMAGENT_PORT` | 8427 | vmagent |
+| `NODE_EXPORTER_PORT` | 9100 | Node exporter, scrape.yml |
+| `UPTIME_EXPORTER_PORT` | 9101 | Uptime exporter, scrape.yml |
+| `STATE_EXPORTER_PORT` | 9102 | State exporter, scrape.yml |
+
+### When Changing Port-Related Code:
+- [ ] Update `docker-compose.yml` to use `${VAR:-default}` syntax
+- [ ] Update `config/vmagent/scrape.yml.template` (NOT scrape.yml!)
+- [ ] Update `.env.example` with the new variable and documentation
+- [ ] Update `manage.sh update_services()` to export the variable with default
+- [ ] Test that `./manage.sh update` regenerates scrape.yml correctly
 
 ---
 
