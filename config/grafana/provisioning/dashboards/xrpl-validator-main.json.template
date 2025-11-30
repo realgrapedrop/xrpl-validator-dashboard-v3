@@ -740,7 +740,7 @@
           ],
           "max": 100,
           "min": 0,
-          "noValue": "N/A",
+          "noValue": "-",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -831,7 +831,7 @@
           ],
           "max": 100,
           "min": 0,
-          "noValue": "N/A",
+          "noValue": "-",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -912,7 +912,7 @@
           "mappings": [],
           "max": 100,
           "min": 0,
-          "noValue": "N/A",
+          "noValue": "-",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -1003,7 +1003,7 @@
           ],
           "max": 100,
           "min": 0,
-          "noValue": "N/A",
+          "noValue": "-",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -1092,7 +1092,7 @@
           ],
           "max": 100,
           "min": 0,
-          "noValue": "N/A",
+          "noValue": "-",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -1180,7 +1180,7 @@
               "type": "special"
             }
           ],
-          "noValue": "N/A",
+          "noValue": "-",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -1272,7 +1272,7 @@
               "type": "special"
             }
           ],
-          "noValue": "N/A",
+          "noValue": "-",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -1364,7 +1364,7 @@
               "type": "special"
             }
           ],
-          "noValue": "N/A",
+          "noValue": "-",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -1449,7 +1449,7 @@
               "type": "special"
             }
           ],
-          "noValue": "N/A",
+          "noValue": "-",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -1530,7 +1530,7 @@
               "type": "special"
             }
           ],
-          "noValue": "N/A",
+          "noValue": "-",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -1616,7 +1616,7 @@
               "type": "special"
             }
           ],
-          "noValue": "N/A",
+          "noValue": "-",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -1824,7 +1824,7 @@
               "type": "value"
             }
           ],
-          "noValue": "Unknown",
+          "noValue": "-",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -1902,7 +1902,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "victoria"
+        "uid": "state-exporter"
       },
       "description": "Latest validated ledger sequence number on the XRPL network. New ledgers close approximately every 3-4 seconds.",
       "fieldConfig": {
@@ -1914,7 +1914,7 @@
           "mappings": [],
           "max": 100000000,
           "min": 0,
-          "noValue": "N/A",
+          "noValue": "-",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -1960,11 +1960,11 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "victoria"
+            "uid": "state-exporter"
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "xrpl_ledger_sequence",
+          "expr": "xrpl_ledger_sequence_realtime",
           "instant": true,
           "legendFormat": "__auto",
           "range": false,
@@ -1986,7 +1986,7 @@
             "mode": "thresholds"
           },
           "mappings": [],
-          "noValue": "Unknown",
+          "noValue": "-",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2078,7 +2078,7 @@
             }
           ],
           "mappings": [],
-          "noValue": "Unknown",
+          "noValue": "-",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2152,7 +2152,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "victoria"
+        "uid": "state-exporter"
       },
       "fieldConfig": {
         "defaults": {
@@ -2161,7 +2161,7 @@
           },
           "decimals": 5,
           "mappings": [],
-          "noValue": "N/A",
+          "noValue": "-",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2215,11 +2215,11 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "victoria"
+            "uid": "state-exporter"
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "xrpl_base_fee_xrp",
+          "expr": "xrpl_base_fee_xrp_realtime",
           "instant": true,
           "legendFormat": "Base Fee",
           "range": false,
@@ -2228,11 +2228,11 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "victoria"
+            "uid": "state-exporter"
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "xrpl_reserve_base_xrp",
+          "expr": "xrpl_reserve_base_xrp_realtime",
           "hide": false,
           "instant": true,
           "legendFormat": "Reserve Base",
@@ -2242,11 +2242,11 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "victoria"
+            "uid": "state-exporter"
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "xrpl_reserve_inc_xrp",
+          "expr": "xrpl_reserve_inc_xrp_realtime",
           "hide": false,
           "instant": true,
           "legendFormat": "Reserve Increment",
@@ -2271,7 +2271,7 @@
           "decimals": 0,
           "mappings": [],
           "min": 0,
-          "noValue": "Unknown",
+          "noValue": "waiting",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2346,7 +2346,7 @@
           "mappings": [],
           "max": 20,
           "min": 0,
-          "noValue": "Syncing...",
+          "noValue": "-",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2432,7 +2432,7 @@
           "mappings": [],
           "max": 100,
           "min": 0,
-          "noValue": "N/A",
+          "noValue": "-",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2501,7 +2501,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "victoria"
+        "uid": "state-exporter"
       },
       "description": "Seconds since the last validated ledger closed. Should typically be 0-5 seconds. Higher values indicate your validator may be falling behind.",
       "fieldConfig": {
@@ -2566,11 +2566,11 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "victoria"
+            "uid": "state-exporter"
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "xrpl_ledger_age_seconds",
+          "expr": "xrpl_ledger_age_realtime",
           "instant": true,
           "legendFormat": "__auto",
           "range": false,
@@ -2583,7 +2583,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "victoria"
+        "uid": "state-exporter"
       },
       "description": "Server load multiplier. 1.0 is normal. Values >2 indicate high load. Values >5 suggest performance issues. Used to calculate transaction fee multipliers.",
       "fieldConfig": {
@@ -2593,27 +2593,23 @@
           },
           "decimals": 0,
           "mappings": [],
-          "max": 2,
+          "max": 1000,
           "min": 0,
-          "noValue": "N/A",
+          "noValue": "-",
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
                 "color": "green",
-                "value": 0
-              },
-              {
-                "color": "green",
-                "value": 1
+                "value": null
               },
               {
                 "color": "yellow",
-                "value": 1.5
+                "value": 100
               },
               {
                 "color": "red",
-                "value": 1.6
+                "value": 500
               }
             ]
           }
@@ -2628,11 +2624,9 @@
       },
       "id": 356,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "auto",
+        "minVizHeight": 75,
+        "minVizWidth": 75,
         "orientation": "auto",
-        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -2640,23 +2634,20 @@
           "fields": "",
           "values": false
         },
-        "showPercentChange": false,
-        "text": {
-          "valueSize": 35
-        },
-        "textMode": "auto",
-        "wideLayout": true
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto"
       },
       "pluginVersion": "12.1.1",
       "targets": [
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "victoria"
+            "uid": "state-exporter"
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "xrpl_load_factor",
+          "expr": "xrpl_load_factor_realtime",
           "instant": true,
           "legendFormat": "__auto",
           "range": false,
@@ -2674,7 +2665,7 @@
           }
         }
       ],
-      "type": "stat"
+      "type": "gauge"
     },
     {
       "datasource": {
@@ -2689,7 +2680,7 @@
           },
           "decimals": 3,
           "mappings": [],
-          "noValue": "N/A",
+          "noValue": "-",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2768,7 +2759,7 @@
           "mappings": [],
           "max": 100000000,
           "min": 0,
-          "noValue": "Unknown",
+          "noValue": "-",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2851,7 +2842,7 @@
           "mappings": [],
           "max": 107374182400,
           "min": 0,
-          "noValue": "Unknown",
+          "noValue": "-",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2934,7 +2925,7 @@
           "mappings": [],
           "max": 100,
           "min": 0,
-          "noValue": "Unknown",
+          "noValue": "waiting",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -3017,7 +3008,7 @@
           },
           "decimals": 0,
           "mappings": [],
-          "noValue": "Unknown",
+          "noValue": "waiting",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -3093,7 +3084,7 @@
           "decimals": 0,
           "mappings": [],
           "min": 0,
-          "noValue": "Unknown",
+          "noValue": "waiting",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -3170,7 +3161,7 @@
           "mappings": [],
           "max": 100,
           "min": 0,
-          "noValue": "Unknown",
+          "noValue": "-",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -3252,7 +3243,7 @@
           "mappings": [],
           "max": 50,
           "min": 0,
-          "noValue": "Unknown",
+          "noValue": "-",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -3333,7 +3324,7 @@
           "mappings": [],
           "max": 50,
           "min": 0,
-          "noValue": "Unknown",
+          "noValue": "-",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -3414,7 +3405,7 @@
           "mappings": [],
           "max": 50,
           "min": 0,
-          "noValue": "Unknown",
+          "noValue": "-",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -3491,7 +3482,7 @@
           "mappings": [],
           "max": 1000,
           "min": 0,
-          "noValue": "Unknown",
+          "noValue": "-",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -3583,7 +3574,7 @@
           "mappings": [],
           "max": 100,
           "min": 0,
-          "noValue": "Unknown",
+          "noValue": "waiting",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -3665,7 +3656,7 @@
             "mode": "thresholds"
           },
           "mappings": [],
-          "noValue": "Unknown",
+          "noValue": "waiting",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -3740,7 +3731,7 @@
           },
           "mappings": [],
           "min": 0,
-          "noValue": "Unknown",
+          "noValue": "waiting",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -3817,7 +3808,7 @@
           "mappings": [],
           "max": 1000,
           "min": 0,
-          "noValue": "Unknown",
+          "noValue": "-",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -3887,7 +3878,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "victoria"
+        "uid": "state-exporter"
       },
       "description": "Number of validators that proposed in the last consensus round. Should be close to or higher than quorum. Low values may indicate network issues.",
       "fieldConfig": {
@@ -3898,7 +3889,7 @@
           "mappings": [],
           "max": 50,
           "min": 0,
-          "noValue": "Unknown",
+          "noValue": "-",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -3950,11 +3941,11 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "victoria"
+            "uid": "state-exporter"
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "xrpl_proposers",
+          "expr": "xrpl_proposers_realtime",
           "instant": true,
           "legendFormat": "__auto",
           "range": false,
@@ -3967,7 +3958,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "victoria"
+        "uid": "state-exporter"
       },
       "description": "Number of UNL validators required for consensus. Determined by your validators.txt configuration. Default Ripple UNL uses 28-29.",
       "fieldConfig": {
@@ -3978,7 +3969,7 @@
           "mappings": [],
           "max": 50,
           "min": 0,
-          "noValue": "Unknown",
+          "noValue": "-",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -4030,11 +4021,11 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "victoria"
+            "uid": "state-exporter"
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "xrpl_validation_quorum",
+          "expr": "xrpl_validation_quorum_realtime",
           "instant": true,
           "legendFormat": "__auto",
           "range": false,
@@ -4059,7 +4050,7 @@
           "mappings": [],
           "max": 10,
           "min": 0,
-          "noValue": "Unknown",
+          "noValue": "-",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -4140,7 +4131,7 @@
           "mappings": [],
           "max": 100,
           "min": 0,
-          "noValue": "Unknown",
+          "noValue": "-",
           "thresholds": {
             "mode": "absolute",
             "steps": [
