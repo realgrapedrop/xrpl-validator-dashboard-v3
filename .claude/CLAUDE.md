@@ -278,22 +278,34 @@ ssh -i ~/.oci/ssh-key-oci.key ubuntu@64.181.206.190
 
 ## Environment
 
-### Local Machine (Development + Production Validator)
+### OCI Compute (Test Environment) ✅ SAFE FOR TESTING
+- **Host:** ubuntu@64.181.206.190
+- **Path:** `/home/ubuntu/xrpl-validator-dashboard-v3/`
+- **rippled:** Native installation (NOT Docker)
+  - WebSocket: ws://localhost:6006
+  - HTTP: http://localhost:5005
+- **rippled Control:** ✅ **OK to stop, restart, start** - this is a test environment
+  ```bash
+  sudo systemctl stop rippled
+  sudo systemctl start rippled
+  sudo systemctl restart rippled
+  sudo systemctl status rippled
+  ```
+- **Dashboard containers:** Safe to modify/rebuild
+  - Collector: `xrpl-monitor-collector`
+  - Grafana: `xrpl-monitor-grafana` (Port 3000)
+  - VictoriaMetrics: `xrpl-monitor-victoria` (localhost:8428)
+
+### Ubuntu Local Machine (Development + Production Validator) ⛔ PRODUCTION
 - **Path:** `/home/grapedrop/projects/xrpl-validator-dashboard-v3/`
 - **rippled:** Docker container `rippledvalidator` ⛔ **PRODUCTION - DO NOT TOUCH**
+  - ⛔ **DO NOT stop, restart, or start unless explicitly asked by user**
   - WebSocket: ws://localhost:6006
   - HTTP: http://localhost:5005
 - **Dashboard containers:** Safe to modify/rebuild
   - Collector: `xrpl-monitor-collector`
   - Grafana: `xrpl-monitor-grafana` (Port 3003)
   - VictoriaMetrics: `xrpl-monitor-victoria` (localhost:8428)
-
-### OCI Compute (Test Environment)
-- **Host:** ubuntu@64.181.206.190
-- **SSH Key:** ~/.oci/ssh-key-oci.key
-- **Status:** Currently shutdown (power on for testing)
-- **Purpose:** Testing rippled restarts (both native and Docker)
-- **Safe to:** Restart rippled, run tests, deploy fixes
 
 ### GitHub
 - **Repo:** https://github.com/realgrapedrop/xrpl-validator-dashboard-v3

@@ -2,7 +2,7 @@ apiVersion: 1
 groups:
 - name: Network Monitoring
   folder: XRPL Validator Network Alerts
-  interval: 1m
+  interval: 10s
   rules:
   - uid: df3s82tk4i29sb
     title: Peer Count Dropping
@@ -127,10 +127,10 @@ groups:
       relativeTimeRange:
         from: 600
         to: 0
-      datasourceUid: victoria
+      datasourceUid: state-exporter
       model:
         editorMode: code
-        expr: xrpl_peer_count
+        expr: xrpl_peer_count_realtime
         format: table
         instant: true
         intervalMs: 1000
@@ -177,7 +177,7 @@ groups:
       severity: critical
 - name: Critical Monitoring
   folder: XRPL Validator Critical Alerts
-  interval: 1m
+  interval: 10s
   rules:
   - uid: cf3s7mtaisqo0c
     title: Validation Agreement Below 90%
@@ -230,7 +230,7 @@ groups:
         type: threshold
     noDataState: Alerting
     execErrState: Error
-    for: 2m
+    for: 30s
     annotations:
       description: Validation agreement is {{ $values.A.Value | printf "%.1f" }}%, below 90% threshold
       summary: Validator agreement rate degraded - check validator health
@@ -245,64 +245,7 @@ groups:
       relativeTimeRange:
         from: 600
         to: 0
-      datasourceUid: victoria
-      model:
-        editorMode: code
-        expr: xrpl_validator_state_value
-        format: table
-        instant: true
-        intervalMs: 1000
-        legendFormat: __auto
-        maxDataPoints: 43200
-        range: false
-        refId: A
-    - refId: C
-      queryType: ''
-      relativeTimeRange:
-        from: 0
-        to: 0
-      datasourceUid: __expr__
-      model:
-        conditions:
-        - evaluator:
-            params:
-            - 5
-            type: lt
-          operator:
-            type: and
-          query:
-            params:
-            - C
-          reducer:
-            params: []
-            type: last
-          type: query
-        datasource:
-          type: __expr__
-          uid: __expr__
-        expression: A
-        intervalMs: 1000
-        maxDataPoints: 43200
-        refId: C
-        type: threshold
-    noDataState: Alerting
-    execErrState: Error
-    for: 30s
-    annotations:
-      description: Validator state is {{ $values.A.Value }} (expected 5=full or 7=proposing)
-      summary: Validator is not in proposing state
-    labels:
-      severity: critical
-  - uid: vf3s82tk9j30sb
-    title: Validator State Unhealthy
-    condition: C
-    data:
-    - refId: A
-      queryType: ''
-      relativeTimeRange:
-        from: 600
-        to: 0
-      datasourceUid: victoria
+      datasourceUid: state-exporter
       model:
         editorMode: code
         expr: xrpl_state_realtime_value
@@ -344,7 +287,64 @@ groups:
         type: threshold
     noDataState: Alerting
     execErrState: Error
-    for: 30s
+    for: 10s
+    annotations:
+      description: Validator state is {{ $values.A.Value }} (expected 5=full or 7=proposing)
+      summary: Validator is not in proposing state
+    labels:
+      severity: critical
+  - uid: vf3s82tk9j30sb
+    title: Validator State Unhealthy
+    condition: C
+    data:
+    - refId: A
+      queryType: ''
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: state-exporter
+      model:
+        editorMode: code
+        expr: xrpl_state_realtime_value
+        format: table
+        instant: true
+        intervalMs: 1000
+        legendFormat: __auto
+        maxDataPoints: 43200
+        range: false
+        refId: A
+    - refId: C
+      queryType: ''
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        conditions:
+        - evaluator:
+            params:
+            - 5
+            type: lt
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+          type: query
+        datasource:
+          type: __expr__
+          uid: __expr__
+        expression: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        refId: C
+        type: threshold
+    noDataState: Alerting
+    execErrState: Error
+    for: 10s
     annotations:
       description: Server state value is {{ $values.A.Value }} (unhealthy, expected >= 5 for full/proposing)
       summary: Validator server state is unhealthy
@@ -466,7 +466,7 @@ groups:
       severity: critical
 - name: Performance Monitoring
   folder: XRPL Validator Performance Alerts
-  interval: 1m
+  interval: 10s
   rules:
   - uid: af3s82th7mbr4b
     title: High IO Latency (Trending Up)
@@ -519,7 +519,7 @@ groups:
         type: threshold
     noDataState: OK
     execErrState: Error
-    for: 3m
+    for: 1m
     annotations:
       description: IO latency is {{ $values.A.Value }}ms, above 50ms threshold
       summary: High IO latency detected - disk performance may be degraded
@@ -534,10 +534,10 @@ groups:
       relativeTimeRange:
         from: 600
         to: 0
-      datasourceUid: victoria
+      datasourceUid: state-exporter
       model:
         editorMode: code
-        expr: xrpl_load_factor
+        expr: xrpl_load_factor_realtime
         format: table
         instant: true
         intervalMs: 1000
@@ -576,7 +576,7 @@ groups:
         type: threshold
     noDataState: OK
     execErrState: Error
-    for: 2m
+    for: 1m
     annotations:
       description: Load factor is {{ $values.A.Value }}, above 1000 threshold
       summary: High load factor detected - server under heavy load
@@ -591,10 +591,10 @@ groups:
       relativeTimeRange:
         from: 600
         to: 0
-      datasourceUid: victoria
+      datasourceUid: state-exporter
       model:
         editorMode: code
-        expr: xrpl_peer_latency_p90_ms
+        expr: xrpl_peer_latency_p90_realtime
         format: table
         instant: true
         intervalMs: 1000
@@ -690,7 +690,7 @@ groups:
         type: threshold
     noDataState: OK
     execErrState: Error
-    for: 2m
+    for: 1m
     annotations:
       description: Memory usage is {{ $values.A.Value | printf "%.1f" }}%, above 90% threshold
       summary: Critical memory usage - system may become unstable
@@ -804,7 +804,7 @@ groups:
         type: threshold
     noDataState: OK
     execErrState: Error
-    for: 1m
+    for: 10s
     annotations:
       description: Validator CPU usage is {{ $values.A.Value | printf "%.1f" }}%, above 90% threshold
       summary: Validator CPU usage critical - rippled may be resource constrained

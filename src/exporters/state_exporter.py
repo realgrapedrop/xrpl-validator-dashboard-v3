@@ -62,6 +62,16 @@ current_metrics = {
     # Server info metrics
     'build_version': '',
     'pubkey_validator': '',
+    # New real-time metrics (from server_info)
+    'ledger_sequence': 0,
+    'ledger_age': 0,
+    'base_fee_xrp': 0,
+    'reserve_base_xrp': 0,
+    'reserve_inc_xrp': 0,
+    'load_factor': 0,
+    'validation_quorum': 0,
+    # Proposers (from consensus_info)
+    'proposers': 0,
     # Peer metrics
     'peer_count': 0,
     'peers_inbound': 0,
@@ -121,6 +131,16 @@ class MetricsHandler(BaseHTTPRequestHandler):
             state_name = current_metrics['state_name']
             build_version = current_metrics['build_version']
             pubkey_validator = current_metrics['pubkey_validator']
+            # New real-time metrics
+            ledger_sequence = current_metrics['ledger_sequence']
+            ledger_age = current_metrics['ledger_age']
+            base_fee_xrp = current_metrics['base_fee_xrp']
+            reserve_base_xrp = current_metrics['reserve_base_xrp']
+            reserve_inc_xrp = current_metrics['reserve_inc_xrp']
+            load_factor = current_metrics['load_factor']
+            validation_quorum = current_metrics['validation_quorum']
+            proposers = current_metrics['proposers']
+            # Peer metrics
             peer_count = current_metrics['peer_count']
             peers_inbound = current_metrics['peers_inbound']
             peers_outbound = current_metrics['peers_outbound']
@@ -154,6 +174,47 @@ class MetricsHandler(BaseHTTPRequestHandler):
             lines.append('# HELP xrpl_pubkey_realtime Real-time validator public key (1=current)')
             lines.append('# TYPE xrpl_pubkey_realtime gauge')
             lines.append(f'xrpl_pubkey_realtime{{instance="{INSTANCE}",pubkey="{pubkey_validator}"}} 1')
+
+        # === New real-time metrics ===
+        # xrpl_ledger_sequence_realtime
+        lines.append('# HELP xrpl_ledger_sequence_realtime Real-time validated ledger sequence')
+        lines.append('# TYPE xrpl_ledger_sequence_realtime gauge')
+        lines.append(f'xrpl_ledger_sequence_realtime{{instance="{INSTANCE}"}} {ledger_sequence}')
+
+        # xrpl_ledger_age_realtime
+        lines.append('# HELP xrpl_ledger_age_realtime Real-time validated ledger age in seconds')
+        lines.append('# TYPE xrpl_ledger_age_realtime gauge')
+        lines.append(f'xrpl_ledger_age_realtime{{instance="{INSTANCE}"}} {ledger_age}')
+
+        # xrpl_base_fee_xrp_realtime
+        lines.append('# HELP xrpl_base_fee_xrp_realtime Real-time base transaction fee in XRP')
+        lines.append('# TYPE xrpl_base_fee_xrp_realtime gauge')
+        lines.append(f'xrpl_base_fee_xrp_realtime{{instance="{INSTANCE}"}} {base_fee_xrp}')
+
+        # xrpl_reserve_base_xrp_realtime
+        lines.append('# HELP xrpl_reserve_base_xrp_realtime Real-time base reserve in XRP')
+        lines.append('# TYPE xrpl_reserve_base_xrp_realtime gauge')
+        lines.append(f'xrpl_reserve_base_xrp_realtime{{instance="{INSTANCE}"}} {reserve_base_xrp}')
+
+        # xrpl_reserve_inc_xrp_realtime
+        lines.append('# HELP xrpl_reserve_inc_xrp_realtime Real-time reserve increment in XRP')
+        lines.append('# TYPE xrpl_reserve_inc_xrp_realtime gauge')
+        lines.append(f'xrpl_reserve_inc_xrp_realtime{{instance="{INSTANCE}"}} {reserve_inc_xrp}')
+
+        # xrpl_load_factor_realtime
+        lines.append('# HELP xrpl_load_factor_realtime Real-time server load factor')
+        lines.append('# TYPE xrpl_load_factor_realtime gauge')
+        lines.append(f'xrpl_load_factor_realtime{{instance="{INSTANCE}"}} {load_factor}')
+
+        # xrpl_validation_quorum_realtime
+        lines.append('# HELP xrpl_validation_quorum_realtime Real-time validation quorum')
+        lines.append('# TYPE xrpl_validation_quorum_realtime gauge')
+        lines.append(f'xrpl_validation_quorum_realtime{{instance="{INSTANCE}"}} {validation_quorum}')
+
+        # xrpl_proposers_realtime
+        lines.append('# HELP xrpl_proposers_realtime Real-time number of proposers in consensus')
+        lines.append('# TYPE xrpl_proposers_realtime gauge')
+        lines.append(f'xrpl_proposers_realtime{{instance="{INSTANCE}"}} {proposers}')
 
         # === Peer metrics ===
         # xrpl_peer_count_realtime
@@ -203,6 +264,16 @@ class MetricsHandler(BaseHTTPRequestHandler):
             timestamp = current_metrics['timestamp']
             build_version = current_metrics['build_version']
             pubkey_validator = current_metrics['pubkey_validator']
+            # New real-time metrics
+            ledger_sequence = current_metrics['ledger_sequence']
+            ledger_age = current_metrics['ledger_age']
+            base_fee_xrp = current_metrics['base_fee_xrp']
+            reserve_base_xrp = current_metrics['reserve_base_xrp']
+            reserve_inc_xrp = current_metrics['reserve_inc_xrp']
+            load_factor = current_metrics['load_factor']
+            validation_quorum = current_metrics['validation_quorum']
+            proposers = current_metrics['proposers']
+            # Peer metrics
             peer_count = current_metrics['peer_count']
             peers_inbound = current_metrics['peers_inbound']
             peers_outbound = current_metrics['peers_outbound']
@@ -301,6 +372,71 @@ class MetricsHandler(BaseHTTPRequestHandler):
                     },
                     "value": [timestamp, "1"]
                 })
+        # === New real-time metrics ===
+        elif 'xrpl_ledger_sequence_realtime' in query:
+            result.append({
+                "metric": {
+                    "__name__": "xrpl_ledger_sequence_realtime",
+                    "instance": INSTANCE
+                },
+                "value": [timestamp, str(ledger_sequence)]
+            })
+        elif 'xrpl_ledger_age_realtime' in query:
+            result.append({
+                "metric": {
+                    "__name__": "xrpl_ledger_age_realtime",
+                    "instance": INSTANCE
+                },
+                "value": [timestamp, str(ledger_age)]
+            })
+        elif 'xrpl_base_fee_xrp_realtime' in query:
+            result.append({
+                "metric": {
+                    "__name__": "xrpl_base_fee_xrp_realtime",
+                    "instance": INSTANCE
+                },
+                "value": [timestamp, str(base_fee_xrp)]
+            })
+        elif 'xrpl_reserve_base_xrp_realtime' in query:
+            result.append({
+                "metric": {
+                    "__name__": "xrpl_reserve_base_xrp_realtime",
+                    "instance": INSTANCE
+                },
+                "value": [timestamp, str(reserve_base_xrp)]
+            })
+        elif 'xrpl_reserve_inc_xrp_realtime' in query:
+            result.append({
+                "metric": {
+                    "__name__": "xrpl_reserve_inc_xrp_realtime",
+                    "instance": INSTANCE
+                },
+                "value": [timestamp, str(reserve_inc_xrp)]
+            })
+        elif 'xrpl_load_factor_realtime' in query:
+            result.append({
+                "metric": {
+                    "__name__": "xrpl_load_factor_realtime",
+                    "instance": INSTANCE
+                },
+                "value": [timestamp, str(load_factor)]
+            })
+        elif 'xrpl_validation_quorum_realtime' in query:
+            result.append({
+                "metric": {
+                    "__name__": "xrpl_validation_quorum_realtime",
+                    "instance": INSTANCE
+                },
+                "value": [timestamp, str(validation_quorum)]
+            })
+        elif 'xrpl_proposers_realtime' in query:
+            result.append({
+                "metric": {
+                    "__name__": "xrpl_proposers_realtime",
+                    "instance": INSTANCE
+                },
+                "value": [timestamp, str(proposers)]
+            })
         else:
             # Unknown metric - return empty result
             pass
@@ -326,9 +462,25 @@ async def fetch_server_state(client: httpx.AsyncClient) -> dict:
     Fetch server_info from rippled HTTP API
 
     Returns:
-        dict with keys: server_state (str), state_value (int), build_version (str), pubkey_validator (str)
+        dict with keys: server_state, state_value, build_version, pubkey_validator,
+        ledger_sequence, ledger_age, base_fee_xrp, reserve_base_xrp, reserve_inc_xrp,
+        load_factor, validation_quorum
         Returns 'down' state if rippled is not responding or returns null
     """
+    default_result = {
+        'server_state': 'down',
+        'state_value': 0,
+        'build_version': '',
+        'pubkey_validator': '',
+        'ledger_sequence': 0,
+        'ledger_age': 0,
+        'base_fee_xrp': 0,
+        'reserve_base_xrp': 0,
+        'reserve_inc_xrp': 0,
+        'load_factor': 0,
+        'validation_quorum': 0
+    }
+
     try:
         response = await client.post(
             HTTP_URL,
@@ -346,12 +498,7 @@ async def fetch_server_state(client: httpx.AsyncClient) -> dict:
                 # Handle null or missing server_state as DOWN
                 if not server_state or server_state == 'null':
                     logger.debug("rippled returned null server_state (still starting up)")
-                    return {
-                        'server_state': 'down',
-                        'state_value': 0,
-                        'build_version': '',
-                        'pubkey_validator': ''
-                    }
+                    return default_result
 
                 server_state = server_state.lower()
                 state_value = STATE_VALUES.get(server_state, 0)
@@ -360,28 +507,47 @@ async def fetch_server_state(client: httpx.AsyncClient) -> dict:
                 build_version = info.get('build_version', '')
                 pubkey_validator = info.get('pubkey_validator', '')
 
+                # Extract load_factor and validation_quorum
+                load_factor = info.get('load_factor', 0)
+                validation_quorum = info.get('validation_quorum', 0)
+
+                # Extract validated_ledger info
+                validated_ledger = info.get('validated_ledger', {})
+                ledger_sequence = validated_ledger.get('seq', 0)
+                ledger_age = validated_ledger.get('age', 0)
+                base_fee_xrp = validated_ledger.get('base_fee_xrp', 0)
+                reserve_base_xrp = validated_ledger.get('reserve_base_xrp', 0)
+                reserve_inc_xrp = validated_ledger.get('reserve_inc_xrp', 0)
+
                 return {
                     'server_state': server_state,
                     'state_value': state_value,
                     'build_version': build_version,
-                    'pubkey_validator': pubkey_validator
+                    'pubkey_validator': pubkey_validator,
+                    'ledger_sequence': ledger_sequence,
+                    'ledger_age': ledger_age,
+                    'base_fee_xrp': base_fee_xrp,
+                    'reserve_base_xrp': reserve_base_xrp,
+                    'reserve_inc_xrp': reserve_inc_xrp,
+                    'load_factor': load_factor,
+                    'validation_quorum': validation_quorum
                 }
             else:
                 logger.warning(f"Unexpected response format: {data}")
-                return {'server_state': 'down', 'state_value': 0, 'build_version': '', 'pubkey_validator': ''}
+                return default_result
         else:
             logger.error(f"HTTP {response.status_code}: {response.text}")
-            return {'server_state': 'down', 'state_value': 0, 'build_version': '', 'pubkey_validator': ''}
+            return default_result
 
     except httpx.ConnectError:
         logger.debug("rippled not reachable (connection refused)")
-        return {'server_state': 'down', 'state_value': 0, 'build_version': '', 'pubkey_validator': ''}
+        return default_result
     except httpx.TimeoutException:
         logger.warning("rippled HTTP timeout")
-        return {'server_state': 'down', 'state_value': 0, 'build_version': '', 'pubkey_validator': ''}
+        return default_result
     except Exception as e:
         logger.error(f"Error fetching server_info: {e}", exc_info=True)
-        return {'server_state': 'down', 'state_value': 0, 'build_version': '', 'pubkey_validator': ''}
+        return default_result
 
 
 async def fetch_peers(client: httpx.AsyncClient) -> dict:
@@ -452,6 +618,45 @@ async def fetch_peers(client: httpx.AsyncClient) -> dict:
         return None
 
 
+async def fetch_consensus_info(client: httpx.AsyncClient) -> dict:
+    """
+    Fetch consensus_info from rippled HTTP API for proposers count
+
+    Returns:
+        dict with key: proposers
+        Returns None if rippled is not responding
+    """
+    try:
+        response = await client.post(
+            HTTP_URL,
+            json={"method": "consensus_info", "params": [{}]},
+            timeout=5.0
+        )
+
+        if response.status_code == 200:
+            data = response.json()
+
+            if 'result' in data and 'info' in data['result']:
+                info = data['result']['info']
+                proposers = info.get('proposers', 0)
+                return {'proposers': proposers}
+            else:
+                return {'proposers': 0}
+        else:
+            logger.error(f"consensus_info HTTP {response.status_code}: {response.text}")
+            return None
+
+    except httpx.ConnectError:
+        logger.debug("rippled not reachable for consensus_info (connection refused)")
+        return None
+    except httpx.TimeoutException:
+        logger.warning("rippled consensus_info HTTP timeout")
+        return None
+    except Exception as e:
+        logger.error(f"Error fetching consensus_info: {e}", exc_info=True)
+        return None
+
+
 # Track last state for change detection
 last_state = None
 last_peer_count = None
@@ -465,13 +670,29 @@ async def run_state_polling_loop(client: httpx.AsyncClient):
 
     while True:
         try:
-            result = await fetch_server_state(client)
+            # Fetch server_info and consensus_info concurrently
+            server_result, consensus_result = await asyncio.gather(
+                fetch_server_state(client),
+                fetch_consensus_info(client)
+            )
 
-            if result:
-                server_state = result['server_state']
-                state_value = result['state_value']
-                build_version = result.get('build_version', '')
-                pubkey_validator = result.get('pubkey_validator', '')
+            if server_result:
+                server_state = server_result['server_state']
+                state_value = server_result['state_value']
+                build_version = server_result.get('build_version', '')
+                pubkey_validator = server_result.get('pubkey_validator', '')
+
+                # New metrics from server_info
+                ledger_sequence = server_result.get('ledger_sequence', 0)
+                ledger_age = server_result.get('ledger_age', 0)
+                base_fee_xrp = server_result.get('base_fee_xrp', 0)
+                reserve_base_xrp = server_result.get('reserve_base_xrp', 0)
+                reserve_inc_xrp = server_result.get('reserve_inc_xrp', 0)
+                load_factor = server_result.get('load_factor', 0)
+                validation_quorum = server_result.get('validation_quorum', 0)
+
+                # Proposers from consensus_info
+                proposers = consensus_result.get('proposers', 0) if consensus_result else 0
 
                 # Update global metrics (thread-safe)
                 with metrics_lock:
@@ -479,6 +700,15 @@ async def run_state_polling_loop(client: httpx.AsyncClient):
                     current_metrics['state_name'] = server_state
                     current_metrics['build_version'] = build_version
                     current_metrics['pubkey_validator'] = pubkey_validator
+                    # New metrics
+                    current_metrics['ledger_sequence'] = ledger_sequence
+                    current_metrics['ledger_age'] = ledger_age
+                    current_metrics['base_fee_xrp'] = base_fee_xrp
+                    current_metrics['reserve_base_xrp'] = reserve_base_xrp
+                    current_metrics['reserve_inc_xrp'] = reserve_inc_xrp
+                    current_metrics['load_factor'] = load_factor
+                    current_metrics['validation_quorum'] = validation_quorum
+                    current_metrics['proposers'] = proposers
                     current_metrics['timestamp'] = time.time()
 
                 # Log state changes
