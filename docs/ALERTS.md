@@ -101,6 +101,7 @@ XRPL Monitor includes **13 pre-configured alert rules** covering critical valida
 | 11 | **Peer Latency Degradation** | 🟡 | Warning | P90 peer latency > 500ms | 2 min | Network performance decreasing | Check network quality, ISP issues, geographic routing |
 | 12 | **Memory Usage Critical** | 🔴 | Critical | Memory usage > 90% | 2 min | System running out of RAM | Stop non-essential services, investigate memory leak, add RAM |
 | 13 | **Disk Space Warning** | 🟡 | Warning | Disk usage > 85% | 2 min | Running low on disk space | Delete logs, clean up old data, expand disk |
+| 14 | **Validator CPU High** | 🟡 | Warning | rippled CPU > 90% | 1 min | Validator CPU constrained | Check container limits, reduce load, add cores |
 
 ### Alert Categories
 
@@ -116,12 +117,13 @@ XRPL Monitor includes **13 pre-configured alert rules** covering critical valida
 - Peer Count Critical Drop (> 30% loss in 30s)
 - Network Connectivity Issues (< 5 peers)
 
-**Performance Monitoring (5 alerts):**
+**Performance Monitoring (6 alerts):**
 - High Load Factor
 - High IO Latency (Trending Up)
 - Peer Latency Degradation
 - Memory Usage Critical
 - Disk Space Warning
+- Validator CPU High
 
 ### How Alerts Work (Flow Diagram)
 

@@ -297,7 +297,7 @@ state = response.result.info.server_state  # ✅ IDE knows this is a string
 
 - ✅ VictoriaMetrics datasource
 - ✅ Main dashboard
-- ✅ 13 alert rules across 3 categories:
+- ✅ 14 alert rules across 3 categories:
   - Critical Monitoring: 5 rules
   - Network Monitoring: 3 rules
   - Performance Monitoring: 4 rules
@@ -545,7 +545,7 @@ sudo ./install.sh
 1. Prompt for your email address
 2. Auto-configure Grafana datasource
 3. Import dashboards
-4. Provision 13 alert rules
+4. Provision 14 alert rules
 5. Configure email notifications
 6. Start all services
 
@@ -670,7 +670,7 @@ XRPL Monitor v3.0 delivers:
 4. **🐍 Official XRPL library** - Maintained by XRPL team, type-safe, better support
 5. **📊 Single database** - VictoriaMetrics replaces dual SQLite + Prometheus
 6. **✅ 100% metrics parity** - All 43 v2.0 metrics supported
-7. **🎯 Auto-configuration** - Zero-touch Grafana provisioning with 13 alert rules
+7. **🎯 Auto-configuration** - Zero-touch Grafana provisioning with 14 alert rules
 8. **🔧 Lower maintenance** - Fewer dependencies, simpler architecture
 
 ### Recommendation

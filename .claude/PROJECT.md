@@ -231,7 +231,7 @@ Nothing currently in progress.
 #### Pre-GA Testing Checklist
 
 **1. Alert Testing** ✅ (Priority: HIGH) - COMPLETED 2025-11-30
-   - [x] Test all 13 alert rules fire correctly
+   - [x] Test all 14 alert rules fire correctly
    - [x] Verify alert notifications reach configured channels
    - [x] Test alert resolution (alerts clear when condition resolves)
    - [x] Document alert trigger thresholds and expected behavior
@@ -388,8 +388,8 @@ This section provides quick reference to the v2.0 architecture that v3.0 replace
 
 ### Phase 4: Multi-Channel Alert Notifications ✅
 **Status:** COMPLETE
-**Deliverable:** 13 alert rules (5 Critical, 3 Network, 5 Performance), 6 notification channels (Email, Discord, Slack, Teams, Telegram, PagerDuty, Generic webhooks)
-**Actual:** Auto-provisioned rules and contact points, no credential exposure for webhooks. All 13 alerts tested and verified on OCI test environment (2025-11-30)
+**Deliverable:** 14 alert rules (5 Critical, 3 Network, 6 Performance), 6 notification channels (Email, Discord, Slack, Teams, Telegram, PagerDuty, Generic webhooks)
+**Actual:** Auto-provisioned rules and contact points, no credential exposure for webhooks. All 14 alerts tested and verified on OCI test environment (2025-11-30)
 
 ### Phase 5: Grafana Dashboards ✅
 **Status:** COMPLETE

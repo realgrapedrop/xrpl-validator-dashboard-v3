@@ -357,7 +357,7 @@ sequenceDiagram
     Installer->>Monitor: Import dashboard via Grafana API
     Note over Installer,Monitor: One-time import (user has full control after)
     Monitor-->>Installer: ✓ Dashboard imported
-    Note over Monitor: 13 alert rules auto-provisioned
+    Note over Monitor: 14 alert rules auto-provisioned
     Note over Monitor: ✓ Grafana fully configured
     end
 
@@ -496,7 +496,7 @@ docker compose up -d
 
 **Alert Rules Provisioning:**
 
-Auto-configures 13 alert rules across 3 categories:
+Auto-configures 14 alert rules across 3 categories:
 
 | Category | Rules | Examples |
 |----------|-------|----------|
