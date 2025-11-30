@@ -290,7 +290,7 @@ Edit `config/grafana/provisioning/alerting/contact-points.yaml`:
 sudo nano config/grafana/provisioning/alerting/contact-points.yaml
 ```
 
-Find the email section (around line 27) and update the email address:
+Find the email section (around line 27) and update the email address from `ALERT_EMAIL_ADDRESS` to your email:
 
 ```yaml
 contactPoints:
@@ -300,12 +300,12 @@ contactPoints:
       - uid: xrpl-email
         type: email
         settings:
-          addresses: YOUR_EMAIL_HERE  # ← Change this to your email
+          addresses: your-email@gmail.com  # ← Change this to your email
           singleEmail: false
         disableResolveMessage: false
 ```
 
-**IMPORTANT:** The contact point must be named `xrpl-monitor-email` (NOT `grafana-default-email`). Using `grafana-default-email` causes conflicts with Grafana's built-in default.
+**Note:** The contact point is named `xrpl-monitor-email` (not `grafana-default-email`). This avoids conflicts with Grafana's built-in default receiver.
 
 **For multiple recipients:**
 ```yaml
