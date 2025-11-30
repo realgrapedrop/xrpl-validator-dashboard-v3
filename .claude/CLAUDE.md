@@ -22,6 +22,59 @@ Examples of SAFE containers (OK to modify/restart):
 
 ---
 
+## 🏷️ GIT TAGS FOR STABLE BACKUPS (CRITICAL RULE)
+
+**Use git tags to create "last known good" snapshots instead of file-based backups.**
+
+Since we work on TWO machines (Ubuntu local and OCI Compute), git tags ensure both machines have access to stable recovery points through GitHub.
+
+### Creating a Stable Tag (Do this after major milestones):
+```bash
+# Create annotated tag with description
+git tag -a v3.0-stable-YYYYMMDD -m "Description of what's stable"
+git push origin v3.0-stable-YYYYMMDD
+
+# Example:
+git tag -a v3.0-stable-20251130 -m "Stable install/uninstall with port conflict detection"
+git push origin v3.0-stable-20251130
+```
+
+### Recovery Commands:
+```bash
+# List all tags
+git tag -l
+
+# See what changed since a tag
+git diff v3.0-stable-20251130..main
+
+# Restore a single file from a tag
+git checkout v3.0-stable-20251130 -- install.sh
+
+# Restore multiple files
+git checkout v3.0-stable-20251130 -- install.sh uninstall.sh docker-compose.yml
+
+# Restore entire directory from a tag
+git checkout v3.0-stable-20251130 -- docs/
+
+# View a file from tag without restoring
+git show v3.0-stable-20251130:install.sh
+```
+
+### When to Create Tags:
+- ✅ After install/uninstall scripts are tested and working
+- ✅ After major feature completion
+- ✅ Before risky refactoring
+- ✅ When user says "this is stable, let's backup"
+
+### Current Stable Tags:
+| Tag | Date | Description |
+|-----|------|-------------|
+| `v3.0-stable-20251130` | 2025-11-30 | Stable install/uninstall with port conflict detection, all docs updated |
+
+**ALWAYS create a tag when the user requests a "last known good backup"!**
+
+---
+
 ## 📂 WHY `.claude/` IS COMMITTED TO GITHUB
 
 **This `.claude/` directory is intentionally committed to the private GitHub repo.**
