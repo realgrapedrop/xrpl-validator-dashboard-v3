@@ -110,14 +110,14 @@ ls -lh data/grafana-backups/
 7. Wait for Grafana to be ready
 
 **After restore:**
-- Grafana UI: http://localhost:3003
+- Grafana UI: http://localhost:3000
 - Login: admin / admin1 (or whatever was set in backup)
 - All dashboards, alerts, and folders restored
 
 ### Verify Restoration
 
 After restore, check:
-1. Dashboard loads: http://localhost:3003/d/xrpl-validator-monitor-full
+1. Dashboard loads: http://localhost:3000/d/xrpl-validator-monitor-full
 2. Alert folders visible: Dashboards → Folders
 3. Alert rules working: Alerting → Alert rules
 4. Variables populated: Dashboard Settings → Variables

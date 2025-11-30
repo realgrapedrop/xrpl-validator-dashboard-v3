@@ -107,17 +107,17 @@ poll (uptime 5s) │    │ subscribe + listen                   │ poll (5s, 6
 │      │  │  • Automatic compression (7x better than Prometheus)                │   │
 │      │  └─────────────────────────────────────────────────────────────────────┘   │
 │      │                                      ▲                                     │
-│      │                                      │ Scraped by vmagent (HTTP :9102)     │
+│      │                                      │ Scraped by vmagent (:8427)          │
 │      │                                      │ Prometheus format                   │
 │      │                                      │                                     │
 │      │  ┌───────────────────────────────────┴─────────────────────────────────┐   │
-│      │  │     XRPL Monitor - Uptime Exporter (Python Container)               │   │
+│      │  │     XRPL Monitor - Uptime Exporter (Python Container) :9101         │   │
 │      └──┤                                                                     │   │
 │         │  • WebSocket connection to rippled (:6006)                          │   │
 │         │  • Fetch uptime every 5s via server_state command                   │   │
 │         │  • Format as "1d:18h:15m" (floor to minute, with colons)            │   │
 │         │  • Export as Prometheus gauge with formatted label                  │   │
-│         │  • Expose metrics on :9102/metrics                                  │   │
+│         │  • Expose metrics on :9101/metrics                                  │   │
 │         │  • Clear old time series to prevent metric proliferation            │   │
 │         └─────────────────────────────────────────────────────────────────────┘   │
 │                                             │                                     │
@@ -879,19 +879,19 @@ Tested with simulated rippled failure (stopped container):
 **Architecture:**
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│  State Exporter Container (port 9103)                       │
+│  State Exporter Container (port 9102)                       │
 │                                                             │
 │  ┌───────────────────┐      ┌──────────────────────────┐    │
-│  │  Polling Loop     │      │  HTTP Server (threaded)  │    │
-│  │  (async, 1s)      │─────►│                          │    │
+│  │  Polling Loops    │      │  HTTP Server (threaded)  │    │
+│  │  (async)          │─────►│                          │    │
 │  │                   │      │  GET /metrics            │    │
-│  │  Fetches          │      │  GET /api/v1/query       │◄───┼── Grafana
-│  │  server_info      │      │  GET /health             │    │
+│  │  State: 2s poll   │      │  GET /api/v1/query       │◄───┼── Grafana
+│  │  Peers: 5s poll   │      │  GET /health             │    │
 │  │  from rippled     │      │                          │    │
 │  └───────────────────┘      └──────────────────────────┘    │
 │           │                                                 │
 │           │ Global state (thread-safe)                      │
-│           └──► current_metrics{state_value, state_name}     │
+│           └──► current_metrics{state, peers, version, etc}  │
 │                                                             │
 └─────────────────────────────────────────────────────────────┘
             │
@@ -899,14 +899,15 @@ Tested with simulated rippled failure (stopped container):
             ▼
     ┌───────────────────┐
     │  rippled          │
-    │  (server_info)    │
+    │  (server_info,    │
+    │   peers)          │
     └───────────────────┘
 ```
 
 **Performance:**
 - CPU: ~0.4% (polling + HTTP serving)
 - Memory: ~22 MB
-- Latency: ~1 second state update (vs 20-30s via VictoriaMetrics)
+- Latency: ~2 seconds state update, ~5 seconds peer update (vs 20-30s via VictoriaMetrics)
 
 **Key Implementation:**
 ```python
@@ -929,7 +930,7 @@ def serve_query(self, parsed, post_params=None):
 ```yaml
 - name: StateExporter
   type: prometheus
-  url: http://localhost:9103
+  url: http://localhost:9102
   access: proxy
   isDefault: false
 ```
@@ -986,8 +987,8 @@ def format_uptime(seconds: int) -> str:
 
 **Deployment:**
 - Runs as separate Docker container (xrpl-monitor-uptime-exporter)
-- Exposes Prometheus metrics on port 9102
-- Scraped by vmagent every 5 seconds
+- Exposes Prometheus metrics on port 9101
+- Scraped by vmagent every 10 seconds
 - Uses minimal resources (WebSocket only, no HTTP polling)
 
 ---
@@ -1114,27 +1115,38 @@ services:
     # Python monitoring application (main.py)
     # Connects to rippled via host network
     # Writes to VictoriaMetrics
+    # Health endpoint on :8090
 
   victoria-metrics:
     # Time-series database
     # Stores all metrics
     # HTTP API on :8428
 
+  vmagent:
+    # Metrics scraper
+    # Scrapes exporters and pushes to VictoriaMetrics
+    # HTTP API on :8427
+
   grafana:
     # Dashboards and alerts
     # Queries VictoriaMetrics + StateExporter
     # Web UI on :3000
 
-  state-exporter:
-    # Real-time state monitoring
-    # Polls rippled HTTP API every 1s
-    # Exposes /api/v1/query for direct Grafana queries
-    # Bypasses VictoriaMetrics for ~1s state latency
-    # HTTP API on :9103
+  node-exporter:
+    # System metrics (CPU, memory, disk, network)
+    # Prometheus format metrics
+    # HTTP API on :9100
 
   uptime-exporter:
     # Formatted uptime metrics
     # WebSocket connection to rippled
+    # HTTP API on :9101
+
+  state-exporter:
+    # Real-time state and peer monitoring
+    # Polls rippled HTTP API (state: 2s, peers: 5s)
+    # Exposes /api/v1/query for direct Grafana queries
+    # Bypasses VictoriaMetrics for instant updates
     # HTTP API on :9102
 ```
 
@@ -1268,6 +1280,17 @@ services:
 
 ---
 
-**Document Version:** 2.5
-**Date:** 2025-11-18
+**Document Version:** 2.6
+**Date:** 2025-11-30
 **Status:** Production-validated architecture with multi-layer resilience system
+
+**Port Summary (Default):**
+| Service | Port | Purpose |
+|---------|------|---------|
+| Grafana | 3000 | Web UI |
+| VictoriaMetrics | 8428 | Time-series database |
+| vmagent | 8427 | Metrics scraper |
+| Node Exporter | 9100 | System metrics |
+| Uptime Exporter | 9101 | Formatted uptime |
+| State Exporter | 9102 | Real-time state & peers |
+| Collector Health | 8090 | Health check endpoint |

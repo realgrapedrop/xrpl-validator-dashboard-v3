@@ -128,7 +128,7 @@ Before running the installer, verify:
 - [ ] **rippled is running** - Check with `rippled server_info`
 - [ ] **Admin API is enabled** - Check WebSocket on port 6006
 - [ ] **Same-host requirement** - XRPL Monitor must run on same machine as rippled
-- [ ] **Port availability** - Ports 3000 (Grafana), 8428 (VictoriaMetrics), 9103 (Node Exporter)
+- [ ] **Port availability** - Ports 3000 (Grafana), 8428 (VictoriaMetrics), 9100-9102 (Exporters)
 - [ ] **Sudo access** - Installation requires sudo for Docker operations
 
 **Need to install Docker?** See [Docker Installation Guide](DOCKER_INSTALL.md).
@@ -188,7 +188,7 @@ sudo ./install.sh
 
 1. Installer checks for Docker (fails if not present)
 2. Installs Docker Compose if missing (Ubuntu only)
-3. Checks for port conflicts on 3000, 8428, 9103
+3. Checks for port conflicts on 3000, 8428, 8427, 9100-9102
 4. Prompts for Grafana port (accepts default or suggests next available)
 5. Prompts for email alert configuration (optional - see [Email Alert Configuration NOTE](#phase-2-configuration))
 6. Pulls container images from Docker Hub
@@ -412,7 +412,10 @@ The installer pulls the following tested container images from Docker Hub:
 - Checks availability of default ports:
   - 3000 (Grafana)
   - 8428 (VictoriaMetrics)
-  - 9103 (Node Exporter)
+  - 8427 (vmagent)
+  - 9100 (Node Exporter)
+  - 9101 (Uptime Exporter)
+  - 9102 (State Exporter)
 - Suggests next available port if conflict detected
 - **Smart logic:** If port 3000 occupied, suggests 3001, then 3002, etc.
 
@@ -523,7 +526,9 @@ docker compose ps
 **Health Verification:**
 - Grafana health check: `http://localhost:3000/api/health`
 - VictoriaMetrics health: `http://localhost:8428/health`
-- Node Exporter metrics: `http://localhost:9103/metrics`
+- Node Exporter metrics: `http://localhost:9100/metrics`
+- Uptime Exporter metrics: `http://localhost:9101/metrics`
+- State Exporter metrics: `http://localhost:9102/metrics`
 
 ### Directory Structure
 
@@ -903,7 +908,7 @@ Grafana provides extensive customization options for the XRPL Monitor dashboard.
 ### Change Theme
 
 **Switch between dark and light themes:**
-1. Navigate to Grafana (http://localhost:3003)
+1. Navigate to Grafana (http://localhost:3000)
 2. Click your profile icon → Preferences
 3. Under "UI Theme" select:
    - **Dark** (default) - Better for low-light environments
@@ -1476,9 +1481,11 @@ Secure your XRPL Monitor installation for production use.
 1. **Firewall rules** (recommended):
    ```bash
    # Allow only localhost access
-   sudo ufw deny 3003  # Grafana
+   sudo ufw deny 3000  # Grafana
    sudo ufw deny 8428  # VictoriaMetrics
-   sudo ufw deny 9103  # Node Exporter
+   sudo ufw deny 9100  # Node Exporter
+   sudo ufw deny 9101  # Uptime Exporter
+   sudo ufw deny 9102  # State Exporter
    ```
 
 2. **Use Cloudflare Tunnel** for public access (see above)
@@ -1580,10 +1587,10 @@ A: < 5 minutes automated. Most time is downloading Docker images (depends on int
 ### Configuration Questions
 
 **Q: How do I change Grafana port?**
-A: Edit `docker-compose.yml` port mapping:
+A: Run the installer again or edit `docker-compose.yml` environment variable:
 ```yaml
-ports:
-  - "3003:3000"  # Change 3003 to your desired port
+environment:
+  - GF_SERVER_HTTP_PORT=3001  # Change to your desired port
 ```
 Then: `docker compose down && docker compose up -d`
 

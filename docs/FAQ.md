@@ -827,7 +827,7 @@ These are two infrastructure components that provide **system-level monitoring**
 
 **What it does:**
 - Collects host system metrics from the underlying Linux OS
-- Exposes metrics on port 9103 in Prometheus format
+- Exposes metrics on port 9100 in Prometheus format
 - Metrics include: CPU usage, RAM usage, SWAP usage, disk space, disk I/O, network traffic, system load, uptime
 
 **Why I need it:**
@@ -843,9 +843,10 @@ These are two infrastructure components that provide **system-level monitoring**
 **vmagent** - Metrics Collection Agent
 
 **What it does:**
-- Scrapes Node Exporter's HTTP endpoint (`:9103/metrics`) every 10 seconds
+- Scrapes all exporters (Node Exporter :9100, Uptime Exporter :9101, State Exporter :9102)
 - Transforms Prometheus metrics to VictoriaMetrics format
-- Writes system metrics to VictoriaMetrics database
+- Writes metrics to VictoriaMetrics database
+- Exposes its own metrics on port 8427
 
 **Why I need it:**
 - VictoriaMetrics doesn't have built-in scraping (unlike Prometheus)
@@ -889,7 +890,9 @@ docker compose logs vmagent
 docker compose logs node-exporter
 
 # Verify scraping is working
-curl http://localhost:9103/metrics | head -20
+curl http://localhost:9100/metrics | head -20  # Node Exporter
+curl http://localhost:9101/metrics | head -20  # Uptime Exporter
+curl http://localhost:9102/metrics | head -20  # State Exporter
 ```
 
 **Common Questions:**
@@ -1396,7 +1399,10 @@ docker compose up -d
 |------|---------|-----------------|----------|
 | 3000 | Grafana Dashboard | Your browser | Yes (users) |
 | 8428 | VictoriaMetrics API | Collector, vmagent | Yes (internal) |
-| 9103 | Node Exporter | vmagent | Yes (internal) |
+| 8427 | vmagent | VictoriaMetrics | Yes (internal) |
+| 9100 | Node Exporter | vmagent | Yes (internal) |
+| 9101 | Uptime Exporter | vmagent | Yes (internal) |
+| 9102 | State Exporter | Grafana, vmagent | Yes (internal) |
 
 **Ports Accessed on rippled:**
 
@@ -1415,7 +1421,9 @@ sudo ufw allow from YOUR_IP to any port 3000
 
 # Block public access to other ports
 sudo ufw deny 8428  # VictoriaMetrics
-sudo ufw deny 9103  # Node Exporter
+sudo ufw deny 9100  # Node Exporter
+sudo ufw deny 9101  # Uptime Exporter
+sudo ufw deny 9102  # State Exporter
 sudo ufw deny 5005  # rippled admin (if exposed)
 sudo ufw deny 6006  # rippled WebSocket admin (if exposed)
 ```
