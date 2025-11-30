@@ -70,7 +70,7 @@ git show v3.0-stable-20251130:install.sh
 | Tag | Date | Description |
 |-----|------|-------------|
 | `v3.0-stable-20251130` | 2025-11-30 | Stable install/uninstall with port conflict detection, all docs updated |
-| `v3.0-stable-alerts-tested` | 2025-11-30 | All 12 alert rules fixed, tested and verified on OCI test environment |
+| `v3.0-stable-alerts-tested` | 2025-11-30 | All 14 alert rules tested with email notifications (firing + resolved) |
 
 **ALWAYS create a tag when the user requests a "last known good backup"!**
 
@@ -560,8 +560,19 @@ If "Monitor Component Health" panels show "No data":
 
 ---
 
-**Last Updated:** 2025-11-27
+**Last Updated:** 2025-11-30
 **Current Focus:**
-- Local environment: ✅ Issue #7 fix applied, CPU monitoring working
-- Next: Deploy Issue #7 fix to OCI compute and test with rippled restarts
+- ✅ All 14 alert rules tested (firing + resolved emails verified)
+- ✅ ALERTS.md documentation updated and verified working
+- 🔜 Next: Webhook testing using requestbin.com
 - Remember: ⛔ NEVER touch `rippledvalidator` container on local machine
+
+**Webhook Testing Approach (Next Session):**
+1. Go to requestbin.com and create a new endpoint
+2. Copy the unique URL (e.g., https://xxx.requestbin.com/xxx)
+3. In Grafana: Alerting → Contact points → Add contact point
+4. Type: Webhook, URL: paste requestbin URL
+5. Temporarily lower alert thresholds to trigger alerts
+6. Check requestbin.com to see the payload
+7. Document payload format in ALERTS.md
+8. Restore production thresholds after testing

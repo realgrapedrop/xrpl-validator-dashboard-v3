@@ -161,8 +161,8 @@ Follow this proven three-tier organization for all user-facing documentation:
 ## 🏗️ Current Status
 
 **Phase:** ALL PHASES COMPLETE - Production Validated ✅
-**Next Task:** Final stability validation and release prep
-**Last Updated:** 2025-11-12
+**Next Task:** Webhook notification testing, then final release prep
+**Last Updated:** 2025-11-30
 
 ### Completed ✅
 
@@ -232,22 +232,45 @@ Nothing currently in progress.
 
 **1. Alert Testing** ✅ (Priority: HIGH) - COMPLETED 2025-11-30
    - [x] Test all 14 alert rules fire correctly
-   - [x] Verify alert notifications reach configured channels
+   - [x] Verify alert notifications reach configured channels (email tested)
    - [x] Test alert resolution (alerts clear when condition resolves)
    - [x] Document alert trigger thresholds and expected behavior
-   - Alert rules tested (all 12 verified on OCI test environment):
+   - **Email Notifications Fully Tested:**
+     - [x] All 14 FIRING alerts received via Gmail
+     - [x] All 14 RESOLVED alerts received via Gmail
+     - [x] SMTP setup documented in docs/ALERTS.md
+   - **Alert Rules Tested (all 14 verified on OCI test environment):**
      - [x] Validation Agreement Below 90% (Critical)
      - [x] Validator Not Proposing (Critical)
      - [x] Validator State Unhealthy (Critical)
      - [x] WebSocket Unhealthy (Critical)
      - [x] HTTP RPC Unhealthy (Critical)
-     - [x] Peer Count Low (Network)
-     - [x] Peer Disconnections High (Network)
+     - [x] Peer Count Dropping (Network)
+     - [x] Peer Count Critical Drop (Network)
      - [x] Network Connectivity Issues (Network)
      - [x] High IO Latency (Performance)
      - [x] High Load Factor (Performance)
      - [x] Peer Latency Degradation (Performance)
      - [x] Memory Usage Critical (Performance)
+     - [x] Disk Space Warning (Performance)
+     - [x] Validator CPU High (Performance)
+   - **Testing Methodology:**
+     - Temporarily lowered thresholds to trigger all alerts
+     - Verified emails received for both firing and resolved states
+     - Restored production thresholds after testing
+     - SMTP credentials NOT committed to git (security)
+
+**1b. Webhook Testing** ⬜ (Priority: HIGH) - NEXT UP
+   - [ ] Set up requestbin.com endpoint for testing
+   - [ ] Configure Grafana webhook contact point
+   - [ ] Test webhook payload delivery
+   - [ ] Verify JSON payload structure
+   - [ ] Document webhook setup in ALERTS.md
+   - **Testing Approach:**
+     - Use requestbin.com (free) to capture webhook payloads
+     - Temporarily lower alert thresholds to trigger
+     - Verify payload received at requestbin
+     - Document payload format for users integrating with custom systems
 
 **2. Restart Monitoring Test** ⬜ (Priority: HIGH)
    - [ ] Test rippled restart detection on OCI compute
