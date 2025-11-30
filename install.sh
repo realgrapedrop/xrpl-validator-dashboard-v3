@@ -485,6 +485,40 @@ find_available_port() {
     echo "$current_port"
 }
 
+# Check if port is already selected for another service in this install session
+is_port_already_selected() {
+    local port=$1
+    local exclude_service=$2  # Optional: exclude this service from check
+
+    # Check against already-configured ports
+    if [ -n "$GRAFANA_PORT" ] && [ "$GRAFANA_PORT" = "$port" ] && [ "$exclude_service" != "grafana" ]; then
+        echo "Grafana"
+        return 0
+    fi
+    if [ -n "$VICTORIA_PORT" ] && [ "$VICTORIA_PORT" = "$port" ] && [ "$exclude_service" != "victoria" ]; then
+        echo "VictoriaMetrics"
+        return 0
+    fi
+    if [ -n "$VMAGENT_PORT" ] && [ "$VMAGENT_PORT" = "$port" ] && [ "$exclude_service" != "vmagent" ]; then
+        echo "vmagent"
+        return 0
+    fi
+    if [ -n "$NODE_EXPORTER_PORT" ] && [ "$NODE_EXPORTER_PORT" = "$port" ] && [ "$exclude_service" != "node" ]; then
+        echo "Node Exporter"
+        return 0
+    fi
+    if [ -n "$UPTIME_EXPORTER_PORT" ] && [ "$UPTIME_EXPORTER_PORT" = "$port" ] && [ "$exclude_service" != "uptime" ]; then
+        echo "Uptime Exporter"
+        return 0
+    fi
+    if [ -n "$STATE_EXPORTER_PORT" ] && [ "$STATE_EXPORTER_PORT" = "$port" ] && [ "$exclude_service" != "state" ]; then
+        echo "State Exporter"
+        return 0
+    fi
+
+    return 1
+}
+
 # Helper function to read port input with navigation support
 # Returns: "BACK" if user wants to go back, "QUIT" if user wants to quit, or the port number
 read_port_with_navigation() {
@@ -595,6 +629,13 @@ step_port_configuration() {
                 continue
             fi
 
+            # Check if port already selected for another service
+            local conflict_service=$(is_port_already_selected "$VICTORIA_PORT" "victoria")
+            if [ -n "$conflict_service" ]; then
+                print_warning "Port $VICTORIA_PORT is already selected for $conflict_service"
+                continue
+            fi
+
             break
         done
         print_status "VictoriaMetrics port: $VICTORIA_PORT"
@@ -631,6 +672,13 @@ step_port_configuration() {
             if check_port "$VMAGENT_PORT"; then
                 suggested_vmagent=$(find_available_port $((VMAGENT_PORT + 1)))
                 print_warning "Port $VMAGENT_PORT is in use. Try $suggested_vmagent"
+                continue
+            fi
+
+            # Check if port already selected for another service
+            local conflict_service=$(is_port_already_selected "$VMAGENT_PORT" "vmagent")
+            if [ -n "$conflict_service" ]; then
+                print_warning "Port $VMAGENT_PORT is already selected for $conflict_service"
                 continue
             fi
 
@@ -673,6 +721,13 @@ step_port_configuration() {
                 continue
             fi
 
+            # Check if port already selected for another service
+            local conflict_service=$(is_port_already_selected "$NODE_EXPORTER_PORT" "node")
+            if [ -n "$conflict_service" ]; then
+                print_warning "Port $NODE_EXPORTER_PORT is already selected for $conflict_service"
+                continue
+            fi
+
             break
         done
         print_status "Node Exporter port: $NODE_EXPORTER_PORT"
@@ -712,6 +767,13 @@ step_port_configuration() {
                 continue
             fi
 
+            # Check if port already selected for another service
+            local conflict_service=$(is_port_already_selected "$UPTIME_EXPORTER_PORT" "uptime")
+            if [ -n "$conflict_service" ]; then
+                print_warning "Port $UPTIME_EXPORTER_PORT is already selected for $conflict_service"
+                continue
+            fi
+
             break
         done
         print_status "Uptime Exporter port: $UPTIME_EXPORTER_PORT"
@@ -748,6 +810,13 @@ step_port_configuration() {
             if check_port "$STATE_EXPORTER_PORT"; then
                 suggested_state=$(find_available_port $((STATE_EXPORTER_PORT + 1)))
                 print_warning "Port $STATE_EXPORTER_PORT is in use. Try $suggested_state"
+                continue
+            fi
+
+            # Check if port already selected for another service
+            local conflict_service=$(is_port_already_selected "$STATE_EXPORTER_PORT" "state")
+            if [ -n "$conflict_service" ]; then
+                print_warning "Port $STATE_EXPORTER_PORT is already selected for $conflict_service"
                 continue
             fi
 
