@@ -243,7 +243,7 @@ XRPL Monitor is a complete architectural rewrite of the XRPL Validator Dashboard
 - [x] Time override labels hidden (clean panel titles)
 
 **Alerting:**
-- [x] 12 alert rules provisioned (5 Critical, 3 Network, 4 Performance)
+- [x] 13 alert rules provisioned (5 Critical, 3 Network, 5 Performance)
 - [x] Multi-channel notifications (Email, Discord, Slack, Teams, Telegram, PagerDuty, Webhooks)
 - [x] Auto-provisioned alert rules on installation
 
@@ -631,7 +631,7 @@ Most recent commits:
 - [ ] Network bandwidth (WebSocket + HTTP)
 
 **Alert System Testing:**
-- [x] Test all 12 alert rules trigger correctly:
+- [x] Test all 13 alert rules trigger correctly:
   - [x] Critical: Validation Agreement Below 90%
   - [x] Critical: Validator Not Proposing
   - [x] Critical: Validator State Unhealthy

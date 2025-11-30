@@ -33,7 +33,7 @@ Alerts are your validator's safety net - they notify you when something needs at
 - "My peers are dropping" (Warning - check soon)
 - "Load is trending up" (Info - be aware)
 
-The XRPL Monitor comes with **12 pre-configured alert rules** that cover the most important validator health scenarios. You just need to tell the system **where** to send notifications (email, Discord, Slack, etc.).
+The XRPL Monitor comes with **13 pre-configured alert rules** that cover the most important validator health scenarios. You just need to tell the system **where** to send notifications (email, Discord, Slack, etc.).
 
 **Key Concepts:**
 
@@ -76,7 +76,7 @@ The XRPL Monitor comes with **12 pre-configured alert rules** that cover the mos
 
 ## Alert Rules Overview
 
-XRPL Monitor includes **12 pre-configured alert rules** covering critical validator operations.
+XRPL Monitor includes **13 pre-configured alert rules** covering critical validator operations.
 
 ### Alert Severity Levels
 
@@ -88,36 +88,40 @@ XRPL Monitor includes **12 pre-configured alert rules** covering critical valida
 
 | # | Alert Name | 🚨 | Severity | Condition | Duration | What It Means | Action Needed |
 |---|------------|---|----------|-----------|----------|---------------|---------------|
-| 1 | **Validator Not Proposing** | 🔴 | Critical | Server state ≠ proposing | 5 min | Validator stopped participating in consensus | Check rippled logs, verify validator keys, check network connectivity |
-| 2 | **Validation Agreement Below 90%** | 🔴 | Critical | Agreements < 90% in 1h | 10 min | Validator missing too many validations | Check network, verify rippled health, review UNL |
-| 3 | **State Transitions - Stuck Syncing** | 🔴 | Critical | State = syncing | 30 min | Node stuck downloading ledger history | Check disk space, network speed, rippled logs |
-| 4 | **Peer Count Low** | 🟡 | Warning | Connected peers < 10 | 20 min | Network connectivity issues | Check firewall, verify peer ports open, review rippled config |
-| 5 | **Peer Disconnections High** | 🟡 | Warning | Disconnect rate > 0.1/min | 15 min | Peers frequently disconnecting | Check network stability, review rippled logs for errors |
-| 6 | **Network Connectivity Issues** | 🟡 | Warning | Combined peer metrics degraded | 10 min | Multiple network health indicators poor | Check network, firewall, ISP issues |
-| 7 | **High Load Factor** | 🟡 | Warning | Load factor > 100 | 15 min | Server under heavy load | Check CPU, disk I/O, consider hardware upgrade |
-| 8 | **High IO Latency (Trending Up)** | 🔵 | Info | I/O latency trend increasing | 30 min | Disk performance degrading over time | Monitor disk health, consider SSD upgrade, check for failing disk |
-| 9 | **Peer Latency Degradation** | 🔵 | Info | Peer latency increasing | 20 min | Network performance decreasing | Check network quality, ISP issues, geographic routing |
-| 10 | **Memory Usage Critical** | 🔴 | Critical | Available memory < 500MB | 5 min | System running out of RAM | Stop non-essential services, investigate memory leak, add RAM |
+| 1 | **Validator Not Proposing** | 🔴 | Critical | Server state ≠ proposing | 30s | Validator stopped participating in consensus | Check rippled logs, verify validator keys, check network connectivity |
+| 2 | **Validator State Unhealthy** | 🔴 | Critical | Real-time state unhealthy | 30s | Validator in bad state | Check rippled status, restart if needed |
+| 3 | **Validation Agreement Below 90%** | 🔴 | Critical | Agreements < 90% in 24h | 2 min | Validator missing too many validations | Check network, verify rippled health, review UNL |
+| 4 | **WebSocket Unhealthy** | 🔴 | Critical | WebSocket connection down | 30s | Monitor lost connection to rippled | Check rippled is running, verify WebSocket port |
+| 5 | **HTTP RPC Unhealthy** | 🔴 | Critical | HTTP RPC endpoint down | 30s | Monitor lost API access to rippled | Check rippled is running, verify HTTP port |
+| 6 | **Peer Count Low** | 🟡 | Warning | Connected peers < 10 | 1 min | Network connectivity issues | Check firewall, verify peer ports open, review rippled config |
+| 7 | **Peer Disconnections High** | 🟡 | Warning | Disconnect rate > 6/min | 2 min | Peers frequently disconnecting | Check network stability, review rippled logs for errors |
+| 8 | **Network Connectivity Issues** | 🔴 | Critical | Peers < 5 (critically low) | 1 min | Severe network connectivity problem | Check network, firewall, ISP issues immediately |
+| 9 | **High Load Factor** | 🟡 | Warning | Load factor > 1000 | 2 min | Server under heavy load | Check CPU, disk I/O, consider hardware upgrade |
+| 10 | **High IO Latency (Trending Up)** | 🟡 | Warning | I/O latency > 50ms | 3 min | Disk performance degrading | Monitor disk health, consider SSD upgrade, check for failing disk |
+| 11 | **Peer Latency Degradation** | 🟡 | Warning | P90 peer latency > 500ms | 2 min | Network performance decreasing | Check network quality, ISP issues, geographic routing |
+| 12 | **Memory Usage Critical** | 🔴 | Critical | Memory usage > 90% | 2 min | System running out of RAM | Stop non-essential services, investigate memory leak, add RAM |
+| 13 | **Disk Space Warning** | 🟡 | Warning | Disk usage > 85% | 2 min | Running low on disk space | Delete logs, clean up old data, expand disk |
 
 ### Alert Categories
 
-**Network Health (3 alerts):**
+**Critical Monitoring (5 alerts):**
+- Validator Not Proposing
+- Validator State Unhealthy
+- Validation Agreement Below 90%
+- WebSocket Unhealthy
+- HTTP RPC Unhealthy
+
+**Network Monitoring (3 alerts):**
 - Peer Count Low
 - Peer Disconnections High
 - Network Connectivity Issues
 
-**Validation Performance (2 alerts):**
-- Validator Not Proposing
-- Validation Agreement Below 90%
-
-**System Performance (3 alerts):**
+**Performance Monitoring (5 alerts):**
 - High Load Factor
 - High IO Latency (Trending Up)
-- Memory Usage Critical
-
-**Operational Status (2 alerts):**
-- State Transitions - Stuck Syncing
 - Peer Latency Degradation
+- Memory Usage Critical
+- Disk Space Warning
 
 ### How Alerts Work (Flow Diagram)
 

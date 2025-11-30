@@ -288,15 +288,15 @@ The stack includes safe resource limits to prevent runaway containers:
 
 ## 🚨 Alert Rules Coverage
 
-**Auto-Provisioned Alert Rules:** The monitoring system includes **12 pre-configured alert rules** that automatically notify you of critical validator issues.
+**Auto-Provisioned Alert Rules:** The monitoring system includes **13 pre-configured alert rules** that automatically notify you of critical validator issues.
 
 | Category | Rules | Severity Levels |
 |----------|-------|-----------------|
 | **Critical Monitoring** | 5 | 🔴 Validator not proposing, Agreement < 90%, Unhealthy state, WebSocket/HTTP down |
 | **Network Monitoring** | 3 | 🟡 Warning: Low peer count, high disconnections, connectivity issues |
-| **Performance Monitoring** | 4 | 🔴 Critical: Memory exhaustion / 🟡 Warning: High load, I/O latency, peer latency |
+| **Performance Monitoring** | 5 | 🔴 Critical: Memory exhaustion / 🟡 Warning: High load, I/O latency, peer latency, disk space |
 
-**Total:** 12 alert rules covering validator state, network health, and system resources
+**Total:** 13 alert rules covering validator state, network health, and system resources
 
 **Alert Channels Supported:**
 - 📧 **Email** - SMTP (Gmail, SendGrid, Mailgun, AWS SES)

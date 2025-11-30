@@ -467,7 +467,7 @@ Based on your validator's normal operational metrics:
 - [ ] Document Phase 2 completion in RELEASE_NOTES.md
 
 **Implementation Notes:**
-- All 12 alert rules created via Grafana Provisioning API
+- All 13 alert rules created via Grafana Provisioning API
 - Folder structure: XRPL Monitor Alerts > {Critical, Performance, Network} Alerts
 - Evaluation intervals: 1m (Critical), 5m (Performance), 5m (Network)
 - Automation script saved: `/tmp/create_all_alerts.py`

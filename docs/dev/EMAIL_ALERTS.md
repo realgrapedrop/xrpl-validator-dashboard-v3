@@ -361,7 +361,7 @@ Alerting → Alert rules
 
 **7.2 Verify rules exist:**
 
-You should see 12 alert rules across 3 folders:
+You should see 13 alert rules across 3 folders:
 
 **Critical Monitoring (5 rules):**
 | Alert Name | Severity |
@@ -533,7 +533,7 @@ Use this checklist to confirm email alerts are fully working:
 - [ ] Test email received in inbox (check spam folder)
 
 ### Alert Rules Verification
-- [ ] 12 alert rules visible in Alerting → Alert rules
+- [ ] 13 alert rules visible in Alerting → Alert rules
 - [ ] Rules show Normal/Pending/Firing states (not "No data")
 - [ ] Notification policy routes to email contact point
 
