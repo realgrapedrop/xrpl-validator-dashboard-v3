@@ -361,19 +361,30 @@ Alerting → Alert rules
 
 **7.2 Verify rules exist:**
 
-You should see 10 alert rules in the "XRPL Validator Network Alerts" folder:
+You should see 12 alert rules across 3 folders:
 
+**Critical Monitoring (5 rules):**
+| Alert Name | Severity |
+|------------|----------|
+| Validation Agreement Below 90% | Critical |
+| Validator Not Proposing | Critical |
+| Validator State Unhealthy | Critical |
+| WebSocket Unhealthy | Critical |
+| HTTP RPC Unhealthy | Critical |
+
+**Network Monitoring (3 rules):**
 | Alert Name | Severity |
 |------------|----------|
 | Peer Count Low | Warning |
 | Peer Disconnections High | Warning |
-| Network Connectivity Issues | Warning |
-| Validation Agreement Below 90% | Critical |
-| State Transitions - Stuck Syncing | Critical |
-| Validator Not Proposing | Critical |
-| High IO Latency (Trending Up) | Info |
+| Network Connectivity Issues | Critical |
+
+**Performance Monitoring (4 rules):**
+| Alert Name | Severity |
+|------------|----------|
+| High IO Latency (Trending Up) | Warning |
 | High Load Factor | Warning |
-| Peer Latency Degradation | Info |
+| Peer Latency Degradation | Warning |
 | Memory Usage Critical | Critical |
 
 **7.3 Check alert states:**
@@ -522,7 +533,7 @@ Use this checklist to confirm email alerts are fully working:
 - [ ] Test email received in inbox (check spam folder)
 
 ### Alert Rules Verification
-- [ ] 10 alert rules visible in Alerting → Alert rules
+- [ ] 12 alert rules visible in Alerting → Alert rules
 - [ ] Rules show Normal/Pending/Firing states (not "No data")
 - [ ] Notification policy routes to email contact point
 

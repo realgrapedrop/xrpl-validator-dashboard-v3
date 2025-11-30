@@ -33,7 +33,7 @@ Alerts are your validator's safety net - they notify you when something needs at
 - "My peers are dropping" (Warning - check soon)
 - "Load is trending up" (Info - be aware)
 
-The XRPL Monitor comes with **10 pre-configured alert rules** that cover the most important validator health scenarios. You just need to tell the system **where** to send notifications (email, Discord, Slack, etc.).
+The XRPL Monitor comes with **12 pre-configured alert rules** that cover the most important validator health scenarios. You just need to tell the system **where** to send notifications (email, Discord, Slack, etc.).
 
 **Key Concepts:**
 
@@ -76,7 +76,7 @@ The XRPL Monitor comes with **10 pre-configured alert rules** that cover the mos
 
 ## Alert Rules Overview
 
-XRPL Monitor includes **10 pre-configured alert rules** covering critical validator operations.
+XRPL Monitor includes **12 pre-configured alert rules** covering critical validator operations.
 
 ### Alert Severity Levels
 

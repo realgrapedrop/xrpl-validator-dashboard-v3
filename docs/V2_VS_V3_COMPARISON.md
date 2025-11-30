@@ -297,10 +297,10 @@ state = response.result.info.server_state  # ✅ IDE knows this is a string
 
 - ✅ VictoriaMetrics datasource
 - ✅ Main dashboard
-- ✅ 10 alert rules across 3 severity levels:
-  - Critical (P0): 3 rules
-  - Performance (P1): 4 rules
-  - Network (P2): 3 rules
+- ✅ 12 alert rules across 3 categories:
+  - Critical Monitoring: 5 rules
+  - Network Monitoring: 3 rules
+  - Performance Monitoring: 4 rules
 - ✅ Email notification channel
 
 **Install script automatically:**
@@ -444,7 +444,7 @@ xrpl-py==4.3.0
 
 | Feature | v2.0 | v3.0 | Notes |
 |---------|------|------|-------|
-| **Alert rules** | Manual setup | 10 auto-provisioned | Critical, Performance, Network |
+| **Alert rules** | Manual setup | 12 auto-provisioned | Critical, Performance, Network |
 | **Notification channels** | Manual setup | Email auto-configured | Prompt during install |
 | **Severity levels** | User-defined | 3 levels (P0, P1, P2) | Standardized priorities |
 | **Alert latency** | 3-30s + eval | <1s + eval | Instant data → faster alerts |
@@ -545,7 +545,7 @@ sudo ./install.sh
 1. Prompt for your email address
 2. Auto-configure Grafana datasource
 3. Import dashboards
-4. Provision 10 alert rules
+4. Provision 12 alert rules
 5. Configure email notifications
 6. Start all services
 
@@ -589,14 +589,14 @@ docker compose restart grafana
 |------|------|------|----------------|
 | **Historical data** | SQLite + Prometheus | VictoriaMetrics | ❌ Not compatible - start fresh |
 | **Dashboard customizations** | JSON | JSON | ⚠️ Manual port required |
-| **Alert rules** | Custom | 10 auto-provisioned | ⚠️ Re-create custom rules |
+| **Alert rules** | Custom | 12 auto-provisioned | ⚠️ Re-create custom rules |
 | **Notification channels** | Custom | Email auto-configured | ⚠️ Re-configure Slack/Discord/etc |
 
 **Things that WILL work immediately:**
 - ✅ All 40 XRPL validator metrics
 - ✅ All monitoring capabilities
 - ✅ Same Grafana dashboards (auto-imported)
-- ✅ Alert rules (10 pre-configured)
+- ✅ Alert rules (12 pre-configured)
 - ✅ Email notifications (if SMTP configured)
 
 ---
@@ -670,7 +670,7 @@ XRPL Monitor v3.0 delivers:
 4. **🐍 Official XRPL library** - Maintained by XRPL team, type-safe, better support
 5. **📊 Single database** - VictoriaMetrics replaces dual SQLite + Prometheus
 6. **✅ 100% metrics parity** - All 43 v2.0 metrics supported
-7. **🎯 Auto-configuration** - Zero-touch Grafana provisioning with 10 alert rules
+7. **🎯 Auto-configuration** - Zero-touch Grafana provisioning with 12 alert rules
 8. **🔧 Lower maintenance** - Fewer dependencies, simpler architecture
 
 ### Recommendation

@@ -357,7 +357,7 @@ sequenceDiagram
     Installer->>Monitor: Import dashboard via Grafana API
     Note over Installer,Monitor: One-time import (user has full control after)
     Monitor-->>Installer: ✓ Dashboard imported
-    Note over Monitor: 10 alert rules auto-provisioned
+    Note over Monitor: 12 alert rules auto-provisioned
     Note over Monitor: ✓ Grafana fully configured
     end
 
@@ -496,13 +496,13 @@ docker compose up -d
 
 **Alert Rules Provisioning:**
 
-Auto-configures 10 alert rules across 3 priority levels:
+Auto-configures 12 alert rules across 3 categories:
 
-| Priority | Rules | Example |
-|----------|-------|---------|
-| **P0 (Critical)** | 3 | Validator offline, full unsync, amendment blocked |
-| **P1 (Performance)** | 4 | High load factor, peer issues, job queue |
-| **P2 (Network)** | 3 | Consensus warnings, proposal delays |
+| Category | Rules | Examples |
+|----------|-------|----------|
+| **Critical Monitoring** | 5 | Validator not proposing, Agreement < 90%, Unhealthy state, WebSocket/HTTP down |
+| **Network Monitoring** | 3 | Low peer count, high disconnections, connectivity issues |
+| **Performance Monitoring** | 4 | High load factor, I/O latency, peer latency, memory usage |
 
 **Notification Channels:**
 - Email (if configured during setup)
@@ -967,7 +967,7 @@ After installation, you have full control to customize the dashboard:
 
 ## Alert Configuration
 
-XRPL Monitor includes 10 pre-configured alert rules. Customize them for your validator's behavior.
+XRPL Monitor includes 12 pre-configured alert rules. Customize them for your validator's behavior.
 
 ### Alert Categories
 

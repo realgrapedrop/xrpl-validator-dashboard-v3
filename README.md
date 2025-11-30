@@ -74,7 +74,7 @@ v3.0 is a **complete architectural rewrite** featuring:
 - 📊 **Performance Optimized** - 50% less RAM, 47% less CPU than v2.0
 
 ### Alerting & Notifications
-- 🚨 **Built-in Alerting** - 10 auto-provisioned alert rules for critical validator states
+- 🚨 **Built-in Alerting** - 12 auto-provisioned alert rules for critical validator states
 - 📧 **Multi-Channel Notifications** - Email, Discord, Slack, Microsoft Teams, Telegram, PagerDuty
 - 🔗 **Webhook Support** - Custom webhook integrations for automation
 - ⚡ **Real-time Alerts** - Instant notifications via WebSocket event streams
@@ -288,16 +288,15 @@ The stack includes safe resource limits to prevent runaway containers:
 
 ## 🚨 Alert Rules Coverage
 
-**Auto-Provisioned Alert Rules:** The monitoring system includes **10 pre-configured alert rules** that automatically notify you of critical validator issues.
+**Auto-Provisioned Alert Rules:** The monitoring system includes **12 pre-configured alert rules** that automatically notify you of critical validator issues.
 
 | Category | Rules | Severity Levels |
 |----------|-------|-----------------|
-| **Validation Performance** | 2 | 🔴 Critical: Validator not proposing, Agreement < 90% |
-| **Network Health** | 3 | 🟡 Warning: Low peer count, high disconnections, connectivity issues |
-| **System Performance** | 3 | 🔴 Critical: Memory exhaustion / 🟡 Warning: High load, I/O degradation |
-| **Operational Status** | 2 | 🔴 Critical: Stuck syncing / 🔵 Info: Peer latency trends |
+| **Critical Monitoring** | 5 | 🔴 Validator not proposing, Agreement < 90%, Unhealthy state, WebSocket/HTTP down |
+| **Network Monitoring** | 3 | 🟡 Warning: Low peer count, high disconnections, connectivity issues |
+| **Performance Monitoring** | 4 | 🔴 Critical: Memory exhaustion / 🟡 Warning: High load, I/O latency, peer latency |
 
-**Total:** 10 alert rules covering validator state, network health, and system resources
+**Total:** 12 alert rules covering validator state, network health, and system resources
 
 **Alert Channels Supported:**
 - 📧 **Email** - SMTP (Gmail, SendGrid, Mailgun, AWS SES)
@@ -327,7 +326,7 @@ The stack includes safe resource limits to prevent runaway containers:
 | **Maintenance** | I maintain | XRPL team (xrpl-py) | 🆕 Lower burden |
 | **Deployment** | Mixed (filesystem + Docker) | Fully containerized | 🛠️ `docker compose` only |
 | **Type Safety** | None | Full type hints | 🆕 Better IDE support & type checking |
-| **Alerting** | None | 10 auto-provisioned rules | 🆕 Built-in monitoring |
+| **Alerting** | None | 12 auto-provisioned rules | 🆕 Built-in monitoring |
 | **Alert Channels** | None | 6+ (Email, Discord, Slack, Teams, Telegram, PagerDuty, webhooks) | 🆕 Multi-channel notifications |
 | **Counter Persistence** | None | Smart recovery with rippled restart detection | 🆕 No data loss on monitor restart |
 

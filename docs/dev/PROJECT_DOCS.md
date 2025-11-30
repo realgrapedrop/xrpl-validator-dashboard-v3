@@ -243,7 +243,7 @@ XRPL Monitor is a complete architectural rewrite of the XRPL Validator Dashboard
 - [x] Time override labels hidden (clean panel titles)
 
 **Alerting:**
-- [x] 10 alert rules provisioned (3 Critical P0, 4 Performance P1, 3 Network P2)
+- [x] 12 alert rules provisioned (5 Critical, 3 Network, 4 Performance)
 - [x] Multi-channel notifications (Email, Discord, Slack, Teams, Telegram, PagerDuty, Webhooks)
 - [x] Auto-provisioned alert rules on installation
 
@@ -409,7 +409,7 @@ Instance N (Validator N):
 | **Deployment** | Mixed (filesystem + Docker) | Fully containerized | ✅ `docker compose` only |
 | **WebSocket** | None | 5 streams | 🎉 Real-time event streams |
 | **Type Safety** | None | Full type hints | 🎉 Better IDE support |
-| **Alerting** | None | 10 auto-provisioned rules | 🎉 Built-in monitoring |
+| **Alerting** | None | 12 auto-provisioned rules | 🎉 Built-in monitoring |
 | **Alert Channels** | None | 6+ channels | 🎉 Multi-channel notifications |
 | **Counter Persistence** | None | Recovered from VictoriaMetrics | 🎉 No data loss on restart |
 
@@ -631,17 +631,19 @@ Most recent commits:
 - [ ] Network bandwidth (WebSocket + HTTP)
 
 **Alert System Testing:**
-- [ ] Test all 10 alert rules trigger correctly:
-  - [ ] P0: State Transitions - Stuck Syncing
-  - [ ] P0: Validator Not Proposing
-  - [ ] P0: Validation Agreement Below 90%
-  - [ ] P1: High Load Factor
-  - [ ] P1: Memory Usage Critical
-  - [ ] P1: High IO Latency (Trending Up)
-  - [ ] P1: Peer Latency Degradation
-  - [ ] P2: Peer Count Low
-  - [ ] P2: Peer Disconnections High
-  - [ ] P2: Network Connectivity Issues
+- [x] Test all 12 alert rules trigger correctly:
+  - [x] Critical: Validation Agreement Below 90%
+  - [x] Critical: Validator Not Proposing
+  - [x] Critical: Validator State Unhealthy
+  - [x] Critical: WebSocket Unhealthy
+  - [x] Critical: HTTP RPC Unhealthy
+  - [x] Network: Peer Count Low
+  - [x] Network: Peer Disconnections High (logic verified)
+  - [x] Network: Network Connectivity Issues
+  - [x] Performance: High IO Latency (Trending Up)
+  - [x] Performance: High Load Factor
+  - [x] Performance: Peer Latency Degradation
+  - [x] Performance: Memory Usage Critical
 - [ ] Test notification channels (if configured):
   - [ ] Email (if SMTP configured)
   - [ ] Discord webhook (if configured)

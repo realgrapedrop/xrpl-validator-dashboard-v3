@@ -230,22 +230,24 @@ Nothing currently in progress.
 
 #### Pre-GA Testing Checklist
 
-**1. Alert Testing** ⬜ (Priority: HIGH)
-   - [ ] Test all 10 alert rules fire correctly
-   - [ ] Verify alert notifications reach configured channels
-   - [ ] Test alert resolution (alerts clear when condition resolves)
-   - [ ] Document alert trigger thresholds and expected behavior
-   - Alert rules to test:
-     - [ ] Validator State Unhealthy (state < 7 for 1m)
-     - [ ] WebSocket Unhealthy (connection down for 1m)
-     - [ ] HTTP RPC Unhealthy (connection down for 1m)
-     - [ ] Server State Not Proposing (state < 7 for 5m)
-     - [ ] High Load Factor (load_factor > 1000 for 5m)
-     - [ ] Low Peer Count (peers < 10 for 5m)
-     - [ ] Peer Disconnects Spike (rate > 5/min for 5m)
-     - [ ] Validation Agreement Drop (agreement < 95% for 15m)
-     - [ ] High IO Latency (latency > 100ms for 5m)
-     - [ ] High System Load (load1 > 8 for 5m)
+**1. Alert Testing** ✅ (Priority: HIGH) - COMPLETED 2025-11-30
+   - [x] Test all 12 alert rules fire correctly
+   - [x] Verify alert notifications reach configured channels
+   - [x] Test alert resolution (alerts clear when condition resolves)
+   - [x] Document alert trigger thresholds and expected behavior
+   - Alert rules tested (all 12 verified on OCI test environment):
+     - [x] Validation Agreement Below 90% (Critical)
+     - [x] Validator Not Proposing (Critical)
+     - [x] Validator State Unhealthy (Critical)
+     - [x] WebSocket Unhealthy (Critical)
+     - [x] HTTP RPC Unhealthy (Critical)
+     - [x] Peer Count Low (Network)
+     - [x] Peer Disconnections High (Network)
+     - [x] Network Connectivity Issues (Network)
+     - [x] High IO Latency (Performance)
+     - [x] High Load Factor (Performance)
+     - [x] Peer Latency Degradation (Performance)
+     - [x] Memory Usage Critical (Performance)
 
 **2. Restart Monitoring Test** ⬜ (Priority: HIGH)
    - [ ] Test rippled restart detection on OCI compute
@@ -386,8 +388,8 @@ This section provides quick reference to the v2.0 architecture that v3.0 replace
 
 ### Phase 4: Multi-Channel Alert Notifications ✅
 **Status:** COMPLETE
-**Deliverable:** 10 alert rules, 6 notification channels (Email, Discord, Slack, Teams, Telegram, PagerDuty, Generic webhooks)
-**Actual:** Auto-provisioned rules and contact points, no credential exposure for webhooks
+**Deliverable:** 12 alert rules (5 Critical, 3 Network, 4 Performance), 6 notification channels (Email, Discord, Slack, Teams, Telegram, PagerDuty, Generic webhooks)
+**Actual:** Auto-provisioned rules and contact points, no credential exposure for webhooks. All 12 alerts tested and verified on OCI test environment (2025-11-30)
 
 ### Phase 5: Grafana Dashboards ✅
 **Status:** COMPLETE

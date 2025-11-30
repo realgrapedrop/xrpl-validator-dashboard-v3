@@ -1044,7 +1044,7 @@ step_review_and_install() {
     echo "  VALIDATOR_PUBLIC_KEY:  ${VALIDATOR_PUBLIC_KEY:0:10}...${VALIDATOR_PUBLIC_KEY: -10}"
     echo ""
     echo -e "${CYAN}Alert Configuration:${NC}"
-    echo "  10 alert rules will be automatically configured"
+    echo "  12 alert rules will be automatically configured"
     echo "  Post-install: Configure email/webhooks in Grafana"
     echo "  Documentation: config/grafana/provisioning/README.md"
     echo ""

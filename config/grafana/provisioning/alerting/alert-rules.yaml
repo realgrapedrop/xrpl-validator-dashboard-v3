@@ -16,7 +16,7 @@ groups:
       datasourceUid: victoria
       model:
         editorMode: code
-        expr: xrpl_peer_count < 10
+        expr: xrpl_peer_count
         format: table
         instant: true
         intervalMs: 1000
@@ -53,11 +53,14 @@ groups:
         maxDataPoints: 43200
         refId: C
         type: threshold
-    noDataState: NoData
+    noDataState: Alerting
     execErrState: Error
-    for: 1m
-    annotations: {}
-    labels: {}
+    for: 5m
+    annotations:
+      description: Peer count is {{ $values.A.Value }}, below minimum threshold of 10
+      summary: Low peer count detected on XRPL validator
+    labels:
+      severity: warning
   - uid: df3s82tkth1q8f
     title: Peer Disconnections High
     condition: C
@@ -70,7 +73,7 @@ groups:
       datasourceUid: victoria
       model:
         editorMode: code
-        expr: rate(xrpl_peer_disconnects_total[5m]) > 0.1
+        expr: rate(xrpl_peer_disconnects_total[5m]) * 60
         format: table
         instant: true
         intervalMs: 1000
@@ -88,7 +91,7 @@ groups:
         conditions:
         - evaluator:
             params:
-            - 0.1
+            - 6
             type: gt
           operator:
             type: and
@@ -107,11 +110,14 @@ groups:
         maxDataPoints: 43200
         refId: C
         type: threshold
-    noDataState: NoData
+    noDataState: OK
     execErrState: Error
-    for: 1m
-    annotations: {}
-    labels: {}
+    for: 5m
+    annotations:
+      description: Peer disconnection rate is {{ $values.A.Value | printf "%.1f" }} per minute
+      summary: High peer disconnection rate detected
+    labels:
+      severity: warning
   - uid: cf3s82tlfy4u8e
     title: Network Connectivity Issues
     condition: C
@@ -124,7 +130,7 @@ groups:
       datasourceUid: victoria
       model:
         editorMode: code
-        expr: xrpl_peer_count < 5
+        expr: xrpl_peer_count
         format: table
         instant: true
         intervalMs: 1000
@@ -161,11 +167,14 @@ groups:
         maxDataPoints: 43200
         refId: C
         type: threshold
-    noDataState: NoData
+    noDataState: Alerting
     execErrState: Error
-    for: 1m
-    annotations: {}
-    labels: {}
+    for: 2m
+    annotations:
+      description: Peer count is {{ $values.A.Value }}, critically low (below 5)
+      summary: Critical network connectivity issue - very few peers connected
+    labels:
+      severity: critical
 - name: Critical Monitoring
   folder: XRPL Validator Critical Alerts
   interval: 1m
@@ -182,7 +191,7 @@ groups:
       datasourceUid: victoria
       model:
         editorMode: code
-        expr: xrpl_validation_agreement_pct_24h < 90
+        expr: xrpl_validation_agreement_pct_24h
         format: table
         instant: true
         intervalMs: 1000
@@ -219,11 +228,14 @@ groups:
         maxDataPoints: 43200
         refId: C
         type: threshold
-    noDataState: NoData
+    noDataState: Alerting
     execErrState: Error
-    for: 1m
-    annotations: {}
-    labels: {}
+    for: 5m
+    annotations:
+      description: Validation agreement is {{ $values.A.Value | printf "%.1f" }}%, below 90% threshold
+      summary: Validator agreement rate degraded - check validator health
+    labels:
+      severity: critical
   - uid: ef3s78scaqdc0e
     title: Validator Not Proposing
     condition: C
@@ -236,7 +248,7 @@ groups:
       datasourceUid: victoria
       model:
         editorMode: code
-        expr: xrpl_validator_state_value < 7
+        expr: xrpl_validator_state_value
         format: table
         instant: true
         intervalMs: 1000
@@ -273,11 +285,14 @@ groups:
         maxDataPoints: 43200
         refId: C
         type: threshold
-    noDataState: NoData
+    noDataState: Alerting
     execErrState: Error
-    for: 1m
-    annotations: {}
-    labels: {}
+    for: 2m
+    annotations:
+      description: Validator state is {{ $values.A.Value }} (not proposing, expected 7)
+      summary: Validator is not in proposing state
+    labels:
+      severity: critical
   - uid: vf3s82tk9j30sb
     title: Validator State Unhealthy
     condition: C
@@ -290,7 +305,7 @@ groups:
       datasourceUid: victoria
       model:
         editorMode: code
-        expr: xrpl_state_realtime_value <= 4
+        expr: xrpl_state_realtime_value
         format: table
         instant: true
         intervalMs: 1000
@@ -308,8 +323,8 @@ groups:
         conditions:
         - evaluator:
             params:
-            - 4
-            type: lte
+            - 5
+            type: lt
           operator:
             type: and
           query:
@@ -327,11 +342,14 @@ groups:
         maxDataPoints: 43200
         refId: C
         type: threshold
-    noDataState: NoData
+    noDataState: Alerting
     execErrState: Error
-    for: 1m
-    annotations: {}
-    labels: {}
+    for: 2m
+    annotations:
+      description: Server state value is {{ $values.A.Value }} (unhealthy, expected >= 5 for full/proposing)
+      summary: Validator server state is unhealthy
+    labels:
+      severity: critical
   - uid: wf3s82tk0k41tc
     title: WebSocket Unhealthy
     condition: C
@@ -344,7 +362,7 @@ groups:
       datasourceUid: victoria
       model:
         editorMode: code
-        expr: xrpl_websocket_healthy != 1
+        expr: xrpl_websocket_healthy
         format: table
         instant: true
         intervalMs: 1000
@@ -381,11 +399,14 @@ groups:
         maxDataPoints: 43200
         refId: C
         type: threshold
-    noDataState: NoData
+    noDataState: Alerting
     execErrState: Error
     for: 1m
-    annotations: {}
-    labels: {}
+    annotations:
+      description: WebSocket connection to rippled is unhealthy (value={{ $values.A.Value }})
+      summary: WebSocket connection to rippled failed
+    labels:
+      severity: critical
   - uid: xf3s82tk1l52ud
     title: HTTP RPC Unhealthy
     condition: C
@@ -398,7 +419,7 @@ groups:
       datasourceUid: victoria
       model:
         editorMode: code
-        expr: clamp_max(xrpl_validator_uptime_seconds > bool 0, 1) != 1
+        expr: clamp_max(xrpl_validator_uptime_seconds > bool 0, 1)
         format: table
         instant: true
         intervalMs: 1000
@@ -435,11 +456,14 @@ groups:
         maxDataPoints: 43200
         refId: C
         type: threshold
-    noDataState: NoData
+    noDataState: Alerting
     execErrState: Error
     for: 1m
-    annotations: {}
-    labels: {}
+    annotations:
+      description: HTTP RPC endpoint is not responding or returning valid data
+      summary: HTTP RPC connection to rippled failed
+    labels:
+      severity: critical
 - name: Performance Monitoring
   folder: XRPL Validator Performance Alerts
   interval: 1m
@@ -456,7 +480,7 @@ groups:
       datasourceUid: victoria
       model:
         editorMode: code
-        expr: deriv(xrpl_io_latency_ms[1h]) > 0 and xrpl_io_latency_ms > 50
+        expr: xrpl_io_latency_ms
         format: table
         instant: true
         intervalMs: 1000
@@ -474,7 +498,7 @@ groups:
         conditions:
         - evaluator:
             params:
-            - 0
+            - 50
             type: gt
           operator:
             type: and
@@ -493,11 +517,14 @@ groups:
         maxDataPoints: 43200
         refId: C
         type: threshold
-    noDataState: NoData
+    noDataState: OK
     execErrState: Error
-    for: 1m
-    annotations: {}
-    labels: {}
+    for: 10m
+    annotations:
+      description: IO latency is {{ $values.A.Value }}ms, above 50ms threshold
+      summary: High IO latency detected - disk performance may be degraded
+    labels:
+      severity: warning
   - uid: af3s82thz37k0b
     title: High Load Factor
     condition: C
@@ -510,7 +537,7 @@ groups:
       datasourceUid: victoria
       model:
         editorMode: code
-        expr: xrpl_load_factor > 1000
+        expr: xrpl_load_factor
         format: table
         instant: true
         intervalMs: 1000
@@ -547,11 +574,14 @@ groups:
         maxDataPoints: 43200
         refId: C
         type: threshold
-    noDataState: NoData
+    noDataState: OK
     execErrState: Error
-    for: 1m
-    annotations: {}
-    labels: {}
+    for: 5m
+    annotations:
+      description: Load factor is {{ $values.A.Value }}, above 1000 threshold
+      summary: High load factor detected - server under heavy load
+    labels:
+      severity: warning
   - uid: cf3s82tit1zpca
     title: Peer Latency Degradation
     condition: C
@@ -564,7 +594,7 @@ groups:
       datasourceUid: victoria
       model:
         editorMode: code
-        expr: xrpl_peer_latency_p90_ms > 500
+        expr: xrpl_peer_latency_p90_ms
         format: table
         instant: true
         intervalMs: 1000
@@ -601,11 +631,14 @@ groups:
         maxDataPoints: 43200
         refId: C
         type: threshold
-    noDataState: NoData
+    noDataState: OK
     execErrState: Error
-    for: 1m
-    annotations: {}
-    labels: {}
+    for: 5m
+    annotations:
+      description: P90 peer latency is {{ $values.A.Value }}ms, above 500ms threshold
+      summary: High peer latency detected - network performance degraded
+    labels:
+      severity: warning
   - uid: af3s82tjfj2tcf
     title: Memory Usage Critical
     condition: C
@@ -618,8 +651,7 @@ groups:
       datasourceUid: victoria
       model:
         editorMode: code
-        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes))
-          * 100 > 90
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100
         format: table
         instant: true
         intervalMs: 1000
@@ -656,8 +688,11 @@ groups:
         maxDataPoints: 43200
         refId: C
         type: threshold
-    noDataState: NoData
+    noDataState: OK
     execErrState: Error
-    for: 1m
-    annotations: {}
-    labels: {}
+    for: 5m
+    annotations:
+      description: Memory usage is {{ $values.A.Value | printf "%.1f" }}%, above 90% threshold
+      summary: Critical memory usage - system may become unstable
+    labels:
+      severity: critical
