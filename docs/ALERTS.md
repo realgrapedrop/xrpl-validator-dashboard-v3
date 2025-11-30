@@ -254,34 +254,32 @@ From: YOUR_EMAIL_HERE
 
 Edit `docker-compose.yml` in the project root:
 
-```yaml
-services:
-  grafana:
-    environment:
-      # ... existing environment variables ...
-
-      # SMTP Configuration (add these lines)
-      - GF_SMTP_ENABLED=true
-      - GF_SMTP_HOST=smtp.gmail.com:587
-      - GF_SMTP_USER=YOUR_EMAIL_HERE
-      - GF_SMTP_PASSWORD=your-app-password-here
-      - GF_SMTP_FROM_ADDRESS=YOUR_EMAIL_HERE
-      - GF_SMTP_FROM_NAME=XRPL Validator Monitor
+```bash
+sudo nano docker-compose.yml
 ```
 
-**Important:**
+Find the SMTP section in the Grafana service (search for "SMTP"). The lines are already there but commented out. **Uncomment and update them:**
+
+```yaml
+      # Enable SMTP for email alerts
+      - GF_SMTP_ENABLED=true
+      - GF_SMTP_HOST=smtp.gmail.com:587
+      - GF_SMTP_USER=your-email@gmail.com
+      - GF_SMTP_PASSWORD=your 16char app password
+      - GF_SMTP_FROM_ADDRESS=your-email@gmail.com
+```
+
+**Tips:**
 - Use port 587 (STARTTLS) - most compatible
-- Do NOT commit passwords to git (see [Security Best Practices](#security-best-practices))
-- `FROM_ADDRESS` should match your SMTP username for most providers
+- `FROM_ADDRESS` should match your SMTP username
 
 **Example for Gmail:**
 ```yaml
-- GF_SMTP_ENABLED=true
-- GF_SMTP_HOST=smtp.gmail.com:587
-- GF_SMTP_USER=validator@gmail.com
-- GF_SMTP_PASSWORD=abcd efgh ijkl mnop
-- GF_SMTP_FROM_ADDRESS=validator@gmail.com
-- GF_SMTP_FROM_NAME=XRPL Validator Monitor
+      - GF_SMTP_ENABLED=true
+      - GF_SMTP_HOST=smtp.gmail.com:587
+      - GF_SMTP_USER=validator@gmail.com
+      - GF_SMTP_PASSWORD=abcd efgh ijkl mnop
+      - GF_SMTP_FROM_ADDRESS=validator@gmail.com
 ```
 
 ### Step 3: Configure Email Contact Point
