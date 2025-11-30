@@ -170,6 +170,14 @@ scan_system() {
         FOUND_FILES+=("generated dashboard (xrpl-validator-main.json)")
     fi
 
+    # Check if config files have been modified from defaults (ports changed)
+    if [ -f "docker-compose.yml" ]; then
+        # Check if any non-default ports are configured
+        if grep -q "GF_SERVER_HTTP_PORT=" docker-compose.yml && ! grep -q "GF_SERVER_HTTP_PORT=3000" docker-compose.yml; then
+            FOUND_FILES+=("modified port configs (will reset to defaults)")
+        fi
+    fi
+
     if [ ${#FOUND_FILES[@]} -gt 0 ]; then
         print_success "Found ${#FOUND_FILES[@]} file/directory item(s)"
     else
@@ -658,6 +666,94 @@ customize_removal() {
 }
 
 # ============================================================================
+# Reset config files to defaults for clean reinstall
+# ============================================================================
+reset_config_files_to_defaults() {
+    print_info "Resetting configuration files to defaults..."
+    echo ""
+
+    # Remove .env file (will be regenerated on install)
+    if [ -f ".env" ]; then
+        rm -f .env
+        echo -e "  ${GREEN}✓${NC} Removed .env file"
+    fi
+
+    # Reset docker-compose.yml ports to defaults using git
+    if [ -f "docker-compose.yml" ]; then
+        if command -v git &> /dev/null && [ -d ".git" ]; then
+            # Use git to restore docker-compose.yml to its committed state
+            git checkout -- docker-compose.yml 2>/dev/null && \
+                echo -e "  ${GREEN}✓${NC} Reset docker-compose.yml to defaults" || \
+                echo -e "  ${YELLOW}⚠${NC} Could not reset docker-compose.yml (may not be in git)"
+        else
+            # Manual reset of key port settings to defaults (when git not available)
+            # Default ports:
+            # Grafana=3000, VictoriaMetrics=8428, vmagent=8427, NodeExporter=9100, UptimeExporter=9101, StateExporter=9102
+            sed -i "s/GF_SERVER_HTTP_PORT=[0-9]*/GF_SERVER_HTTP_PORT=3000/" docker-compose.yml
+            sed -i 's/- "[0-9]*:[0-9]*"/- "8428:8428"/' docker-compose.yml
+            sed -i "s/--httpListenAddr=:[0-9]*/--httpListenAddr=:8428/" docker-compose.yml
+            sed -i "s/--web.listen-address=:[0-9]*/--web.listen-address=:9100/" docker-compose.yml
+            # Reset uptime-exporter port
+            sed -i "/uptime-exporter/,/state-exporter/{s/EXPORTER_PORT=[0-9]*/EXPORTER_PORT=9101/}" docker-compose.yml
+            # Reset state-exporter port
+            sed -i "/state-exporter/,/vmagent:/{s/EXPORTER_PORT=[0-9]*/EXPORTER_PORT=9102/}" docker-compose.yml
+            # Reset healthcheck URLs
+            sed -i "/node-exporter/,/uptime-exporter/{s|http://localhost:[0-9]*/metrics|http://localhost:9100/metrics|}" docker-compose.yml
+            sed -i "/uptime-exporter/,/state-exporter/{s|http://localhost:[0-9]*/metrics|http://localhost:9101/metrics|}" docker-compose.yml
+            sed -i "/state-exporter/,/vmagent:/{s|http://localhost:[0-9]*/metrics|http://localhost:9102/metrics|}" docker-compose.yml
+            # Reset vmagent remoteWrite URL and httpListenAddr
+            sed -i "s|-remoteWrite.url=http://localhost:[0-9]*/api/v1/write|-remoteWrite.url=http://localhost:8428/api/v1/write|" docker-compose.yml
+            sed -i "/vmagent:/,/autoheal:/{s/-httpListenAddr=:[0-9]*/-httpListenAddr=:8427/}" docker-compose.yml
+            echo -e "  ${GREEN}✓${NC} Reset docker-compose.yml ports to defaults"
+        fi
+    fi
+
+    # Reset scrape.yml to defaults
+    if [ -f "config/vmagent/scrape.yml" ]; then
+        if command -v git &> /dev/null && [ -d ".git" ]; then
+            git checkout -- config/vmagent/scrape.yml 2>/dev/null && \
+                echo -e "  ${GREEN}✓${NC} Reset scrape.yml to defaults" || \
+                echo -e "  ${YELLOW}⚠${NC} Could not reset scrape.yml (may not be in git)"
+        else
+            # Manual reset using job_name context
+            sed -i "/job_name: 'node-exporter'/,/job_name:/{s|targets: \['localhost:[0-9]*'\]|targets: ['localhost:9100']|}" config/vmagent/scrape.yml
+            sed -i "/job_name: 'uptime-exporter'/,/job_name:/{s|targets: \['localhost:[0-9]*'\]|targets: ['localhost:9101']|}" config/vmagent/scrape.yml
+            sed -i "/job_name: 'state-exporter'/,\$s|targets: \['localhost:[0-9]*'\]|targets: ['localhost:9102']|" config/vmagent/scrape.yml
+            echo -e "  ${GREEN}✓${NC} Reset scrape.yml ports to defaults"
+        fi
+    fi
+
+    # Reset datasource.yml to defaults
+    if [ -f "config/grafana/provisioning/datasources/datasource.yml" ]; then
+        if command -v git &> /dev/null && [ -d ".git" ]; then
+            git checkout -- config/grafana/provisioning/datasources/datasource.yml 2>/dev/null && \
+                echo -e "  ${GREEN}✓${NC} Reset datasource.yml to defaults" || \
+                echo -e "  ${YELLOW}⚠${NC} Could not reset datasource.yml (may not be in git)"
+        else
+            # Manual reset using name context
+            sed -i "/name: VictoriaMetrics/,/name:/{s|url: http://localhost:[0-9]*|url: http://localhost:8428|}" config/grafana/provisioning/datasources/datasource.yml
+            sed -i "/name: StateExporter/,/editable:/{s|url: http://localhost:[0-9]*|url: http://localhost:9102|}" config/grafana/provisioning/datasources/datasource.yml
+            echo -e "  ${GREEN}✓${NC} Reset datasource.yml ports to defaults"
+        fi
+    fi
+
+    # Remove generated dashboard (will be regenerated from template)
+    if [ -f "config/grafana/provisioning/dashboards/xrpl-validator-main.json" ]; then
+        rm -f config/grafana/provisioning/dashboards/xrpl-validator-main.json
+        echo -e "  ${GREEN}✓${NC} Removed generated dashboard (will regenerate from template)"
+    fi
+
+    # Remove docker-compose.yml.backup if it exists
+    if [ -f "docker-compose.yml.backup" ]; then
+        rm -f docker-compose.yml.backup
+        echo -e "  ${GREEN}✓${NC} Removed docker-compose.yml.backup"
+    fi
+
+    echo ""
+    print_success "Configuration files reset to defaults"
+}
+
+# ============================================================================
 # PHASE 3: Remove selected components
 # ============================================================================
 remove_components() {
@@ -732,22 +828,12 @@ remove_components() {
             fi
         done
 
-        # Ask about .env file
-        if [ -f ".env" ]; then
-            echo ""
-            read -p "  Remove .env configuration file? (YES/no): " remove_env </dev/tty
-            remove_env=${remove_env:-yes}  # Default to yes
-            if [ "$remove_env" != "no" ]; then
-                rm -f .env
-                echo -e "  ${GREEN}✓${NC} .env file removed"
-            else
-                echo -e "  ${BLUE}ℹ${NC} .env file kept"
-            fi
-        fi
-
         echo ""
         print_success "File cleanup complete"
     fi
+
+    # Always reset config files to defaults for clean reinstall
+    reset_config_files_to_defaults
 
     # Remove Docker (last step)
     if $REMOVE_DOCKER; then
@@ -863,12 +949,17 @@ show_completion() {
     echo ""
     echo -e "${GREEN}${BOLD}Uninstall Complete!${NC}"
     echo ""
+    print_info "What was cleaned up:"
+    echo "  • All xrpl-monitor containers and volumes"
+    echo "  • .env configuration file"
+    echo "  • Config files reset to default ports"
+    echo ""
     print_info "What remains on your system:"
     echo "  • Docker & Docker Compose (not removed)"
     echo "  • This project directory: ${PWD}"
     echo "  • rippled installation (not managed by installer)"
     echo ""
-    print_info "To reinstall the dashboard:"
+    print_info "Ready for clean reinstall:"
     echo "  sudo ./install.sh"
     echo ""
     print_info "To completely remove this project directory:"

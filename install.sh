@@ -133,6 +133,9 @@ show_progress() {
 GRAFANA_PORT=""
 VICTORIA_PORT=""
 NODE_EXPORTER_PORT=""
+UPTIME_EXPORTER_PORT=""
+STATE_EXPORTER_PORT=""
+VMAGENT_PORT=""
 SKIP_REQUIREMENTS=false
 REQUIREMENTS_CHECKED=false
 
@@ -523,7 +526,7 @@ step_port_configuration() {
     echo "Options: [Enter] use suggested port | [b] go back | [q] quit"
     echo ""
 
-    # Grafana port
+    # 1. Grafana port
     if [ -z "$GRAFANA_PORT" ]; then
         local suggested_grafana=$(find_available_port 3000)
         if [ "$suggested_grafana" -ne 3000 ]; then
@@ -562,7 +565,7 @@ step_port_configuration() {
 
     echo ""
 
-    # VictoriaMetrics port
+    # 2. VictoriaMetrics port
     if [ -z "$VICTORIA_PORT" ]; then
         local suggested_victoria=$(find_available_port 8428)
         if [ "$suggested_victoria" -ne 8428 ]; then
@@ -601,7 +604,46 @@ step_port_configuration() {
 
     echo ""
 
-    # Node Exporter port
+    # 3. vmagent port
+    if [ -z "$VMAGENT_PORT" ]; then
+        local suggested_vmagent=$(find_available_port 8427)
+        if [ "$suggested_vmagent" -ne 8427 ]; then
+            print_warning "Port 8427 is in use"
+        fi
+        while true; do
+            local port_input=$(read_port_with_navigation "vmagent port [$suggested_vmagent]: " "$suggested_vmagent")
+
+            # Handle navigation
+            if [ "$port_input" = "BACK" ]; then
+                return 1  # Go back to Requirements
+            elif [ "$port_input" = "QUIT" ]; then
+                print_info "Installation cancelled"
+                exit 0
+            fi
+
+            VMAGENT_PORT=$port_input
+
+            if ! [[ "$VMAGENT_PORT" =~ ^[0-9]+$ ]] || [ "$VMAGENT_PORT" -lt 1024 ] || [ "$VMAGENT_PORT" -gt 65535 ]; then
+                print_error "Invalid port. Enter a port between 1024-65535"
+                continue
+            fi
+
+            if check_port "$VMAGENT_PORT"; then
+                suggested_vmagent=$(find_available_port $((VMAGENT_PORT + 1)))
+                print_warning "Port $VMAGENT_PORT is in use. Try $suggested_vmagent"
+                continue
+            fi
+
+            break
+        done
+        print_status "vmagent port: $VMAGENT_PORT"
+    else
+        print_status "vmagent port: $VMAGENT_PORT (previously configured)"
+    fi
+
+    echo ""
+
+    # 4. Node Exporter port
     if [ -z "$NODE_EXPORTER_PORT" ]; then
         local suggested_node=$(find_available_port 9100)
         if [ "$suggested_node" -ne 9100 ]; then
@@ -640,11 +682,11 @@ step_port_configuration() {
 
     echo ""
 
-    # Uptime Exporter port
+    # 5. Uptime Exporter port
     if [ -z "$UPTIME_EXPORTER_PORT" ]; then
-        local suggested_uptime=$(find_available_port 9102)
-        if [ "$suggested_uptime" -ne 9102 ]; then
-            print_warning "Port 9102 is in use"
+        local suggested_uptime=$(find_available_port 9101)
+        if [ "$suggested_uptime" -ne 9101 ]; then
+            print_warning "Port 9101 is in use"
         fi
         while true; do
             local port_input=$(read_port_with_navigation "Uptime Exporter port [$suggested_uptime]: " "$suggested_uptime")
@@ -679,11 +721,11 @@ step_port_configuration() {
 
     echo ""
 
-    # State Exporter port
+    # 6. State Exporter port
     if [ -z "$STATE_EXPORTER_PORT" ]; then
-        local suggested_state=$(find_available_port 9103)
-        if [ "$suggested_state" -ne 9103 ]; then
-            print_warning "Port 9103 is in use"
+        local suggested_state=$(find_available_port 9102)
+        if [ "$suggested_state" -ne 9102 ]; then
+            print_warning "Port 9102 is in use"
         fi
         while true; do
             local port_input=$(read_port_with_navigation "State Exporter port [$suggested_state]: " "$suggested_state")
@@ -721,7 +763,7 @@ step_port_configuration() {
     echo ""
 
     # Check if ports were already configured
-    if [ -n "$GRAFANA_PORT" ] && [ -n "$VICTORIA_PORT" ] && [ -n "$NODE_EXPORTER_PORT" ] && [ -n "$UPTIME_EXPORTER_PORT" ] && [ -n "$STATE_EXPORTER_PORT" ]; then
+    if [ -n "$GRAFANA_PORT" ] && [ -n "$VICTORIA_PORT" ] && [ -n "$NODE_EXPORTER_PORT" ] && [ -n "$UPTIME_EXPORTER_PORT" ] && [ -n "$STATE_EXPORTER_PORT" ] && [ -n "$VMAGENT_PORT" ]; then
         echo "Options:"
         echo "  [Enter] Continue to Environment Setup"
         echo "  [r]     Reconfigure ports"
@@ -739,6 +781,7 @@ step_port_configuration() {
                 NODE_EXPORTER_PORT=""
                 UPTIME_EXPORTER_PORT=""
                 STATE_EXPORTER_PORT=""
+                VMAGENT_PORT=""
                 step_port_configuration
                 return $?
                 ;;
@@ -916,6 +959,7 @@ step_review_and_install() {
     echo -e "${CYAN}Port Configuration:${NC}"
     echo "  Grafana:          http://localhost:$GRAFANA_PORT"
     echo "  VictoriaMetrics:  http://localhost:$VICTORIA_PORT"
+    echo "  vmagent:          http://localhost:$VMAGENT_PORT"
     echo "  Node Exporter:    http://localhost:$NODE_EXPORTER_PORT"
     echo "  Uptime Exporter:  http://localhost:$UPTIME_EXPORTER_PORT"
     echo "  State Exporter:   http://localhost:$STATE_EXPORTER_PORT"
@@ -961,20 +1005,61 @@ step_review_and_install() {
 
     # Update ports in docker-compose.yml
     print_info "Configuring ports..."
-    sed -i "s/\"[0-9]*:3000\"/\"$GRAFANA_PORT:3000\"/" docker-compose.yml
-    sed -i "s/- \"[0-9]*:8428\"/- \"$VICTORIA_PORT:8428\"/" docker-compose.yml
+
+    # === GRAFANA PORT ===
+    # Update GF_SERVER_HTTP_PORT (Grafana uses host network mode, so this is the actual listening port)
+    sed -i "s/GF_SERVER_HTTP_PORT=[0-9]*/GF_SERVER_HTTP_PORT=$GRAFANA_PORT/" docker-compose.yml
+
+    # === VICTORIA METRICS PORT ===
+    # Update port mapping (both external:internal must match) - regex handles any existing port
+    sed -i "s/- \"[0-9]*:[0-9]*\"/- \"$VICTORIA_PORT:$VICTORIA_PORT\"/" docker-compose.yml
+    # Update VictoriaMetrics listen address (must match internal port) - regex for reinstall support
+    sed -i "s/--httpListenAddr=:[0-9]*/--httpListenAddr=:$VICTORIA_PORT/" docker-compose.yml
+    # Update vmagent remoteWrite URL - regex for reinstall support
+    sed -i "s|-remoteWrite.url=http://localhost:[0-9]*/api/v1/write|-remoteWrite.url=http://localhost:$VICTORIA_PORT/api/v1/write|" docker-compose.yml
+    # Update collector VICTORIA_METRICS_URL in docker-compose.yml default - regex for reinstall support
+    sed -i "s|VICTORIA_METRICS_URL=\${VICTORIA_METRICS_URL:-http://localhost:[0-9]*}|VICTORIA_METRICS_URL=\${VICTORIA_METRICS_URL:-http://localhost:$VICTORIA_PORT}|" docker-compose.yml
+    # Update collector VICTORIA_METRICS_URL in .env file (use regex to match any port)
+    sed -i "s|VICTORIA_METRICS_URL=http://localhost:[0-9]*|VICTORIA_METRICS_URL=http://localhost:$VICTORIA_PORT|" .env
+    # Update Grafana VictoriaMetrics datasource (first url in file, for VictoriaMetrics) - regex for reinstall support
+    sed -i "0,/url: http:\/\/localhost:[0-9]*/{s|url: http://localhost:[0-9]*|url: http://localhost:$VICTORIA_PORT|}" config/grafana/provisioning/datasources/datasource.yml
+
+    # === NODE EXPORTER PORT ===
+    # Update listen address - regex for reinstall support
     sed -i "s/--web.listen-address=:[0-9]*/--web.listen-address=:$NODE_EXPORTER_PORT/" docker-compose.yml
-    # Update Uptime Exporter port (9102)
-    sed -i "s/EXPORTER_PORT=\${UPTIME_EXPORTER_PORT:-[0-9]*}/EXPORTER_PORT=$UPTIME_EXPORTER_PORT/" docker-compose.yml
-    # Update State Exporter port (9103) - need to handle both the env var and healthcheck URL
-    sed -i "/state-exporter/,/healthcheck/{ s/EXPORTER_PORT=9103/EXPORTER_PORT=$STATE_EXPORTER_PORT/; }" docker-compose.yml
-    sed -i "s|http://localhost:9103/metrics|http://localhost:$STATE_EXPORTER_PORT/metrics|" docker-compose.yml
-    # Update uptime exporter healthcheck URL (comes after state exporter in file)
-    sed -i "/uptime-exporter/,/healthcheck/{ s|http://localhost:[0-9]*/metrics|http://localhost:$UPTIME_EXPORTER_PORT/metrics|; }" docker-compose.yml
-    # Update State Exporter datasource URL in Grafana
-    sed -i "s|url: http://localhost:9103|url: http://localhost:$STATE_EXPORTER_PORT|" config/grafana/provisioning/datasources/datasource.yml
-    # Update State Exporter target in vmagent scrape config
-    sed -i "s|targets: \['localhost:9103'\]|targets: ['localhost:$STATE_EXPORTER_PORT']|" config/vmagent/scrape.yml
+    # Update healthcheck URL - use context from node-exporter to uptime-exporter section
+    sed -i "/node-exporter/,/uptime-exporter/{s|http://localhost:[0-9]*/metrics|http://localhost:$NODE_EXPORTER_PORT/metrics|}" docker-compose.yml
+    # Update vmagent scrape target for node-exporter (use job_name context)
+    sed -i "/job_name: 'node-exporter'/,/job_name:/{s|targets: \['localhost:[0-9]*'\]|targets: ['localhost:$NODE_EXPORTER_PORT']|}" config/vmagent/scrape.yml
+
+    # === UPTIME EXPORTER PORT ===
+    # Update EXPORTER_PORT env var in uptime-exporter section (use context)
+    sed -i "/uptime-exporter/,/state-exporter/{s/EXPORTER_PORT=[0-9]*/EXPORTER_PORT=$UPTIME_EXPORTER_PORT/}" docker-compose.yml
+    # Update healthcheck URL in uptime-exporter section
+    sed -i "/uptime-exporter/,/state-exporter/{s|http://localhost:[0-9]*/metrics|http://localhost:$UPTIME_EXPORTER_PORT/metrics|}" docker-compose.yml
+    # Update vmagent scrape target for uptime-exporter (use job_name context)
+    sed -i "/job_name: 'uptime-exporter'/,/job_name:/{s|targets: \['localhost:[0-9]*'\]|targets: ['localhost:$UPTIME_EXPORTER_PORT']|}" config/vmagent/scrape.yml
+
+    # === STATE EXPORTER PORT ===
+    # Update EXPORTER_PORT env var in state-exporter section (use context)
+    sed -i "/state-exporter/,/vmagent:/{s/EXPORTER_PORT=[0-9]*/EXPORTER_PORT=$STATE_EXPORTER_PORT/}" docker-compose.yml
+    # Update healthcheck URL in state-exporter section
+    sed -i "/state-exporter/,/vmagent:/{s|http://localhost:[0-9]*/metrics|http://localhost:$STATE_EXPORTER_PORT/metrics|}" docker-compose.yml
+    # Update Grafana StateExporter datasource - use StateExporter name context
+    sed -i "/name: StateExporter/,/editable:/{s|url: http://localhost:[0-9]*|url: http://localhost:$STATE_EXPORTER_PORT|}" config/grafana/provisioning/datasources/datasource.yml
+    # Update vmagent scrape target for state-exporter (use job_name context)
+    sed -i "/job_name: 'state-exporter'/,\$s|targets: \['localhost:[0-9]*'\]|targets: ['localhost:$STATE_EXPORTER_PORT']|" config/vmagent/scrape.yml
+
+    # === VMAGENT PORT ===
+    # Update vmagent httpListenAddr (use context to target vmagent section, not VictoriaMetrics)
+    # First check if the line exists, if not add it after remoteWrite.url
+    if grep -q "httpListenAddr" docker-compose.yml; then
+        sed -i "/vmagent:/,/autoheal:/{s/-httpListenAddr=:[0-9]*/-httpListenAddr=:$VMAGENT_PORT/}" docker-compose.yml
+    else
+        # Add the line after remoteWrite.url in vmagent section
+        sed -i "/vmagent:/,/autoheal:/{/-remoteWrite.url=/a\      - '-httpListenAddr=:$VMAGENT_PORT'}" docker-compose.yml
+    fi
+
     print_status "Ports configured"
 
     # Process dashboard template
