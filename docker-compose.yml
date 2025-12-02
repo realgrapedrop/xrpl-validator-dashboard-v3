@@ -29,7 +29,9 @@ services:
     networks:
       - xrpl-monitor-network
 
-  # Grafana - Dashboards and visualization
+  # Grafana OSS - Dashboards and visualization
+  # Note: Login page branding requires building Grafana from source or paid Enterprise license.
+  # Email alerts use custom templates with XRPL Monitor logo (only customization that works).
   grafana:
     image: grafana/grafana:latest
     container_name: xrpl-monitor-grafana
@@ -39,9 +41,6 @@ services:
       - ./config/grafana/provisioning:/etc/grafana/provisioning:ro
       # Custom email templates (replaces Grafana logo with XRPL Monitor logo)
       - ./config/grafana/emails:/usr/share/grafana/public/emails:ro
-      # Custom branding - replace Grafana favicon with XRPL Monitor logo
-      - ./config/grafana/branding/fav32.png:/usr/share/grafana/public/img/fav32.png:ro
-      - ./config/grafana/branding/logo.png:/usr/share/grafana/public/img/grafana_icon.png:ro
     environment:
       - GF_SERVER_HTTP_PORT=${GRAFANA_PORT:-3000}
       - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER:-admin}
@@ -56,11 +55,6 @@ services:
       - GF_SMTP_USER=${GF_SMTP_USER:-}
       - GF_SMTP_PASSWORD=${GF_SMTP_PASSWORD:-}
       - GF_SMTP_FROM_ADDRESS=${GF_SMTP_FROM_ADDRESS:-}
-      # Custom branding
-      - GF_WHITE_LABELING_LOGIN_LOGO=https://i.imgur.com/9O5HSc8.png
-      - GF_WHITE_LABELING_LOGIN_BACKGROUND=
-      - GF_WHITE_LABELING_MENU_LOGO=https://i.imgur.com/9O5HSc8.png
-      - GF_WHITE_LABELING_APP_TITLE=XRPL Validator Monitor
     restart: unless-stopped
     depends_on:
       - victoria-metrics
