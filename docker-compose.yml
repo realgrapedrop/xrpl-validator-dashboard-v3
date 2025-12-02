@@ -53,6 +53,11 @@ services:
       - GF_SMTP_USER=${GF_SMTP_USER:-}
       - GF_SMTP_PASSWORD=${GF_SMTP_PASSWORD:-}
       - GF_SMTP_FROM_ADDRESS=${GF_SMTP_FROM_ADDRESS:-}
+      # Custom branding
+      - GF_WHITE_LABELING_LOGIN_LOGO=https://i.imgur.com/9O5HSc8.png
+      - GF_WHITE_LABELING_LOGIN_BACKGROUND=
+      - GF_WHITE_LABELING_MENU_LOGO=https://i.imgur.com/9O5HSc8.png
+      - GF_WHITE_LABELING_APP_TITLE=XRPL Validator Monitor
     restart: unless-stopped
     depends_on:
       - victoria-metrics
