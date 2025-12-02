@@ -306,6 +306,14 @@ Nothing currently in progress.
 
 **7. Migration script from v2.0** ⬜ (Priority: LOW - optional, clean install recommended)
 
+**8. Pre-GA Cleanup** ⬜ (Priority: HIGH - Do before public release)
+   - [ ] Scrub personal email from contact-points.yaml (ensure placeholder `your-email@example.com`)
+   - [ ] Verify no personal emails in any config files: `grep -r "tmelander\|@gmail" config/`
+   - [ ] Remove `.claude/` directory from public repo (contains credentials)
+   - [ ] Remove `docs/dev/` from public repo (internal development docs)
+   - [ ] Review all committed files for sensitive data
+   - [ ] Create fresh public repo with clean history (no credentials in git history)
+
 ---
 
 ## 📚 Historical Context - v2.0 Deprecation
