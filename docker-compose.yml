@@ -39,6 +39,9 @@ services:
       - ./config/grafana/provisioning:/etc/grafana/provisioning:ro
       # Custom email templates (replaces Grafana logo with XRPL Monitor logo)
       - ./config/grafana/emails:/usr/share/grafana/public/emails:ro
+      # Custom branding - replace Grafana favicon with XRPL Monitor logo
+      - ./config/grafana/branding/fav32.png:/usr/share/grafana/public/img/fav32.png:ro
+      - ./config/grafana/branding/logo.png:/usr/share/grafana/public/img/grafana_icon.png:ro
     environment:
       - GF_SERVER_HTTP_PORT=${GRAFANA_PORT:-3000}
       - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER:-admin}
