@@ -61,7 +61,7 @@ v3.0 is a **complete architectural rewrite** featuring:
 - 📊 **VictoriaMetrics** - Single time-series database (replaces SQLite + Prometheus)
 - 🔄 **Event-Driven Architecture** - Async Python with WebSocket subscriptions
 - 📉 **92% Fewer HTTP Requests** - From 42/min to 3.2/min
-- 💾 **97% Less Disk Usage** - 325 MB vs 9.5 GB (30-day retention)
+- 💾 **97% Less Disk Usage** - ~290 MB vs 9.5 GB (30-day retention)
 
 ### Monitoring & Performance
 - 🔍 **40+ Metrics** - Comprehensive validator, network, and system monitoring
@@ -168,23 +168,23 @@ Based on continuous operation on a production system monitoring an active XRPL v
 | Component | Version | CPU | Memory | Disk (30d) | Notes |
 |-----------|---------|-----|---------|------------|-------|
 | **Docker + Compose** | 28.3.3 + v2.39.1 | <1% | ~50 MB | - | Container runtime (overhead) |
-| **Grafana** | 12.1.1 | 21.72% / <1%* | 128-141 MB | 51 MB | *Visualization: 20-25% when viewing dashboard, <1% when idle |
-| **VictoriaMetrics** | v1.129.1 | 2.90% | 402 MB | 325 MB | Time-series database, 30-day retention |
-| **vmagent** | v1.129.1 | <1% | 79 MB | - | Metrics scraper |
-| **Node Exporter** | v1.10.2 | <1% | 12 MB | - | System metrics |
-| **Collector** | 3.0.0 | 0.09% | 34 MB | - | Python app (WebSocket + HTTP polling) |
-| **Uptime Exporter** | 3.0.0 | <1% | 27 MB | - | rippled uptime tracking |
-| **State Exporter** | 3.0.0 | ~0.4% | 22 MB | - | Real-time state panel (1s updates) |
-| **Total** | - | **~26% / ~4%*** | **~754 MB** | **376 MB** | *~26% when viewing dashboard, ~4% when idle |
+| **Grafana** | 12.1.1 | ~13% / <1%* | ~118 MB | 51 MB | *~13% when viewing dashboard, <1% when idle |
+| **VictoriaMetrics** | v1.129.1 | ~2% / <1%* | ~463 MB | ~290 MB | Time-series database, 30-day retention |
+| **vmagent** | v1.129.1 | <1% | ~79 MB | - | Metrics scraper |
+| **Node Exporter** | v1.10.2 | <1% | ~12 MB | - | System metrics |
+| **Collector** | 3.0.0 | ~2-4% | ~64 MB | - | Python app (WebSocket + HTTP polling) |
+| **Uptime Exporter** | 3.0.0 | <1% | ~27 MB | - | rippled uptime tracking |
+| **State Exporter** | 3.0.0 | <1% | ~22 MB | - | Real-time state panel (1s updates) |
+| **Total** | - | **~18% / ~6%*** | **~835 MB** | **~341 MB** | *~18% when viewing dashboard, ~6% when idle |
 
 **NOTE:** Performance metrics measured on production hardware ([see Test Environment Specs](#test-environment-specs)). Results may vary on different hardware - slower CPUs or systems with less RAM may show higher resource usage. These numbers represent steady-state operation after 3+ days of continuous monitoring.
 
 **Understanding the CPU Numbers:**
 - CPU percentages shown are **per-container**, not total server usage
 - **Grafana Resource Behavior:**
-  - **Viewing dashboard:** ~20-25% CPU (actively querying VictoriaMetrics, rendering panels, serving data)
+  - **Viewing dashboard:** ~13% CPU (actively querying VictoriaMetrics, rendering panels, serving data)
   - **Idle (no viewers):** <1% CPU (just waiting for requests)
-  - Memory stays consistent at ~130-140 MB regardless of viewing state
+  - Memory stays consistent at ~115-120 MB regardless of viewing state
 - On a 24-core server, the entire stack uses approximately **1-2% of total server CPU**
 - **In perspective:** On a 92 GB RAM server, the monitor stack uses <1% of total memory
 
@@ -193,15 +193,15 @@ Based on continuous operation on a production system monitoring an active XRPL v
 | Process | CPU % | Memory | Notes |
 |---------|-------|--------|-------|
 | **rippled** | ~10% | ~18 GB | XRPL validator (the main workload) |
-| **XRPL Monitor Stack** | ~8-12% / ~2-4%* | ~820 MB | *~8-12% when viewing dashboard, ~2-4% when idle |
+| **XRPL Monitor Stack** | ~18% / ~6%* | ~835 MB | *~18% when viewing dashboard, ~6% when idle |
 | **Server Available** | ~80-90% | ~73 GB | Plenty of headroom |
 
-*The monitoring stack adds minimal overhead relative to rippled itself. Your validator remains the primary workload. The biggest difference is Grafana: it uses ~20-25% CPU when actively rendering the dashboard in your browser (queries running, panels updating every second), but drops to <1% when no one is viewing it. All other components maintain steady resource usage regardless of browser activity.*
+*The monitoring stack adds minimal overhead relative to rippled itself. Your validator remains the primary workload. The biggest difference is Grafana: it uses ~13% CPU when actively rendering the dashboard in your browser (queries running, panels updating every second), but drops to <1% when no one is viewing it. All other components maintain steady resource usage regardless of browser activity.*
 
 **Disk Growth Rate:**
-- **30 days:** 325 MB (measured)
-- **90 days:** ~974 MB (projected)
-- **1 year:** ~3.9 GB (projected)
+- **30 days:** ~290 MB (measured)
+- **90 days:** ~870 MB (projected)
+- **1 year:** ~3.5 GB (projected)
 
 **Why So Efficient?**
 - VictoriaMetrics uses superior compression (99% better than v2.0's Prometheus)
