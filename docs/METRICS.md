@@ -87,7 +87,7 @@ All XRPL validator metrics at a glance. For detailed explanations, see the secti
 | 14 | **Ledger DB** | Storage | Stat | SQL ledger database disk usage |
 | 15 | **Ledger NuDB** | Storage | Stat | NuDB key-value store disk usage |
 | 16 | **Ledgers Per Minute** | Ledger | Stat | How fast the XRPL network is closing ledgers (15-20/min normal) |
-| 17 | **Load Factor** | Server | Stat | Server load multiplier (1.0 = normal, >5 = high load) |
+| 17 | **Load Factor** | Server | Gauge | Server load multiplier (1.0 = normal, >5 = high load) |
 | 18 | **Load Factor Over Time** | Server | Time Series | Load factor trend (Normal: ~1.0, Elevated: 1-2, High: 2-5, Critical: >5) |
 | 19 | **Missed (1h)** | Validation | Stat | Validation rounds YOUR validator missed in the last hour |
 | 20 | **Missed (24h)** | Validation | Stat | Validation rounds YOUR validator missed in the last 24 hours |
