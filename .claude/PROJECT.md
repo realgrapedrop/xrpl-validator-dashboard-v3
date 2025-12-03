@@ -305,10 +305,11 @@ Nothing currently in progress.
    - [ ] Test detect-rippled.sh finds both Docker and native rippled
    - [ ] Confirm .env auto-configuration works
 
-**5. Long-running Stability Test** ⬜ (Priority: LOW - optional)
-   - [ ] Monitor for 7+ days for memory leaks
-   - [ ] Verify no data loss or corruption
-   - [ ] Check VictoriaMetrics disk usage growth rate
+**5. Long-running Stability Test** ✅ (Priority: LOW) - COMPLETED 2025-12-03
+   - [x] Monitor for 7+ days for memory leaks
+   - [x] Verify no data loss or corruption
+   - [x] Check VictoriaMetrics disk usage growth rate
+   - **Result:** v3 dashboard running 7+ days with no stability issues
 
 **6. Documentation Accuracy** ⬜ (Priority: LOW)
    - [x] Updated resource usage claims with actual measurements (~650 MiB total)
@@ -316,7 +317,10 @@ Nothing currently in progress.
    - [ ] Verify all setup instructions work on clean system
    - [ ] Confirm metric descriptions accurate in dashboards
 
-**7. Migration script from v2.0** ⬜ (Priority: LOW - optional, clean install recommended)
+**7. Migration script from v2.0** ✅ (Priority: LOW) - NOT NEEDED
+   - Clean install recommended: `uninstall v2 → git clone v3 → install v3`
+   - v3 is complete rewrite (VictoriaMetrics vs InfluxDB, different metrics schema)
+   - No value in migrating v2 data/config to v3
 
 **8. Pre-GA Cleanup** ⬜ (Priority: HIGH - Do before public release)
    - [ ] Scrub personal email from contact-points.yaml (ensure placeholder `your-email@example.com`)
