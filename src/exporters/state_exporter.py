@@ -20,6 +20,7 @@ import logging
 import time
 import json
 import re
+from datetime import datetime, timezone
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 import threading
@@ -70,6 +71,8 @@ current_metrics = {
     'reserve_inc_xrp': 0,
     'load_factor': 0,
     'validation_quorum': 0,
+    # UNL expiry (days until validator list expires)
+    'unl_expiry_days': 0,
     # Proposers (from consensus_info)
     'proposers': 0,
     # Peer metrics
@@ -139,6 +142,7 @@ class MetricsHandler(BaseHTTPRequestHandler):
             reserve_inc_xrp = current_metrics['reserve_inc_xrp']
             load_factor = current_metrics['load_factor']
             validation_quorum = current_metrics['validation_quorum']
+            unl_expiry_days = current_metrics['unl_expiry_days']
             proposers = current_metrics['proposers']
             # Peer metrics
             peer_count = current_metrics['peer_count']
@@ -216,6 +220,11 @@ class MetricsHandler(BaseHTTPRequestHandler):
         lines.append('# TYPE xrpl_proposers_realtime gauge')
         lines.append(f'xrpl_proposers_realtime{{instance="{INSTANCE}"}} {proposers}')
 
+        # xrpl_unl_expiry_days_realtime
+        lines.append('# HELP xrpl_unl_expiry_days_realtime Days until Validator List (UNL) expires')
+        lines.append('# TYPE xrpl_unl_expiry_days_realtime gauge')
+        lines.append(f'xrpl_unl_expiry_days_realtime{{instance="{INSTANCE}"}} {unl_expiry_days}')
+
         # === Peer metrics ===
         # xrpl_peer_count_realtime
         lines.append('# HELP xrpl_peer_count_realtime Real-time total peer count')
@@ -272,6 +281,7 @@ class MetricsHandler(BaseHTTPRequestHandler):
             reserve_inc_xrp = current_metrics['reserve_inc_xrp']
             load_factor = current_metrics['load_factor']
             validation_quorum = current_metrics['validation_quorum']
+            unl_expiry_days = current_metrics['unl_expiry_days']
             proposers = current_metrics['proposers']
             # Peer metrics
             peer_count = current_metrics['peer_count']
@@ -437,6 +447,14 @@ class MetricsHandler(BaseHTTPRequestHandler):
                 },
                 "value": [timestamp, str(proposers)]
             })
+        elif 'xrpl_unl_expiry_days_realtime' in query:
+            result.append({
+                "metric": {
+                    "__name__": "xrpl_unl_expiry_days_realtime",
+                    "instance": INSTANCE
+                },
+                "value": [timestamp, str(unl_expiry_days)]
+            })
         else:
             # Unknown metric - return empty result
             pass
@@ -478,7 +496,8 @@ async def fetch_server_state(client: httpx.AsyncClient) -> dict:
         'reserve_base_xrp': 0,
         'reserve_inc_xrp': 0,
         'load_factor': 0,
-        'validation_quorum': 0
+        'validation_quorum': 0,
+        'unl_expiry_days': 0
     }
 
     try:
@@ -519,6 +538,23 @@ async def fetch_server_state(client: httpx.AsyncClient) -> dict:
                 reserve_base_xrp = validated_ledger.get('reserve_base_xrp', 0)
                 reserve_inc_xrp = validated_ledger.get('reserve_inc_xrp', 0)
 
+                # Extract UNL (validator list) expiration
+                unl_expiry_days = 0
+                validator_list = info.get('validator_list', {})
+                expiration_str = validator_list.get('expiration', '')
+                if expiration_str:
+                    try:
+                        # Format: "2026-Mar-11 15:55:38.000000000 UTC"
+                        # Parse the date part (ignore nanoseconds)
+                        exp_clean = expiration_str.split('.')[0]  # Remove nanoseconds
+                        exp_date = datetime.strptime(exp_clean, "%Y-%b-%d %H:%M:%S")
+                        exp_date = exp_date.replace(tzinfo=timezone.utc)
+                        now = datetime.now(timezone.utc)
+                        delta = exp_date - now
+                        unl_expiry_days = max(0, delta.days)
+                    except Exception as e:
+                        logger.debug(f"Error parsing validator_list expiration: {e}")
+
                 return {
                     'server_state': server_state,
                     'state_value': state_value,
@@ -530,7 +566,8 @@ async def fetch_server_state(client: httpx.AsyncClient) -> dict:
                     'reserve_base_xrp': reserve_base_xrp,
                     'reserve_inc_xrp': reserve_inc_xrp,
                     'load_factor': load_factor,
-                    'validation_quorum': validation_quorum
+                    'validation_quorum': validation_quorum,
+                    'unl_expiry_days': unl_expiry_days
                 }
             else:
                 logger.warning(f"Unexpected response format: {data}")
@@ -691,6 +728,7 @@ async def run_state_polling_loop(client: httpx.AsyncClient):
                 reserve_inc_xrp = server_result.get('reserve_inc_xrp', 0)
                 load_factor = server_result.get('load_factor', 0)
                 validation_quorum = server_result.get('validation_quorum', 0)
+                unl_expiry_days = server_result.get('unl_expiry_days', 0)
 
                 # Proposers from consensus_info
                 proposers = consensus_result.get('proposers', 0) if consensus_result else 0
@@ -709,6 +747,7 @@ async def run_state_polling_loop(client: httpx.AsyncClient):
                     current_metrics['reserve_inc_xrp'] = reserve_inc_xrp
                     current_metrics['load_factor'] = load_factor
                     current_metrics['validation_quorum'] = validation_quorum
+                    current_metrics['unl_expiry_days'] = unl_expiry_days
                     current_metrics['proposers'] = proposers
                     current_metrics['timestamp'] = time.time()
 
