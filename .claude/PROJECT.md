@@ -287,6 +287,18 @@ Nothing currently in progress.
    - [ ] Peer metrics updating (count, latency, disconnects)
    - [ ] System metrics working (CPU, RAM, Disk, Network)
 
+**3b. Docker vs Native Metrics Verification** ⬜ (Priority: MEDIUM)
+   - [ ] Verify on OCI compute (native rippled):
+     - [ ] CPU metrics show non-zero values (`xrpl_rippled_cpu_percent`)
+     - [ ] CPU cores reflects system cores (`xrpl_rippled_cpu_cores`)
+     - [ ] NuDB file size detected correctly
+     - [ ] Peer count metrics working (inbound/outbound/total)
+   - [ ] Verify on local (Docker rippled):
+     - [ ] CPU metrics use docker stats (already verified ✅)
+     - [ ] CPU cores reflects container limit or system cores
+     - [ ] Outbound peers fixed (was 0, now correct ✅)
+   - **Note:** CPU collection differs between Docker (`docker stats`) and native (`/proc/<pid>/stat`)
+
 **4. Installation Validation** ⬜ (Priority: MEDIUM)
    - [ ] Test install.sh on clean Ubuntu system
    - [ ] Verify all dependencies captured
