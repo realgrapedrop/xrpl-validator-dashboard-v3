@@ -1293,10 +1293,6 @@ xrpl_pubkey_realtime{instance="validator",pubkey="nHD3hEnshArWJFtFoHtDKbMdoTr1Fy
 - `xrpl_server_state_duration_seconds`
 - `xrpl_validation_quorum`
 - `xrpl_proposers`
-- `xrpl_job_queue_threads`
-- `xrpl_job_queue_total_queued`
-- `xrpl_job_queue_total_in_progress`
-- `xrpl_job_queue_saturation_percent`
 
 **Network Metrics (`peers` - every 60s)**:
 - `xrpl_peers_count`

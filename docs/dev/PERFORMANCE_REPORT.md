@@ -12,9 +12,9 @@ The XRPL Validator Dashboard v3.0 delivers exceptional performance and resource 
 
 ### Key Performance Metrics
 
-✅ **Total CPU Usage: ~25%** (entire monitoring stack)
-✅ **Total Memory: ~682 MB** (entire monitoring stack)
-✅ **Disk Usage: 325 MB/month** (30-day retention)
+✅ **Total CPU Usage: ~18% / ~6%** (viewing dashboard / idle)
+✅ **Total Memory: ~835 MB** (entire monitoring stack)
+✅ **Disk Usage: ~290 MB/month** (30-day retention)
 ✅ **Query Performance: <10ms average** (dashboard responsiveness)
 ✅ **Zero errors** during 1-hour stability testing
 
@@ -28,13 +28,13 @@ Measured after 1 hour of continuous stable operation:
 
 | Component | CPU | Memory | Disk (30d) | Notes |
 |-----------|-----|---------|------------|-------|
-| **VictoriaMetrics** | 2.90% | 402 MB | 43 MB | Time-series database, optimized configuration |
-| **Grafana** | 21.72% | 128 MB | 51 MB | Visualization with 1s refresh rate |
-| **Collector** | 0.09% | 34 MB | - | Python async app (WebSocket + HTTP) |
-| **vmagent** | <1% | 79 MB | - | Metrics scraper (node-exporter, uptime) |
-| **Uptime Exporter** | <1% | 27 MB | - | rippled uptime tracking |
-| **Node Exporter** | <1% | 12 MB | - | System metrics (CPU, memory, disk, network) |
-| **TOTAL** | **~25%** | **~682 MB** | **~94 MB** | Full monitoring stack |
+| **VictoriaMetrics** | ~2% / <1%* | ~463 MB | ~290 MB | Time-series database, 30-day retention |
+| **Grafana** | ~13% / <1%* | ~118 MB | 51 MB | *~13% when viewing dashboard, <1% when idle |
+| **Collector** | ~2-4% | ~64 MB | - | Python async app (WebSocket + HTTP) |
+| **vmagent** | <1% | ~79 MB | - | Metrics scraper (node-exporter, uptime) |
+| **Uptime Exporter** | <1% | ~27 MB | - | rippled uptime tracking |
+| **Node Exporter** | <1% | ~12 MB | - | System metrics (CPU, memory, disk, network) |
+| **TOTAL** | **~18% / ~6%*** | **~835 MB** | **~341 MB** | *~18% when viewing dashboard, ~6% when idle |
 
 ### Database Growth & Capacity
 

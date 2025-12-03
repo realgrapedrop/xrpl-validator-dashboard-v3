@@ -325,13 +325,8 @@ class HTTPPoller:
         - xrpl_server_state_duration_seconds
         - xrpl_validation_quorum
         - xrpl_proposers
-        - xrpl_job_queue_threads
-        - xrpl_job_queue_total_queued
-        - xrpl_job_queue_total_in_progress
-        - xrpl_job_queue_saturation_percent
         """
         logger.info(f"server_info poller started (interval: {self.poll_interval_server_info}s)")
-        job_queue_unavailable_logged = False
 
         try:
             while not self._shutdown_event.is_set():
@@ -340,28 +335,6 @@ class HTTPPoller:
                     server_info = await self._get_server_info_direct_http()
 
                     if server_info:
-                        # Check if job_queue is missing and try docker fallback
-                        if 'job_queue' not in server_info and self.docker_container:
-                            logger.debug("job_queue missing from API, trying docker exec fallback...")
-                            job_queue = self._get_job_queue_docker()
-                            if job_queue:
-                                server_info['job_queue'] = job_queue
-                                logger.info("✓ Job queue metrics collected via docker exec fallback")
-                                job_queue_unavailable_logged = False
-                            elif not job_queue_unavailable_logged:
-                                logger.warning(
-                                    "job_queue unavailable via API and docker exec - "
-                                    "skipping job queue metrics"
-                                )
-                                job_queue_unavailable_logged = True
-                        elif 'job_queue' not in server_info and not job_queue_unavailable_logged:
-                            logger.warning(
-                                "job_queue unavailable (requires admin access) - "
-                                "skipping job queue metrics. Set RIPPLED_DOCKER_CONTAINER "
-                                "env var for docker exec fallback"
-                            )
-                            job_queue_unavailable_logged = True
-
                         await self._process_server_info(server_info)
                     else:
                         logger.warning("server_info poll returned no data")
@@ -594,27 +567,6 @@ class HTTPPoller:
             converge_time_s = last_close.get('converge_time_s', 0)
             proposers = last_close.get('proposers', 0)
 
-            # Job queue overview
-            jq_trans_overflow = server_info.get('jq_trans_overflow', 0)
-
-            # Job queue details
-            job_queue = server_info.get('job_queue', {})
-            threads = job_queue.get('threads', 0)
-            job_types = job_queue.get('job_types', [])
-
-            # Compute totals and saturation
-            total_queued = 0
-            total_in_progress = 0
-
-            for job_type_data in job_types:
-                queued = int(job_type_data.get('queued', 0))
-                in_progress = int(job_type_data.get('in_progress', 0))
-                total_queued += queued
-                total_in_progress += in_progress
-
-            # Saturation: (in_progress / threads) * 100
-            saturation_pct = (total_in_progress / max(threads, 1)) * 100.0
-
             # Peer disconnects
             peer_disconnects = server_info.get('peer_disconnects', 0)
             peer_disconnects_resources = server_info.get('peer_disconnects_resources', 0)
@@ -656,11 +608,6 @@ class HTTPPoller:
                 create_gauge("xrpl_server_state_duration_seconds", server_state_duration_s, timestamp=timestamp_ms),
                 create_gauge("xrpl_validation_quorum", validation_quorum, timestamp=timestamp_ms),
                 create_gauge("xrpl_proposers", proposers, timestamp=timestamp_ms),
-                # Job queue metrics
-                create_gauge("xrpl_job_queue_threads", threads, timestamp=timestamp_ms),
-                create_gauge("xrpl_job_queue_total_queued", total_queued, timestamp=timestamp_ms),
-                create_gauge("xrpl_job_queue_total_in_progress", total_in_progress, timestamp=timestamp_ms),
-                create_gauge("xrpl_job_queue_saturation_percent", saturation_pct, timestamp=timestamp_ms),
                 # State metrics (updated every 30s via HTTP polling)
                 create_gauge("xrpl_validator_state_value", state_value, timestamp=timestamp_ms),
                 # NOTE: xrpl_validator_state_info contains STATIC labels only
@@ -805,60 +752,6 @@ class HTTPPoller:
             return None
         except Exception as e:
             logger.debug(f"Docker exec peers error: {e}")
-            return None
-
-    def _get_job_queue_docker(self) -> Optional[Dict]:
-        """
-        Get job_queue data via docker exec (fallback when admin API is restricted)
-
-        Returns:
-            job_queue dict or None on error
-        """
-        if not self.docker_container:
-            return None
-
-        try:
-            cmd = [
-                "docker", "exec", self.docker_container,
-                "rippled", "server_info"
-            ]
-
-            result = subprocess.run(
-                cmd,
-                capture_output=True,
-                text=True,
-                timeout=10
-            )
-
-            if result.returncode != 0:
-                logger.debug(f"Docker exec server_info failed: {result.stderr}")
-                return None
-
-            # Parse JSON output
-            data = json.loads(result.stdout)
-
-            if data.get('result', {}).get('status') == 'success':
-                info = data['result'].get('info', {})
-                job_queue = info.get('job_queue')
-
-                if job_queue:
-                    logger.debug(f"Got job_queue via docker exec (threads: {job_queue.get('threads', 0)})")
-                    return job_queue
-                else:
-                    logger.debug("Docker exec server_info returned no job_queue data")
-                    return None
-            else:
-                logger.debug(f"Docker exec server_info returned non-success: {data}")
-                return None
-
-        except subprocess.TimeoutExpired:
-            logger.warning(f"Docker exec server_info timed out")
-            return None
-        except json.JSONDecodeError as e:
-            logger.warning(f"Failed to parse docker exec output: {e}")
-            return None
-        except Exception as e:
-            logger.debug(f"Docker exec server_info error: {e}")
             return None
 
     async def _process_server_state(self, state_data: Dict):

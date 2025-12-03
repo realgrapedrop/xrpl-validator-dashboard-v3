@@ -54,7 +54,7 @@
 
 **Storage comparison (30-day retention)**:
 - v2.0: ~9.5 GB (SQLite + Prometheus)
-- v3.0: ~325 MB (VictoriaMetrics only)
+- v3.0: ~290 MB (VictoriaMetrics only)
 
 ### 🔄 Validation Metrics Persistence
 

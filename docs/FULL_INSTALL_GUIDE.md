@@ -49,7 +49,7 @@ This comprehensive guide covers everything you need to install, configure, and o
 | **Docker Compose** | Version 2.0+ (auto-installed on Ubuntu if missing) |
 | **rippled** | Running locally on same machine |
 | **Admin Access** | rippled WebSocket admin API on port 6006 |
-| **Disk Space** | ~500 MB for container images, ~325 MB for 30-day metrics |
+| **Disk Space** | ~500 MB for container images, ~290 MB for 30-day metrics |
 | **Memory** | ~729 MB RAM total (VictoriaMetrics ~400 MB, Monitor ~200 MB, Grafana ~130 MB) |
 
 ### rippled Configuration Requirements
