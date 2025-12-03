@@ -102,7 +102,7 @@ v3.0 is built on three core principles:
 │  │                                                                              │   │
 │  │   Dashboard & Alerting                                                       │   │
 │  │   • VictoriaMetrics datasource: historical metrics (validation counts, etc.) │   │
-│  │   • StateExporter datasource: real-time state & peers (2-5s latency)         │   │
+│  │   • StateExporter datasource: near-real-time state (2s) & peers (5s)         │   │
 │  │   • Auto-provisioned dashboards                                              │   │
 │  │   • Email/webhook alerts                                                     │   │
 │  └──────────────────────────────────┬───────────────────────────────────────────┘   │
