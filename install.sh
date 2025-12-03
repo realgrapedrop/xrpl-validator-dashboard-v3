@@ -1068,11 +1068,7 @@ step_review_and_install() {
     print_info "Starting installation..."
     echo ""
 
-    # Backup docker-compose.yml
-    cp docker-compose.yml docker-compose.yml.backup
-    log "Backed up docker-compose.yml"
-
-    # Update ports in docker-compose.yml
+    # Configure ports
     print_info "Configuring ports..."
 
     # === GENERATE CONFIG FILES FROM TEMPLATES ===
@@ -1102,53 +1098,36 @@ step_review_and_install() {
         exit 1
     fi
 
-    # === GRAFANA PORT ===
-    # Update GF_SERVER_HTTP_PORT (Grafana uses host network mode, so this is the actual listening port)
-    sed -i "s/GF_SERVER_HTTP_PORT=[0-9]*/GF_SERVER_HTTP_PORT=$GRAFANA_PORT/" docker-compose.yml
+    # === WRITE PORT CONFIGURATION TO .ENV ===
+    # docker-compose.yml uses ${VAR:-default} syntax and reads from .env
+    # This approach is cleaner than sed-replacing docker-compose.yml
 
-    # === VICTORIA METRICS PORT ===
-    # Update port mapping (both external:internal must match) - regex handles any existing port
-    sed -i "s/- \"[0-9]*:[0-9]*\"/- \"$VICTORIA_PORT:$VICTORIA_PORT\"/" docker-compose.yml
-    # Update VictoriaMetrics listen address (must match internal port) - regex for reinstall support
-    sed -i "s/--httpListenAddr=:[0-9]*/--httpListenAddr=:$VICTORIA_PORT/" docker-compose.yml
-    # Update vmagent remoteWrite URL - regex for reinstall support
-    sed -i "s|-remoteWrite.url=http://localhost:[0-9]*/api/v1/write|-remoteWrite.url=http://localhost:$VICTORIA_PORT/api/v1/write|" docker-compose.yml
-    # Update collector VICTORIA_METRICS_URL in docker-compose.yml default - regex for reinstall support
-    sed -i "s|VICTORIA_METRICS_URL=\${VICTORIA_METRICS_URL:-http://localhost:[0-9]*}|VICTORIA_METRICS_URL=\${VICTORIA_METRICS_URL:-http://localhost:$VICTORIA_PORT}|" docker-compose.yml
-    # Update collector VICTORIA_METRICS_URL in .env file (use regex to match any port)
+    # Remove any existing port variables from .env (to avoid duplicates on reinstall)
+    sed -i '/^GRAFANA_PORT=/d' .env
+    sed -i '/^VICTORIA_METRICS_PORT=/d' .env
+    sed -i '/^NODE_EXPORTER_PORT=/d' .env
+    sed -i '/^UPTIME_EXPORTER_PORT=/d' .env
+    sed -i '/^STATE_EXPORTER_PORT=/d' .env
+    sed -i '/^VMAGENT_PORT=/d' .env
+    sed -i '/^COLLECTOR_PORT=/d' .env
+
+    # Append port configuration to .env
+    cat >> .env << PORTS_EOF
+
+# Port Configuration (auto-configured by installer)
+GRAFANA_PORT=$GRAFANA_PORT
+VICTORIA_METRICS_PORT=$VICTORIA_PORT
+NODE_EXPORTER_PORT=$NODE_EXPORTER_PORT
+UPTIME_EXPORTER_PORT=$UPTIME_EXPORTER_PORT
+STATE_EXPORTER_PORT=$STATE_EXPORTER_PORT
+VMAGENT_PORT=$VMAGENT_PORT
+COLLECTOR_PORT=$COLLECTOR_PORT
+PORTS_EOF
+
+    # Update VICTORIA_METRICS_URL in .env to use the configured port
     sed -i "s|VICTORIA_METRICS_URL=http://localhost:[0-9]*|VICTORIA_METRICS_URL=http://localhost:$VICTORIA_PORT|" .env
-    # Note: datasource.yml is now generated from template above
 
-    # === NODE EXPORTER PORT ===
-    # Update listen address - regex for reinstall support
-    sed -i "s/--web.listen-address=:[0-9]*/--web.listen-address=:$NODE_EXPORTER_PORT/" docker-compose.yml
-    # Update healthcheck URL - use context from node-exporter to uptime-exporter section
-    sed -i "/node-exporter/,/uptime-exporter/{s|http://localhost:[0-9]*/metrics|http://localhost:$NODE_EXPORTER_PORT/metrics|}" docker-compose.yml
-    # Note: scrape.yml is now generated from template above
-
-    # === UPTIME EXPORTER PORT ===
-    # Update EXPORTER_PORT env var in uptime-exporter section (use context)
-    sed -i "/uptime-exporter/,/state-exporter/{s/EXPORTER_PORT=[0-9]*/EXPORTER_PORT=$UPTIME_EXPORTER_PORT/}" docker-compose.yml
-    # Update healthcheck URL in uptime-exporter section
-    sed -i "/uptime-exporter/,/state-exporter/{s|http://localhost:[0-9]*/metrics|http://localhost:$UPTIME_EXPORTER_PORT/metrics|}" docker-compose.yml
-
-    # === STATE EXPORTER PORT ===
-    # Update EXPORTER_PORT env var in state-exporter section (use context)
-    sed -i "/state-exporter/,/vmagent:/{s/EXPORTER_PORT=[0-9]*/EXPORTER_PORT=$STATE_EXPORTER_PORT/}" docker-compose.yml
-    # Update healthcheck URL in state-exporter section
-    sed -i "/state-exporter/,/vmagent:/{s|http://localhost:[0-9]*/metrics|http://localhost:$STATE_EXPORTER_PORT/metrics|}" docker-compose.yml
-    # Note: datasource.yml and scrape.yml are generated from templates above
-
-    # === VMAGENT PORT ===
-    # Update vmagent httpListenAddr (use context to target vmagent section, not VictoriaMetrics)
-    # First check if the line exists, if not add it after remoteWrite.url
-    if grep -q "httpListenAddr" docker-compose.yml; then
-        sed -i "/vmagent:/,/autoheal:/{s/-httpListenAddr=:[0-9]*/-httpListenAddr=:$VMAGENT_PORT/}" docker-compose.yml
-    else
-        # Add the line after remoteWrite.url in vmagent section
-        sed -i "/vmagent:/,/autoheal:/{/-remoteWrite.url=/a\      - '-httpListenAddr=:$VMAGENT_PORT'}" docker-compose.yml
-    fi
-
+    log "Port configuration written to .env"
     print_status "Ports configured"
 
     # Process dashboard template
@@ -1199,8 +1178,6 @@ step_review_and_install() {
         print_warning "Grafana not responding yet"
     fi
 
-    # Clean up backup
-    rm -f docker-compose.yml.backup
     log "Installation completed successfully"
 
     # Success screen
