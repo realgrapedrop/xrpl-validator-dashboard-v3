@@ -571,6 +571,9 @@ class HTTPPoller:
             peer_disconnects = server_info.get('peer_disconnects', 0)
             peer_disconnects_resources = server_info.get('peer_disconnects_resources', 0)
 
+            # Job queue transaction overflow (rippled 2.6.1+)
+            jq_trans_overflow = server_info.get('jq_trans_overflow', 0)
+
             # Uptime (round to nearest minute for cleaner dashboard display)
             uptime_raw = server_info.get('uptime', 0)
             uptime = round(uptime_raw / 60) * 60  # Round to nearest minute
