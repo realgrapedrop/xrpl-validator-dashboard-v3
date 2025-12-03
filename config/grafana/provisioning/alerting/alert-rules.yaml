@@ -1,7 +1,7 @@
 apiVersion: 1
 groups:
 - name: Network Monitoring
-  folder: XRPL Validator Network Alerts
+  folder: XRPL Network Alerts
   interval: 10s
   rules:
   - uid: df3s82tk4i29sb
@@ -176,7 +176,7 @@ groups:
     labels:
       severity: critical
 - name: Critical Monitoring
-  folder: XRPL Validator Critical Alerts
+  folder: XRPL Critical Alerts
   interval: 10s
   rules:
   - uid: cf3s7mtaisqo0c
@@ -465,7 +465,7 @@ groups:
     labels:
       severity: critical
 - name: Performance Monitoring
-  folder: XRPL Validator Performance Alerts
+  folder: XRPL Performance Alerts
   interval: 10s
   rules:
   - uid: af3s82th7mbr4b
