@@ -96,63 +96,48 @@ v3.0 is a **complete architectural rewrite** featuring:
 ### Overview
 
 ```
-┌────────────────────────────────────────────────────────────────────┐
-│  Docker Containers (All Services)                                  │
-│                                                                    │
-│  ┌──────────────────┐         ┌────────────────────┐               │
-│  │ Grafana :3000    │◄────────│ VictoriaMetrics    │               │
-│  │                  │         │ :8428              │               │
-│  └──────────────────┘         └────────────────────┘               │
-│           ▲    ▲                         ▲                         │
-│           │    │ HTTP :9102              │ HTTP :8428              │
-│           │    │ (direct query)          │ POST /api/v1/import     │
-│           │    │                         │                         │
-│           │  ┌─┴────────────────┐        │                         │
-│           │  │ State Exporter   │        │                         │
-│           │  │ :9102            │        │                         │
-│           │  │ • Polls HTTP API │        │                         │
-│           │  │   every 1s       │        │                         │
-│           │  │ • /api/v1/query  │        │                         │
-│           │  │ (bypasses VM)    │        │                         │
-│           │  └──────────────────┘        │                         │
-│           │ HTTP :3000                   │                         │
-│           │ (Web UI)                     │                         │
-│  ┌────────┴──────────────────────────────┴──────────┐              │
-│  │ Collector (Python app - xrpl-py)                 │              │
-│  │                                                  │              │
-│  │ ┌─────────────────────┐  ┌─────────────────────┐ │              │
-│  │ │ AsyncWebsocketClient│  │ AsyncJsonRpcClient  │ │              │
-│  │ │ • ledger stream     │  │ • server_info (5s)  │ │              │
-│  │ │ • server stream     │  │ • peers (60s)       │ │              │
-│  │ │ • peer_status       │  │ • server_state (5m) │ │              │
-│  │ │ • validations       │  │                     │ │              │
-│  │ │ • consensus         │  │                     │ │              │
-│  │ └─────────────────────┘  └─────────────────────┘ │              │
-│  │                                                  │              │
-│  │ Filesystem: Docker volume mount /rippled-data    │              │
-│  │ • db size, nudb size (every 5m)                  │              │
-│  └──────────┬──────────────────────┬────────────────┘              │
-│             │                      │                               │
-│  ┌──────────┴──────────┐   ┌───────┴─────────────┐                 │
-│  │ vmagent :8427       │   │ Node Exporter :9100 │                 │
-│  │ (scrapes exporters) │──►│ Uptime Exp :9101    │                 │
-│  │                     │   │ State Exp :9102     │                 │
-│  └─────────────────────┘   └─────────────────────┘                 │
-│                  │                    │                            │
-│                  │ scrapes /metrics   │                            │
-│                  └────────────────────┘                            │
-│                                                                    │
-└──────────┬─────────────────────┬──────────────────┬────────────────┘
-           │                     │                  │
-           │ WebSocket :6006     │ HTTP :5005       │ Volume mount
-           │ (subscribe/listen)  │ (polling)        │ /var/lib/rippled
-           ▼                     ▼                  ▼
-      ┌──────────────────────────────────────────────────┐
-      │  rippled (External)                              │
-      │                                                  │
-      │  WebSocket Admin API + HTTP JSON-RPC API         │
-      │  /var/lib/rippled (data → /rippled-data in ctr)  │
-      └──────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────────────┐
+│  Docker Containers (All Services)                                            │
+│                                                                              │
+│  ┌──────────────────┐         ┌────────────────────┐   ┌──────────────────┐  │
+│  │ Grafana :3000    │◄────────│ VictoriaMetrics    │   │ State Exporter   │  │
+│  │                  │         │ :8428              │   │ :9102            │  │
+│  │                  │         │                    │   │                  │  │
+│  │                  │─────────┼────────────────────┼──►│ • /api/v1/query  │  │
+│  │                  │ direct  │                    │   │ • near-real-time │  │
+│  └──────────────────┘ query   └────────────────────┘   └────────┬─────────┘  │
+│           ▲                            ▲                        │            │
+│           │ HTTP :3000                 │ POST :8428             │ HTTP :5005 │
+│           │ (Web UI)                   │ /api/v1/import         │ (polling)  │
+│           │                            │                        │            │
+│  ┌────────┴────────────────────────────┴────────────────────────┼─────────┐  │
+│  │ Collector (Python app - xrpl-py)                             │         │  │
+│  │                                                              │         │  │
+│  │ ┌─────────────────────┐  ┌─────────────────────┐             │         │  │
+│  │ │ AsyncWebsocketClient│  │ AsyncJsonRpcClient  │             │         │  │
+│  │ │ • ledger stream     │  │ • server_info (5s)  │             │         │  │
+│  │ │ • server stream     │  │ • peers (60s)       │             │         │  │
+│  │ │ • validations       │  │ • server_state (5m) │             │         │  │
+│  │ └─────────────────────┘  └─────────────────────┘             │         │  │
+│  └──────────┬──────────────────────┬────────────────────────────┘         │  │
+│             │                      │                                      │  │
+│  ┌──────────┴──────────┐   ┌───────┴─────────────┐                        │  │
+│  │ vmagent :8427       │   │ Node Exporter :9100 │                        │  │
+│  │ (scrapes exporters) │──►│ Uptime Exp :9101    │                        │  │
+│  │                     │   │ State Exp :9102     │                        │  │
+│  └─────────────────────┘   └─────────────────────┘                        │  │
+│                                                                           │  │
+└──────────┬─────────────────────┬──────────────────────────────────────────┼──┘
+           │                     │                                          │
+           │ WebSocket :6006     │ HTTP :5005                               │
+           │ (subscribe/listen)  │ (polling)                                │
+           ▼                     ▼                                          │
+      ┌─────────────────────────────────────────────────────────────────────┼──┐
+      │  rippled (External)                                                 │  │
+      │                                                                     │  │
+      │  WebSocket Admin API :6006  +  HTTP JSON-RPC API :5005 ◄────────────┘  │
+      │  /var/lib/rippled (data directory)                                     │
+      └────────────────────────────────────────────────────────────────────────┘
 ```
 
 **For detailed architecture documentation, see [Architecture Overview](docs/ARCHITECTURE.md)**
