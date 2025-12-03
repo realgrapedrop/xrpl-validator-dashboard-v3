@@ -1249,7 +1249,7 @@ XRPL Monitor v3.0 can run in **WebSocket-only mode**, but you'll lose ~5-10% of 
 - Load factor
 - Server uptime
 - Validation quorum
-- Job queue depth
+- UNL expiry days
 
 ❌ **peers (60s polling) - 3 metrics:**
 - Peer latency averages
@@ -1272,7 +1272,7 @@ XRPL Monitor v3.0 can run in **WebSocket-only mode**, but you'll lose ~5-10% of 
 
 Panels showing HTTP-only metrics will display "No Data":
 - Load Factor gauge (Performance row)
-- Job Queue gauge (Validator row)
+- UNL Expiry gauge (Validator row)
 - Peer Latency stat panel (Peers row)
 
 **Why You Might Run WebSocket-Only:**

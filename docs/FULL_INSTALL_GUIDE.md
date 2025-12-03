@@ -744,7 +744,7 @@ The XRPL Monitor collects 40+ metrics across 8 categories. To understand what ea
 - **Validation Metrics** - Agreement rate, missed validations, proposing status
 - **Ledger Metrics** - Ledger sequence, close time, transaction counts
 - **Server State Metrics** - Server state, uptime, build version
-- **Performance Metrics** - Load factor, IO latency, job queue sizes
+- **Performance Metrics** - Load factor, IO latency, UNL expiry
 - **Network Metrics** - Peer counts, connectivity, message rates
 - **Database Metrics** - NuDB size, cache statistics
 - **Consensus Metrics** - Proposal tracking, phase timing

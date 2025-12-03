@@ -71,44 +71,44 @@ All XRPL validator metrics at a glance. For detailed explanations, see the secti
 
 | # | Panel Name | Category | PanelType | Explanation |
 |---|------------|----------|-----------|-------------|
-| 1 | **Activity Rates** | Performance | Time Series | Activity and transaction processing rates over time |
-| 2 | **Agreement % Trend** | Validation | Time Series | Trend graph of validation agreement percentage over time |
+| 1 | **Activity Rates** | Performance | Time Series | Your validator vs network validation rates (Green=network ~3000/min, Yellow=yours ~15-20/min) |
+| 2 | **Agreement % Trend** | Validation | Time Series | Historical consensus agreement (Target: ≥99% excellent, 95-99% good, <90% critical) |
 | 3 | **Agreements (1h)** | Validation | Stat | How many validators agreed with your validations in the last hour |
 | 4 | **Agreements % (1h)** | Validation | Stat | Percentage of validators that agreed with your validations in the last hour |
 | 5 | **Agreements (24h)** | Validation | Stat | How many validators agreed with your validations in the last 24 hours |
 | 6 | **Agreements % (24h)** | Validation | Stat | Percentage of validators that agreed with your validations in the last 24 hours |
 | 7 | **Consensus** | Performance | Gauge | Consensus health and performance metrics (24-hour view) |
-| 8 | **Consensus Converge Time** | Performance | Time Series | Time it takes to reach consensus (historical trend) |
+| 8 | **Consensus Converge Time** | Performance | Time Series | Time to reach consensus (Fast: 2-3s, Normal: 3-4s, Slow: 4-6s, Investigate: >6s) |
 | 9 | **Current Ledger** | Ledger | Stat | Current validated ledger index (blockchain height) |
 | 10 | **Inbound Peers** | Network | Gauge | Peers connecting TO your validator (real-time, updates every 5s) |
 | 11 | **Insane Peers** | Network | Gauge | Peers with divergent ledger views (real-time, updates every 5s) |
-| 12 | **IO Latency** | Performance | Time Series | I/O operation latency in milliseconds |
-| 13 | **Job Queue** | Performance | Gauge | Job queue status (threads, queued, in progress, saturation) |
-| 14 | **Ledger Age** | Ledger | Gauge | Age of the last validated ledger in seconds |
-| 15 | **Ledger DB** | Storage | Stat | SQL ledger database disk usage |
-| 16 | **Ledger NuDB** | Storage | Stat | NuDB key-value store disk usage |
-| 17 | **Ledgers Per Minute** | Ledger | Stat | How fast the XRPL network is closing ledgers (15-20/min normal) |
-| 18 | **Load Factor** | Server | Stat | Server load multiplier (1.0 = normal, >5 = high load) |
-| 19 | **Load Factor Over Time** | Server | Time Series | Historical trend of server load factor |
-| 20 | **Missed (1h)** | Validation | Stat | Validation rounds YOUR validator missed in the last hour |
-| 21 | **Missed (24h)** | Validation | Stat | Validation rounds YOUR validator missed in the last 24 hours |
-| 22 | **Network TCP In / Out** | Network | Time Series | TCP network traffic in and out |
-| 23 | **Outbound Peers** | Network | Gauge | Peers your validator connects TO (real-time, updates every 5s) |
-| 24 | **Peer Count Over Time** | Network | Time Series | Historical trend of peer connections |
-| 25 | **Peer Disconnects** | Network | Stat | Cumulative peer disconnections |
-| 26 | **Peer Latency** | Network | Gauge | P90 network latency to peers in milliseconds (real-time, updates every 5s) |
-| 27 | **Proposers** | Performance | Gauge | Number of trusted validators proposing |
-| 28 | **Pubkey** | Server | Stat | Your validator public key (updates every 5-60s) |
-| 29 | **Quorum** | Performance | Gauge | Number of validations needed for quorum |
-| 30 | **Release Version** | Server | Stat | rippled build version (updates every 5-60s after upgrade) |
-| 31 | **State** | Server | Stat | Current rippled state (DISCONNECTED, FULL, PROPOSING, etc.) - Real-time via State Exporter (~1s latency) |
-| 32 | **Total Peers** | Network | Gauge | Number of peer connections (healthy: 10-30, real-time updates every 5s) |
-| 33 | **Transaction Rate** (1h) | Ledger | Gauge | Transactions per second on the network (1-hour view) |
-| 34 | **Transaction Rate** (24h) | Ledger | Time Series | Transactions per second on the network (24-hour view) |
+| 12 | **IO Latency** | Performance | Time Series | Disk I/O latency (NVMe: <5ms, SSD: 5-15ms, Acceptable: 15-30ms, Investigate: >30ms) |
+| 13 | **Ledger Age** | Ledger | Gauge | Age of the last validated ledger in seconds |
+| 14 | **Ledger DB** | Storage | Stat | SQL ledger database disk usage |
+| 15 | **Ledger NuDB** | Storage | Stat | NuDB key-value store disk usage |
+| 16 | **Ledgers Per Minute** | Ledger | Stat | How fast the XRPL network is closing ledgers (15-20/min normal) |
+| 17 | **Load Factor** | Server | Stat | Server load multiplier (1.0 = normal, >5 = high load) |
+| 18 | **Load Factor Over Time** | Server | Time Series | Load factor trend (Normal: ~1.0, Elevated: 1-2, High: 2-5, Critical: >5) |
+| 19 | **Missed (1h)** | Validation | Stat | Validation rounds YOUR validator missed in the last hour |
+| 20 | **Missed (24h)** | Validation | Stat | Validation rounds YOUR validator missed in the last 24 hours |
+| 21 | **Network TCP In / Out** | Network | Time Series | TCP traffic (Idle: 100-500, Normal: 500-2000, High: 2000+ seg/s) |
+| 22 | **Outbound Peers** | Network | Gauge | Peers your validator connects TO (real-time, updates every 5s) |
+| 23 | **Peer Count Over Time** | Network | Time Series | Peer connection trend (Healthy: 21-50, Acceptable: 15-21, Critical: <10) |
+| 24 | **Peer Disconnects** | Network | Stat | Cumulative peer disconnections |
+| 25 | **Peer Latency** | Network | Gauge | P90 network latency to peers in milliseconds (real-time, updates every 5s) |
+| 26 | **Proposers** | Performance | Gauge | Number of trusted validators proposing |
+| 27 | **Pubkey** | Server | Stat | Your validator public key (updates every 5-60s) |
+| 28 | **Quorum** | Performance | Gauge | Number of validations needed for quorum |
+| 29 | **Release Version** | Server | Stat | rippled build version (updates every 5-60s after upgrade) |
+| 30 | **State** | Server | Stat | Current rippled state (DISCONNECTED, FULL, PROPOSING, etc.) - Real-time via State Exporter (~1s latency) |
+| 31 | **Total Peers** | Network | Gauge | Number of peer connections (healthy: 10-30, real-time updates every 5s) |
+| 32 | **Transaction Rate** (1h) | Ledger | Gauge | Transactions per second on the network (1-hour view) |
+| 33 | **Transaction Rate** (24h) | Ledger | Time Series | TPS trend (Low: 5-15, Normal: 15-40, High: 40-100, Spike: >100) |
+| 34 | **UNL Expiry** | Network | Gauge | Days until Validator List (UNL) expires (real-time, updates every 2s) |
 | 35 | **Uptime** | Server | Stat | Time since rippled started (displayed as Xd:Xh:Xm) |
 | 36 | **Validation Rate** (1h) | Validation | Stat | How many validations YOUR validator sends per minute (1-hour view) |
-| 37 | **Validation Rate** (24h) | Validation | Time Series | How many validations YOUR validator sends per minute (24-hour view) |
-| 38 | **Validator CPU Load** | Performance | Time Series | CPU load of the rippled validator process |
+| 37 | **Validation Rate** (24h) | Validation | Time Series | Your validation rate trend (Healthy: 12-18/min, Low: 10-12/min, Critical: <10/min) |
+| 38 | **Validator CPU Load** | Performance | Time Series | rippled CPU usage (Normal: 5-30%, High: 30-80%, Investigate: >100% sustained) |
 | 39 | **Validations Sent** | Validation | Stat | Validations sent by YOUR validator since rippled restarted (smart counter with restart detection) |
 | 40 | **XRP Fees** | Info | Stat | Network fee information (updates every 5-60s) |
 
@@ -1286,7 +1286,7 @@ xrpl_pubkey_realtime{instance="validator",pubkey="nHD3hEnshArWJFtFoHtDKbMdoTr1Fy
 - `xrpl_server_load_factor`
 - `xrpl_io_latency_ms`
 - `xrpl_consensus_converge_time_seconds`
-- `xrpl_jq_trans_overflow_total`
+- `xrpl_unl_expiry_days_realtime` (State Exporter)
 - `xrpl_peer_disconnects_total`
 - `xrpl_peer_disconnects_resources_total`
 - `xrpl_server_uptime`

@@ -1697,7 +1697,7 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "Time since your validator last started. Longer uptimes indicate stability. Restarts reset this counter.",
+      "description": "Time since your validator (rippled) last started. Longer uptimes indicate stability. Restarts reset this counter. Frequent restarts may indicate crashes or manual intervention.\n\nNo thresholds - longer is generally better.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1771,7 +1771,7 @@
         "type": "prometheus",
         "uid": "state-exporter"
       },
-      "description": "Current operational state of your XRPL validator. Proposing (green) means actively participating in consensus. Full means synced and ready. Yellow states indicate syncing or connecting.",
+      "description": "Current operational state of your XRPL validator. Indicates sync status and consensus participation level.\n\nStates (best to worst):\n- Green: proposing (actively validating), full (synced)\n- Yellow: validating, tracking, syncing, connected\n- Red: disconnected, offline",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1904,7 +1904,7 @@
         "type": "prometheus",
         "uid": "state-exporter"
       },
-      "description": "Latest validated ledger sequence number on the XRPL network. New ledgers close approximately every 3-4 seconds.",
+      "description": "Latest validated ledger sequence number on the XRPL network. New ledgers close approximately every 3-4 seconds. This number should continuously increase.\n\nNo thresholds - always increasing.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1979,7 +1979,7 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "Validator rippled software version.",
+      "description": "Your rippled software version. Keep updated for security and network compatibility. Check xrpl.org for latest releases and upgrade advisories.\n\nNo thresholds - check for updates regularly.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2064,7 +2064,7 @@
         "type": "prometheus",
         "uid": "state-exporter"
       },
-      "description": "Validator server information including public key, rippled version, node size, and ledger range.",
+      "description": "Your validator's public key (nHU...). This uniquely identifies your validator on the network. Used in validator lists and for tracking your validator's reputation.\n\nNo thresholds - informational.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2154,6 +2154,7 @@
         "type": "prometheus",
         "uid": "state-exporter"
       },
+      "description": "Current XRPL network fee settings. Base Fee is the minimum transaction cost. Reserve Base is the minimum XRP an account must hold. Reserve Increment is XRP reserved per owned object.\n\nNo thresholds - network-determined values.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2262,7 +2263,7 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "Total validations sent by this validator since rippled last restarted. Survives monitor restarts.",
+      "description": "Total validations sent by this validator since rippled last started. Resets on rippled restart but survives monitor restarts. Should steadily increase at ~15-18 per minute.\n\nNo thresholds - should always increase.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2336,7 +2337,7 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "How fast the XRPL network is closing ledgers (network-wide metric). Typically 15-20 ledgers/min. Compare with Validation Rate to monitor your participation.",
+      "description": "Network-wide ledger close rate in ledgers per minute. Typically 15-18/min (one ledger every 3-4 seconds). Compare with your Validation Rate to monitor participation.\n\nThresholds:\n- Green: ≥9/min\n- Yellow: 8/min\n- Red: <8/min",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2423,7 +2424,7 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "How many validation messages YOUR validator publishes per minute. Should track closely with Ledgers Per Minute (~94%+). Lower values indicate missed validations.",
+      "description": "Validation messages YOUR validator publishes per minute. Should track closely with Ledgers Per Minute. Lower values indicate your validator is missing validations.\n\nThresholds:\n- Green: ≥12/min\n- Yellow: 10-11/min\n- Red: <10/min",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2503,7 +2504,7 @@
         "type": "prometheus",
         "uid": "state-exporter"
       },
-      "description": "Seconds since the last validated ledger closed. Should typically be 0-5 seconds. Higher values indicate your validator may be falling behind.",
+      "description": "Seconds since the last validated ledger closed. Should reset to 0 every 3-4 seconds as new ledgers close. High values indicate your validator may be falling behind the network.\n\nThresholds:\n- Green: ≤10 seconds\n- Yellow: 10-30 seconds\n- Red: >30 seconds",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2585,7 +2586,7 @@
         "type": "prometheus",
         "uid": "state-exporter"
       },
-      "description": "Server load multiplier. 1.0 is normal. Values >2 indicate high load. Values >5 suggest performance issues. Used to calculate transaction fee multipliers.",
+      "description": "Server load multiplier affecting transaction fees. 1.0 is normal baseline. High values indicate the server is under stress and may reject transactions or increase fees.\n\nThresholds:\n- Green: <100 (1.0x multiplier)\n- Yellow: 100-499 (1-5x multiplier)\n- Red: ≥500 (5x+ multiplier)",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2672,7 +2673,7 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "Rate of peer disconnections per second. Some churn is normal, but high rates indicate network instability or connectivity issues.",
+      "description": "Rate of peer disconnections per second. Some churn is normal as peers rotate. Sustained high rates indicate network instability, firewall issues, or connectivity problems.\n\nThresholds:\n- Green: <0.1/sec\n- Red: ≥0.1/sec",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2749,7 +2750,7 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "Main ledger database size on disk in bytes. Grows over time. Monitor for disk space planning. ~30-40GB typical for validators.",
+      "description": "Main ledger database size on disk (SQLite). Grows over time based on ledger history retention. Monitor for disk space planning.\n\nThresholds:\n- Green: <40 GB\n- Yellow: 40-53 GB\n- Red: >53 GB",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2832,7 +2833,7 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "NuDB ledger database size. Typically 10-30 GiB with online_delete enabled, can grow larger with full history retention. Monitor growth trends.",
+      "description": "NuDB ledger database size (key-value store). Size depends on online_delete setting. Typically 10-30 GB with deletion enabled, larger with full history retention.\n\nThresholds:\n- Green: <40 GB\n- Yellow: 40-60 GB\n- Red: >60 GB",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2915,7 +2916,7 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "Percentage of ledgers where your validator agreed with network consensus in the last hour. More sensitive to recent issues than 24h metric.",
+      "description": "Percentage of ledgers where your validator agreed with network consensus in the last hour. More sensitive to recent issues than the 24h metric.\n\nThresholds:\n- Green: ≥98%\n- Yellow: 95-97%\n- Red: <95%",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -3000,7 +3001,7 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "Total ledger validations agreed with network consensus in the last hour. Useful for spotting recent problems.",
+      "description": "Total count of ledger validations where your validator agreed with network consensus in the last hour. Typically ~900-1200 per hour. Compare with Missed (1h) to identify issues.\n\nNo thresholds - informational metric.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -3075,7 +3076,7 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "Ledgers missed in the last hour. Even 1-2 missed validations may warrant investigation if it's a pattern.",
+      "description": "Ledgers your validator should have validated but missed in the last hour. Ideally 0. Even 1-2 missed validations warrant investigation if it's a pattern. High counts indicate connectivity, sync, or performance issues.\n\nNo thresholds - lower is always better.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -3151,7 +3152,7 @@
         "type": "prometheus",
         "uid": "state-exporter"
       },
-      "description": "Total number of peer rippled servers connected to your validator. Healthy validators typically maintain 30-50 peers. Updates every 5 seconds.",
+      "description": "Total number of peer rippled servers connected to your validator. Healthy validators typically maintain 21+ peers for reliable network participation.\n\nThresholds:\n- Green: ≥21 peers\n- Yellow: 19-20 peers\n- Red: <19 peers",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -3233,7 +3234,7 @@
         "type": "prometheus",
         "uid": "state-exporter"
       },
-      "description": "Peers your validator connected TO. Your validator actively maintains these connections. Updates every 5 seconds.",
+      "description": "Peers your validator actively connected TO. Your validator initiates and maintains these outbound connections. Important for network resilience.\n\nThresholds:\n- Green: ≥6 peers\n- Yellow: 5 peers\n- Red: <5 peers",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -3314,7 +3315,7 @@
         "type": "prometheus",
         "uid": "state-exporter"
       },
-      "description": "Peers that connected TO your validator. Higher inbound counts suggest your validator is well-connected and discoverable. Updates every 5 seconds.",
+      "description": "Peers that connected TO your validator. Higher inbound counts indicate your validator is well-connected and discoverable on the network.\n\nThresholds:\n- Green: ≥6 peers\n- Yellow: 5 peers\n- Red: <5 peers",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -3395,7 +3396,7 @@
         "type": "prometheus",
         "uid": "state-exporter"
       },
-      "description": "Peers on a different ledger chain (wrong fork). Usually 0-3 during normal operation. High numbers indicate network split or issues. Updates every 5 seconds.",
+      "description": "Peers on a different ledger chain (wrong network fork). Usually 0-3 during normal operation. High counts may indicate a network split, misconfigured peers, or testnet connections.\n\nThresholds:\n- Green: <10 peers\n- Yellow: 10-19 peers\n- Red: ≥20 peers",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -3472,7 +3473,7 @@
         "type": "prometheus",
         "uid": "state-exporter"
       },
-      "description": "Network latency to connected peers in milliseconds. Shows the latency that 90% of peers experience or better. <200ms excellent, 200-350ms good, >350ms investigate. More reliable than average as it filters out slowest 10% outliers. Updates every 5 seconds.",
+      "description": "Network latency to connected peers (P90 - 90th percentile). More reliable than average as it filters out the slowest 10% outliers. Lower latency improves consensus participation.\n\nThresholds:\n- Green: <400ms\n- Yellow: 400-500ms\n- Red: >500ms",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -3564,7 +3565,7 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "Percentage of ledgers where your validator agreed with network consensus in the last 24 hours. Should be >95%. Low values indicate network connectivity or sync issues.",
+      "description": "Percentage of ledgers where your validator agreed with network consensus in the last 24 hours. The key metric for overall validator health and reliability.\n\nThresholds:\n- Green: ≥99%\n- Yellow: 95-98%\n- Red: <95%",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -3649,7 +3650,7 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "Total number of ledgers your validator successfully validated and agreed with network consensus in the last 24 hours.",
+      "description": "Total count of ledgers your validator successfully validated and agreed with network consensus in the last 24 hours. Typically ~21,600-25,920 per day (15-18 ledgers/min). Compare with Missed (24h) for context.\n\nNo thresholds - informational metric.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -3723,7 +3724,7 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "Number of ledgers your validator should have validated but didn't in the last 24 hours. Lower is better. >50 may indicate issues.",
+      "description": "Ledgers your validator should have validated but missed in the last 24 hours. Ideally near 0. Values >50 indicate persistent connectivity, sync, or performance issues requiring investigation.\n\nNo thresholds - lower is always better.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -3798,7 +3799,7 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "Counts transactions handled per second, gauging processing speed under load.",
+      "description": "Network transactions processed per second (TPS). Indicates XRPL network activity level. Typical range is 10-40 TPS. Very high rates may stress validator resources.\n\nThresholds:\n- Green: <200 TPS\n- Yellow: 200-500 TPS\n- Red: >500 TPS",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -3880,7 +3881,7 @@
         "type": "prometheus",
         "uid": "state-exporter"
       },
-      "description": "Number of validators that proposed in the last consensus round. Should be close to or higher than quorum. Low values may indicate network issues.",
+      "description": "Number of validators that proposed in the last consensus round. Should be close to or higher than quorum for healthy consensus. Low values may indicate network-wide issues.\n\nThresholds:\n- Green: ≥11 proposers\n- Yellow: 10 proposers\n- Red: <10 proposers",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -3960,7 +3961,7 @@
         "type": "prometheus",
         "uid": "state-exporter"
       },
-      "description": "Number of UNL validators required for consensus. Determined by your validators.txt configuration. Default Ripple UNL uses 28-29.",
+      "description": "Number of UNL validators required to reach consensus (80% of trusted validators). Determined by your validator list configuration. Default Ripple UNL typically requires 28-29.\n\nThresholds:\n- Green: 20-40 (healthy range)\n- Yellow: 19 (low end)\n- Red: <19 or >40 (abnormal)",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -4040,7 +4041,7 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "Times how long the last ledger took to reach consensus, indicating agreement efficiency.",
+      "description": "Time in seconds for the last ledger to reach network consensus. Indicates how efficiently the network is agreeing on transactions. Longer times may signal network congestion or validator issues.\n\nThresholds:\n- Green: <6 seconds\n- Yellow: 6-7 seconds\n- Red: >7 seconds",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -4199,7 +4200,7 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "CPU usage of rippled validator process. Values can exceed 100% on multi-core systems (e.g., 200% = 2 full cores).",
+      "description": "CPU usage of the rippled validator process over time. Values can exceed 100% on multi-core systems (e.g., 200% = 2 full cores). Monitor for sustained high usage indicating performance issues.\n\nTypical ranges:\n- Normal: 5-30%\n- High activity: 30-80%\n- Investigate: >100% sustained",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -4310,7 +4311,7 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "Rate of TCP segments sent and received per second, including data and control segments",
+      "description": "TCP network traffic rate for your validator in segments per second. Shows both inbound and outbound traffic patterns. Spikes correlate with network activity and peer synchronization.\n\nTypical ranges:\n- Idle: 100-500 seg/s\n- Normal: 500-2000 seg/s\n- High activity: 2000+ seg/s",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -4453,7 +4454,7 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "Validation activity rates measured in validations per minute. Green line shows total network validations (~3000/min from all validators). Yellow line shows only your validator's validations (~15-20/min).",
+      "description": "Validation activity rates over time. Compare your validator's output against network totals to ensure healthy participation.\n\nLines explained:\n- Green: Total network validations (~3000/min from all validators)\n- Yellow: YOUR validator's validations (~15-20/min)\n\nYour line should track steadily; drops indicate missed validations.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -4555,7 +4556,7 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "Historical view of server load factor. Shows performance trends and load patterns. Normal operation shows consistent values around 1.0. Sustained spikes above 2.0 indicate increased network congestion or server stress. Use this to identify performance degradation trends and plan capacity upgrades.",
+      "description": "Historical trend of server load factor over time. Use to identify performance patterns, degradation trends, and capacity planning needs.\n\nTypical ranges:\n- Normal: ~1.0 (baseline)\n- Elevated: 1.0-2.0 (monitor)\n- High: 2.0-5.0 (investigate)\n- Critical: >5.0 (action needed)",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -4653,7 +4654,7 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "Network transaction throughput over time in transactions per second (TPS). Shows XRPL network activity patterns. Typical range is 10-40 TPS. Sudden drops to 0 may indicate data collection issues. Spikes above 50 TPS indicate high network activity periods. Useful for correlating validator performance with network load.",
+      "description": "XRPL network transaction throughput over time. Use to correlate validator performance with network load and identify activity patterns.\n\nTypical ranges:\n- Low activity: 5-15 TPS\n- Normal: 15-40 TPS\n- High activity: 40-100 TPS\n- Spike: >100 TPS (network events)",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -4752,7 +4753,7 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "Historical validation agreement percentage. Tracks how consistently your validator agrees with network consensus. Should remain stable above 95%. Dips indicate potential issues with connectivity, performance, or UNL configuration. Use to identify patterns in validation problems and verify fixes.",
+      "description": "Historical trend of your validator's agreement with network consensus. Use to identify patterns in validation problems and verify fixes over time.\n\nTarget ranges:\n- Excellent: ≥99%\n- Good: 95-99%\n- Concerning: 90-95%\n- Critical: <90% (investigate immediately)",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -4860,7 +4861,7 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "Disk I/O response time over time in milliseconds. Critical for validator performance as ledger operations depend on fast disk access. <5ms excellent for NVMe, <20ms acceptable. Increasing trends suggest disk degradation or saturation. Spikes correlate with heavy ledger processing or database maintenance.",
+      "description": "Disk I/O latency over time. Critical for validator performance as ledger operations depend on fast disk access. Increasing trends may indicate disk degradation or saturation.\n\nTypical ranges:\n- NVMe/SSD excellent: <5ms\n- SSD good: 5-15ms\n- Acceptable: 15-30ms\n- Investigate: >30ms",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -4969,7 +4970,7 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "How many validation messages YOUR validator publishes per minute. Should track closely with Ledgers Per Minute (~94%+). Lower values indicate missed validations.",
+      "description": "Historical trend of YOUR validator's validation rate over time. Use to identify patterns in validation performance and correlate with other metrics.\n\nTarget ranges:\n- Healthy: 12-18/min (tracks ledger close rate)\n- Low: 10-12/min (some missed)\n- Critical: <10/min (investigate)",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -5067,7 +5068,7 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "Time required to reach consensus on each ledger in seconds. Typical range is 2-4 seconds per ledger. Values consistently above 5 seconds indicate network issues, high load, or insufficient proposers. Use to diagnose consensus delays and network participation problems.",
+      "description": "Time required for network to reach consensus on each ledger. Use to diagnose consensus delays and network participation problems over time.\n\nTypical ranges:\n- Fast: 2-3 seconds\n- Normal: 3-4 seconds\n- Slow: 4-6 seconds\n- Investigate: >6 seconds consistently",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -5166,7 +5167,7 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "Total connected peer servers over time. Healthy validators maintain 30-50 stable peer connections. Large fluctuations indicate network instability, firewall issues, or connectivity problems. Gradual increases suggest growing network reach. Sudden drops may indicate your validator became unreachable.",
+      "description": "Historical trend of peer connections. Use to identify connectivity patterns, network stability, and reachability issues over time.\n\nTypical ranges:\n- Healthy: 21-50 peers (stable)\n- Acceptable: 15-21 peers\n- Low: 10-15 peers (monitor)\n- Critical: <10 peers (investigate)",
       "fieldConfig": {
         "defaults": {
           "color": {
