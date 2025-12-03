@@ -60,43 +60,49 @@ v3.0 is built on three core principles:
 │  │             │  │                             │  │          │  │                │ │
 │  │ • Uptime    │  │ • WebSocket streams         │  │ • State  │  │ • CPU, RAM     │ │
 │  │   formatted │  │ • HTTP polling (5s/60s/5m)  │  │   (2s)   │  │ • Disk, Net    │ │
-│  │ • 5s poll   │  │ • Event handlers            │  │ • Peers  │  │ • System load  │ │
+│  │ • 5s scrape │  │ • Event handlers            │  │ • Peers  │  │ • System load  │ │
 │  │             │  │ • Validation tracking       │  │   (5s)   │  │                │ │
 │  └──────┬──────┘  └─────────────┬───────────────┘  └────┬─────┘  └───────┬────────┘ │
-│         │                       │                       │                │          │
-│         │ /metrics              │ POST metrics          │ /metrics       │ /metrics │
-│         │                       │                       │ /api/v1/query  │          │
-│         ▼                       ▼                       ▼                ▼          │
-│  ┌──────────────────────────────────────────────────────────────────────────────┐   │
-│  │                        vmagent :8427                                         │   │
-│  │                                                                              │   │
-│  │   Scrapes all exporters → Pushes to VictoriaMetrics                          │   │
-│  │   • Node Exporter :9100 (every 15s)                                          │   │
-│  │   • Uptime Exporter :9101 (every 10s)                                        │   │
-│  │   • State Exporter :9102 (every 5s)                                          │   │
-│  └──────────────────────────────────┬───────────────────────────────────────────┘   │
-│                                     │                                               │
-│                                     │ HTTP POST :8428                               │
-│                                     │ /api/v1/write                                 │
-│                                     ▼                                               │
-│  ┌──────────────────────────────────────────────────────────────────────────────┐   │
-│  │                     VictoriaMetrics :8428                                    │   │
-│  │                                                                              │   │
-│  │   Time-series database                                                       │   │
-│  │   • Stores all historical metrics                                            │   │
-│  │   • PromQL query interface                                                   │   │
-│  │   • 365-day retention                                                        │   │
-│  │   • 7x better compression than Prometheus                                    │   │
-│  └──────────────────────────────────┬───────────────────────────────────────────┘   │
-│                                     │                                               │
-│                                     │ PromQL queries                                │
-│                                     ▼                                               │
+│         │                       │                       │    ▲           │          │
+│         │                       │                       │    │           │          │
+│         │ /metrics              │ POST :8428            │    │ PromQL    │ /metrics │
+│         │ (scraped)             │ /api/v1/import/       │    │ queries   │ (scraped)│
+│         │                       │ prometheus            │    │ (direct)  │          │
+│         │                       │                       │    │           │          │
+│         │      ┌────────────────┼───────────────────────┼────┼───────────┘          │
+│         │      │                │                       │    │                      │
+│         ▼      ▼                │               /metrics│    │                      │
+│  ┌─────────────────────┐        │               (scraped)    │                      │
+│  │   vmagent :8427     │        │                       │    │                      │
+│  │                     │        │                       ▼    │                      │
+│  │ Scrapes exporters:  │        │              ┌─────────────┴───┐                  │
+│  │ • Node :9100 (15s)  │        │              │                 │                  │
+│  │ • Uptime :9101 (10s)│        │              │                 │                  │
+│  │ • State :9102 (5s)  │        │              │                 │                  │
+│  └──────────┬──────────┘        │              │                 │                  │
+│             │                   │              │                 │                  │
+│             │ /api/v1/write     │              │                 │                  │
+│             │ (remote write)    │              │                 │                  │
+│             ▼                   ▼              │                 │                  │
+│  ┌──────────────────────────────────────────┐  │                 │                  │
+│  │          VictoriaMetrics :8428           │  │                 │                  │
+│  │                                          │  │                 │                  │
+│  │   Time-series database                   │  │                 │                  │
+│  │   • Stores all historical metrics        │  │                 │                  │
+│  │   • PromQL query interface               │  │                 │                  │
+│  │   • 365-day retention                    │  │                 │                  │
+│  │   • 7x better compression than Prometheus│  │                 │                  │
+│  └────────────────────┬─────────────────────┘  │                 │                  │
+│                       │                        │                 │                  │
+│                       │ PromQL queries         │                 │                  │
+│                       │ (historical data)      │                 │                  │
+│                       ▼                        ▼                 │                  │
 │  ┌──────────────────────────────────────────────────────────────────────────────┐   │
 │  │                        Grafana :3000                                         │   │
 │  │                                                                              │   │
 │  │   Dashboard & Alerting                                                       │   │
-│  │   • Queries VictoriaMetrics (historical data)                                │   │
-│  │   • Queries State Exporter directly (real-time state/peers)                  │   │
+│  │   • VictoriaMetrics datasource: historical metrics (validation counts, etc.) │   │
+│  │   • StateExporter datasource: real-time state & peers (2-5s latency)         │   │
 │  │   • Auto-provisioned dashboards                                              │   │
 │  │   • Email/webhook alerts                                                     │   │
 │  └──────────────────────────────────┬───────────────────────────────────────────┘   │
