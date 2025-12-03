@@ -573,7 +573,8 @@ async def fetch_peers(client: httpx.AsyncClient) -> dict:
 
                 peer_count = len(peers)
                 peers_inbound = sum(1 for p in peers if p.get('inbound') is True)
-                peers_outbound = sum(1 for p in peers if p.get('inbound') is False)
+                # Outbound peers don't have 'inbound' field (it's missing, not False)
+                peers_outbound = peer_count - peers_inbound
 
                 # Insane peers: sanity field exists and is not 'sane'
                 peers_insane = sum(1 for p in peers if p.get('sanity') and p.get('sanity') != 'sane')
