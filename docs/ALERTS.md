@@ -13,6 +13,7 @@
 - [Configuring Webhook Alerts](#configuring-webhook-alerts)
 - [Understanding contact-points.yaml](#understanding-contact-pointsyaml)
 - [Testing Your Alert Setup](#testing-your-alert-setup)
+- [Testing Webhooks with Free Services](#testing-webhooks-with-free-services)
 - [Understanding Alert Notifications](#understanding-alert-notifications)
 - [Managing Alert Fatigue](#managing-alert-fatigue)
 - [Troubleshooting](#troubleshooting)
@@ -1035,6 +1036,105 @@ Before relying on alerts in production, verify:
 - [ ] Multiple channels work simultaneously (if configured)
 - [ ] Alert history visible in Grafana UI
 - [ ] No errors in Grafana logs
+
+---
+
+## Testing Webhooks with Free Services
+
+Don't have a Discord, Slack, or other webhook set up yet? You can test webhook functionality using free online services that capture and display incoming HTTP requests.
+
+### Free Webhook Testing Services
+
+| Service | URL | Signup Required | Features |
+|---------|-----|-----------------|----------|
+| **Pipedream** | https://pipedream.com | Yes (free) | Real-time payload viewer, request history |
+| **webhook.site** | https://webhook.site | No | Instant unique URL, no signup |
+| **RequestBin** | https://requestbin.com | No | Simple payload inspection |
+| **Beeceptor** | https://beeceptor.com | No | Mock API responses |
+
+### Testing with Pipedream (Recommended)
+
+Pipedream provides a clean interface to inspect webhook payloads in real-time.
+
+#### Step 1: Get Your Test Webhook URL
+
+1. Go to https://pipedream.com and create a free account
+2. Click **New** → **HTTP / Webhook** → **New Requests**
+3. Copy the unique URL provided (e.g., `https://xxxxxx.m.pipedream.net`)
+
+#### Step 2: Create Webhook Contact Point in Grafana
+
+1. Open Grafana: http://localhost:3000
+2. Go to **Alerting** → **Contact points** (left sidebar)
+3. Click **"+ Create contact point"** button (top right)
+4. Fill in the details:
+   - **Name:** `webhook-test`
+   - **Integration:** Select **Webhook** from dropdown
+5. In the Webhook settings:
+   - **URL:** Paste your Pipedream URL
+6. Expand **Optional Webhook settings**
+7. Set **HTTP Method** dropdown to **POST**
+8. Click **"Test"** button → Click **"Send test notification"**
+9. Check your Pipedream page - you should see the payload arrive instantly!
+10. Click the blue **"Save contact point"** button at the bottom
+
+#### Step 3: Verify the Payload
+
+In Pipedream, you'll see a JSON payload like this:
+
+```json
+{
+  "receiver": "test",
+  "status": "firing",
+  "alerts": [
+    {
+      "status": "firing",
+      "labels": {
+        "alertname": "TestAlert",
+        "grafana_folder": "Test Folder",
+        "instance": "Grafana"
+      },
+      "annotations": {
+        "summary": "Notification test"
+      },
+      "startsAt": "2025-12-04T05:18:09.535339473Z",
+      "endsAt": "0001-01-01T00:00:00Z",
+      "fingerprint": "326ea703b01f6100"
+    }
+  ],
+  "groupLabels": { ... },
+  "commonLabels": { ... },
+  "commonAnnotations": { "summary": "Notification test" },
+  "externalURL": "http://localhost:3000/",
+  "version": "1"
+}
+```
+
+**If you see this payload:** ✅ Webhook functionality is working! You can now configure real webhooks (Discord, Slack, etc.) with confidence.
+
+### Testing with webhook.site (No Signup)
+
+For quick testing without creating an account:
+
+1. Go to https://webhook.site
+2. You instantly receive a unique URL (displayed on the page)
+3. Copy the URL and follow Steps 2-3 above
+4. Payloads appear in real-time on the webhook.site page
+
+### Why Test with These Services?
+
+- **Verify Grafana can send webhooks** before configuring production endpoints
+- **Inspect the exact payload format** to understand what data is sent
+- **Debug issues** - if webhook.site receives data but Discord doesn't, the problem is with your Discord webhook URL
+- **No cost** - test without setting up Discord servers or Slack workspaces
+
+### After Testing
+
+Once you've confirmed webhooks work:
+
+1. Delete the test contact point (optional)
+2. Configure your real webhook (Discord, Slack, etc.) following the [Configuring Webhook Alerts](#configuring-webhook-alerts) section
+3. The payload format is identical - if the test worked, your real webhook will work too
 
 ---
 
