@@ -136,6 +136,7 @@ NODE_EXPORTER_PORT=""
 UPTIME_EXPORTER_PORT=""
 STATE_EXPORTER_PORT=""
 VMAGENT_PORT=""
+COLLECTOR_PORT=""
 SKIP_REQUIREMENTS=false
 REQUIREMENTS_CHECKED=false
 
@@ -515,6 +516,10 @@ is_port_already_selected() {
         echo "State Exporter"
         return 0
     fi
+    if [ -n "$COLLECTOR_PORT" ] && [ "$COLLECTOR_PORT" = "$port" ] && [ "$exclude_service" != "collector" ]; then
+        echo "Collector"
+        return 0
+    fi
 
     return 1
 }
@@ -828,11 +833,57 @@ step_port_configuration() {
     fi
 
     echo ""
+
+    # 7. Collector port
+    if [ -z "$COLLECTOR_PORT" ]; then
+        local suggested_collector=$(find_available_port 8090)
+        if [ "$suggested_collector" -ne 8090 ]; then
+            print_warning "Port 8090 is in use"
+        fi
+        while true; do
+            local port_input=$(read_port_with_navigation "Collector port [$suggested_collector]: " "$suggested_collector")
+
+            # Handle navigation
+            if [ "$port_input" = "BACK" ]; then
+                return 1  # Go back to Requirements
+            elif [ "$port_input" = "QUIT" ]; then
+                print_info "Installation cancelled"
+                exit 0
+            fi
+
+            COLLECTOR_PORT=$port_input
+
+            if ! [[ "$COLLECTOR_PORT" =~ ^[0-9]+$ ]] || [ "$COLLECTOR_PORT" -lt 1024 ] || [ "$COLLECTOR_PORT" -gt 65535 ]; then
+                print_error "Invalid port. Enter a port between 1024-65535"
+                continue
+            fi
+
+            if check_port "$COLLECTOR_PORT"; then
+                suggested_collector=$(find_available_port $((COLLECTOR_PORT + 1)))
+                print_warning "Port $COLLECTOR_PORT is in use. Try $suggested_collector"
+                continue
+            fi
+
+            # Check if port already selected for another service
+            local conflict_service=$(is_port_already_selected "$COLLECTOR_PORT" "collector")
+            if [ -n "$conflict_service" ]; then
+                print_warning "Port $COLLECTOR_PORT is already selected for $conflict_service"
+                continue
+            fi
+
+            break
+        done
+        print_status "Collector port: $COLLECTOR_PORT"
+    else
+        print_status "Collector port: $COLLECTOR_PORT (previously configured)"
+    fi
+
+    echo ""
     echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
     echo ""
 
     # Check if ports were already configured
-    if [ -n "$GRAFANA_PORT" ] && [ -n "$VICTORIA_PORT" ] && [ -n "$NODE_EXPORTER_PORT" ] && [ -n "$UPTIME_EXPORTER_PORT" ] && [ -n "$STATE_EXPORTER_PORT" ] && [ -n "$VMAGENT_PORT" ]; then
+    if [ -n "$GRAFANA_PORT" ] && [ -n "$VICTORIA_PORT" ] && [ -n "$NODE_EXPORTER_PORT" ] && [ -n "$UPTIME_EXPORTER_PORT" ] && [ -n "$STATE_EXPORTER_PORT" ] && [ -n "$VMAGENT_PORT" ] && [ -n "$COLLECTOR_PORT" ]; then
         echo "Options:"
         echo "  [Enter] Continue to Environment Setup"
         echo "  [r]     Reconfigure ports"
@@ -851,6 +902,7 @@ step_port_configuration() {
                 UPTIME_EXPORTER_PORT=""
                 STATE_EXPORTER_PORT=""
                 VMAGENT_PORT=""
+                COLLECTOR_PORT=""
                 step_port_configuration
                 return $?
                 ;;
@@ -971,6 +1023,7 @@ step_review_and_install() {
     echo "  Node Exporter:    http://localhost:$NODE_EXPORTER_PORT"
     echo "  Uptime Exporter:  http://localhost:$UPTIME_EXPORTER_PORT"
     echo "  State Exporter:   http://localhost:$STATE_EXPORTER_PORT"
+    echo "  Collector:        http://localhost:$COLLECTOR_PORT"
     echo ""
     echo -e "${CYAN}Environment Configuration:${NC}"
 
