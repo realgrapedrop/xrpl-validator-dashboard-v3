@@ -30,7 +30,7 @@ contactPoints:
       - uid: xrpl-email
         type: email
         settings:
-          addresses: tmelander@gmail.com
+          addresses: your-email@example.com
           singleEmail: false
         disableResolveMessage: false
 
