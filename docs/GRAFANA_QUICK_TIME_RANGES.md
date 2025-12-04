@@ -6,6 +6,21 @@
 
 ---
 
+## Table of Contents
+
+- [Overview](#overview)
+- [Recommended Presets for XRPL Validator Monitoring](#recommended-presets-for-xrpl-validator-monitoring)
+- [Configuration Methods](#configuration-methods)
+- [Implementation for XRPL Monitor v3](#implementation-for-xrpl-monitor-v3)
+- [Time Range Format Reference](#time-range-format-reference)
+- [Validator Monitoring Workflows](#validator-monitoring-workflows)
+- [Testing the Configuration](#testing-the-configuration)
+- [Troubleshooting](#troubleshooting)
+- [Phase 1 Implementation Status](#phase-1-implementation-status)
+- [Next Steps](#next-steps)
+
+---
+
 ## Overview
 
 Grafana 12.1.1 introduces configurable quick time range presets that appear in the time picker dropdown. These replace the previous hardcoded defaults and can be customized per user or organization-wide.

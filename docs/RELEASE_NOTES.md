@@ -5,6 +5,20 @@
 
 ---
 
+## Table of Contents
+
+- [Overview](#overview)
+- [What's New in v3.0](#whats-new-in-v30)
+- [Breaking Changes](#breaking-changes)
+- [Performance Improvements](#performance-improvements)
+- [Known Issues](#known-issues)
+- [Deprecations](#deprecations)
+- [Future Roadmap](#future-roadmap)
+- [Changelog](#changelog)
+- [Support](#support)
+
+---
+
 ## Overview
 
 **XRPL Monitor v3.0 is a complete architectural rewrite** that transforms validator monitoring with real-time WebSocket streams, the official xrpl-py library, and VictoriaMetrics for dramatically improved performance and reliability.

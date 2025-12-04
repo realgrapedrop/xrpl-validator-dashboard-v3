@@ -2,6 +2,23 @@
 
 This guide covers how to backup and restore the Grafana database and configuration.
 
+---
+
+## Table of Contents
+
+- [Why Backups Are Critical](#why-backups-are-critical)
+- [Quick Reference](#quick-reference)
+- [Backup Process](#backup-process)
+- [Restore Process](#restore-process)
+- [Backup Storage](#backup-storage)
+- [Manual Backup (Without Script)](#manual-backup-without-script)
+- [Troubleshooting](#troubleshooting)
+- [Best Practices](#best-practices)
+- [Recovery Scenarios](#recovery-scenarios)
+- [Summary](#summary)
+
+---
+
 ## Why Backups Are Critical
 
 Grafana stores important data that is NOT in the provisioned files:

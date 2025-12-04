@@ -2,6 +2,26 @@
 
 XRPL Monitor can run fully containerized using Docker Compose. This makes it perfect for turnkey deployments like **Rippled-In-A-Box**.
 
+---
+
+## Table of Contents
+
+- [Quick Start](#quick-start)
+- [Architecture](#architecture)
+- [Volume Mounts](#volume-mounts)
+- [Configuration](#configuration)
+- [Deployment Scenarios](#deployment-scenarios)
+- [Troubleshooting](#troubleshooting)
+- [Metrics Collection](#metrics-collection)
+- [Performance](#performance)
+- [Security](#security)
+- [Updates](#updates)
+- [Logs](#logs)
+- [Health Checks](#health-checks)
+- [Integration with Rippled-In-A-Box](#integration-with-rippled-in-a-box)
+
+---
+
 ## Quick Start
 
 1. **Configure environment**:
