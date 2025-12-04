@@ -133,8 +133,32 @@ get_service_status() {
 show_status() {
     echo ""
     echo "rippled Connection:"
+
+    # Check HTTP RPC connectivity and get state
+    local http_url="${RIPPLED_HTTP_URL:-http://localhost:5005}"
+    local rippled_state
+    rippled_state=$(curl -s -m 2 -X POST -H 'Content-Type: application/json' \
+        -d '{"method":"server_info"}' "$http_url" 2>/dev/null | \
+        grep -o '"server_state":"[^"]*"' | cut -d'"' -f4)
+
+    if [ -n "$rippled_state" ]; then
+        # Color based on state
+        case "$rippled_state" in
+            proposing|full)
+                printf "  %-20s %s - ${GREEN}%s${NC}\n" "HTTP RPC:" "$http_url" "$rippled_state"
+                ;;
+            connected|syncing|tracking)
+                printf "  %-20s %s - ${YELLOW}%s${NC}\n" "HTTP RPC:" "$http_url" "$rippled_state"
+                ;;
+            *)
+                printf "  %-20s %s - ${RED}%s${NC}\n" "HTTP RPC:" "$http_url" "$rippled_state"
+                ;;
+        esac
+    else
+        printf "  %-20s %s - ${RED}unreachable${NC}\n" "HTTP RPC:" "$http_url"
+    fi
+
     printf "  %-20s %s\n" "WebSocket:" "${RIPPLED_WS_URL:-ws://localhost:6006}"
-    printf "  %-20s %s\n" "HTTP RPC:" "${RIPPLED_HTTP_URL:-http://localhost:5005}"
     echo ""
     echo "Monitor Services:"
 
