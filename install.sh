@@ -413,7 +413,18 @@ step_rippled_detection() {
     fi
 
     # Detect data directory
-    if [ "$RIPPLED_TYPE" = "native" ] && [ -d "/var/lib/rippled" ]; then
+    if [ "$RIPPLED_TYPE" = "docker" ] && [ -n "$DOCKER_RIPPLED" ]; then
+        # For Docker rippled, find the volume mount for /var/lib/rippled
+        DOCKER_DATA_PATH=$(docker inspect "$DOCKER_RIPPLED" 2>/dev/null | jq -r '.[0].Mounts[] | select(.Destination == "/var/lib/rippled") | .Source' 2>/dev/null)
+        if [ -n "$DOCKER_DATA_PATH" ] && sudo test -d "$DOCKER_DATA_PATH/db" 2>/dev/null; then
+            RIPPLED_DATA_PATH="$DOCKER_DATA_PATH"
+            print_status "Found Docker volume: $RIPPLED_DATA_PATH"
+        else
+            # Fallback to default path
+            RIPPLED_DATA_PATH="/var/lib/rippled"
+            print_warning "Could not detect Docker volume path, using default"
+        fi
+    elif [ "$RIPPLED_TYPE" = "native" ] && [ -d "/var/lib/rippled" ]; then
         RIPPLED_DATA_PATH="/var/lib/rippled"
     else
         RIPPLED_DATA_PATH="/var/lib/rippled"
