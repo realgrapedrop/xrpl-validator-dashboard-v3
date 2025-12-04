@@ -188,12 +188,12 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
-                "value": 0
+                "color": "dark-red",
+                "value": null
               },
               {
-                "color": "dark-red",
-                "value": 80
+                "color": "green",
+                "value": 1
               }
             ]
           }
@@ -428,18 +428,18 @@
                 "0": {
                   "color": "dark-red",
                   "index": 0,
-                  "text": "Unhealthy"
+                  "text": "Stale"
                 },
                 "1": {
                   "color": "green",
                   "index": 1,
-                  "text": "Healthy"
+                  "text": "Active"
                 }
               },
               "type": "value"
             }
           ],
-          "noValue": "Data Collection: No Stream",
+          "noValue": "Waiting",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2284,8 +2284,8 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
-                "value": 0
+                "color": "dark-red",
+                "value": null
               }
             ]
           },
@@ -2483,7 +2483,9 @@
           "values": false
         },
         "showPercentChange": false,
-        "text": {},
+        "text": {
+          "valueSize": 45
+        },
         "textMode": "auto",
         "wideLayout": true
       },
@@ -3021,8 +3023,8 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
-                "value": 0
+                "color": "dark-red",
+                "value": null
               }
             ]
           },
@@ -3097,8 +3099,8 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
-                "value": 0
+                "color": "dark-red",
+                "value": null
               }
             ]
           },
@@ -3669,8 +3671,8 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
-                "value": 0
+                "color": "dark-red",
+                "value": null
               }
             ]
           },
@@ -3744,8 +3746,8 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
-                "value": 0
+                "color": "dark-red",
+                "value": null
               }
             ]
           },
