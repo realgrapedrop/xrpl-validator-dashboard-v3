@@ -4,7 +4,13 @@
 # Interactive wizard with navigation and clean UI
 #
 # Version: 3.0.0
-# Last Updated: 2025-11-18
+# Last Updated: 2025-12-04
+#
+# Flow:
+#   Step 1: rippled Detection - Find and verify rippled connectivity
+#   Step 2: System Requirements - Check/install Docker & Docker Compose
+#   Step 3: Dashboard Ports - Configure monitoring service ports
+#   Step 4: Review & Install - Summary and installation
 #
 
 set -e  # Exit on error
@@ -83,23 +89,36 @@ print_step() {
     echo ""
 }
 
-# Progress breadcrumb
+# Progress breadcrumb - NEW ORDER
 show_progress() {
     local current=$1
     echo ""
     echo -e "${BLUE}Progress: ${NC}"
 
+    # Step 1: rippled
     if [ $current -ge 1 ]; then
+        echo -ne "${GREEN}[✓] rippled${NC}"
+    else
+        echo -ne "${BLUE}[ ] rippled${NC}"
+    fi
+
+    echo -n " → "
+
+    # Step 2: Requirements
+    if [ $current -ge 2 ]; then
         echo -ne "${GREEN}[✓] Requirements${NC}"
+    elif [ $current -eq 2 ]; then
+        echo -ne "${CYAN}[•] Requirements${NC}"
     else
         echo -ne "${BLUE}[ ] Requirements${NC}"
     fi
 
     echo -n " → "
 
-    if [ $current -ge 2 ]; then
+    # Step 3: Ports
+    if [ $current -ge 3 ]; then
         echo -ne "${GREEN}[✓] Ports${NC}"
-    elif [ $current -eq 2 ]; then
+    elif [ $current -eq 3 ]; then
         echo -ne "${CYAN}[•] Ports${NC}"
     else
         echo -ne "${BLUE}[ ] Ports${NC}"
@@ -107,16 +126,7 @@ show_progress() {
 
     echo -n " → "
 
-    if [ $current -ge 3 ]; then
-        echo -ne "${GREEN}[✓] Environment${NC}"
-    elif [ $current -eq 3 ]; then
-        echo -ne "${CYAN}[•] Environment${NC}"
-    else
-        echo -ne "${BLUE}[ ] Environment${NC}"
-    fi
-
-    echo -n " → "
-
+    # Step 4: Install
     if [ $current -ge 4 ]; then
         echo -ne "${GREEN}[✓] Install${NC}"
     elif [ $current -eq 4 ]; then
@@ -130,6 +140,11 @@ show_progress() {
 }
 
 # State variables (preserved across navigation)
+RIPPLED_WS_URL=""
+RIPPLED_HTTP_URL=""
+RIPPLED_DATA_PATH=""
+RIPPLED_TYPE=""
+VALIDATOR_PUBLIC_KEY=""
 GRAFANA_PORT=""
 VICTORIA_PORT=""
 NODE_EXPORTER_PORT=""
@@ -137,7 +152,7 @@ UPTIME_EXPORTER_PORT=""
 STATE_EXPORTER_PORT=""
 VMAGENT_PORT=""
 COLLECTOR_PORT=""
-SKIP_REQUIREMENTS=false
+RIPPLED_CHECKED=false
 REQUIREMENTS_CHECKED=false
 
 # Cleanup function for rollback
@@ -155,14 +170,299 @@ trap cleanup_on_error ERR
 log "Installation started"
 
 # ==============================================================================
-# STEP 1: SYSTEM REQUIREMENTS CHECK
+# STEP 1: RIPPLED DETECTION (NEW - was Step 3)
 # ==============================================================================
 
-# ============================================================================
-# PHASE 1: Check what's installed and what's missing
-# ============================================================================
+step_rippled_detection() {
+    clear_screen
+    show_progress 1
+    print_step 1 "rippled Detection"
+
+    if [ "$RIPPLED_CHECKED" = true ] && [ -n "$RIPPLED_WS_URL" ]; then
+        print_info "rippled previously detected and verified."
+        echo ""
+        echo "Current configuration:"
+        echo "  WebSocket:  $RIPPLED_WS_URL"
+        echo "  HTTP RPC:   $RIPPLED_HTTP_URL"
+        [ -n "$VALIDATOR_PUBLIC_KEY" ] && echo "  Pubkey:     ${VALIDATOR_PUBLIC_KEY:0:20}..."
+        echo ""
+        echo "Options:"
+        echo "  [Enter] Continue with this configuration"
+        echo "  [r]     Re-detect rippled"
+        echo "  [q]     Quit installation"
+        echo ""
+        read -p "Choose: " -n 1 -r choice </dev/tty || choice=""
+        echo
+
+        case $choice in
+            r|R)
+                RIPPLED_CHECKED=false
+                RIPPLED_WS_URL=""
+                RIPPLED_HTTP_URL=""
+                # Fall through to detection
+                ;;
+            q|Q)
+                print_info "Installation cancelled"
+                exit 0
+                ;;
+            *)
+                return 0  # Continue to next step
+                ;;
+        esac
+    fi
+
+    echo "The XRPL Monitor dashboard requires a running rippled node."
+    echo ""
+    echo "This step will:"
+    echo "  • Scan for rippled (native or Docker)"
+    echo "  • Detect WebSocket and HTTP RPC ports"
+    echo "  • Verify connectivity"
+    echo ""
+    echo "Options:"
+    echo "  [Enter] Scan for rippled"
+    echo "  [m]     Enter rippled URLs manually"
+    echo "  [q]     Quit installation"
+    echo ""
+    read -p "Choose: " -n 1 -r choice </dev/tty || choice=""
+    echo
+
+    case $choice in
+        q|Q) print_info "Installation cancelled"; exit 0 ;;
+        m|M)
+            # Manual entry
+            echo ""
+            read -p "WebSocket URL [ws://localhost:6006]: " ws_input </dev/tty || ws_input=""
+            RIPPLED_WS_URL="${ws_input:-ws://localhost:6006}"
+
+            read -p "HTTP RPC URL [http://localhost:5005]: " http_input </dev/tty || http_input=""
+            RIPPLED_HTTP_URL="${http_input:-http://localhost:5005}"
+
+            echo ""
+            print_info "Verifying connectivity..."
+            ;;
+        *)
+            # Auto-detect
+            echo ""
+            print_info "Scanning for rippled..."
+            echo ""
+
+            # Detect rippled type (native or Docker)
+            if command -v docker &> /dev/null; then
+                DOCKER_RIPPLED=$(docker ps --format '{{.Names}}' 2>/dev/null | grep -i rippled | head -1 || true)
+                if [ -n "$DOCKER_RIPPLED" ]; then
+                    RIPPLED_TYPE="docker"
+                    print_status "Found rippled in Docker: $DOCKER_RIPPLED"
+                fi
+            fi
+
+            if [ -z "$RIPPLED_TYPE" ]; then
+                if pgrep -x rippled > /dev/null 2>&1; then
+                    RIPPLED_TYPE="native"
+                    print_status "Found rippled running natively (PID: $(pgrep -x rippled))"
+                fi
+            fi
+
+            if [ -z "$RIPPLED_TYPE" ]; then
+                print_error "rippled not found!"
+                echo ""
+                echo "Please ensure rippled is installed and running before installing XRPL Monitor."
+                echo ""
+                echo "Options:"
+                echo "  [m] Enter rippled URLs manually"
+                echo "  [q] Quit installation"
+                echo ""
+                read -p "Choose: " -n 1 -r retry </dev/tty || retry=""
+                echo
+
+                case $retry in
+                    m|M)
+                        echo ""
+                        read -p "WebSocket URL [ws://localhost:6006]: " ws_input </dev/tty || ws_input=""
+                        RIPPLED_WS_URL="${ws_input:-ws://localhost:6006}"
+
+                        read -p "HTTP RPC URL [http://localhost:5005]: " http_input </dev/tty || http_input=""
+                        RIPPLED_HTTP_URL="${http_input:-http://localhost:5005}"
+                        ;;
+                    *)
+                        print_info "Installation cancelled"
+                        exit 1
+                        ;;
+                esac
+            else
+                # Auto-detect ports by scanning listening ports
+                echo ""
+                print_info "Scanning for rippled API ports..."
+
+                LISTENING_PORTS=$(ss -tuln 2>/dev/null | grep -E '127\.0\.0\.1:|localhost:|\*:' | awk '{print $5}' | grep -oE '[0-9]+$' | sort -nu || true)
+
+                # Test for HTTP RPC
+                for port in $LISTENING_PORTS; do
+                    case $port in
+                        22|80|443|3000|8080|8428|8427|9090|9100|9101|9102) continue ;;
+                    esac
+
+                    if timeout 2 curl -s "http://localhost:$port" \
+                        -d '{"method":"server_info"}' \
+                        -H "Content-Type: application/json" 2>/dev/null | grep -q '"result"'; then
+                        RIPPLED_HTTP_URL="http://localhost:$port"
+                        print_status "Found HTTP RPC on port $port"
+                        break
+                    fi
+                done
+
+                # Test for WebSocket
+                for port in $LISTENING_PORTS; do
+                    case $port in
+                        22|80|443|3000|8080|8428|8427|9090|9100|9101|9102) continue ;;
+                    esac
+
+                    # Skip HTTP port we found
+                    if [ -n "$RIPPLED_HTTP_URL" ] && [[ "$RIPPLED_HTTP_URL" == *":$port" ]]; then
+                        continue
+                    fi
+
+                    if timeout 2 curl -s "http://localhost:$port" 2>/dev/null | grep -qi "ripple"; then
+                        RIPPLED_WS_URL="ws://localhost:$port"
+                        print_status "Found WebSocket on port $port"
+                        break
+                    fi
+                done
+
+                # Fallback to defaults if not found
+                if [ -z "$RIPPLED_HTTP_URL" ]; then
+                    print_warning "HTTP RPC not auto-detected"
+                    read -p "HTTP RPC URL [http://localhost:5005]: " http_input </dev/tty || http_input=""
+                    RIPPLED_HTTP_URL="${http_input:-http://localhost:5005}"
+                fi
+
+                if [ -z "$RIPPLED_WS_URL" ]; then
+                    print_warning "WebSocket not auto-detected"
+                    read -p "WebSocket URL [ws://localhost:6006]: " ws_input </dev/tty || ws_input=""
+                    RIPPLED_WS_URL="${ws_input:-ws://localhost:6006}"
+                fi
+            fi
+            ;;
+    esac
+
+    # Verify connectivity
+    echo ""
+    print_info "Verifying rippled connectivity..."
+
+    # Test HTTP RPC
+    local http_state=""
+    http_state=$(curl -s -m 5 -X POST -H 'Content-Type: application/json' \
+        -d '{"method":"server_info"}' "$RIPPLED_HTTP_URL" 2>/dev/null | \
+        grep -o '"server_state":"[^"]*"' | cut -d'"' -f4 || true)
+
+    if [ -n "$http_state" ]; then
+        case "$http_state" in
+            proposing|full)
+                print_status "HTTP RPC: ${GREEN}$http_state${NC} - $RIPPLED_HTTP_URL"
+                ;;
+            connected|syncing|tracking)
+                print_warning "HTTP RPC: ${YELLOW}$http_state${NC} - $RIPPLED_HTTP_URL (still syncing)"
+                ;;
+            *)
+                print_warning "HTTP RPC: $http_state - $RIPPLED_HTTP_URL"
+                ;;
+        esac
+
+        # Extract validator public key
+        VALIDATOR_PUBLIC_KEY=$(curl -s -m 5 -X POST -H 'Content-Type: application/json' \
+            -d '{"method":"server_info"}' "$RIPPLED_HTTP_URL" 2>/dev/null | \
+            grep -o '"pubkey_validator":"[^"]*"' | cut -d'"' -f4 || true)
+
+        if [ -n "$VALIDATOR_PUBLIC_KEY" ]; then
+            print_status "Validator pubkey: ${VALIDATOR_PUBLIC_KEY:0:20}..."
+        fi
+    else
+        print_error "HTTP RPC unreachable: $RIPPLED_HTTP_URL"
+        echo ""
+        echo "Cannot connect to rippled HTTP RPC API."
+        echo ""
+        echo "Options:"
+        echo "  [r] Re-enter URLs"
+        echo "  [c] Continue anyway (may cause issues)"
+        echo "  [q] Quit installation"
+        echo ""
+        read -p "Choose: " -n 1 -r retry </dev/tty || retry=""
+        echo
+
+        case $retry in
+            r|R)
+                RIPPLED_CHECKED=false
+                step_rippled_detection
+                return $?
+                ;;
+            c|C)
+                print_warning "Continuing without verified connectivity..."
+                ;;
+            *)
+                print_info "Installation cancelled"
+                exit 1
+                ;;
+        esac
+    fi
+
+    # Test WebSocket
+    local ws_port=$(echo "$RIPPLED_WS_URL" | grep -oE '[0-9]+$')
+    if timeout 2 curl -s "http://localhost:$ws_port" 2>/dev/null | grep -qi "ripple"; then
+        print_status "WebSocket: healthy - $RIPPLED_WS_URL"
+    else
+        print_warning "WebSocket: could not verify - $RIPPLED_WS_URL"
+    fi
+
+    # Detect data directory
+    if [ "$RIPPLED_TYPE" = "native" ] && [ -d "/var/lib/rippled" ]; then
+        RIPPLED_DATA_PATH="/var/lib/rippled"
+    else
+        RIPPLED_DATA_PATH="/var/lib/rippled"
+    fi
+
+    echo ""
+    echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
+    echo ""
+    echo "Detected Configuration:"
+    echo "  WebSocket URL:    $RIPPLED_WS_URL"
+    echo "  HTTP RPC URL:     $RIPPLED_HTTP_URL"
+    echo "  Data Directory:   $RIPPLED_DATA_PATH"
+    [ -n "$VALIDATOR_PUBLIC_KEY" ] && echo "  Validator Pubkey: ${VALIDATOR_PUBLIC_KEY:0:30}..."
+    echo ""
+    echo "Options:"
+    echo "  [Enter] Accept and continue"
+    echo "  [e]     Edit configuration"
+    echo "  [q]     Quit installation"
+    echo ""
+    read -p "Choose: " -n 1 -r choice </dev/tty || choice=""
+    echo
+
+    case $choice in
+        e|E)
+            echo ""
+            read -p "WebSocket URL [$RIPPLED_WS_URL]: " ws_input </dev/tty || ws_input=""
+            [ -n "$ws_input" ] && RIPPLED_WS_URL="$ws_input"
+
+            read -p "HTTP RPC URL [$RIPPLED_HTTP_URL]: " http_input </dev/tty || http_input=""
+            [ -n "$http_input" ] && RIPPLED_HTTP_URL="$http_input"
+
+            read -p "Data Directory [$RIPPLED_DATA_PATH]: " data_input </dev/tty || data_input=""
+            [ -n "$data_input" ] && RIPPLED_DATA_PATH="$data_input"
+            ;;
+        q|Q)
+            print_info "Installation cancelled"
+            exit 0
+            ;;
+    esac
+
+    RIPPLED_CHECKED=true
+    return 0
+}
+
+# ==============================================================================
+# STEP 2: SYSTEM REQUIREMENTS (was Step 1)
+# ==============================================================================
+
 check_system_requirements() {
-    # System requirements tracking
     REQUIREMENTS_MET=true
     REQUIREMENTS_WARNINGS=0
     MISSING_COMPONENTS=()
@@ -254,69 +554,6 @@ check_system_requirements() {
     fi
 }
 
-# ============================================================================
-# PHASE 2: Show what needs to be installed and get confirmation
-# ============================================================================
-confirm_installation() {
-    clear_screen
-    show_progress 1
-    print_step 1 "System Requirements Check"
-
-    echo ""
-
-    if [ ${#MISSING_COMPONENTS[@]} -eq 0 ]; then
-        print_status "All required components are already installed!"
-        echo ""
-
-        if [ "$REQUIREMENTS_WARNINGS" -gt 0 ]; then
-            print_warning "$REQUIREMENTS_WARNINGS requirement(s) below recommended threshold"
-            echo ""
-        fi
-
-        echo "Options:"
-        echo "  [Enter] Continue to Port Configuration"
-        echo "  [b]     Go back"
-        echo "  [q]     Quit installation"
-        echo ""
-        read -p "Choose: " -n 1 -r choice </dev/tty || choice=""
-        echo
-
-        case $choice in
-            b|B) return 1 ;;
-            q|Q) print_info "Installation cancelled"; exit 0 ;;
-            *) return 0 ;;
-        esac
-    else
-        echo -e "${YELLOW}The following required components were not found:${NC}"
-        for component in "${MISSING_COMPONENTS[@]}"; do
-            echo "  • $component"
-        done
-        echo ""
-
-        if [ "$REQUIREMENTS_WARNINGS" -gt 0 ]; then
-            print_warning "$REQUIREMENTS_WARNINGS requirement(s) below recommended threshold"
-            echo ""
-        fi
-
-        echo "Options:"
-        echo "  [Enter] Install Docker, Docker Compose, and dashboard"
-        echo "  [b]     Go back"
-        echo "  [q]     Quit installation"
-        echo ""
-        read -p "Choose: " -n 1 -r choice </dev/tty || choice=""
-        echo
-
-        case $choice in
-            b|B) return 1 ;;
-            q|Q) print_info "Installation cancelled"; exit 0 ;;
-            *) return 0 ;;
-        esac
-    fi
-}
-
-# ============================================================================
-# PHASE 3: Actually install the missing components
-# ============================================================================
 install_missing_components() {
     if [ ${#MISSING_COMPONENTS[@]} -eq 0 ]; then
         return 0
@@ -357,32 +594,20 @@ install_missing_components() {
 
     echo ""
     print_status "All components installed successfully!"
-
-    # Show summary of what was installed
-    echo ""
-    echo -e "${CYAN}Installed Components:${NC}"
-    for component in "${MISSING_COMPONENTS[@]}"; do
-        echo "  ✓ $component"
-    done
-
-    echo ""
-    read -p "Press Enter to continue to Port Configuration..." </dev/tty
 }
 
-# ============================================================================
-# Main requirements step - orchestrates the 3 phases
-# ============================================================================
 step_requirements() {
     clear_screen
-    show_progress 1
-    print_step 1 "System Requirements Check"
+    show_progress 2
+    print_step 2 "System Requirements"
 
-    if [ "$REQUIREMENTS_CHECKED" = true ] && [ "$SKIP_REQUIREMENTS" = true ]; then
+    if [ "$REQUIREMENTS_CHECKED" = true ]; then
         print_info "Requirements previously checked and met."
         echo ""
         echo "Options:"
         echo "  [Enter] Continue to Port Configuration"
         echo "  [r]     Re-run requirements check"
+        echo "  [b]     Go back to rippled Detection"
         echo "  [q]     Quit installation"
         echo ""
         read -p "Choose: " -n 1 -r choice </dev/tty || choice=""
@@ -390,74 +615,76 @@ step_requirements() {
 
         case $choice in
             r|R)
-                # Re-run requirements
                 REQUIREMENTS_CHECKED=false
-                SKIP_REQUIREMENTS=false
-                # Continue with requirements check below
+                ;;
+            b|B)
+                return 1  # Go back
                 ;;
             q|Q)
                 print_info "Installation cancelled"
                 exit 0
                 ;;
             *)
-                # Continue to next step
-                return 0
+                return 0  # Continue
                 ;;
         esac
     fi
 
+    echo "Checking system requirements for the monitoring dashboard..."
     echo ""
-    echo "This installer will check your system for the following:"
+
+    check_system_requirements
+
     echo ""
-    echo "  System Resources:"
-    echo "    • CPU cores (minimum: 2, recommended: 4+)"
-    echo "    • Available RAM (minimum: 2 GB, recommended: 4+ GB)"
-    echo "    • Disk space (minimum: 1 GB, recommended: 5+ GB)"
+
+    if [ ${#MISSING_COMPONENTS[@]} -gt 0 ]; then
+        echo -e "${YELLOW}The following components need to be installed:${NC}"
+        for component in "${MISSING_COMPONENTS[@]}"; do
+            echo "  • $component"
+        done
+        echo ""
+        echo "Options:"
+        echo "  [Enter] Install missing components and continue"
+        echo "  [b]     Go back to rippled Detection"
+        echo "  [q]     Quit installation"
+        echo ""
+        read -p "Choose: " -n 1 -r choice </dev/tty || choice=""
+        echo
+
+        case $choice in
+            b|B) return 1 ;;
+            q|Q) print_info "Installation cancelled"; exit 0 ;;
+        esac
+
+        install_missing_components
+    else
+        print_status "All requirements met!"
+    fi
+
     echo ""
-    echo "  Required Software:"
-    echo "    • Docker"
-    echo "    • Docker Compose"
-    echo ""
-    echo "  Operating System:"
-    echo "    • Ubuntu 20.04 LTS or later"
+    echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
     echo ""
     echo "Options:"
-    echo "  [Enter] Run system check"
+    echo "  [Enter] Continue to Port Configuration"
+    echo "  [b]     Go back to rippled Detection"
     echo "  [q]     Quit installation"
     echo ""
     read -p "Choose: " -n 1 -r choice </dev/tty || choice=""
     echo
 
     case $choice in
+        b|B) return 1 ;;
         q|Q) print_info "Installation cancelled"; exit 0 ;;
     esac
 
-    # PHASE 1: Check system
-    echo ""
-    echo -e "${BLUE}Checking system requirements...${NC}"
-    echo ""
-    check_system_requirements
-
-    # PHASE 2: Get confirmation
-    if ! confirm_installation; then
-        return 1  # User chose to go back
-    fi
-
-    # PHASE 3: Install missing components
-    install_missing_components
-
     REQUIREMENTS_CHECKED=true
-    SKIP_REQUIREMENTS=true
-
     return 0
 }
 
-
 # ==============================================================================
-# STEP 2: PORT CONFIGURATION
+# STEP 3: PORT CONFIGURATION (was Step 2)
 # ==============================================================================
 
-# Port checking helper functions
 check_port() {
     local port=$1
     if command -v lsof &> /dev/null; then
@@ -486,58 +713,30 @@ find_available_port() {
     echo "$current_port"
 }
 
-# Check if port is already selected for another service in this install session
 is_port_already_selected() {
     local port=$1
-    local exclude_service=$2  # Optional: exclude this service from check
+    local exclude_service=$2
 
-    # Check against already-configured ports
-    if [ -n "$GRAFANA_PORT" ] && [ "$GRAFANA_PORT" = "$port" ] && [ "$exclude_service" != "grafana" ]; then
-        echo "Grafana"
-        return 0
-    fi
-    if [ -n "$VICTORIA_PORT" ] && [ "$VICTORIA_PORT" = "$port" ] && [ "$exclude_service" != "victoria" ]; then
-        echo "VictoriaMetrics"
-        return 0
-    fi
-    if [ -n "$VMAGENT_PORT" ] && [ "$VMAGENT_PORT" = "$port" ] && [ "$exclude_service" != "vmagent" ]; then
-        echo "vmagent"
-        return 0
-    fi
-    if [ -n "$NODE_EXPORTER_PORT" ] && [ "$NODE_EXPORTER_PORT" = "$port" ] && [ "$exclude_service" != "node" ]; then
-        echo "Node Exporter"
-        return 0
-    fi
-    if [ -n "$UPTIME_EXPORTER_PORT" ] && [ "$UPTIME_EXPORTER_PORT" = "$port" ] && [ "$exclude_service" != "uptime" ]; then
-        echo "Uptime Exporter"
-        return 0
-    fi
-    if [ -n "$STATE_EXPORTER_PORT" ] && [ "$STATE_EXPORTER_PORT" = "$port" ] && [ "$exclude_service" != "state" ]; then
-        echo "State Exporter"
-        return 0
-    fi
-    if [ -n "$COLLECTOR_PORT" ] && [ "$COLLECTOR_PORT" = "$port" ] && [ "$exclude_service" != "collector" ]; then
-        echo "Collector"
-        return 0
-    fi
+    [ -n "$GRAFANA_PORT" ] && [ "$GRAFANA_PORT" = "$port" ] && [ "$exclude_service" != "grafana" ] && echo "Grafana" && return 0
+    [ -n "$VICTORIA_PORT" ] && [ "$VICTORIA_PORT" = "$port" ] && [ "$exclude_service" != "victoria" ] && echo "VictoriaMetrics" && return 0
+    [ -n "$VMAGENT_PORT" ] && [ "$VMAGENT_PORT" = "$port" ] && [ "$exclude_service" != "vmagent" ] && echo "vmagent" && return 0
+    [ -n "$NODE_EXPORTER_PORT" ] && [ "$NODE_EXPORTER_PORT" = "$port" ] && [ "$exclude_service" != "node" ] && echo "Node Exporter" && return 0
+    [ -n "$UPTIME_EXPORTER_PORT" ] && [ "$UPTIME_EXPORTER_PORT" = "$port" ] && [ "$exclude_service" != "uptime" ] && echo "Uptime Exporter" && return 0
+    [ -n "$STATE_EXPORTER_PORT" ] && [ "$STATE_EXPORTER_PORT" = "$port" ] && [ "$exclude_service" != "state" ] && echo "State Exporter" && return 0
+    [ -n "$COLLECTOR_PORT" ] && [ "$COLLECTOR_PORT" = "$port" ] && [ "$exclude_service" != "collector" ] && echo "Collector" && return 0
 
     return 1
 }
 
-# Helper function to read port input with navigation support
-# Returns: "BACK" if user wants to go back, "QUIT" if user wants to quit, or the port number
 read_port_with_navigation() {
     local prompt="$1"
     local suggested_port="$2"
     local user_input
 
     read -p "$prompt" user_input </dev/tty || user_input=""
-
-    # Trim whitespace and convert to lowercase for comparison
     user_input=$(echo "$user_input" | xargs)
     local user_input_lower=$(echo "$user_input" | tr '[:upper:]' '[:lower:]')
 
-    # Check for navigation commands
     if [ "$user_input_lower" = "b" ] || [ "$user_input_lower" = "back" ]; then
         echo "BACK"
         return
@@ -546,462 +745,121 @@ read_port_with_navigation() {
         return
     fi
 
-    # Empty input uses suggested port
     if [ -z "$user_input" ]; then
         echo "$suggested_port"
         return
     fi
 
-    # Return the port number
     echo "$user_input"
+}
+
+configure_single_port() {
+    local service_name="$1"
+    local var_name="$2"
+    local default_port="$3"
+    local exclude_key="$4"
+
+    local suggested_port=$(find_available_port $default_port)
+    if [ "$suggested_port" -ne "$default_port" ]; then
+        print_warning "Port $default_port is in use"
+    fi
+
+    while true; do
+        local port_input=$(read_port_with_navigation "$service_name port [$suggested_port]: " "$suggested_port")
+
+        if [ "$port_input" = "BACK" ]; then
+            return 1
+        elif [ "$port_input" = "QUIT" ]; then
+            print_info "Installation cancelled"
+            exit 0
+        fi
+
+        if ! [[ "$port_input" =~ ^[0-9]+$ ]] || [ "$port_input" -lt 1024 ] || [ "$port_input" -gt 65535 ]; then
+            print_error "Invalid port. Enter a port between 1024-65535"
+            continue
+        fi
+
+        if check_port "$port_input"; then
+            suggested_port=$(find_available_port $((port_input + 1)))
+            print_warning "Port $port_input is in use. Try $suggested_port"
+            continue
+        fi
+
+        local conflict_service=$(is_port_already_selected "$port_input" "$exclude_key")
+        if [ -n "$conflict_service" ]; then
+            print_warning "Port $port_input is already selected for $conflict_service"
+            continue
+        fi
+
+        eval "$var_name=$port_input"
+        print_status "$service_name port: $port_input"
+        break
+    done
+
+    return 0
 }
 
 step_port_configuration() {
     clear_screen
-    show_progress 2
-    print_step 2 "Port Configuration"
+    show_progress 3
+    print_step 3 "Dashboard Port Configuration"
 
-    echo "Configure ports for dashboard services."
+    echo "Configure ports for monitoring services."
     echo "Options: [Enter] use suggested port | [b] go back | [q] quit"
     echo ""
 
-    # 1. Grafana port
-    if [ -z "$GRAFANA_PORT" ]; then
-        local suggested_grafana=$(find_available_port 3000)
-        if [ "$suggested_grafana" -ne 3000 ]; then
-            print_warning "Port 3000 is in use"
-        fi
-        while true; do
-            local port_input=$(read_port_with_navigation "Grafana port [$suggested_grafana]: " "$suggested_grafana")
+    # Configure each port
+    local ports_to_configure=(
+        "Grafana:GRAFANA_PORT:3000:grafana"
+        "VictoriaMetrics:VICTORIA_PORT:8428:victoria"
+        "vmagent:VMAGENT_PORT:8427:vmagent"
+        "Node Exporter:NODE_EXPORTER_PORT:9100:node"
+        "Uptime Exporter:UPTIME_EXPORTER_PORT:9101:uptime"
+        "State Exporter:STATE_EXPORTER_PORT:9102:state"
+        "Collector:COLLECTOR_PORT:8090:collector"
+    )
 
-            # Handle navigation
-            if [ "$port_input" = "BACK" ]; then
-                return 1  # Go back to Requirements
-            elif [ "$port_input" = "QUIT" ]; then
-                print_info "Installation cancelled"
-                exit 0
-            fi
+    for port_config in "${ports_to_configure[@]}"; do
+        IFS=':' read -r service_name var_name default_port exclude_key <<< "$port_config"
 
-            GRAFANA_PORT=$port_input
-
-            if ! [[ "$GRAFANA_PORT" =~ ^[0-9]+$ ]] || [ "$GRAFANA_PORT" -lt 1024 ] || [ "$GRAFANA_PORT" -gt 65535 ]; then
-                print_error "Invalid port. Enter a port between 1024-65535"
-                continue
-            fi
-
-            if check_port "$GRAFANA_PORT"; then
-                suggested_grafana=$(find_available_port $((GRAFANA_PORT + 1)))
-                print_warning "Port $GRAFANA_PORT is in use. Try $suggested_grafana"
-                continue
-            fi
-
-            break
-        done
-        print_status "Grafana port: $GRAFANA_PORT"
-    else
-        print_status "Grafana port: $GRAFANA_PORT (previously configured)"
-    fi
-
-    echo ""
-
-    # 2. VictoriaMetrics port
-    if [ -z "$VICTORIA_PORT" ]; then
-        local suggested_victoria=$(find_available_port 8428)
-        if [ "$suggested_victoria" -ne 8428 ]; then
-            print_warning "Port 8428 is in use"
-        fi
-        while true; do
-            local port_input=$(read_port_with_navigation "VictoriaMetrics port [$suggested_victoria]: " "$suggested_victoria")
-
-            # Handle navigation
-            if [ "$port_input" = "BACK" ]; then
-                return 1  # Go back to Requirements
-            elif [ "$port_input" = "QUIT" ]; then
-                print_info "Installation cancelled"
-                exit 0
-            fi
-
-            VICTORIA_PORT=$port_input
-
-            if ! [[ "$VICTORIA_PORT" =~ ^[0-9]+$ ]] || [ "$VICTORIA_PORT" -lt 1024 ] || [ "$VICTORIA_PORT" -gt 65535 ]; then
-                print_error "Invalid port. Enter a port between 1024-65535"
-                continue
-            fi
-
-            if check_port "$VICTORIA_PORT"; then
-                suggested_victoria=$(find_available_port $((VICTORIA_PORT + 1)))
-                print_warning "Port $VICTORIA_PORT is in use. Try $suggested_victoria"
-                continue
-            fi
-
-            # Check if port already selected for another service
-            local conflict_service=$(is_port_already_selected "$VICTORIA_PORT" "victoria")
-            if [ -n "$conflict_service" ]; then
-                print_warning "Port $VICTORIA_PORT is already selected for $conflict_service"
-                continue
-            fi
-
-            break
-        done
-        print_status "VictoriaMetrics port: $VICTORIA_PORT"
-    else
-        print_status "VictoriaMetrics port: $VICTORIA_PORT (previously configured)"
-    fi
-
-    echo ""
-
-    # 3. vmagent port
-    if [ -z "$VMAGENT_PORT" ]; then
-        local suggested_vmagent=$(find_available_port 8427)
-        if [ "$suggested_vmagent" -ne 8427 ]; then
-            print_warning "Port 8427 is in use"
-        fi
-        while true; do
-            local port_input=$(read_port_with_navigation "vmagent port [$suggested_vmagent]: " "$suggested_vmagent")
-
-            # Handle navigation
-            if [ "$port_input" = "BACK" ]; then
-                return 1  # Go back to Requirements
-            elif [ "$port_input" = "QUIT" ]; then
-                print_info "Installation cancelled"
-                exit 0
-            fi
-
-            VMAGENT_PORT=$port_input
-
-            if ! [[ "$VMAGENT_PORT" =~ ^[0-9]+$ ]] || [ "$VMAGENT_PORT" -lt 1024 ] || [ "$VMAGENT_PORT" -gt 65535 ]; then
-                print_error "Invalid port. Enter a port between 1024-65535"
-                continue
-            fi
-
-            if check_port "$VMAGENT_PORT"; then
-                suggested_vmagent=$(find_available_port $((VMAGENT_PORT + 1)))
-                print_warning "Port $VMAGENT_PORT is in use. Try $suggested_vmagent"
-                continue
-            fi
-
-            # Check if port already selected for another service
-            local conflict_service=$(is_port_already_selected "$VMAGENT_PORT" "vmagent")
-            if [ -n "$conflict_service" ]; then
-                print_warning "Port $VMAGENT_PORT is already selected for $conflict_service"
-                continue
-            fi
-
-            break
-        done
-        print_status "vmagent port: $VMAGENT_PORT"
-    else
-        print_status "vmagent port: $VMAGENT_PORT (previously configured)"
-    fi
-
-    echo ""
-
-    # 4. Node Exporter port
-    if [ -z "$NODE_EXPORTER_PORT" ]; then
-        local suggested_node=$(find_available_port 9100)
-        if [ "$suggested_node" -ne 9100 ]; then
-            print_warning "Port 9100 is in use"
-        fi
-        while true; do
-            local port_input=$(read_port_with_navigation "Node Exporter port [$suggested_node]: " "$suggested_node")
-
-            # Handle navigation
-            if [ "$port_input" = "BACK" ]; then
-                return 1  # Go back to Requirements
-            elif [ "$port_input" = "QUIT" ]; then
-                print_info "Installation cancelled"
-                exit 0
-            fi
-
-            NODE_EXPORTER_PORT=$port_input
-
-            if ! [[ "$NODE_EXPORTER_PORT" =~ ^[0-9]+$ ]] || [ "$NODE_EXPORTER_PORT" -lt 1024 ] || [ "$NODE_EXPORTER_PORT" -gt 65535 ]; then
-                print_error "Invalid port. Enter a port between 1024-65535"
-                continue
-            fi
-
-            if check_port "$NODE_EXPORTER_PORT"; then
-                suggested_node=$(find_available_port $((NODE_EXPORTER_PORT + 1)))
-                print_warning "Port $NODE_EXPORTER_PORT is in use. Try $suggested_node"
-                continue
-            fi
-
-            # Check if port already selected for another service
-            local conflict_service=$(is_port_already_selected "$NODE_EXPORTER_PORT" "node")
-            if [ -n "$conflict_service" ]; then
-                print_warning "Port $NODE_EXPORTER_PORT is already selected for $conflict_service"
-                continue
-            fi
-
-            break
-        done
-        print_status "Node Exporter port: $NODE_EXPORTER_PORT"
-    else
-        print_status "Node Exporter port: $NODE_EXPORTER_PORT (previously configured)"
-    fi
-
-    echo ""
-
-    # 5. Uptime Exporter port
-    if [ -z "$UPTIME_EXPORTER_PORT" ]; then
-        local suggested_uptime=$(find_available_port 9101)
-        if [ "$suggested_uptime" -ne 9101 ]; then
-            print_warning "Port 9101 is in use"
-        fi
-        while true; do
-            local port_input=$(read_port_with_navigation "Uptime Exporter port [$suggested_uptime]: " "$suggested_uptime")
-
-            # Handle navigation
-            if [ "$port_input" = "BACK" ]; then
-                return 1  # Go back to Requirements
-            elif [ "$port_input" = "QUIT" ]; then
-                print_info "Installation cancelled"
-                exit 0
-            fi
-
-            UPTIME_EXPORTER_PORT=$port_input
-
-            if ! [[ "$UPTIME_EXPORTER_PORT" =~ ^[0-9]+$ ]] || [ "$UPTIME_EXPORTER_PORT" -lt 1024 ] || [ "$UPTIME_EXPORTER_PORT" -gt 65535 ]; then
-                print_error "Invalid port. Enter a port between 1024-65535"
-                continue
-            fi
-
-            if check_port "$UPTIME_EXPORTER_PORT"; then
-                suggested_uptime=$(find_available_port $((UPTIME_EXPORTER_PORT + 1)))
-                print_warning "Port $UPTIME_EXPORTER_PORT is in use. Try $suggested_uptime"
-                continue
-            fi
-
-            # Check if port already selected for another service
-            local conflict_service=$(is_port_already_selected "$UPTIME_EXPORTER_PORT" "uptime")
-            if [ -n "$conflict_service" ]; then
-                print_warning "Port $UPTIME_EXPORTER_PORT is already selected for $conflict_service"
-                continue
-            fi
-
-            break
-        done
-        print_status "Uptime Exporter port: $UPTIME_EXPORTER_PORT"
-    else
-        print_status "Uptime Exporter port: $UPTIME_EXPORTER_PORT (previously configured)"
-    fi
-
-    echo ""
-
-    # 6. State Exporter port
-    if [ -z "$STATE_EXPORTER_PORT" ]; then
-        local suggested_state=$(find_available_port 9102)
-        if [ "$suggested_state" -ne 9102 ]; then
-            print_warning "Port 9102 is in use"
-        fi
-        while true; do
-            local port_input=$(read_port_with_navigation "State Exporter port [$suggested_state]: " "$suggested_state")
-
-            # Handle navigation
-            if [ "$port_input" = "BACK" ]; then
-                return 1  # Go back to Requirements
-            elif [ "$port_input" = "QUIT" ]; then
-                print_info "Installation cancelled"
-                exit 0
-            fi
-
-            STATE_EXPORTER_PORT=$port_input
-
-            if ! [[ "$STATE_EXPORTER_PORT" =~ ^[0-9]+$ ]] || [ "$STATE_EXPORTER_PORT" -lt 1024 ] || [ "$STATE_EXPORTER_PORT" -gt 65535 ]; then
-                print_error "Invalid port. Enter a port between 1024-65535"
-                continue
-            fi
-
-            if check_port "$STATE_EXPORTER_PORT"; then
-                suggested_state=$(find_available_port $((STATE_EXPORTER_PORT + 1)))
-                print_warning "Port $STATE_EXPORTER_PORT is in use. Try $suggested_state"
-                continue
-            fi
-
-            # Check if port already selected for another service
-            local conflict_service=$(is_port_already_selected "$STATE_EXPORTER_PORT" "state")
-            if [ -n "$conflict_service" ]; then
-                print_warning "Port $STATE_EXPORTER_PORT is already selected for $conflict_service"
-                continue
-            fi
-
-            break
-        done
-        print_status "State Exporter port: $STATE_EXPORTER_PORT"
-    else
-        print_status "State Exporter port: $STATE_EXPORTER_PORT (previously configured)"
-    fi
-
-    echo ""
-
-    # 7. Collector port
-    if [ -z "$COLLECTOR_PORT" ]; then
-        local suggested_collector=$(find_available_port 8090)
-        if [ "$suggested_collector" -ne 8090 ]; then
-            print_warning "Port 8090 is in use"
-        fi
-        while true; do
-            local port_input=$(read_port_with_navigation "Collector port [$suggested_collector]: " "$suggested_collector")
-
-            # Handle navigation
-            if [ "$port_input" = "BACK" ]; then
-                return 1  # Go back to Requirements
-            elif [ "$port_input" = "QUIT" ]; then
-                print_info "Installation cancelled"
-                exit 0
-            fi
-
-            COLLECTOR_PORT=$port_input
-
-            if ! [[ "$COLLECTOR_PORT" =~ ^[0-9]+$ ]] || [ "$COLLECTOR_PORT" -lt 1024 ] || [ "$COLLECTOR_PORT" -gt 65535 ]; then
-                print_error "Invalid port. Enter a port between 1024-65535"
-                continue
-            fi
-
-            if check_port "$COLLECTOR_PORT"; then
-                suggested_collector=$(find_available_port $((COLLECTOR_PORT + 1)))
-                print_warning "Port $COLLECTOR_PORT is in use. Try $suggested_collector"
-                continue
-            fi
-
-            # Check if port already selected for another service
-            local conflict_service=$(is_port_already_selected "$COLLECTOR_PORT" "collector")
-            if [ -n "$conflict_service" ]; then
-                print_warning "Port $COLLECTOR_PORT is already selected for $conflict_service"
-                continue
-            fi
-
-            break
-        done
-        print_status "Collector port: $COLLECTOR_PORT"
-    else
-        print_status "Collector port: $COLLECTOR_PORT (previously configured)"
-    fi
-
-    echo ""
-    echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
-    echo ""
-
-    # Check if ports were already configured
-    if [ -n "$GRAFANA_PORT" ] && [ -n "$VICTORIA_PORT" ] && [ -n "$NODE_EXPORTER_PORT" ] && [ -n "$UPTIME_EXPORTER_PORT" ] && [ -n "$STATE_EXPORTER_PORT" ] && [ -n "$VMAGENT_PORT" ] && [ -n "$COLLECTOR_PORT" ]; then
-        echo "Options:"
-        echo "  [Enter] Continue to Environment Setup"
-        echo "  [r]     Reconfigure ports"
-        echo "  [b]     Go back to Requirements"
-        echo "  [q]     Quit installation"
-        echo ""
-        read -p "Choose: " -n 1 -r choice </dev/tty || choice=""
-        echo
-
-        case $choice in
-            r|R)
-                # Clear ports and re-run this step
-                GRAFANA_PORT=""
-                VICTORIA_PORT=""
-                NODE_EXPORTER_PORT=""
-                UPTIME_EXPORTER_PORT=""
-                STATE_EXPORTER_PORT=""
-                VMAGENT_PORT=""
-                COLLECTOR_PORT=""
-                step_port_configuration
-                return $?
-                ;;
-            b|B) return 1 ;;  # Go back
-            q|Q) print_info "Installation cancelled"; exit 0 ;;
-            *) return 0 ;;    # Continue
-        esac
-    else
-        echo "Options:"
-        echo "  [Enter] Continue to Environment Setup"
-        echo "  [b]     Go back to Requirements"
-        echo "  [q]     Quit installation"
-        echo ""
-        read -p "Choose: " -n 1 -r choice </dev/tty || choice=""
-        echo
-
-        case $choice in
-            b|B) return 1 ;;  # Go back
-            q|Q) print_info "Installation cancelled"; exit 0 ;;
-            *) return 0 ;;    # Continue
-        esac
-    fi
-}
-
-# ==============================================================================
-# STEP 3: ENVIRONMENT CONFIGURATION
-# ==============================================================================
-
-step_environment_configuration() {
-    clear_screen
-    show_progress 3
-    print_step 3 "Environment Configuration"
-
-    # Always run auto-detection to find current rippled configuration
-    # This ensures we detect the actual ports rippled is using
-    print_info "Running rippled auto-detection..."
-    echo ""
-
-    if [ -f "scripts/detect-rippled.sh" ]; then
-        if bash scripts/detect-rippled.sh .env; then
-            print_status "Auto-detection completed successfully"
-            echo ""
-
-            # Display detected configuration
-            set -a
-            source .env
-            set +a
-
-            echo "Detected configuration:"
-            echo "  RIPPLED_WS_URL:        $RIPPLED_WS_URL"
-            echo "  RIPPLED_HTTP_URL:      $RIPPLED_HTTP_URL"
-            if [ -n "$VALIDATOR_PUBLIC_KEY" ]; then
-                echo "  VALIDATOR_PUBLIC_KEY:  ${VALIDATOR_PUBLIC_KEY:0:10}...${VALIDATOR_PUBLIC_KEY: -10}"
-            else
-                echo "  VALIDATOR_PUBLIC_KEY:  (not detected)"
-            fi
-            echo ""
+        # Check if already configured
+        eval "current_val=\$$var_name"
+        if [ -n "$current_val" ]; then
+            print_status "$service_name port: $current_val (previously configured)"
         else
-            print_error "Auto-detection failed"
-
-            if [ -f ".env.example" ]; then
-                cp .env.example .env
-                print_status "Created .env from template"
-                print_warning "Please edit .env manually and run installer again"
-                exit 1
-            else
-                print_error ".env.example not found"
-                exit 1
+            if ! configure_single_port "$service_name" "$var_name" "$default_port" "$exclude_key"; then
+                return 1  # Go back
             fi
         fi
-    else
-        print_error "Auto-detection script not found"
+        echo ""
+    done
 
-        if [ -f ".env.example" ]; then
-            cp .env.example .env
-            print_status "Created .env from template"
-            print_warning "Please edit .env manually and run installer again"
-            exit 1
-        else
-            print_error ".env.example not found"
-            exit 1
-        fi
-    fi
-
-    echo ""
     echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
     echo ""
     echo "Options:"
     echo "  [Enter] Continue to Review & Install"
-    echo "  [b]     Go back to Port Configuration"
+    echo "  [r]     Reconfigure ports"
+    echo "  [b]     Go back to System Requirements"
     echo "  [q]     Quit installation"
     echo ""
     read -p "Choose: " -n 1 -r choice </dev/tty || choice=""
     echo
 
     case $choice in
-        b|B) return 1 ;;  # Go back
+        r|R)
+            GRAFANA_PORT=""
+            VICTORIA_PORT=""
+            NODE_EXPORTER_PORT=""
+            UPTIME_EXPORTER_PORT=""
+            STATE_EXPORTER_PORT=""
+            VMAGENT_PORT=""
+            COLLECTOR_PORT=""
+            step_port_configuration
+            return $?
+            ;;
+        b|B) return 1 ;;
         q|Q) print_info "Installation cancelled"; exit 0 ;;
-        *) return 0 ;;    # Continue
+        *) return 0 ;;
     esac
 }
 
@@ -1016,7 +874,14 @@ step_review_and_install() {
 
     echo "Please review your configuration:"
     echo ""
-    echo -e "${CYAN}Port Configuration:${NC}"
+    echo -e "${CYAN}rippled Configuration:${NC}"
+    echo "  WebSocket URL:    $RIPPLED_WS_URL"
+    echo "  HTTP RPC URL:     $RIPPLED_HTTP_URL"
+    if [ -n "$VALIDATOR_PUBLIC_KEY" ]; then
+        echo "  Validator Pubkey: ${VALIDATOR_PUBLIC_KEY:0:20}..."
+    fi
+    echo ""
+    echo -e "${CYAN}Dashboard Ports:${NC}"
     echo "  Grafana:          http://localhost:$GRAFANA_PORT"
     echo "  VictoriaMetrics:  http://localhost:$VICTORIA_PORT"
     echo "  vmagent:          http://localhost:$VMAGENT_PORT"
@@ -1026,86 +891,56 @@ step_review_and_install() {
     echo "  Collector:        http://localhost:$COLLECTOR_PORT"
     echo "  Autoheal:         (container recovery, no port)"
     echo ""
-    echo -e "${CYAN}Environment Configuration:${NC}"
-
-    set -a
-    source .env
-    set +a
-
-    echo "  RIPPLED_WS_URL:        $RIPPLED_WS_URL"
-    echo "  RIPPLED_HTTP_URL:      $RIPPLED_HTTP_URL"
-    echo "  VALIDATOR_PUBLIC_KEY:  ${VALIDATOR_PUBLIC_KEY:0:10}...${VALIDATOR_PUBLIC_KEY: -10}"
-    echo ""
     echo -e "${CYAN}Alert Configuration:${NC}"
     echo "  14 alert rules will be automatically configured"
     echo "  Post-install: Configure email/webhooks in Grafana"
-    echo "  Documentation: config/grafana/provisioning/README.md"
     echo ""
     echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
     echo ""
     echo "Options:"
     echo "  [Enter] Start Installation"
-    echo "  [b]     Go back to Environment Setup"
+    echo "  [b]     Go back to Port Configuration"
     echo "  [q]     Quit installation"
     echo ""
     read -p "Choose: " -n 1 -r choice </dev/tty || choice=""
     echo
 
     case $choice in
-        b|B) return 1 ;;  # Go back
+        b|B) return 1 ;;
         q|Q) print_info "Installation cancelled"; exit 0 ;;
     esac
 
-    # Proceed with installation
+    # === GENERATE .ENV FILE ===
     echo ""
-    print_info "Starting installation..."
-    echo ""
+    print_info "Generating configuration..."
 
-    # Configure ports
-    print_info "Configuring ports..."
+    cat > .env << EOF
+# XRPL Monitor v3.0 - Environment Configuration
+# Auto-generated on $(date)
 
-    # === GENERATE CONFIG FILES FROM TEMPLATES ===
-    # Export port variables for envsubst
-    export VICTORIA_METRICS_PORT=$VICTORIA_PORT
-    export NODE_EXPORTER_PORT
-    export UPTIME_EXPORTER_PORT
-    export STATE_EXPORTER_PORT
-    export VMAGENT_PORT
-    export COLLECTOR_PORT
+# rippled WebSocket API (required)
+RIPPLED_WS_URL=$RIPPLED_WS_URL
 
-    # Generate scrape.yml from template
-    if [ -f "config/vmagent/scrape.yml.template" ]; then
-        envsubst < config/vmagent/scrape.yml.template > config/vmagent/scrape.yml
-        log "Generated config/vmagent/scrape.yml from template"
-    else
-        print_error "scrape.yml.template not found!"
-        exit 1
-    fi
+# rippled HTTP JSON-RPC API (optional, used for fallback operations)
+RIPPLED_HTTP_URL=$RIPPLED_HTTP_URL
 
-    # Generate datasource.yml from template
-    if [ -f "config/grafana/provisioning/datasources/datasource.yml.template" ]; then
-        envsubst < config/grafana/provisioning/datasources/datasource.yml.template > config/grafana/provisioning/datasources/datasource.yml
-        log "Generated config/grafana/provisioning/datasources/datasource.yml from template"
-    else
-        print_error "datasource.yml.template not found!"
-        exit 1
-    fi
+# rippled data directory path (for database size metrics)
+RIPPLED_DATA_PATH=$RIPPLED_DATA_PATH
 
-    # === WRITE PORT CONFIGURATION TO .ENV ===
-    # docker-compose.yml uses ${VAR:-default} syntax and reads from .env
-    # This approach is cleaner than sed-replacing docker-compose.yml
+# If rippled runs in Docker, specify the container name
+RIPPLED_DOCKER_CONTAINER=
 
-    # Remove any existing port variables from .env (to avoid duplicates on reinstall)
-    sed -i '/^GRAFANA_PORT=/d' .env
-    sed -i '/^VICTORIA_METRICS_PORT=/d' .env
-    sed -i '/^NODE_EXPORTER_PORT=/d' .env
-    sed -i '/^UPTIME_EXPORTER_PORT=/d' .env
-    sed -i '/^STATE_EXPORTER_PORT=/d' .env
-    sed -i '/^VMAGENT_PORT=/d' .env
-    sed -i '/^COLLECTOR_PORT=/d' .env
+# Validator public key (optional, for validator-specific features)
+VALIDATOR_PUBLIC_KEY=${VALIDATOR_PUBLIC_KEY:-}
 
-    # Append port configuration to .env
-    cat >> .env << PORTS_EOF
+# VictoriaMetrics URL (internal Docker network)
+VICTORIA_METRICS_URL=http://localhost:$VICTORIA_PORT
+
+# Docker group ID (for docker socket access)
+DOCKER_GID=$(stat -c '%g' /var/run/docker.sock 2>/dev/null || echo "999")
+
+# Log level (DEBUG, INFO, WARNING, ERROR)
+LOG_LEVEL=INFO
 
 # Port Configuration (auto-configured by installer)
 GRAFANA_PORT=$GRAFANA_PORT
@@ -1115,21 +950,45 @@ UPTIME_EXPORTER_PORT=$UPTIME_EXPORTER_PORT
 STATE_EXPORTER_PORT=$STATE_EXPORTER_PORT
 VMAGENT_PORT=$VMAGENT_PORT
 COLLECTOR_PORT=$COLLECTOR_PORT
-PORTS_EOF
+EOF
 
-    # Update VICTORIA_METRICS_URL in .env to use the configured port
-    sed -i "s|VICTORIA_METRICS_URL=http://localhost:[0-9]*|VICTORIA_METRICS_URL=http://localhost:$VICTORIA_PORT|" .env
+    print_status ".env file created"
 
-    log "Port configuration written to .env"
+    # === GENERATE CONFIG FILES FROM TEMPLATES ===
+    print_info "Configuring ports..."
+
+    export VICTORIA_METRICS_PORT=$VICTORIA_PORT
+    export NODE_EXPORTER_PORT
+    export UPTIME_EXPORTER_PORT
+    export STATE_EXPORTER_PORT
+    export VMAGENT_PORT
+    export COLLECTOR_PORT
+
+    if [ -f "config/vmagent/scrape.yml.template" ]; then
+        envsubst < config/vmagent/scrape.yml.template > config/vmagent/scrape.yml
+        log "Generated config/vmagent/scrape.yml from template"
+    else
+        print_error "scrape.yml.template not found!"
+        exit 1
+    fi
+
+    if [ -f "config/grafana/provisioning/datasources/datasource.yml.template" ]; then
+        envsubst < config/grafana/provisioning/datasources/datasource.yml.template > config/grafana/provisioning/datasources/datasource.yml
+        log "Generated datasource.yml from template"
+    else
+        print_error "datasource.yml.template not found!"
+        exit 1
+    fi
+
     print_status "Ports configured"
 
     # Process dashboard template
     print_info "Configuring dashboard..."
     if [ -f "config/grafana/provisioning/dashboards/xrpl-validator-main.json.template" ]; then
-        sed "s/{{VALIDATOR_PUBLIC_KEY}}/$VALIDATOR_PUBLIC_KEY/g" \
+        sed "s/{{VALIDATOR_PUBLIC_KEY}}/${VALIDATOR_PUBLIC_KEY:-VALIDATOR_KEY_NOT_SET}/g" \
             config/grafana/provisioning/dashboards/xrpl-validator-main.json.template > \
             config/grafana/provisioning/dashboards/xrpl-validator-main.json
-        print_status "Dashboard configured with validator public key"
+        print_status "Dashboard configured"
     else
         print_warning "Dashboard template not found, skipping"
     fi
@@ -1162,11 +1021,9 @@ PORTS_EOF
 
     if timeout 10 curl -s "http://localhost:$GRAFANA_PORT/api/health" | grep -q "ok"; then
         print_status "Grafana is responding"
-
-        # Wait a bit more for dashboard provisioning to complete
         print_info "Waiting for dashboard provisioning (15 seconds)..."
         sleep 15
-        print_status "Dashboard provisioned and ready for use"
+        print_status "Dashboard provisioned and ready"
     else
         print_warning "Grafana not responding yet"
     fi
@@ -1206,7 +1063,7 @@ EOF
     echo "  View logs:        docker compose logs -f"
     echo "  Stop services:    docker compose stop"
     echo "  Restart services: docker compose restart"
-    echo "  Remove all:       docker compose down -v"
+    echo "  Management:       ./manage.sh"
     echo ""
     echo -e "${BLUE}Installation log: $LOG_FILE${NC}"
     echo ""
@@ -1222,6 +1079,12 @@ main() {
     echo ""
     print_info "Installation log: $LOG_FILE"
     echo ""
+    echo "This wizard will guide you through installing XRPL Monitor v3.0."
+    echo ""
+    echo "Prerequisites:"
+    echo "  • rippled node running and accessible"
+    echo "  • Root/sudo access (for Docker installation)"
+    echo ""
     read -p "Press Enter to begin installation..." </dev/tty
 
     # Step tracker (allows navigation)
@@ -1230,45 +1093,45 @@ main() {
     while true; do
         case $current_step in
             1)
-                if step_requirements; then
+                if step_rippled_detection; then
                     current_step=2
                 else
-                    # User chose to go back from step 1 - show intro again
+                    # Can't go back from step 1
                     clear_screen
                     echo ""
                     print_info "Installation log: $LOG_FILE"
                     echo ""
                     echo "Options:"
-                    echo "  [Enter] Continue to System Requirements"
+                    echo "  [Enter] Retry rippled detection"
                     echo "  [q]     Quit installation"
                     echo ""
                     read -p "Choose: " -n 1 -r choice </dev/tty || choice=""
                     echo
                     case $choice in
                         q|Q) print_info "Installation cancelled"; exit 0 ;;
-                        *) current_step=1 ;;  # Go back to step 1
+                        *) current_step=1 ;;
                     esac
                 fi
                 ;;
             2)
-                if step_port_configuration; then
+                if step_requirements; then
                     current_step=3
                 else
-                    current_step=1  # Go back
+                    current_step=1  # Go back to rippled
                 fi
                 ;;
             3)
-                if step_environment_configuration; then
+                if step_port_configuration; then
                     current_step=4
                 else
-                    current_step=2  # Go back
+                    current_step=2  # Go back to requirements
                 fi
                 ;;
             4)
                 if step_review_and_install; then
                     break  # Installation complete
                 else
-                    current_step=3  # Go back
+                    current_step=3  # Go back to ports
                 fi
                 ;;
             *)
