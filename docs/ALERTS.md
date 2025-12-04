@@ -6,24 +6,19 @@
 
 ## Table of Contents
 
-- [Introduction](#introduction)
-- [What Alerts Provide](#what-alerts-provide)
-- [Alert Rules Overview](#alert-rules-overview)
-- [Configuring Email Alerts](#configuring-email-alerts)
-- [Configuring Webhook Alerts](#configuring-webhook-alerts)
-- [Understanding contact-points.yaml](#understanding-contact-pointsyaml)
-- [Testing Your Alert Setup](#testing-your-alert-setup)
-- [Testing Webhooks with Free Services](#testing-webhooks-with-free-services)
-- [Understanding Alert Notifications](#understanding-alert-notifications)
-- [Managing Alert Fatigue](#managing-alert-fatigue)
-- [Troubleshooting](#troubleshooting)
-- [Advanced Configuration](#advanced-configuration)
-- [Notification Channel Comparison](#notification-channel-comparison)
-- [Security Best Practices](#security-best-practices)
-- [Integration Examples](#integration-examples)
-- [FAQ](#faq)
+- [Getting Started](#getting-started)
+- [Email Alerts](#email-alerts)
+- [Webhook Alerts](#webhook-alerts)
+- [Testing & Validation](#testing--validation)
+- [Operations](#operations)
+- [Advanced Topics](#advanced-topics)
+- [Reference](#reference)
 
 ---
+
+# Getting Started
+
+This section introduces alert concepts and helps you understand what's available.
 
 ## Introduction
 
@@ -34,7 +29,7 @@ Alerts are your validator's safety net - they notify you when something needs at
 - "My peers are dropping" (Warning - check soon)
 - "Load is trending up" (Info - be aware)
 
-The XRPL Monitor comes with **13 pre-configured alert rules** that cover the most important validator health scenarios. You just need to tell the system **where** to send notifications (email, Discord, Slack, etc.).
+The XRPL Monitor comes with **14 pre-configured alert rules** that cover the most important validator health scenarios. You just need to tell the system **where** to send notifications (email, Discord, Slack, etc.).
 
 **Key Concepts:**
 
@@ -48,27 +43,27 @@ The XRPL Monitor comes with **13 pre-configured alert rules** that cover the mos
 
 ## What Alerts Provide
 
-### 🛡️ Peace of Mind
+### Peace of Mind
 - Sleep soundly knowing you'll be notified of issues
 - No need to constantly check the dashboard
 - Catch problems before they impact the network
 
-### ⚡ Proactive Monitoring
+### Proactive Monitoring
 - Get notified when issues START, not after damage is done
 - Early warning system for degrading performance
 - Trends alert you to problems developing over time
 
-### 📱 24/7 Awareness
+### 24/7 Awareness
 - Receive notifications on your phone (Discord, Telegram, email)
 - Multi-channel support (email + Discord + Slack simultaneously)
 - Different channels for different severity levels (if desired)
 
-### 🔄 Automatic Recovery Notifications
+### Automatic Recovery Notifications
 - Alerts fire when problems occur
 - Alerts **resolve** when problems are fixed
 - You'll know when your validator returns to healthy state
 
-### 📊 Alert History
+### Alert History
 - View alert history in Grafana: **Alerting → Alert rules → [Click alert] → State history tab**
 - See patterns: recurring issues, time-of-day patterns
 - Data-driven decisions about infrastructure improvements
@@ -77,7 +72,7 @@ The XRPL Monitor comes with **13 pre-configured alert rules** that cover the mos
 
 ## Alert Rules Overview
 
-XRPL Monitor includes **13 pre-configured alert rules** covering critical validator operations.
+XRPL Monitor includes **14 pre-configured alert rules** covering critical validator operations.
 
 ### Alert Severity Levels
 
@@ -171,11 +166,11 @@ XRPL Monitor includes **13 pre-configured alert rules** covering critical valida
 
 ---
 
-## Configuring Email Alerts
+# Email Alerts
 
 Email is the most universal notification method - works everywhere, no third-party accounts needed (besides email itself).
 
-### Prerequisites
+## Prerequisites
 
 You need access to an SMTP server. Options:
 
@@ -190,17 +185,13 @@ You need access to an SMTP server. Options:
 - **AWS SES** (62,000 free emails/month if on AWS)
 - **Custom SMTP** (if you run your own mail server)
 
-### Step 1: Get SMTP Credentials
+## Step 1: Get SMTP Credentials
 
-#### Using Gmail (Most Common)
-
-<screenshot: Gmail account settings showing 2FA enabled>
+### Using Gmail (Most Common)
 
 1. **Enable 2-Factor Authentication** (required for app passwords)
    - Go to https://myaccount.google.com/security
    - Enable 2-Step Verification if not already enabled
-
-<screenshot: Gmail App Passwords page showing "Generate" button>
 
 2. **Create App Password**
    - Go to https://myaccount.google.com/apppasswords
@@ -218,9 +209,7 @@ Password: xxxx xxxx xxxx xxxx (16-character app password)
 From: your-email@gmail.com
 ```
 
-#### Using SendGrid
-
-<screenshot: SendGrid API key creation page>
+### Using SendGrid
 
 1. Sign up at https://sendgrid.com
 2. Create API Key: Settings → API Keys → Create API Key
@@ -236,7 +225,7 @@ Password: SG.your-actual-api-key-here
 From: YOUR_EMAIL_HERE
 ```
 
-#### Using Mailgun
+### Using Mailgun
 
 1. Sign up at https://mailgun.com
 2. Add and verify your domain (or use sandbox domain for testing)
@@ -251,7 +240,7 @@ Password: (from Mailgun dashboard)
 From: YOUR_EMAIL_HERE
 ```
 
-### Step 2: Configure SMTP in .env File
+## Step 2: Configure SMTP in .env File
 
 Add your SMTP settings to the `.env` file in the project root:
 
@@ -294,7 +283,7 @@ GF_SMTP_PASSWORD=abcd efgh ijkl mnop
 GF_SMTP_FROM_ADDRESS=validator@gmail.com
 ```
 
-### Step 3: Configure Email Contact Point
+## Step 3: Configure Email Contact Point
 
 Edit `config/grafana/provisioning/alerting/contact-points.yaml`:
 
@@ -326,7 +315,7 @@ addresses: admin@example.com;ops@example.com;alerts@example.com
 
 **Note:** Semicolon-separated, no spaces between emails.
 
-### Step 4: Recreate Grafana Container
+## Step 4: Recreate Grafana Container
 
 **Important:** Use `--force-recreate` to pick up the new environment variables (a simple restart won't work):
 
@@ -344,9 +333,7 @@ docker compose up -d grafana --force-recreate
 
 Wait ~15 seconds for Grafana to fully start.
 
-### Step 5: Test Email Delivery
-
-<screenshot: Grafana Alerting > Contact points showing test button>
+## Step 5: Test Email Delivery
 
 1. Open Grafana: http://localhost:3000
 2. Login (default: admin/admin, change password when prompted)
@@ -356,8 +343,6 @@ Wait ~15 seconds for Grafana to fully start.
 6. Check your email inbox
 
 **Expected result:** Email with subject "[FIRING:1] TestAlert..." arrives within 1-2 minutes.
-
-<screenshot: Example test email in inbox>
 
 **Optional Cleanup - Orphaned Contact Point:**
 
@@ -374,7 +359,7 @@ If you see a second contact point called `grafana-default-email` marked as "Unus
 
 ---
 
-## Configuring Webhook Alerts
+# Webhook Alerts
 
 Webhooks send real-time notifications to chat platforms (Discord, Slack, Teams) or custom endpoints. They're instant, rich-formatted, and mobile-friendly.
 
@@ -385,13 +370,103 @@ Webhooks send real-time notifications to chat platforms (Discord, Slack, Teams) 
 - 💬 Team collaboration (shared channels)
 - 🔗 Clickable links and actions
 
-### Discord Webhooks (Recommended for XRPL Community)
+## Quick Start: Test Webhooks First
+
+**New to webhooks?** Start here! This tutorial uses a free service to help you understand how webhooks work before configuring Discord, Slack, or other platforms.
+
+Once you're comfortable with this test, move on to the platform-specific sections below.
+
+### Free Webhook Testing Services
+
+| Service | URL | Signup Required | Features |
+|---------|-----|-----------------|----------|
+| **Pipedream** | https://pipedream.com | Yes (free) | Real-time payload viewer, request history |
+| **webhook.site** | https://webhook.site | No | Instant unique URL, no signup |
+| **RequestBin** | https://requestbin.com | No | Simple payload inspection |
+| **Beeceptor** | https://beeceptor.com | No | Mock API responses |
+
+### Tutorial: Testing with Pipedream
+
+Pipedream provides a clean interface to inspect webhook payloads in real-time. This is a great way to understand how Grafana sends alert data.
+
+#### Step 1: Get Your Test Webhook URL
+
+1. Go to https://pipedream.com and create a free account
+2. Click **New** → **HTTP / Webhook** → **New Requests**
+3. Copy the unique URL provided (e.g., `https://xxxxxx.m.pipedream.net`)
+
+#### Step 2: Create Webhook Contact Point in Grafana
+
+1. Open Grafana: http://localhost:3000
+2. Go to **Alerting** → **Contact points** (left sidebar)
+3. Click **"+ Create contact point"** button (top right)
+4. Fill in the details:
+   - **Name:** `webhook-test`
+   - **Integration:** Select **Webhook** from dropdown
+5. In the Webhook settings:
+   - **URL:** Paste your Pipedream URL
+6. Expand **Optional Webhook settings**
+7. Set **HTTP Method** dropdown to **POST**
+8. Click **"Test"** button → Click **"Send test notification"**
+9. Check your Pipedream page - you should see the payload arrive instantly!
+10. Click the blue **"Save contact point"** button at the bottom
+
+#### Step 3: Verify the Payload
+
+In Pipedream, you'll see a JSON payload like this:
+
+```json
+{
+  "receiver": "test",
+  "status": "firing",
+  "alerts": [
+    {
+      "status": "firing",
+      "labels": {
+        "alertname": "TestAlert",
+        "grafana_folder": "Test Folder",
+        "instance": "Grafana"
+      },
+      "annotations": {
+        "summary": "Notification test"
+      },
+      "startsAt": "2025-12-04T05:18:09.535339473Z",
+      "endsAt": "0001-01-01T00:00:00Z",
+      "fingerprint": "326ea703b01f6100"
+    }
+  ],
+  "groupLabels": { ... },
+  "commonLabels": { ... },
+  "commonAnnotations": { "summary": "Notification test" },
+  "externalURL": "http://localhost:3000/",
+  "version": "1"
+}
+```
+
+**If you see this payload:** ✅ Webhook functionality is working! You now understand how webhooks work and can configure real webhooks (Discord, Slack, etc.) with confidence.
+
+### Why Test with These Services?
+
+- **Verify Grafana can send webhooks** before configuring production endpoints
+- **Inspect the exact payload format** to understand what data is sent
+- **Debug issues** - if webhook.site receives data but Discord doesn't, the problem is with your Discord webhook URL
+- **No cost** - test without setting up Discord servers or Slack workspaces
+
+### After Testing
+
+Once you've confirmed webhooks work:
+
+1. Delete the test contact point (optional)
+2. Configure your real webhook (Discord, Slack, etc.) using the sections below
+3. The payload format is identical - if the test worked, your real webhook will work too
+
+---
+
+## Discord Webhooks (Recommended for XRPL Community)
 
 Discord is popular in the XRPL community and provides excellent webhook support.
 
-<screenshot: Discord Server Settings > Integrations > Webhooks>
-
-#### Step 1: Create Discord Webhook
+### Step 1: Create Discord Webhook
 
 1. **Open Discord** and navigate to your server
 2. **Right-click your server name** → Server Settings
@@ -402,8 +477,6 @@ Discord is popular in the XRPL community and provides excellent webhook support.
 7. **Optional:** Upload an icon/avatar
 8. Click **Copy Webhook URL**
 
-<screenshot: Discord webhook creation dialog with webhook URL visible>
-
 **Example Discord webhook format** (not a real webhook - for reference only):
 ```
 https://discord.com/api/webhooks/1234567890123456789/AbCdEfGhIjKlMnOpQrStUvWxYz1234567890AbCdEfGhIjKlMnOpQrStUvWxYz
@@ -413,7 +486,7 @@ https://discord.com/api/webhooks/1234567890123456789/AbCdEfGhIjKlMnOpQrStUvWxYz1
 - `1234567890123456789` = Webhook ID (18-19 digits)
 - `AbCdEfGhIj...` = Webhook Token (68+ alphanumeric characters)
 
-#### Step 2: Configure Discord Contact Point
+### Step 2: Configure Discord Contact Point
 
 Edit `config/grafana/provisioning/alerting/contact-points.yaml`:
 
@@ -446,22 +519,18 @@ Find the Discord section (around line 50) and **uncomment it**:
 
 **Replace the webhook URL** with the one you copied from Discord.
 
-#### Step 3: Restart Grafana
+### Step 3: Restart Grafana
 
 ```bash
 docker compose restart grafana
 ```
 
-#### Step 4: Test Discord Webhook
-
-<screenshot: Grafana contact points list showing Discord enabled>
+### Step 4: Test Discord Webhook
 
 1. Open Grafana → Alerting → Contact points
 2. Find "discord-alerts"
 3. Click **"Test"** button
 4. Check your Discord channel
-
-<screenshot: Example Discord notification with rich embed showing test alert>
 
 **Expected result:** Message appears in Discord with:
 - 🔔 Icon and alert name
@@ -469,13 +538,13 @@ docker compose restart grafana
 - Status, summary, description, severity fields
 - Mobile push notification
 
-### Slack Webhooks
+---
+
+## Slack Webhooks
 
 Slack is popular for team collaboration and has excellent webhook support.
 
-<screenshot: Slack Incoming Webhooks app installation page>
-
-#### Step 1: Create Slack Webhook
+### Step 1: Create Slack Webhook
 
 1. Go to https://api.slack.com/messaging/webhooks
 2. Click **"Create your Slack app"** → **"From scratch"**
@@ -498,7 +567,7 @@ https://hooks.slack.com/services/T00000000/B00000000/XXXXXXXXXXXXXXXXXXXX
 - `B00000000` = Bot/App ID
 - `XXXXXXXXXXXXXXXXXXXX` = Secret token (24 characters)
 
-#### Step 2: Configure Slack Contact Point
+### Step 2: Configure Slack Contact Point
 
 Edit `config/grafana/provisioning/alerting/contact-points.yaml`:
 
@@ -521,7 +590,7 @@ Find the Slack section (around line 81) and **uncomment it**:
         disableResolveMessage: false
 ```
 
-#### Step 3: Restart and Test
+### Step 3: Restart and Test
 
 ```bash
 docker compose restart grafana
@@ -529,15 +598,13 @@ docker compose restart grafana
 
 Test via Grafana UI (Alerting → Contact points → Test button).
 
-<screenshot: Example Slack notification with formatted message>
+---
 
-### Microsoft Teams Webhooks
+## Microsoft Teams Webhooks
 
 Teams is popular in enterprise environments.
 
-<screenshot: Microsoft Teams channel settings showing Connectors option>
-
-#### Step 1: Create Teams Webhook
+### Step 1: Create Teams Webhook
 
 1. Open **Microsoft Teams**
 2. Navigate to your channel (e.g., "Validator Alerts")
@@ -555,7 +622,7 @@ Teams is popular in enterprise environments.
 https://outlook.office.com/webhook/a1b2c3d4@e5f6-g7h8/IncomingWebhook/i9j0k1l2/m3n4o5p6
 ```
 
-#### Step 2: Configure Teams Contact Point
+### Step 2: Configure Teams Contact Point
 
 Edit `config/grafana/provisioning/alerting/contact-points.yaml`:
 
@@ -576,13 +643,13 @@ Find the Teams section (around line 110) and **uncomment it**:
 
 **Note:** Teams uses generic webhook type in Grafana (not dedicated Teams type).
 
-### Telegram Webhooks
+---
+
+## Telegram Webhooks
 
 Telegram provides instant mobile notifications with simple bot setup.
 
-<screenshot: Telegram BotFather conversation showing bot creation>
-
-#### Step 1: Create Telegram Bot
+### Step 1: Create Telegram Bot
 
 1. Open **Telegram** app
 2. Search for **@BotFather** (official bot for creating bots)
@@ -591,7 +658,7 @@ Telegram provides instant mobile notifications with simple bot setup.
 5. **Bot username:** "xrpl_monitor_yourname_bot" (must end with "bot")
 6. **Copy bot token** (looks like: `123456789:ABCdefGHIjklMNOpqrsTUVwxyz`)
 
-#### Step 2: Get Chat ID
+### Step 2: Get Chat ID
 
 **Option A: Create Channel**
 1. Create a new Telegram channel (e.g., "Validator Alerts")
@@ -606,7 +673,7 @@ Telegram provides instant mobile notifications with simple bot setup.
 3. Visit: `https://api.telegram.org/bot<YOUR_BOT_TOKEN>/getUpdates`
 4. Look for `"chat":{"id":` in the response (e.g., `987654321`)
 
-#### Step 3: Configure Telegram Contact Point
+### Step 3: Configure Telegram Contact Point
 
 Edit `config/grafana/provisioning/alerting/contact-points.yaml`:
 
@@ -635,13 +702,13 @@ Find the Telegram section (around line 190) and **uncomment it**:
 - `bottoken` with your actual bot token
 - `chatid` with your chat/channel ID (include the minus sign if present)
 
-### PagerDuty (24/7 On-Call)
+---
+
+## PagerDuty (24/7 On-Call)
 
 PagerDuty is designed for critical alerts requiring immediate response with phone/SMS escalation.
 
-<screenshot: PagerDuty service creation with Events API v2 integration>
-
-#### Step 1: Create PagerDuty Integration
+### Step 1: Create PagerDuty Integration
 
 1. Log in to **PagerDuty**
 2. Go to **Services** → **Add New Service**
@@ -651,7 +718,7 @@ PagerDuty is designed for critical alerts requiring immediate response with phon
 6. Click **"Add Service"**
 7. **Copy Integration Key** (32-character hex string)
 
-#### Step 2: Configure PagerDuty Contact Point
+### Step 2: Configure PagerDuty Contact Point
 
 Edit `config/grafana/provisioning/alerting/contact-points.yaml`:
 
@@ -673,18 +740,20 @@ Find the PagerDuty section (around line 163) and **uncomment it**:
 
 **PagerDuty is best used for CRITICAL alerts only.** Consider creating a separate notification policy (advanced topic).
 
-### Generic Webhook (Custom Integrations)
+---
+
+## Generic Webhook (Custom Integrations)
 
 Send JSON alerts to any HTTP endpoint - perfect for custom scripts, IFTTT, Zapier, n8n, or custom applications.
 
-#### Example Use Cases:
+### Example Use Cases:
 - Trigger custom bash scripts
 - Log alerts to custom database
 - Forward to IFTTT/Zapier workflows
 - Integrate with home automation
 - Send to custom monitoring tools
 
-#### Configure Generic Webhook
+### Configure Generic Webhook
 
 Edit `config/grafana/provisioning/alerting/contact-points.yaml`:
 
@@ -743,7 +812,9 @@ Find the generic webhook section (around line 136) and **uncomment it**:
 
 See [Integration Examples](#integration-examples) for custom webhook scripts.
 
-### Enabling Multiple Channels Simultaneously
+---
+
+## Enabling Multiple Channels Simultaneously
 
 **You can enable ALL channels at once!** Alerts will be sent to every uncommented contact point.
 
@@ -795,6 +866,10 @@ contactPoints:
 - **Mobile-first:** Telegram + Discord (instant notifications)
 
 ---
+
+# Testing & Validation
+
+This section covers testing your alert setup and understanding notifications.
 
 ## Understanding contact-points.yaml
 
@@ -849,40 +924,6 @@ contactPoints:
 
 **Key change:** Remove the `#` comment character from the beginning of each line.
 
-### Multiple Contact Points Example
-
-```yaml
-contactPoints:
-  # Email (enabled)
-  - orgId: 1
-    name: xrpl-monitor-email
-    receivers:
-      - uid: xrpl-email
-        type: email
-        settings:
-          addresses: admin@example.com
-
-  # Discord (enabled)
-  - orgId: 1
-    name: discord-alerts
-    receivers:
-      - uid: discord-receiver
-        type: discord
-        settings:
-          url: https://discord.com/api/webhooks/123/abc
-
-  # Slack (disabled - commented out)
-  # - orgId: 1
-  #   name: slack-alerts
-  #   receivers:
-  #     - uid: slack-receiver
-  #       type: slack
-  #       settings:
-  #         url: https://hooks.slack.com/services/...
-```
-
-**Result:** Alerts will go to BOTH email AND Discord, but NOT Slack.
-
 ### When to Edit This File
 
 **✅ Edit contact-points.yaml when:**
@@ -908,8 +949,6 @@ docker compose restart grafana
 2. Confirm your enabled contact points appear in the list
 3. Use "Test" button to verify delivery
 
-<screenshot: Grafana contact points page showing multiple enabled channels>
-
 ### Common Settings Explained
 
 **disableResolveMessage:**
@@ -932,8 +971,6 @@ disableResolveMessage: true   # Only send when alert fires, not when it resolves
 After configuring contact points, always test before relying on them in production.
 
 ### Method 1: Grafana UI Test Button (Recommended)
-
-<screenshot: Grafana Alerting > Contact points with test button highlighted>
 
 This is the easiest and fastest way to test.
 
@@ -960,8 +997,6 @@ For more realistic testing, trigger an actual alert condition.
 
 **Example: Force "Peer Count Low" alert**
 
-<screenshot: Alert rules page showing "Peer Count Low" rule>
-
 **Temporary threshold adjustment:**
 
 1. Edit `config/grafana/provisioning/alerting/alert-rules.yaml`
@@ -981,8 +1016,6 @@ For more realistic testing, trigger an actual alert condition.
 ### Method 3: View Alert History
 
 Check if alerts have fired in the past (useful after initial setup).
-
-<screenshot: Grafana Alerting > Alert rules showing alert state>
 
 **Steps:**
 1. Grafana → **Alerting** (left sidebar) → **Alert rules**
@@ -1039,105 +1072,6 @@ Before relying on alerts in production, verify:
 
 ---
 
-## Testing Webhooks with Free Services
-
-Don't have a Discord, Slack, or other webhook set up yet? You can test webhook functionality using free online services that capture and display incoming HTTP requests.
-
-### Free Webhook Testing Services
-
-| Service | URL | Signup Required | Features |
-|---------|-----|-----------------|----------|
-| **Pipedream** | https://pipedream.com | Yes (free) | Real-time payload viewer, request history |
-| **webhook.site** | https://webhook.site | No | Instant unique URL, no signup |
-| **RequestBin** | https://requestbin.com | No | Simple payload inspection |
-| **Beeceptor** | https://beeceptor.com | No | Mock API responses |
-
-### Testing with Pipedream (Recommended)
-
-Pipedream provides a clean interface to inspect webhook payloads in real-time.
-
-#### Step 1: Get Your Test Webhook URL
-
-1. Go to https://pipedream.com and create a free account
-2. Click **New** → **HTTP / Webhook** → **New Requests**
-3. Copy the unique URL provided (e.g., `https://xxxxxx.m.pipedream.net`)
-
-#### Step 2: Create Webhook Contact Point in Grafana
-
-1. Open Grafana: http://localhost:3000
-2. Go to **Alerting** → **Contact points** (left sidebar)
-3. Click **"+ Create contact point"** button (top right)
-4. Fill in the details:
-   - **Name:** `webhook-test`
-   - **Integration:** Select **Webhook** from dropdown
-5. In the Webhook settings:
-   - **URL:** Paste your Pipedream URL
-6. Expand **Optional Webhook settings**
-7. Set **HTTP Method** dropdown to **POST**
-8. Click **"Test"** button → Click **"Send test notification"**
-9. Check your Pipedream page - you should see the payload arrive instantly!
-10. Click the blue **"Save contact point"** button at the bottom
-
-#### Step 3: Verify the Payload
-
-In Pipedream, you'll see a JSON payload like this:
-
-```json
-{
-  "receiver": "test",
-  "status": "firing",
-  "alerts": [
-    {
-      "status": "firing",
-      "labels": {
-        "alertname": "TestAlert",
-        "grafana_folder": "Test Folder",
-        "instance": "Grafana"
-      },
-      "annotations": {
-        "summary": "Notification test"
-      },
-      "startsAt": "2025-12-04T05:18:09.535339473Z",
-      "endsAt": "0001-01-01T00:00:00Z",
-      "fingerprint": "326ea703b01f6100"
-    }
-  ],
-  "groupLabels": { ... },
-  "commonLabels": { ... },
-  "commonAnnotations": { "summary": "Notification test" },
-  "externalURL": "http://localhost:3000/",
-  "version": "1"
-}
-```
-
-**If you see this payload:** ✅ Webhook functionality is working! You can now configure real webhooks (Discord, Slack, etc.) with confidence.
-
-### Testing with webhook.site (No Signup)
-
-For quick testing without creating an account:
-
-1. Go to https://webhook.site
-2. You instantly receive a unique URL (displayed on the page)
-3. Copy the URL and follow Steps 2-3 above
-4. Payloads appear in real-time on the webhook.site page
-
-### Why Test with These Services?
-
-- **Verify Grafana can send webhooks** before configuring production endpoints
-- **Inspect the exact payload format** to understand what data is sent
-- **Debug issues** - if webhook.site receives data but Discord doesn't, the problem is with your Discord webhook URL
-- **No cost** - test without setting up Discord servers or Slack workspaces
-
-### After Testing
-
-Once you've confirmed webhooks work:
-
-1. Delete the test contact point (optional)
-2. Configure your real webhook (Discord, Slack, etc.) following the [Configuring Webhook Alerts](#configuring-webhook-alerts) section
-3. The payload format is identical - if the test worked, your real webhook will work too
-
----
-
 ## Understanding Alert Notifications
 
 When an alert fires, you'll receive a notification with details about what's wrong.
@@ -1160,8 +1094,6 @@ All notifications include:
 ### Example Notifications
 
 #### Email Notification
-
-<screenshot: Example email notification in inbox showing alert details>
 
 **Subject:**
 ```
@@ -1190,8 +1122,6 @@ Time: 2025-11-19 10:30:00 UTC
 
 #### Discord Notification
 
-<screenshot: Example Discord notification with color-coded embed>
-
 **Discord Rich Embed:**
 ```
 ┌─────────────────────────────────────────┐
@@ -1215,8 +1145,6 @@ Time: 2025-11-19 10:30:00 UTC
 
 #### Slack Notification
 
-<screenshot: Example Slack notification with formatted message>
-
 ```
 🔔 Validator Not Proposing
 
@@ -1239,94 +1167,6 @@ Description: The validator server state is not 'proposing'. Current state: full
 
 2025-11-19 10:30:00 UTC
 ```
-
-### Notification Payloads (Technical)
-
-For developers integrating with generic webhooks or custom scripts.
-
-#### JSON Webhook Payload
-
-**When alert fires:**
-```json
-{
-  "receiver": "custom-webhook",
-  "status": "firing",
-  "alerts": [
-    {
-      "status": "firing",
-      "labels": {
-        "alertname": "ValidatorNotProposing",
-        "severity": "critical"
-      },
-      "annotations": {
-        "summary": "Validator has stopped proposing",
-        "description": "The validator server state is not 'proposing'. Current state: full"
-      },
-      "startsAt": "2025-11-19T10:30:00Z",
-      "endsAt": "0001-01-01T00:00:00Z",
-      "generatorURL": "http://grafana:3000/alerting/...",
-      "fingerprint": "a1b2c3d4e5f6g7h8"
-    }
-  ],
-  "groupLabels": {
-    "alertname": "ValidatorNotProposing"
-  },
-  "commonLabels": {
-    "alertname": "ValidatorNotProposing",
-    "severity": "critical"
-  },
-  "commonAnnotations": {
-    "summary": "Validator has stopped proposing",
-    "description": "The validator server state is not 'proposing'. Current state: full"
-  },
-  "externalURL": "http://localhost:3000",
-  "version": "1",
-  "groupKey": "{}:{alertname=\"ValidatorNotProposing\"}"
-}
-```
-
-**When alert resolves:**
-```json
-{
-  "receiver": "custom-webhook",
-  "status": "resolved",
-  "alerts": [
-    {
-      "status": "resolved",
-      "labels": {
-        "alertname": "ValidatorNotProposing",
-        "severity": "critical"
-      },
-      "annotations": {
-        "summary": "Validator has stopped proposing",
-        "description": "The validator server state is not 'proposing'. Current state: full"
-      },
-      "startsAt": "2025-11-19T10:30:00Z",
-      "endsAt": "2025-11-19T10:45:00Z",
-      "generatorURL": "http://grafana:3000/alerting/...",
-      "fingerprint": "a1b2c3d4e5f6g7h8"
-    }
-  ],
-  "groupLabels": {
-    "alertname": "ValidatorNotProposing"
-  },
-  "commonLabels": {
-    "alertname": "ValidatorNotProposing",
-    "severity": "critical"
-  },
-  "commonAnnotations": {
-    "summary": "Validator has stopped proposing",
-    "description": "The validator server state is not 'proposing'. Current state: full"
-  },
-  "externalURL": "http://localhost:3000",
-  "version": "1",
-  "groupKey": "{}:{alertname=\"ValidatorNotProposing\"}"
-}
-```
-
-**Key differences:**
-- `status`: "firing" vs "resolved"
-- `endsAt`: null/zero time when firing, actual timestamp when resolved
 
 ### Alert States
 
@@ -1376,6 +1216,10 @@ For developers integrating with generic webhooks or custom scripts.
 ```
 
 ---
+
+# Operations
+
+This section covers day-to-day management of alerts.
 
 ## Managing Alert Fatigue
 
@@ -1448,8 +1292,6 @@ Duration prevents false alarms from temporary blips.
 
 Performing maintenance? Don't get spammed with alerts!
 
-<screenshot: Grafana Alerting > Silences showing create silence button>
-
 **Create a Silence:**
 
 1. Grafana → Alerting → Silences
@@ -1465,34 +1307,6 @@ Performing maintenance? Don't get spammed with alerts!
 ```
 Matcher: alertname = ValidatorNotProposing
 ```
-
-### Muting Specific Rules Temporarily
-
-Don't want to permanently delete a rule, but want to disable it?
-
-**Option 1: Via Grafana UI**
-1. Alerting → Alert rules
-2. Find the rule
-3. Click "⋮" (three dots)
-4. Select "Mute timing"
-5. Create mute (same as silence, but rule-specific)
-
-**Option 2: Via YAML (comment out the rule)**
-
-Edit `config/grafana/provisioning/alerting/alert-rules.yaml`:
-
-```yaml
-# Commented out = disabled
-# - uid: df3s82tk4i29sb
-#   title: Peer Count Low
-#   condition: C
-#   data:
-#   - refId: A
-#     model:
-#       expr: xrpl_peers_connected < 10
-```
-
-Restart Grafana to apply.
 
 ### Best Practices for Alert Tuning
 
@@ -1512,13 +1326,7 @@ Restart Grafana to apply.
 - Warning alerts: Medium duration (15-30m)
 - Info alerts: Long duration (30m+)
 
-**4. Test threshold changes**
-- Adjust threshold
-- Wait for alert to fire (or not)
-- Verify it triggers at the right time
-- Fine-tune as needed
-
-**5. Document your changes**
+**4. Document your changes**
 ```yaml
 # Custom threshold for our 8-peer private validator setup
 expr: xrpl_peers_connected < 5  # Default was 10
@@ -1658,8 +1466,6 @@ Common issues and solutions when alerts don't work as expected.
 
 **Diagnosis:**
 
-<screenshot: Grafana Alert rule detail showing query and evaluation results>
-
 1. **Check alert state in Grafana UI**
    - Grafana → Alerting → Alert rules
    - Find your alert
@@ -1696,15 +1502,6 @@ Common issues and solutions when alerts don't work as expected.
 - Verify metric exists: `curl http://localhost:8428/api/v1/query?query=xrpl_peers_connected`
 - Check collector is running: `docker compose ps`
 - Review alert rule query syntax
-
-### No Test Button / Can't Test Contact Point
-
-**Symptom:** "Test" button missing or grayed out in Contact points page.
-
-**Solution:**
-- Restart Grafana: `docker compose restart grafana`
-- Refresh browser page (Ctrl+Shift+R / Cmd+Shift+R)
-- Verify contact point is enabled (uncommented in YAML)
 
 ### Alerts Firing Too Frequently
 
@@ -1757,9 +1554,11 @@ docker compose logs grafana --tail 100
 
 ---
 
-## Advanced Configuration
+# Advanced Topics
 
-Beyond basic setup - customizing alerts for your specific needs.
+This section covers customization and advanced configurations.
+
+## Advanced Configuration
 
 ### Creating Custom Alert Rules
 
@@ -1768,8 +1567,6 @@ Want to monitor something specific to your setup? Create custom alert rules.
 #### Example: Alert When Ledger Age Exceeds 10 Seconds
 
 **Option A: Via Grafana UI** (Easiest)
-
-<screenshot: Grafana Alerting > Alert rules > New alert rule button>
 
 1. **Open Grafana** → Alerting → Alert rules
 2. Click **"New alert rule"**
@@ -1790,8 +1587,6 @@ Want to monitor something specific to your setup? Create custom alert rules.
    - **Summary:** Ledger age exceeds 10 seconds
    - **Description:** Node may be falling behind the network
 8. **Save** (top right)
-
-<screenshot: Alert rule query builder showing threshold configuration>
 
 **Option B: Via YAML File** (Reproducible, Version Controlled)
 
@@ -1854,10 +1649,6 @@ groups:
 ```bash
 docker compose restart grafana
 ```
-
-**Verify:**
-- Grafana → Alerting → Alert rules
-- Look for "Ledger Age High" in the list
 
 ### Available Metrics for Custom Alerts
 
@@ -1952,28 +1743,6 @@ Edit `config/grafana/provisioning/alerting/contact-points.yaml`:
 
 **Learn more:** [Grafana Template Variables](https://grafana.com/docs/grafana/latest/alerting/manage-notifications/template-notifications/)
 
-### Alert Grouping
-
-**Scenario:** 5 alerts fire at once → receive 1 notification with all 5, not 5 separate notifications.
-
-Configure in `config/grafana/provisioning/alerting/notification-policies.yaml`:
-
-```yaml
-policies:
-- receiver: xrpl-monitor-email
-  group_by: ['alertname']
-  group_wait: 30s
-  group_interval: 5m
-  repeat_interval: 4h
-```
-
-**Settings:**
-- `group_wait`: Wait 30s for more alerts before sending (batching)
-- `group_interval`: If new alerts arrive, wait 5m before sending update
-- `repeat_interval`: Re-send notification every 4h if still firing
-
-**Learn more:** [Grafana Alert Grouping](https://grafana.com/docs/grafana/latest/alerting/fundamentals/notifications/notification-policies/)
-
 ---
 
 ## Notification Channel Comparison
@@ -1991,58 +1760,11 @@ Choosing the right notification channel(s) for your needs.
 | **Team Collaboration** | ❌ No | ✅ Yes | ✅ Yes | ✅ Yes | ⚠️ Limited | ✅ Yes |
 | **Phone/SMS Escalation** | ❌ No | ❌ No | ❌ No | ❌ No | ❌ No | ✅ Yes |
 | **24/7 On-Call** | ❌ No | ❌ No | ❌ No | ❌ No | ❌ No | ✅ Yes |
-| **Thread Support** | ❌ No | ✅ Yes | ✅ Yes | ✅ Yes | ❌ No | ✅ Yes |
-| **Search History** | ✅ Yes | ✅ Yes | ✅ Yes | ✅ Yes | ⚠️ Limited | ✅ Yes |
-| **Works Offline** | ✅ Yes | ❌ No | ❌ No | ❌ No | ❌ No | ✅ Yes§ |
-| **Third-Party Account** | ✅ Required | ✅ Required | ✅ Required | ✅ Required | ✅ Required | ✅ Required |
 
 **Notes:**
 - *Email: Free with existing email account, may have send limits (Gmail: 500/day)
 - †Slack/Teams: Free tier has limitations, paid plans for larger teams
 - ‡PagerDuty: Starts at $19/user/month, essential for 24/7 operations
-- §PagerDuty: Phone/SMS work offline
-
-### Best Use Cases
-
-**Email:**
-- ✅ Solo operator, no team
-- ✅ Already checking email frequently
-- ✅ Want permanent record in inbox
-- ❌ Need instant notifications
-- ❌ Want rich formatting
-
-**Discord:**
-- ✅ XRPL community member (already using Discord)
-- ✅ Want instant mobile notifications
-- ✅ Like rich embeds with color coding
-- ✅ Casual monitoring, not mission-critical
-- ❌ Enterprise environment
-
-**Slack:**
-- ✅ Team already uses Slack
-- ✅ Want collaboration on alerts
-- ✅ Enterprise environment
-- ✅ Paid Slack plan
-- ❌ Solo operator (overkill)
-
-**Microsoft Teams:**
-- ✅ Corporate environment with Microsoft 365
-- ✅ Team collaboration required
-- ✅ Compliance/audit requirements
-- ❌ Small personal projects
-
-**Telegram:**
-- ✅ Want simplest setup
-- ✅ Prefer Telegram over Discord
-- ✅ Mobile-first notifications
-- ❌ Need rich formatting
-
-**PagerDuty:**
-- ✅ Mission-critical validator (mainnet)
-- ✅ 24/7 on-call rotation
-- ✅ Need phone/SMS escalation
-- ✅ Budget for $19+/month
-- ❌ Personal/hobby validator
 
 ### Recommended Combinations
 
@@ -2131,7 +1853,7 @@ Protecting your notification credentials and preventing alert spam.
 **If SMTP password is leaked:**
 1. Revoke app password in email provider settings
 2. Generate new app password
-3. Update `docker-compose.yml`
+3. Update `.env`
 4. Restart Grafana
 
 ### Avoid Committing Secrets to Git
@@ -2158,21 +1880,6 @@ GF_SMTP_FROM_ADDRESS=your-email@gmail.com
 
 **Note:** The `docker-compose.yml` references these via `${GF_SMTP_USER:-}` syntax - you don't need to edit it
 
-### Preventing Alert Spam
-
-**Attackers could spam your webhook** if they obtain the URL.
-
-**Mitigation:**
-- Regenerate webhook if compromised
-- Use Discord/Slack rate limiting (built-in)
-- Monitor webhook for unexpected messages
-- Use PagerDuty integration rules to filter spam
-
-**Alert storm prevention:**
-- Set appropriate `for:` durations (don't fire immediately)
-- Use alert grouping (batch multiple alerts)
-- Set `repeat_interval` (don't re-send every minute)
-
 ### Network Security
 
 **Grafana admin interface** should not be publicly accessible.
@@ -2180,7 +1887,6 @@ GF_SMTP_FROM_ADDRESS=your-email@gmail.com
 **✅ Secure access:**
 - Use SSH tunnel: `ssh -L 3000:localhost:3000 user@validator-server`
 - Use VPN for remote access
-- Use Cloudflare Tunnel (see [CLOUDFLARE-GUIDE-XRPL-MONITOR.md](CLOUDFLARE-GUIDE-XRPL-MONITOR.md))
 - Restrict to specific IPs with firewall
 
 **❌ Don't:**
@@ -2297,85 +2003,7 @@ webhook -hooks /etc/webhook.conf -verbose -port 9000
 - Flash smart lights red on critical alerts
 - Post to Twitter/X (automated status updates)
 
-### Example 3: Custom Alert Dashboard
-
-Build a custom web dashboard showing all alerts.
-
-**1. Create simple Node.js webhook receiver:**
-
-`alert-server.js`:
-```javascript
-const express = require('express');
-const app = express();
-app.use(express.json());
-
-let alerts = [];
-
-app.post('/webhook', (req, res) => {
-  const alert = {
-    timestamp: new Date(),
-    status: req.body.status,
-    alertname: req.body.alerts[0].labels.alertname,
-    severity: req.body.alerts[0].labels.severity,
-    summary: req.body.commonAnnotations.summary
-  };
-
-  alerts.push(alert);
-  console.log('Alert received:', alert);
-  res.status(200).send('OK');
-});
-
-app.get('/alerts', (req, res) => {
-  res.json(alerts);
-});
-
-app.listen(9000, () => {
-  console.log('Alert server running on port 9000');
-});
-```
-
-**2. Create simple HTML dashboard:**
-
-`alerts.html`:
-```html
-<!DOCTYPE html>
-<html>
-<head><title>XRPL Alerts</title></head>
-<body>
-  <h1>XRPL Validator Alerts</h1>
-  <div id="alerts"></div>
-  <script>
-    setInterval(() => {
-      fetch('/alerts')
-        .then(r => r.json())
-        .then(alerts => {
-          document.getElementById('alerts').innerHTML = alerts
-            .map(a => `<div style="color: ${a.severity === 'critical' ? 'red' : 'orange'}">
-              ${a.timestamp}: ${a.alertname} - ${a.summary}
-            </div>`)
-            .join('');
-        });
-    }, 5000);
-  </script>
-</body>
-</html>
-```
-
-**3. Configure Grafana:**
-
-`contact-points.yaml`:
-```yaml
-- orgId: 1
-  name: custom-dashboard
-  receivers:
-    - uid: custom-receiver
-      type: webhook
-      settings:
-        url: http://localhost:9000/webhook
-        httpMethod: POST
-```
-
-### Example 4: Alert Database Logging
+### Example 3: Alert Database Logging
 
 Log all alerts to SQLite database for analysis.
 
@@ -2423,6 +2051,10 @@ sqlite3 alerts.db "SELECT * FROM alerts WHERE severity='critical' ORDER BY times
 ```
 
 ---
+
+# Reference
+
+Quick reference materials and frequently asked questions.
 
 ## FAQ
 
@@ -2591,5 +2223,5 @@ A: Grafana → **Alerting** (left sidebar) → **Alert rules** → Click on any 
 
 ---
 
-**Last Updated:** November 30, 2025
+**Last Updated:** December 4, 2025
 **XRPL Monitor Version:** 3.0
