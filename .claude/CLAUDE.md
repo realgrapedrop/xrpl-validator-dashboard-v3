@@ -202,29 +202,43 @@ The PROJECT.md file contains:
 - **Directory:** `/home/grapedrop/projects/xrpl-validator-dashboard-v3/`
 - **Status:** Production-ready, optimizing restart monitoring
 
-## Recent Work (2025-11-25)
-**Dashboard Restart Monitoring Optimization + CPU Monitoring Fix**
+## Recent Work (2025-12-04)
+**GA Readiness - Final Testing on OCI Compute**
 
-1. **Issue #7 - HTTP Polling Retry Optimization**
-   - Issue: Dashboard took 52+ seconds to update state after rippled restart
-   - Root cause: HTTP polling retry logic too slow (~10.5s per failed attempt)
-   - Fix: Optimized retry logic to ~4.4s per failed attempt
-     - Reduced retries from 3 to 2
-     - Timeout from 5s to 2s (localhost should be instant)
-     - Retry delay from exponential backoff to fixed 0.2s
-     - Logging from WARNING to DEBUG for expected failures
-   - Files modified: `src/monitor/http_poller.py`, `Dockerfile`
-   - Commit: `ffe149e` - "Optimize HTTP polling retry logic for faster state updates during rippled restarts"
-   - Status Local: ✅ Applied and container rebuilt
-   - Status OCI: ❌ NOT deployed yet (awaiting OCI power-on)
+### Session Summary
+All core GA items complete. Tested on OCI Compute with Docker rippled (`rippled-docker-test`).
 
-2. **CPU Monitoring for Docker rippled**
-   - Issue: Collector couldn't access Docker socket (wrong GID)
-   - Root cause: `.env` has DOCKER_GID=984 but Docker Compose wasn't picking it up
-   - Fix: Manually recreated container with explicit DOCKER_GID=984
-   - Command: `DOCKER_GID=984 docker compose up -d collector`
-   - Status: ✅ Working - CPU metrics flowing to VictoriaMetrics (15.12%, 8 cores)
-   - Metrics: `xrpl_rippled_cpu_percent`, `xrpl_rippled_cpu_cores`
+### Completed Today:
+1. **Webhook Alerts Tested**
+   - Tested with Pipedream (free webhook service)
+   - Firing + resolved notifications verified
+   - ALERTS.md restructured with "How Grafana Alerts Work" section
+   - Pipedream tutorial added for new users
+
+2. **Data Collection Panel Fix**
+   - Fixed `noValue` to show "Data Collection: Waiting" (was just "Waiting")
+   - Label now always visible regardless of state
+
+3. **Docker Volume Path Detection**
+   - Installer now auto-detects Docker volume path for rippled data
+   - Ledger DB and NuDB panels work with Docker rippled
+   - Path: `/var/lib/docker/volumes/<volume-name>/_data`
+
+4. **Install/Uninstall Verified**
+   - Clean uninstall and reinstall tested
+   - Docker volume detection confirmed working
+
+### GA Status:
+- ✅ All core functionality tested and working
+- ✅ Email alerts (Gmail SMTP)
+- ✅ Webhook alerts (Pipedream tested)
+- ✅ Docker rippled support (volume detection)
+- 📝 Only remaining: Documentation cleanup (prepare-ga-release.sh)
+
+### Test Environment:
+- **Machine:** OCI Compute (ubuntu@64.181.206.190)
+- **rippled:** Docker container `rippled-docker-test`
+- **Volume:** `/var/lib/docker/volumes/rippled-docker_rippled-data/_data`
 
 ## Key Files
 - `.claude/PROJECT.md` - **Detailed documentation** - Complete project tracker
@@ -601,18 +615,24 @@ The update (option 10) will:
 
 ---
 
-**Last Updated:** 2025-11-30
+**Last Updated:** 2025-12-04
 **Current Focus:**
-- ✅ All 14 alert rules tested (firing + resolved emails verified)
-- ✅ Template-based config: scrape.yml.template + datasource.yml.template
-- ✅ Menu-driven updates: `./manage.sh` → option 10 (after git pull)
-- ✅ manage.sh status shows all 8 services with correct ports
+- ✅ **GA READY** - All core functionality tested and working
+- ✅ Webhook alerts tested (Pipedream) + ALERTS.md documentation
+- ✅ Docker rippled support with volume path auto-detection
+- ✅ Data Collection panel label fix
+- 📝 Only remaining: Documentation cleanup (`prepare-ga-release.sh`)
 - Remember: ⛔ NEVER touch `rippledvalidator` container on local machine
 
-**Recent Session (2025-11-30):**
-1. Fixed scrape.yml empty ports bug (envsubst needs exported variables)
-2. Fixed StateExporter datasource pointing to wrong port (9102 → 9103)
-3. Created datasource.yml.template for port configurability
-4. Updated install.sh to generate configs from templates
-5. Changed manage.sh update flow to menu-driven (option 10)
-6. Updated UPDATING.md documentation
+**Recent Session (2025-12-04) - OCI Compute:**
+1. Tested webhook alerts with Pipedream (free service)
+2. Restructured ALERTS.md with "How Grafana Alerts Work" section
+3. Fixed Data Collection panel noValue to include label
+4. Added Docker volume path detection to installer
+5. Verified install/uninstall cycle with Docker rippled
+6. All 14 alert rules + email + webhook working
+
+**Next Steps for GA:**
+1. Run `prepare-ga-release.sh` to clean dev artifacts
+2. Final README review
+3. Create public repo (without `.claude/`, credentials, history)
