@@ -26,8 +26,12 @@ Pre-release checklist for v3.0 General Availability.
 ### Dashboard Polish (Dec 4, 2025)
 - [x] Panel thresholds fixed (red when waiting, green with data)
 - [x] WebSocket panel coloring (white label + red/green status)
-- [x] Data Collection panel format corrected
+- [x] Data Collection panel format corrected (shows "Data Collection: Waiting/Stale/Active")
 - [x] Personal email removed from contact-points.yaml
+
+### Installer Improvements (Dec 4, 2025)
+- [x] Docker volume path auto-detection for rippled database metrics
+- [x] Ledger DB and NuDB panels work with Docker rippled
 
 ## Remaining Items
 
