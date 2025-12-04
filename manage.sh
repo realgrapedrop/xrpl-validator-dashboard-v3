@@ -158,7 +158,17 @@ show_status() {
         printf "  %-20s %s - ${RED}unreachable${NC}\n" "HTTP RPC:" "$http_url"
     fi
 
-    printf "  %-20s %s\n" "WebSocket:" "${RIPPLED_WS_URL:-ws://localhost:6006}"
+    # Check WebSocket connectivity
+    local ws_url="${RIPPLED_WS_URL:-ws://localhost:6006}"
+    local ws_port=$(echo "$ws_url" | grep -oE '[0-9]+$')
+    local ws_check
+    ws_check=$(curl -s -m 2 "http://localhost:$ws_port" 2>/dev/null)
+
+    if echo "$ws_check" | grep -qi "ripple"; then
+        printf "  %-20s %s - ${GREEN}healthy${NC}\n" "WebSocket:" "$ws_url"
+    else
+        printf "  %-20s %s - ${RED}unreachable${NC}\n" "WebSocket:" "$ws_url"
+    fi
     echo ""
     echo "Monitor Services:"
 
