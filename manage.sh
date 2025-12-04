@@ -132,7 +132,11 @@ get_service_status() {
 # Show current status
 show_status() {
     echo ""
-    echo "Current Status:"
+    echo "rippled Connection:"
+    printf "  %-20s %s\n" "WebSocket:" "${RIPPLED_WS_URL:-ws://localhost:6006}"
+    printf "  %-20s %s\n" "HTTP RPC:" "${RIPPLED_HTTP_URL:-http://localhost:5005}"
+    echo ""
+    echo "Monitor Services:"
 
     # Services with web interfaces (show URLs)
     # Grafana
