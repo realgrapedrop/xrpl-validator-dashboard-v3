@@ -4,6 +4,22 @@ Thank you for your interest in contributing to XRPL Monitor! This document provi
 
 ---
 
+## Table of Contents
+
+- [Development Best Practices](#development-best-practices)
+- [Development Workflow](#development-workflow)
+- [Code Style and Standards](#code-style-and-standards)
+- [Testing](#testing)
+- [Documentation](#documentation)
+- [Pull Request Process](#pull-request-process)
+- [Grafana Dashboard Development](#grafana-dashboard-development)
+- [Troubleshooting](#troubleshooting)
+- [Getting Help](#getting-help)
+- [Code of Conduct](#code-of-conduct)
+- [License](#license)
+
+---
+
 ## Development Best Practices
 
 ### 1. Commit Before Starting New Work
