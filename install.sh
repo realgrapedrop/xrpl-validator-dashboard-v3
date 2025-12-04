@@ -884,73 +884,8 @@ step_environment_configuration() {
     show_progress 3
     print_step 3 "Environment Configuration"
 
-    # Check if .env already exists
-    if [ -f ".env" ]; then
-        print_info ".env file found"
-        echo ""
-
-        # Source and display current config
-        set -a
-        source .env 2>/dev/null || true
-        set +a
-
-        echo "Current configuration:"
-        echo "  RIPPLED_WS_URL:        ${RIPPLED_WS_URL:-not set}"
-        echo "  RIPPLED_HTTP_URL:      ${RIPPLED_HTTP_URL:-not set}"
-        echo "  VALIDATOR_PUBLIC_KEY:  ${VALIDATOR_PUBLIC_KEY:0:10}...${VALIDATOR_PUBLIC_KEY: -10}"
-        echo ""
-
-        read -p "Use existing .env configuration? [Y/n]: " -n 1 -r </dev/tty || REPLY="Y"
-        echo
-
-        if [[ $REPLY =~ ^[Yy]$ ]] || [[ -z $REPLY ]]; then
-            # Validate existing .env
-            ENV_VALID=true
-
-            if [ -z "$RIPPLED_WS_URL" ] || [[ ! "$RIPPLED_WS_URL" =~ ^ws:// ]]; then
-                print_error "RIPPLED_WS_URL is invalid"
-                ENV_VALID=false
-            fi
-
-            if [ -z "$VALIDATOR_PUBLIC_KEY" ] || [[ ! "$VALIDATOR_PUBLIC_KEY" =~ ^nH ]]; then
-                print_error "VALIDATOR_PUBLIC_KEY is invalid"
-                ENV_VALID=false
-            fi
-
-            if [ "$ENV_VALID" = false ]; then
-                print_error ".env file is invalid"
-                echo ""
-                read -p "Run auto-detection to recreate .env? [Y/n]: " -n 1 -r </dev/tty || REPLY="Y"
-                echo
-                if [[ ! $REPLY =~ ^[Yy]$ ]] && [[ ! -z $REPLY ]]; then
-                    print_info "Please fix .env manually and run installer again"
-                    exit 1
-                fi
-                # Fall through to auto-detection
-            else
-                print_status ".env configuration is valid"
-                echo ""
-                echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
-                echo ""
-                echo "Options:"
-                echo "  [Enter] Continue to Review & Install"
-                echo "  [b]     Go back to Port Configuration"
-                echo "  [q]     Quit installation"
-                echo ""
-                read -p "Choose: " -n 1 -r choice </dev/tty || choice=""
-                echo
-
-                case $choice in
-                    b|B) return 1 ;;  # Go back
-                    q|Q) print_info "Installation cancelled"; exit 0 ;;
-                    *) return 0 ;;    # Continue
-                esac
-                return
-            fi
-        fi
-    fi
-
-    # Run auto-detection
+    # Always run auto-detection to find current rippled configuration
+    # This ensures we detect the actual ports rippled is using
     print_info "Running rippled auto-detection..."
     echo ""
 
@@ -967,7 +902,11 @@ step_environment_configuration() {
             echo "Detected configuration:"
             echo "  RIPPLED_WS_URL:        $RIPPLED_WS_URL"
             echo "  RIPPLED_HTTP_URL:      $RIPPLED_HTTP_URL"
-            echo "  VALIDATOR_PUBLIC_KEY:  ${VALIDATOR_PUBLIC_KEY:0:10}...${VALIDATOR_PUBLIC_KEY: -10}"
+            if [ -n "$VALIDATOR_PUBLIC_KEY" ]; then
+                echo "  VALIDATOR_PUBLIC_KEY:  ${VALIDATOR_PUBLIC_KEY:0:10}...${VALIDATOR_PUBLIC_KEY: -10}"
+            else
+                echo "  VALIDATOR_PUBLIC_KEY:  (not detected)"
+            fi
             echo ""
         else
             print_error "Auto-detection failed"
