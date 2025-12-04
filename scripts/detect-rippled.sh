@@ -254,6 +254,15 @@ echo ""
 
 ENV_FILE="${1:-.env}"
 
+# IMPORTANT: Save detected values BEFORE sourcing old .env
+# (sourcing .env would overwrite our detected variables)
+DETECTED_WS_URL="$RIPPLED_WS_URL"
+DETECTED_HTTP_URL="$RIPPLED_HTTP_URL"
+DETECTED_DATA_PATH="$RIPPLED_DATA_PATH"
+DETECTED_CONTAINER="$RIPPLED_CONTAINER"
+DETECTED_PUBKEY="$VALIDATOR_PUBLIC_KEY"
+DETECTED_TYPE="$RIPPLED_TYPE"
+
 # Preserve existing settings that user may have configured
 EXISTING_SMTP_ENABLED=""
 EXISTING_SMTP_HOST=""
@@ -272,7 +281,7 @@ if [ -f "$ENV_FILE" ]; then
     print_warning "$ENV_FILE already exists - preserving custom settings"
     cp "$ENV_FILE" "$ENV_FILE.backup-$(date +%Y%m%d-%H%M%S)"
 
-    # Read existing values to preserve
+    # Read existing values to preserve (only non-rippled settings)
     source "$ENV_FILE" 2>/dev/null || true
     EXISTING_SMTP_ENABLED="${GF_SMTP_ENABLED:-}"
     EXISTING_SMTP_HOST="${GF_SMTP_HOST:-}"
@@ -287,6 +296,14 @@ if [ -f "$ENV_FILE" ]; then
     EXISTING_UPTIME_EXPORTER_PORT="${UPTIME_EXPORTER_PORT:-}"
     EXISTING_STATE_EXPORTER_PORT="${STATE_EXPORTER_PORT:-}"
 fi
+
+# Restore detected values (in case source overwrote them)
+RIPPLED_WS_URL="$DETECTED_WS_URL"
+RIPPLED_HTTP_URL="$DETECTED_HTTP_URL"
+RIPPLED_DATA_PATH="$DETECTED_DATA_PATH"
+RIPPLED_CONTAINER="$DETECTED_CONTAINER"
+VALIDATOR_PUBLIC_KEY="$DETECTED_PUBKEY"
+RIPPLED_TYPE="$DETECTED_TYPE"
 
 print_info "Generating $ENV_FILE with detected settings..."
 
