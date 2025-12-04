@@ -71,85 +71,100 @@ fi
 echo ""
 
 # ==============================================================================
-# Step 2: Detect WebSocket API (port 6006 default)
+# Step 2: Auto-detect rippled API ports by scanning listening ports
 # ==============================================================================
 
-print_info "Detecting WebSocket API..."
+print_info "Scanning for rippled API endpoints..."
 
-# First check common ports quickly
-WS_PORTS=("6006" "6005" "51233")
+# Get all listening TCP ports on localhost
+LISTENING_PORTS=$(ss -tuln 2>/dev/null | grep -E '127\.0\.0\.1:|localhost:|\*:' | awk '{print $5}' | grep -oE '[0-9]+$' | sort -nu)
 
-for port in "${WS_PORTS[@]}"; do
-    if timeout 2 bash -c "echo > /dev/tcp/localhost/$port" 2>/dev/null; then
-        # Port is open, test if it's rippled WebSocket
-        if timeout 3 curl -s "http://localhost:$port" 2>/dev/null | grep -q "rippled"; then
-            RIPPLED_WS_URL="ws://localhost:$port"
-            print_status "WebSocket API detected: $RIPPLED_WS_URL"
-            break
-        fi
-    fi
-done
-
-# If not found, scan wider range
-if [ -z "$RIPPLED_WS_URL" ]; then
-    print_info "Scanning ports 6000-6100 for WebSocket API..."
-    for port in {6000..6100}; do
-        if timeout 1 bash -c "echo > /dev/tcp/localhost/$port" 2>/dev/null; then
-            # Port is open, test if it's rippled WebSocket
-            if timeout 2 curl -s "http://localhost:$port" 2>/dev/null | grep -q "rippled"; then
-                RIPPLED_WS_URL="ws://localhost:$port"
-                print_status "WebSocket API detected: $RIPPLED_WS_URL"
-                break
-            fi
-        fi
-    done
+if [ -z "$LISTENING_PORTS" ]; then
+    # Fallback to netstat if ss fails
+    LISTENING_PORTS=$(netstat -tuln 2>/dev/null | grep -E '127\.0\.0\.1:|localhost:' | awk '{print $4}' | grep -oE '[0-9]+$' | sort -nu)
 fi
 
-if [ -z "$RIPPLED_WS_URL" ]; then
-    print_warning "WebSocket API not auto-detected on ports 6000-6100"
-    RIPPLED_WS_URL="ws://localhost:6006"  # Default fallback
-    print_info "Using default: $RIPPLED_WS_URL (you can change this later)"
-fi
+# Test each listening port for rippled HTTP RPC API
+print_info "Testing listening ports for rippled HTTP RPC API..."
+for port in $LISTENING_PORTS; do
+    # Skip well-known non-rippled ports to speed up detection
+    case $port in
+        22|80|443|3000|8080|8428|8427|9090|9100|9101|9102) continue ;;
+    esac
 
-echo ""
-
-# ==============================================================================
-# Step 3: Detect HTTP JSON-RPC API (port 5005 default)
-# ==============================================================================
-
-print_info "Detecting HTTP JSON-RPC API..."
-
-# First check common ports quickly
-HTTP_PORTS=("5005" "51234")
-
-for port in "${HTTP_PORTS[@]}"; do
-    if timeout 3 curl -s "http://localhost:$port" \
+    # Test if this port responds to rippled server_info
+    if timeout 2 curl -s "http://localhost:$port" \
         -d '{"method":"server_info"}' \
-        -H "Content-Type: application/json" 2>/dev/null | grep -q "result"; then
+        -H "Content-Type: application/json" 2>/dev/null | grep -q '"result"'; then
         RIPPLED_HTTP_URL="http://localhost:$port"
-        print_status "HTTP API detected: $RIPPLED_HTTP_URL"
+        print_status "Found rippled HTTP RPC API on port $port"
         break
     fi
 done
 
-# If not found, scan wider range
+# Test each listening port for rippled WebSocket API
+print_info "Testing listening ports for rippled WebSocket API..."
+for port in $LISTENING_PORTS; do
+    # Skip well-known non-rippled ports and the HTTP port we already found
+    case $port in
+        22|80|443|3000|8080|8428|8427|9090|9100|9101|9102) continue ;;
+    esac
+
+    # Skip the HTTP RPC port we already found
+    if [ -n "$RIPPLED_HTTP_URL" ] && [[ "$RIPPLED_HTTP_URL" == *":$port" ]]; then
+        continue
+    fi
+
+    # Test if this port responds like a rippled WebSocket endpoint
+    # WebSocket endpoints return "rippled" in response to HTTP GET
+    if timeout 2 curl -s "http://localhost:$port" 2>/dev/null | grep -qi "rippled"; then
+        RIPPLED_WS_URL="ws://localhost:$port"
+        print_status "Found rippled WebSocket API on port $port"
+        break
+    fi
+done
+
+echo ""
+
+# ==============================================================================
+# Step 3: Handle detection results - prompt if needed
+# ==============================================================================
+
+# If HTTP RPC not found, prompt user
 if [ -z "$RIPPLED_HTTP_URL" ]; then
-    print_info "Scanning ports 5000-5100 for HTTP JSON-RPC API..."
-    for port in {5000..5100}; do
-        if timeout 2 curl -s "http://localhost:$port" \
-            -d '{"method":"server_info"}' \
-            -H "Content-Type: application/json" 2>/dev/null | grep -q "result"; then
-            RIPPLED_HTTP_URL="http://localhost:$port"
-            print_status "HTTP API detected: $RIPPLED_HTTP_URL"
-            break
-        fi
-    done
+    print_warning "Could not auto-detect rippled HTTP RPC API"
+    echo ""
+    echo "Please enter the rippled HTTP RPC URL (or press Enter for default):"
+    read -p "HTTP RPC URL [http://localhost:5005]: " user_http_url </dev/tty || user_http_url=""
+    RIPPLED_HTTP_URL="${user_http_url:-http://localhost:5005}"
+
+    # Verify user-provided URL
+    print_info "Verifying $RIPPLED_HTTP_URL..."
+    if timeout 3 curl -s "$RIPPLED_HTTP_URL" \
+        -d '{"method":"server_info"}' \
+        -H "Content-Type: application/json" 2>/dev/null | grep -q '"result"'; then
+        print_status "HTTP RPC API verified: $RIPPLED_HTTP_URL"
+    else
+        print_warning "Could not verify HTTP RPC API (may still work if rippled starts later)"
+    fi
 fi
 
-if [ -z "$RIPPLED_HTTP_URL" ]; then
-    print_warning "HTTP API not auto-detected on ports 5000-5100"
-    RIPPLED_HTTP_URL="http://localhost:5005"  # Default fallback
-    print_info "Using default: $RIPPLED_HTTP_URL (optional, fallback for some metrics)"
+# If WebSocket not found, prompt user
+if [ -z "$RIPPLED_WS_URL" ]; then
+    print_warning "Could not auto-detect rippled WebSocket API"
+    echo ""
+    echo "Please enter the rippled WebSocket URL (or press Enter for default):"
+    read -p "WebSocket URL [ws://localhost:6006]: " user_ws_url </dev/tty || user_ws_url=""
+    RIPPLED_WS_URL="${user_ws_url:-ws://localhost:6006}"
+
+    # Verify user-provided URL (test HTTP endpoint of WS port)
+    WS_PORT=$(echo "$RIPPLED_WS_URL" | grep -oE '[0-9]+$')
+    print_info "Verifying WebSocket port $WS_PORT..."
+    if timeout 2 curl -s "http://localhost:$WS_PORT" 2>/dev/null | grep -qi "rippled"; then
+        print_status "WebSocket API verified: $RIPPLED_WS_URL"
+    else
+        print_warning "Could not verify WebSocket API (may still work if rippled starts later)"
+    fi
 fi
 
 echo ""
@@ -196,28 +211,15 @@ fi
 echo ""
 
 # ==============================================================================
-# Step 5: Test actual connectivity to APIs
+# Step 5: Extract validator public key (if HTTP RPC is accessible)
 # ==============================================================================
 
-print_info "Testing API connectivity..."
-
-# Test WebSocket
-WS_TEST_HOST="${RIPPLED_WS_URL#ws://}"
-if timeout 3 curl -s "http://$WS_TEST_HOST" 2>/dev/null | grep -q "rippled"; then
-    print_status "WebSocket API is accessible"
-else
-    print_warning "WebSocket API test inconclusive (may still work)"
-fi
-
-# Test HTTP with server_info
 if [ -n "$RIPPLED_HTTP_URL" ]; then
     HTTP_RESPONSE=$(timeout 5 curl -s "$RIPPLED_HTTP_URL" \
         -d '{"method":"server_info"}' \
         -H "Content-Type: application/json" 2>/dev/null)
 
     if echo "$HTTP_RESPONSE" | grep -q '"result"'; then
-        print_status "HTTP API is accessible and responding"
-
         # Extract validator public key if available
         VALIDATOR_PUBLIC_KEY=$(echo "$HTTP_RESPONSE" | \
             grep -o '"pubkey_validator":"[^"]*"' | cut -d'"' -f4)
@@ -225,8 +227,6 @@ if [ -n "$RIPPLED_HTTP_URL" ]; then
         if [ -n "$VALIDATOR_PUBLIC_KEY" ]; then
             print_status "Validator public key detected: ${VALIDATOR_PUBLIC_KEY:0:20}..."
         fi
-    else
-        print_warning "HTTP API test failed (may require admin access configuration)"
     fi
 fi
 
