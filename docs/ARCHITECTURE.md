@@ -53,16 +53,16 @@ v3.0 is built on three core principles:
 │         │              │                              │                 │              │
 │         │              │    DOCKER CONTAINERS         │                 │              │
 │         │              │                              │                 │              │
-│  ┌──────┴──────┐  ┌────┴────────────────────────┐  ┌──┴───────────┐  ┌──┴───────────┐  │
-│  │   Uptime    │  │        Collector            │  │    Node      │  │    State     │  │
-│  │  Exporter   │  │       (Python app)          │  │   Exporter   │  │   Exporter   │  │
-│  │   :9101     │  │         :8090               │  │    :9100     │  │    :9102     │  │
-│  │             │  │                             │  │              │  │              │  │
-│  │ • Uptime    │  │ • WebSocket streams         │  │ • CPU, RAM   │  │ • State (2s) │  │
-│  │   formatted │  │ • HTTP polling (5s/60s/5m)  │  │ • Disk, Net  │  │ • Peers (5s) │  │
-│  │             │  │ • Event handlers            │  │ • System     │  │              │  │
-│  │             │  │ • Validation tracking       │  │   load       │  │              │  │
-│  └──────┬──────┘  └─────────────┬───────────────┘  └───────┬──────┘  └───┬────────┬─┘  │
+│  ╔══════╧══════╗  ╔════╧════════════════════════╗  ┌──┴───────────┐  ╔══╧═══════════╗  │
+│  ║   Uptime  * ║  ║        Collector *          ║  │    Node      │  ║    State   * ║  │
+│  ║  Exporter   ║  ║       (Python app)          ║  │   Exporter   │  ║   Exporter   ║  │
+│  ║   :9101     ║  ║         :8090               ║  │    :9100     │  ║    :9102     ║  │
+│  ║             ║  ║                             ║  │              │  ║              ║  │
+│  ║ • Uptime    ║  ║ • WebSocket streams         ║  │ • CPU, RAM   │  ║ • State (2s) ║  │
+│  ║   formatted ║  ║ • HTTP polling (5s/60s/5m)  ║  │ • Disk, Net  │  ║ • Peers (5s) ║  │
+│  ║             ║  ║ • Event handlers            ║  │ • System     │  ║              ║  │
+│  ║             ║  ║ • Validation tracking       ║  │   load       │  ║              ║  │
+│  ╚══════╤══════╝  ╚═════════════╤═══════════════╝  └───────┬──────┘  ╚═══╤════════╤═╝  │
 │         │                       │                          │             │        │    │
 │         │                       │                          │             │        │    │
 │         │                       │                          │             │        │    │
@@ -76,8 +76,8 @@ v3.0 is built on three core principles:
 │  │                                                                           │    │    │
 │  │   Scrapes /metrics from exporters:                                        │    │    │
 │  │   • Node Exporter :9100 (every 15s)                                       │    │    │
-│  │   • Uptime Exporter :9101 (every 10s)                                     │    │    │
-│  │   • State Exporter :9102 (every 5s)                                       │    │    │
+│  │   • Uptime Exporter * :9101 (every 10s)                                   │    │    │
+│  │   • State Exporter * :9102 (every 5s)                                     │    │    │
 │  └──────────────────────────────┬────────────────────────────────────────────┘    │    │
 │                                 │                                                 │    │
 │                                 │ /api/v1/write                                   │    │
@@ -86,7 +86,7 @@ v3.0 is built on three core principles:
 │  ┌─────────────────────────────────────────────────────────────────────────────┐  │    │
 │  │                      VictoriaMetrics :8428                                  │  │    │
 │  │                                                                             │◄─┘    │
-│  │   Time-series database                                      (Collector      │       │
+│  │   Time-series database                                      (Collector *    │       │
 │  │   • Stores all historical metrics                            pushes here)   │       │
 │  │   • PromQL query interface                                                  │       │
 │  │   • 365-day retention                                                       │       │
@@ -103,7 +103,7 @@ v3.0 is built on three core principles:
 │    │  │                                                                    │    │      │
 │    │  │   Dashboard & Alerting                                             │    │      │
 │    │  │   • VictoriaMetrics: historical data (validation counts, etc.)     │    │      │
-│    │  │   • StateExporter: near-real-time state (2s) & peers (5s)          │    │      │
+│    │  │   • StateExporter *: near-real-time state (2s) & peers (5s)        │    │      │
 │    │  │   • Auto-provisioned dashboards                                    │    │      │
 │    │  │   • Email/webhook alerts                                           │    │      │
 │    │  └─────────────────────────────┬──────────────────────────────────────┘    │      │
@@ -113,13 +113,13 @@ v3.0 is built on three core principles:
 │    │                                │                  │ /api/v1/query          │      │
 │    │                                │                  │ (near-real-time)       │      │
 │    │                                │                  │                        │      │
-│    │                                │          ┌───────┴───────────┐            │      │
-│    │                                │          │  State Exporter   │            │      │
-│    │                                │          │  :9102            │            │      │
-│    │                                │          │  (Grafana queries │            │      │
-│    │                                │          │   directly for    │            │      │
-│    │                                │          │   instant state)  │            │      │
-│    │                                │          └───────────────────┘            │      │
+│    │                                │          ╔═══════╧═══════════╗            │      │
+│    │                                │          ║  State Exporter * ║            │      │
+│    │                                │          ║  :9102            ║            │      │
+│    │                                │          ║  (Grafana queries ║            │      │
+│    │                                │          ║   directly for    ║            │      │
+│    │                                │          ║   instant state)  ║            │      │
+│    │                                │          ╚═══════════════════╝            │      │
 │    │                                │                                           │      │
 │    └────────────────────────────────┼───────────────────────────────────────────┘      │
 │                                     │                                                  │
@@ -127,6 +127,9 @@ v3.0 is built on three core principles:
 └─────────────────────────────────────┼──────────────────────────────────────────────────┘
                                       ▼
                                [User Browser]
+
+Legend:  ┌───┐ Open Source    ╔═══╗ Custom Code *
+         └───┘                ╚═══╝
 ```
 
 **Data Flow Summary:**
