@@ -51,7 +51,7 @@ Every component is battle-tested, open source, and professionally maintained by 
 
 ---
 
-## 🚀 What's New in v3.0
+## What's New in v3.0
 
 v3.0 is a **complete architectural rewrite** featuring:
 
