@@ -56,36 +56,36 @@ Every component is battle-tested, open source, and professionally maintained by 
 v3.0 is a **complete architectural rewrite** featuring:
 
 ### Core Architecture
-- ⚡ **Real-time WebSocket Streams** - Instant notifications (0s latency vs 3-6s in v2.0)
-- 🐍 **xrpl-py Integration** - Official XRPL Python library with type-safe async clients
-- 📊 **VictoriaMetrics** - Single time-series database (replaces SQLite + Prometheus)
-- 🔄 **Event-Driven Architecture** - Async Python with WebSocket subscriptions
-- 📉 **92% Fewer HTTP Requests** - From 42/min to 3.2/min
-- 💾 **97% Less Disk Usage** - ~290 MB vs 9.5 GB (30-day retention)
+- **Real-time WebSocket Streams** - Instant notifications (0s latency vs 3-6s in v2.0)
+- **xrpl-py Integration** - Official XRPL Python library with type-safe async clients
+- **VictoriaMetrics** - Single time-series database (replaces SQLite + Prometheus)
+- **Event-Driven Architecture** - Async Python with WebSocket subscriptions
+- **92% Fewer HTTP Requests** - From 42/min to 3.2/min
+- **97% Less Disk Usage** - ~290 MB vs 9.5 GB (30-day retention)
 
 ### Monitoring & Performance
-- 🔍 **40+ Metrics** - Comprehensive validator, network, and system monitoring
-- 📈 **Enhanced Monitoring** - Network validation tracking, consensus performance, peer events
-- ⏱️ **1-Second Refresh** - Real-time dashboard updates for ledger tracking
-- 💪 **State Persistence** - Smart counter & gauge recovery with rippled restart detection
-- 🎯 **Validation Agreement Tracking** - 1h/24h windows with automatic state recovery
-- 🛡️ **Component Health Monitoring** - Real-time status tracking for all monitoring stack components
-- 🔄 **Auto-Recovery** - WebSocket heartbeat with exponential backoff reconnection
-- 📊 **Performance Optimized** - 50% less RAM, 47% less CPU than v2.0
+- **40+ Metrics** - Comprehensive validator, network, and system monitoring
+- **Enhanced Monitoring** - Network validation tracking, consensus performance, peer events
+- **1-Second Refresh** - Real-time dashboard updates for ledger tracking
+- **State Persistence** - Smart counter & gauge recovery with rippled restart detection
+- **Validation Agreement Tracking** - 1h/24h windows with automatic state recovery
+- **Component Health Monitoring** - Real-time status tracking for all monitoring stack components
+- **Auto-Recovery** - WebSocket heartbeat with exponential backoff reconnection
+- **Performance Optimized** - 50% less RAM, 47% less CPU than v2.0
 
 ### Alerting & Notifications
-- 🚨 **Built-in Alerting** - 12 auto-provisioned alert rules for critical validator states
-- 📧 **Multi-Channel Notifications** - Email, Discord, Slack, Microsoft Teams, Telegram, PagerDuty
-- 🔗 **Webhook Support** - Custom webhook integrations for automation
-- ⚡ **Real-time Alerts** - Instant notifications via WebSocket event streams
+- **Built-in Alerting** - 12 auto-provisioned alert rules for critical validator states
+- **Multi-Channel Notifications** - Email, Discord, Slack, Microsoft Teams, Telegram, PagerDuty
+- **Webhook Support** - Custom webhook integrations for automation
+- **Real-time Alerts** - Instant notifications via WebSocket event streams
 
 ### Deployment & Operations
-- ⚡ **< 5 Minute Installation** - Automated setup with rippled auto-detection (tested on Ubuntu 22.04+)
-- 🐳 **Fully Containerized** - Single `docker compose up` deployment
-- 🛡️ **Non-Intrusive Installation** - See [Installation Guide](docs/INSTALL.md)
-- 🔒 **Type Safety** - Full Python type hints for better IDE support
-- 📝 **Comprehensive Docs** - Architecture guides, metrics reference, troubleshooting
-- 🛠️ **Lower Maintenance** - XRPL team maintains xrpl-py library
+- **< 5 Minute Installation** - Automated setup with rippled auto-detection (tested on Ubuntu 22.04+)
+- **Fully Containerized** - Single `docker compose up` deployment
+- **Non-Intrusive Installation** - See [Installation Guide](docs/INSTALL.md)
+- **Type Safety** - Full Python type hints for better IDE support
+- **Comprehensive Docs** - Architecture guides, metrics reference, troubleshooting
+- **Lower Maintenance** - XRPL team maintains xrpl-py library
 
 **📖 [Frequently Asked Questions (FAQ)](docs/FAQ.md)** - Common questions and answers
 
