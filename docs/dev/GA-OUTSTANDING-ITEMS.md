@@ -15,6 +15,7 @@ Pre-release checklist for v3.0 General Availability.
 
 ### Notifications (Dec 4, 2025)
 - [x] Email alerts (SMTP configuration and delivery) - Gmail via manage.sh tested
+- [x] Webhook alerts tested with Pipedream - documentation updated with tutorial
 
 ### OCI Compute Validation (Dec 4, 2025)
 - [x] Deploy full stack to OCI compute instance
@@ -30,9 +31,6 @@ Pre-release checklist for v3.0 General Availability.
 
 ## Remaining Items
 
-### Notifications (Optional)
-- [ ] Webhook alerts (Discord/Slack/custom) - Optional, email is primary
-
 ### Documentation Cleanup
 - [ ] Run `prepare-ga-release.sh`
 - [ ] Verify no dev artifacts or absolute paths remain
@@ -43,4 +41,4 @@ Pre-release checklist for v3.0 General Availability.
 - Multi-validator support deferred to v3.1
 - Formal pytest suite is roadmap item, not blocking GA
 - Non-Ubuntu platforms documented as unsupported
-- Webhook notifications are optional - email alerts fully functional
+- Webhook alerts tested with Pipedream (free) - ALERTS.md includes tutorial
