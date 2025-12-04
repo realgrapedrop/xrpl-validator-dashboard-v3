@@ -141,21 +141,22 @@ show_status() {
         -d '{"method":"server_info"}' "$http_url" 2>/dev/null | \
         grep -o '"server_state":"[^"]*"' | cut -d'"' -f4)
 
+    printf "  %-20s " "HTTP RPC:"
     if [ -n "$rippled_state" ]; then
         # Color based on state
         case "$rippled_state" in
             proposing|full)
-                printf "  %-20s %s - ${GREEN}%s${NC}\n" "HTTP RPC:" "$http_url" "$rippled_state"
+                printf "${GREEN}%-12s${NC} (%s)\n" "$rippled_state" "$http_url"
                 ;;
             connected|syncing|tracking)
-                printf "  %-20s %s - ${YELLOW}%s${NC}\n" "HTTP RPC:" "$http_url" "$rippled_state"
+                printf "${YELLOW}%-12s${NC} (%s)\n" "$rippled_state" "$http_url"
                 ;;
             *)
-                printf "  %-20s %s - ${RED}%s${NC}\n" "HTTP RPC:" "$http_url" "$rippled_state"
+                printf "${RED}%-12s${NC} (%s)\n" "$rippled_state" "$http_url"
                 ;;
         esac
     else
-        printf "  %-20s %s - ${RED}unreachable${NC}\n" "HTTP RPC:" "$http_url"
+        printf "${RED}%-12s${NC} (%s)\n" "unreachable" "$http_url"
     fi
 
     # Check WebSocket connectivity
@@ -164,10 +165,11 @@ show_status() {
     local ws_check
     ws_check=$(curl -s -m 2 "http://localhost:$ws_port" 2>/dev/null)
 
+    printf "  %-20s " "WebSocket:"
     if echo "$ws_check" | grep -qi "ripple"; then
-        printf "  %-20s %s - ${GREEN}healthy${NC}\n" "WebSocket:" "$ws_url"
+        printf "${GREEN}%-12s${NC} (%s)\n" "healthy" "$ws_url"
     else
-        printf "  %-20s %s - ${RED}unreachable${NC}\n" "WebSocket:" "$ws_url"
+        printf "${RED}%-12s${NC} (%s)\n" "unreachable" "$ws_url"
     fi
     echo ""
     echo "Monitor Services:"
