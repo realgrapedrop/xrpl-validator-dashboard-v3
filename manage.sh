@@ -129,6 +129,45 @@ get_service_status() {
     fi
 }
 
+# Auto-detect rippled ports by scanning
+detect_rippled_ports() {
+    local detected_http=""
+    local detected_ws=""
+
+    # Get listening ports
+    local ports=$(ss -tuln 2>/dev/null | grep -E '127\.0\.0\.1:|localhost:|\*:' | awk '{print $5}' | grep -oE '[0-9]+$' | sort -nu)
+
+    # Scan for HTTP RPC
+    for port in $ports; do
+        case $port in
+            22|80|443|3000|8080|8428|8427|9090|9100|9101|9102) continue ;;
+        esac
+        if timeout 1 curl -s "http://localhost:$port" \
+            -d '{"method":"server_info"}' \
+            -H "Content-Type: application/json" 2>/dev/null | grep -q '"result"'; then
+            detected_http="http://localhost:$port"
+            break
+        fi
+    done
+
+    # Scan for WebSocket
+    for port in $ports; do
+        case $port in
+            22|80|443|3000|8080|8428|8427|9090|9100|9101|9102) continue ;;
+        esac
+        # Skip HTTP port we found
+        if [ -n "$detected_http" ] && [[ "$detected_http" == *":$port" ]]; then
+            continue
+        fi
+        if timeout 1 curl -s "http://localhost:$port" 2>/dev/null | grep -qi "ripple"; then
+            detected_ws="ws://localhost:$port"
+            break
+        fi
+    done
+
+    echo "$detected_http|$detected_ws"
+}
+
 # Show current status
 show_status() {
     echo ""
@@ -136,10 +175,29 @@ show_status() {
 
     # Check HTTP RPC connectivity and get state
     local http_url="${RIPPLED_HTTP_URL:-http://localhost:5005}"
+    local ws_url="${RIPPLED_WS_URL:-ws://localhost:6006}"
     local rippled_state
+
     rippled_state=$(curl -s -m 2 -X POST -H 'Content-Type: application/json' \
         -d '{"method":"server_info"}' "$http_url" 2>/dev/null | \
         grep -o '"server_state":"[^"]*"' | cut -d'"' -f4)
+
+    # If configured URL doesn't work, try auto-detection
+    if [ -z "$rippled_state" ]; then
+        local detected=$(detect_rippled_ports)
+        local detected_http="${detected%|*}"
+        local detected_ws="${detected#*|}"
+
+        if [ -n "$detected_http" ]; then
+            http_url="$detected_http"
+            rippled_state=$(curl -s -m 2 -X POST -H 'Content-Type: application/json' \
+                -d '{"method":"server_info"}' "$http_url" 2>/dev/null | \
+                grep -o '"server_state":"[^"]*"' | cut -d'"' -f4)
+        fi
+        if [ -n "$detected_ws" ]; then
+            ws_url="$detected_ws"
+        fi
+    fi
 
     printf "  %-20s " "HTTP RPC:"
     if [ -n "$rippled_state" ]; then
@@ -160,7 +218,6 @@ show_status() {
     fi
 
     # Check WebSocket connectivity
-    local ws_url="${RIPPLED_WS_URL:-ws://localhost:6006}"
     local ws_port=$(echo "$ws_url" | grep -oE '[0-9]+$')
     local ws_check
     ws_check=$(curl -s -m 2 "http://localhost:$ws_port" 2>/dev/null)
@@ -242,8 +299,36 @@ show_status() {
     echo ""
 }
 
+# Check if dashboard is installed
+is_dashboard_installed() {
+    # Check if .env exists and has required settings
+    if [ ! -f .env ]; then
+        return 1
+    fi
+
+    # Check if at least one container exists (even if stopped)
+    if docker ps -a --format '{{.Names}}' 2>/dev/null | grep -q "^xrpl-monitor-"; then
+        return 0
+    fi
+
+    return 1
+}
+
+# Prompt to run installer
+prompt_install() {
+    echo ""
+    print_warning "XRPL Monitor dashboard is not installed."
+    echo ""
+    echo "Please run the installer first:"
+    echo "  sudo ./install.sh"
+}
+
 # Start services
 start_services() {
+    if ! is_dashboard_installed; then
+        prompt_install
+        return
+    fi
     print_info "Starting all services..."
     docker compose up -d
     sleep 3
@@ -253,6 +338,10 @@ start_services() {
 
 # Stop services
 stop_services() {
+    if ! is_dashboard_installed; then
+        prompt_install
+        return
+    fi
     print_info "Stopping all services..."
     docker compose stop
     print_status "All services stopped"
@@ -260,6 +349,10 @@ stop_services() {
 
 # Restart services
 restart_services() {
+    if ! is_dashboard_installed; then
+        prompt_install
+        return
+    fi
     local service=$1
 
     if [ -z "$service" ]; then
@@ -278,6 +371,10 @@ restart_services() {
 
 # View logs
 view_logs() {
+    if ! is_dashboard_installed; then
+        prompt_install
+        return
+    fi
     local service=${1:-collector}  # Default to collector
 
     print_info "Viewing logs for ${service}... (Press Ctrl+C to exit)"
@@ -287,6 +384,10 @@ view_logs() {
 
 # Rebuild service
 rebuild_service() {
+    if ! is_dashboard_installed; then
+        prompt_install
+        return
+    fi
     local service=$1
 
     if [ -z "$service" ]; then
@@ -306,6 +407,10 @@ rebuild_service() {
 
 # Service management submenu
 manage_single_service() {
+    if ! is_dashboard_installed; then
+        prompt_install
+        return
+    fi
     clear
     echo ""
     echo "Manage Single Service"
@@ -694,6 +799,10 @@ restore_default_dashboard() {
 
 # Backup & Restore menu
 backup_restore_menu() {
+    if ! is_dashboard_installed; then
+        prompt_install
+        return
+    fi
     clear
     echo ""
     echo "Dashboard Backup & Restore"
@@ -831,6 +940,10 @@ restore_dashboard_backup() {
 
 # Update Dashboard menu (after user runs git pull)
 update_dashboard_menu() {
+    if ! is_dashboard_installed; then
+        prompt_install
+        return
+    fi
     clear
     echo ""
     echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
@@ -913,8 +1026,521 @@ update_dashboard_menu() {
     print_info "If you see any unhealthy services, check logs with option 6"
 }
 
+# ==============================================================================
+# GMAIL ALERT SETUP
+# ==============================================================================
+
+# Check if Gmail is already configured
+check_gmail_config() {
+    if [ -f .env ]; then
+        source .env
+        if [ -n "$GF_SMTP_USER" ] && [[ "$GF_SMTP_USER" == *"@gmail.com" ]]; then
+            return 0  # Configured
+        fi
+    fi
+    return 1  # Not configured
+}
+
+# Get masked email for display
+mask_email() {
+    local email=$1
+    local user="${email%@*}"
+    local domain="${email#*@}"
+    local user_len=${#user}
+
+    if [ $user_len -le 4 ]; then
+        echo "${user:0:1}***@${domain}"
+    else
+        echo "${user:0:4}****@${domain}"
+    fi
+}
+
+# Validate Gmail address
+validate_gmail() {
+    local email=$1
+    # Case-insensitive check for @gmail.com
+    if [[ "${email,,}" == *"@gmail.com" ]]; then
+        return 0
+    fi
+    return 1
+}
+
+# Validate App Password format (16 characters, ignoring spaces)
+validate_app_password() {
+    local password=$1
+    # Remove spaces
+    local clean_password="${password// /}"
+    if [ ${#clean_password} -eq 16 ]; then
+        return 0
+    fi
+    return 1
+}
+
+# Mask app password for display (show first 4 and last 4)
+mask_password() {
+    local password=$1
+    local len=${#password}
+    if [ $len -ge 8 ]; then
+        echo "${password:0:4}........${password: -4}"
+    else
+        echo "****"
+    fi
+}
+
+# Show test instructions after Gmail update
+show_gmail_test_instructions() {
+    local grafana_port=${GRAFANA_PORT:-3000}
+    echo ""
+    echo "To verify your changes:"
+    echo -e "  1. ${YELLOW}Refresh your browser${NC} (Ctrl+R or Cmd+R)"
+    echo "  2. Go to: Alerting → Contact points"
+    echo "  3. Click 'View' on the right of xrpl-monitor-email"
+    echo "  4. Click 'Test' → 'Send test notification'"
+    echo "  5. Check your inbox"
+    echo ""
+}
+
+# Update .env with Gmail SMTP settings
+update_env_gmail() {
+    local email=$1
+    local password=$2
+
+    # Remove existing SMTP settings from .env
+    if [ -f .env ]; then
+        sed -i '/^GF_SMTP_ENABLED=/d' .env
+        sed -i '/^GF_SMTP_HOST=/d' .env
+        sed -i '/^GF_SMTP_USER=/d' .env
+        sed -i '/^GF_SMTP_PASSWORD=/d' .env
+        sed -i '/^GF_SMTP_FROM_ADDRESS=/d' .env
+        sed -i '/^# SMTP Configuration/d' .env
+        sed -i '/^# Gmail SMTP/d' .env
+    fi
+
+    # Append new SMTP settings
+    cat >> .env << EOF
+
+# Gmail SMTP Configuration (configured via manage.sh)
+GF_SMTP_ENABLED=true
+GF_SMTP_HOST=smtp.gmail.com:587
+GF_SMTP_USER=${email}
+GF_SMTP_PASSWORD=${password}
+GF_SMTP_FROM_ADDRESS=${email}
+EOF
+}
+
+# Update contact-points.yaml with email address
+update_contact_points() {
+    local email=$1
+    local contact_file="config/grafana/provisioning/alerting/contact-points.yaml"
+
+    if [ -f "$contact_file" ]; then
+        # Replace the email address line
+        sed -i "s/addresses:.*$/addresses: ${email}/" "$contact_file"
+        return 0
+    fi
+    return 1
+}
+
+# Disable Gmail alerts
+disable_gmail_alerts() {
+    if [ -f .env ]; then
+        sed -i 's/^GF_SMTP_ENABLED=true/GF_SMTP_ENABLED=false/' .env
+    fi
+}
+
+# Enable Gmail alerts (if previously disabled)
+enable_gmail_alerts() {
+    if [ -f .env ]; then
+        sed -i 's/^GF_SMTP_ENABLED=false/GF_SMTP_ENABLED=true/' .env
+    fi
+}
+
+# Test Gmail alert via Grafana API
+test_gmail_alert() {
+    local grafana_port=${GRAFANA_PORT:-3000}
+
+    echo ""
+    echo "To test your Gmail alert configuration:"
+    echo ""
+    echo "  1. Open Grafana: http://localhost:${grafana_port}"
+    echo "  2. Log in with admin credentials"
+    echo "  3. Go to: Alerting → Contact points"
+    echo "  4. Click 'View' on the right of xrpl-monitor-email"
+    echo "  5. Click 'Test' → 'Send test notification'"
+    echo "  6. Check your inbox (and spam folder)"
+    echo ""
+    echo "If you don't receive the test email:"
+    echo "  - Verify App Password is correct"
+    echo "  - Check that 2FA is enabled on your Google account"
+    echo "  - Look for security alerts in your Gmail inbox"
+    echo "  - Check logs: docker compose logs grafana | grep -i smtp"
+    echo ""
+    echo "See docs/ALERTS.md for detailed troubleshooting."
+    echo ""
+}
+
+# Show current Gmail config screen
+show_gmail_current_config() {
+    source .env 2>/dev/null
+
+    local masked_email=$(mask_email "$GF_SMTP_USER")
+    local status="Enabled"
+    local status_color="${GREEN}"
+
+    if [ "$GF_SMTP_ENABLED" != "true" ]; then
+        status="Disabled"
+        status_color="${YELLOW}"
+    fi
+
+    clear
+    echo ""
+    echo -e "${BLUE}━━━ Gmail Alert Configuration ━━━${NC}"
+    echo ""
+    echo "Current Configuration:"
+    echo "  Email:        ${masked_email}"
+    echo "  App Password: ****  (configured)"
+    echo -e "  Status:       ${status_color}${status}${NC}"
+    echo ""
+    echo "Options:"
+    echo "  [u] Update email address"
+    echo "  [p] Update app password"
+    echo "  [t] How to test email alert"
+    if [ "$GF_SMTP_ENABLED" = "true" ]; then
+        echo "  [d] Disable email alerts"
+    else
+        echo "  [e] Enable email alerts"
+    fi
+    echo "  [b] Back to main menu"
+    echo ""
+
+    read -p "Choose: " config_choice
+
+    case "${config_choice,,}" in
+        u)
+            setup_gmail_email
+            ;;
+        p)
+            setup_gmail_password true  # true = update mode
+            ;;
+        t)
+            test_gmail_alert
+            read -p "Press Enter to continue..."
+            show_gmail_current_config
+            ;;
+        d)
+            echo ""
+            print_info "Disabling email alerts..."
+            disable_gmail_alerts
+            docker compose up -d grafana --force-recreate >/dev/null 2>&1
+            print_status "Email alerts disabled"
+            sleep 2
+            show_gmail_current_config
+            ;;
+        e)
+            echo ""
+            print_info "Enabling email alerts..."
+            enable_gmail_alerts
+            docker compose up -d grafana --force-recreate >/dev/null 2>&1
+            print_status "Email alerts enabled"
+            sleep 2
+            show_gmail_current_config
+            ;;
+        b)
+            return
+            ;;
+        *)
+            show_gmail_current_config
+            ;;
+    esac
+}
+
+# Setup Gmail email address
+setup_gmail_email() {
+    local update_mode=${1:-false}
+
+    clear
+    echo ""
+    echo -e "${BLUE}━━━ Gmail Alert Setup ━━━${NC}"
+    echo ""
+    echo "XRPL Monitor can send email alerts for all 14 configured alerts, such as:"
+    echo "  • Validator not proposing"
+    echo "  • Node offline or degraded"
+    echo "  • Low peer count or amendment blocked"
+    echo "  • ...and more"
+    echo ""
+    echo "Requirements:"
+    echo "  • Gmail account"
+    echo "  • Gmail App Password (NOT your regular password)"
+    echo ""
+    echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo ""
+
+    local email=""
+    while true; do
+        read -p "Enter your Gmail address: " email
+
+        if [ -z "$email" ]; then
+            echo ""
+            read -p "Cancel setup? [y/N]: " cancel
+            if [[ "${cancel,,}" == "y" ]]; then
+                return 1
+            fi
+            continue
+        fi
+
+        if validate_gmail "$email"; then
+            print_status "Email accepted: ${email}"
+            break
+        else
+            print_error "Invalid: Must be a @gmail.com address"
+            echo ""
+        fi
+    done
+
+    echo ""
+    read -p "Is this correct? [Y/n]: " confirm
+    if [[ "${confirm,,}" == "n" ]]; then
+        setup_gmail_email "$update_mode"
+        return $?
+    fi
+
+    # Store email for later
+    GMAIL_ADDRESS="$email"
+
+    # If update mode and only updating email, apply now
+    if [ "$update_mode" = true ]; then
+        source .env 2>/dev/null
+        local current_password="${GF_SMTP_PASSWORD}"
+
+        echo ""
+        print_info "Updating email address..."
+        update_env_gmail "$email" "$current_password"
+        update_contact_points "$email"
+
+        echo ""
+        print_info "Recreating Grafana container..."
+        docker compose up -d grafana --force-recreate >/dev/null 2>&1
+        sleep 5
+
+        print_status "Email address updated!"
+        show_gmail_test_instructions
+        read -p "Press Enter to continue..."
+        show_gmail_current_config
+        return 0
+    fi
+
+    # Continue to password setup
+    setup_gmail_password false
+}
+
+# Setup Gmail App Password
+setup_gmail_password() {
+    local update_only=${1:-false}
+
+    clear
+    echo ""
+    echo -e "${BLUE}━━━ Gmail App Password ━━━${NC}"
+    echo ""
+    echo "Gmail requires an 'App Password' for SMTP access."
+    echo "This is a 16-character code (NOT your regular password)."
+    echo ""
+    echo -e "${CYAN}How to get an App Password:${NC}"
+    echo "  1. Go to: https://myaccount.google.com/apppasswords"
+    echo "  2. Sign in to your Google account"
+    echo "  3. Select app: 'Mail'"
+    echo "  4. Select device: 'Other' → name it 'XRPL Monitor'"
+    echo "  5. Click 'Generate'"
+    echo "  6. Copy the 16-character password"
+    echo ""
+    echo -e "${YELLOW}Note: 2-Factor Authentication must be enabled on your Google account.${NC}"
+    echo "See docs/ALERTS.md for detailed instructions."
+    echo ""
+    echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo ""
+
+    local password=""
+    while true; do
+        read -s -p "Enter App Password: " password
+        echo ""
+
+        if [ -z "$password" ]; then
+            echo ""
+            read -p "Cancel setup? [y/N]: " cancel
+            if [[ "${cancel,,}" == "y" ]]; then
+                return 1
+            fi
+            continue
+        fi
+
+        # Remove spaces from password
+        password="${password// /}"
+
+        if validate_app_password "$password"; then
+            print_status "Password format valid (16 characters)"
+            break
+        else
+            print_error "Invalid: App Password must be 16 characters"
+            echo "  (spaces are automatically removed)"
+            echo ""
+        fi
+    done
+
+    # Show masked password so user can verify
+    local masked_pwd=$(mask_password "$password")
+    echo ""
+    echo "You entered: ${masked_pwd}"
+    echo ""
+    echo "Options:"
+    echo "  [Enter] Continue (password looks correct)"
+    echo "  [r]     Re-enter password"
+    echo "  [b]     Back/Cancel"
+    echo ""
+    read -p "Choose: " pwd_choice
+
+    case "${pwd_choice,,}" in
+        r)
+            setup_gmail_password "$update_only"
+            return $?
+            ;;
+        b)
+            return 1
+            ;;
+    esac
+
+    # Store password
+    GMAIL_PASSWORD="$password"
+
+    # If update mode, apply now
+    if [ "$update_only" = true ]; then
+        source .env 2>/dev/null
+        local current_email="${GF_SMTP_USER}"
+
+        echo ""
+        print_info "Updating app password..."
+        update_env_gmail "$current_email" "$password"
+
+        echo ""
+        print_info "Recreating Grafana container..."
+        docker compose up -d grafana --force-recreate >/dev/null 2>&1
+        sleep 5
+
+        print_status "App password updated!"
+        show_gmail_test_instructions
+        read -p "Press Enter to continue..."
+        show_gmail_current_config
+        return 0
+    fi
+
+    # Continue to confirmation
+    confirm_gmail_setup
+}
+
+# Confirm and apply Gmail setup
+confirm_gmail_setup() {
+    clear
+    echo ""
+    echo -e "${BLUE}━━━ Confirm Gmail Configuration ━━━${NC}"
+    echo ""
+    echo "Email Address:  ${GMAIL_ADDRESS}"
+    echo "App Password:   ****............****  (configured)"
+    echo ""
+    echo "This will update:"
+    echo "  • .env (SMTP settings)"
+    echo "  • contact-points.yaml (alert recipient)"
+    echo ""
+    echo "Then recreate Grafana container to apply changes."
+    echo -e "${YELLOW}⚠ This will NOT affect your dashboards or metrics data.${NC}"
+    echo ""
+    echo "Options:"
+    echo "  [Enter] Apply configuration"
+    echo "  [e]     Edit settings"
+    echo "  [c]     Cancel"
+    echo ""
+
+    read -p "Choose: " confirm_choice
+
+    case "${confirm_choice,,}" in
+        e)
+            setup_gmail_email
+            return $?
+            ;;
+        c)
+            print_info "Setup cancelled"
+            sleep 2
+            return 1
+            ;;
+    esac
+
+    # Apply the configuration
+    apply_gmail_setup
+}
+
+# Apply Gmail configuration
+apply_gmail_setup() {
+    echo ""
+    echo -e "${BLUE}━━━ Applying Gmail Configuration ━━━${NC}"
+    echo ""
+
+    print_info "Updating .env with SMTP settings..."
+    update_env_gmail "$GMAIL_ADDRESS" "$GMAIL_PASSWORD"
+    print_status ".env updated"
+
+    print_info "Updating contact-points.yaml..."
+    if update_contact_points "$GMAIL_ADDRESS"; then
+        print_status "contact-points.yaml updated"
+    else
+        print_warning "contact-points.yaml not found (alerts may need manual config)"
+    fi
+
+    print_info "Recreating Grafana container..."
+    docker compose up -d grafana --force-recreate >/dev/null 2>&1
+
+    print_info "Waiting for Grafana to start (10 seconds)..."
+    sleep 10
+
+    # Check Grafana health
+    local grafana_port=${GRAFANA_PORT:-3000}
+    if curl -s "http://localhost:${grafana_port}/api/health" 2>/dev/null | grep -q "ok"; then
+        print_status "Grafana is healthy"
+    else
+        print_warning "Grafana may still be starting..."
+    fi
+
+    echo ""
+    echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo ""
+    print_status "Gmail alerts configured successfully!"
+    echo ""
+    echo "To test your configuration:"
+    echo "  1. Open Grafana: http://localhost:${grafana_port}"
+    echo -e "  2. ${YELLOW}Refresh your browser${NC} (Ctrl+R or Cmd+R)"
+    echo "  3. Go to: Alerting → Contact points"
+    echo "  4. Click 'View' on the right of xrpl-monitor-email"
+    echo "  5. Click 'Test' → 'Send test notification'"
+    echo "  6. Check your inbox for the test email"
+    echo ""
+    echo "See docs/ALERTS.md for more details."
+}
+
+# Main Gmail setup menu entry point
+setup_gmail_alerts() {
+    if ! is_dashboard_installed; then
+        prompt_install
+        return
+    fi
+    if check_gmail_config; then
+        show_gmail_current_config
+    else
+        setup_gmail_email false
+    fi
+}
+
 # Advanced settings menu
 advanced_settings_menu() {
+    if ! is_dashboard_installed; then
+        prompt_install
+        return
+    fi
     clear
     echo ""
     echo "Advanced Settings"
@@ -965,11 +1591,12 @@ show_menu() {
     echo "  8) Rebuild service"
     echo "  9) Backup & Restore"
     echo "  10) Update Dashboard (after git pull)"
-    echo "  11) Advanced settings"
-    echo "  12) Exit"
+    echo "  11) Setup Gmail Alerts"
+    echo "  12) Advanced settings"
+    echo "  13) Exit"
     echo ""
 
-    read -p "Enter your choice [1-12]: " choice
+    read -p "Enter your choice [1-13]: " choice
 
     case $choice in
         1)
@@ -977,13 +1604,17 @@ show_menu() {
             start_services
             ;;
         2)
-            echo ""
-            read -p "Stop the stack? [y/N]: " confirm
-            if [[ $confirm =~ ^[Yy]$ ]]; then
-                echo ""
-                stop_services
+            if ! is_dashboard_installed; then
+                prompt_install
             else
-                print_info "Cancelled"
+                echo ""
+                read -p "Stop the stack? [y/N]: " confirm
+                if [[ $confirm =~ ^[Yy]$ ]]; then
+                    echo ""
+                    stop_services
+                else
+                    print_info "Cancelled"
+                fi
             fi
             ;;
         3)
@@ -994,29 +1625,41 @@ show_menu() {
             manage_single_service
             ;;
         5)
-            echo ""
-            print_info "Viewing logs for all services... (Press Ctrl+C to exit)"
-            echo ""
-            docker compose logs -f --tail=50
+            if ! is_dashboard_installed; then
+                prompt_install
+            else
+                echo ""
+                print_info "Viewing logs for all services... (Press Ctrl+C to exit)"
+                echo ""
+                docker compose logs -f --tail=50
+            fi
             ;;
         6)
-            echo ""
-            echo "Available services: ${SERVICES[*]}"
-            read -p "Enter service name [collector]: " service
-            service=${service:-collector}
-            echo ""
-            view_logs "$service"
+            if ! is_dashboard_installed; then
+                prompt_install
+            else
+                echo ""
+                echo "Available services: ${SERVICES[*]}"
+                read -p "Enter service name [collector]: " service
+                service=${service:-collector}
+                echo ""
+                view_logs "$service"
+            fi
             ;;
         7)
             echo ""
             show_status
             ;;
         8)
-            echo ""
-            echo "Available services: ${SERVICES[*]}"
-            read -p "Enter service name: " service
-            echo ""
-            rebuild_service "$service"
+            if ! is_dashboard_installed; then
+                prompt_install
+            else
+                echo ""
+                echo "Available services: ${SERVICES[*]}"
+                read -p "Enter service name: " service
+                echo ""
+                rebuild_service "$service"
+            fi
             ;;
         9)
             backup_restore_menu
@@ -1025,22 +1668,25 @@ show_menu() {
             update_dashboard_menu
             ;;
         11)
-            advanced_settings_menu
+            setup_gmail_alerts
             ;;
         12)
+            advanced_settings_menu
+            ;;
+        13)
             echo ""
             print_info "Goodbye!"
             exit 0
             ;;
         *)
             echo ""
-            print_error "Invalid choice. Please select 1-12."
+            print_error "Invalid choice. Please select 1-13."
             sleep 2
             ;;
     esac
 
     # Return to menu unless exiting
-    if [ "$choice" != "12" ]; then
+    if [ "$choice" != "13" ]; then
         echo ""
         read -p "Press Enter to return to menu..."
         show_menu
