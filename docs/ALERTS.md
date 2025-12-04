@@ -4,7 +4,7 @@
 
 ---
 
-## Table of Contents
+# Table of Contents
 
 - [Getting Started](#getting-started)
 - [Email Alerts](#email-alerts)
