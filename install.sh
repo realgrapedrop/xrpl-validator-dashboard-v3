@@ -1024,6 +1024,7 @@ step_review_and_install() {
     echo "  Uptime Exporter:  http://localhost:$UPTIME_EXPORTER_PORT"
     echo "  State Exporter:   http://localhost:$STATE_EXPORTER_PORT"
     echo "  Collector:        http://localhost:$COLLECTOR_PORT"
+    echo "  Autoheal:         (container recovery, no port)"
     echo ""
     echo -e "${CYAN}Environment Configuration:${NC}"
 
