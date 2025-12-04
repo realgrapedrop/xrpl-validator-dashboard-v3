@@ -2360,7 +2360,7 @@
             "steps": [
               {
                 "color": "dark-red",
-                "value": 0
+                "value": null
               },
               {
                 "color": "dark-red",
@@ -5023,8 +5023,8 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
-                "value": 0
+                "color": "dark-red",
+                "value": null
               },
               {
                 "color": "dark-red",
