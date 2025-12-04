@@ -31,11 +31,40 @@ Alerts are your validator's safety net - they notify you when something needs at
 
 The XRPL Monitor comes with **14 pre-configured alert rules** that cover the most important validator health scenarios. You just need to tell the system **where** to send notifications (email, Discord, Slack, etc.).
 
-**Key Concepts:**
+## How Grafana Alerts Work
 
-- **Alert Rules** - Define WHEN to alert (e.g., "when peer count < 10 for 20 minutes")
-- **Contact Points** - Define WHERE to send alerts (your email, Discord webhook, etc.)
-- **Notifications** - Define WHAT the actual messages you receive when alerts fire or resolve
+Grafana alerting has three simple parts:
+
+```
+┌──────────────┐      ┌─────────────────┐      ┌──────────────────┐
+│ Alert Rules  │ ───► │ Notification    │ ───► │ Contact Points   │
+│ (14 pre-set) │      │ Policy (router) │      │ (you configure)  │
+└──────────────┘      └─────────────────┘      └──────────────────┘
+     WHEN                  ROUTING                  WHERE
+```
+
+| Component | What It Does | Your Action |
+|-----------|--------------|-------------|
+| **Alert Rules** | Define WHEN to alert (e.g., "peer count < 10 for 20 min") | Already configured - 14 rules included |
+| **Notification Policy** | Routes alerts to contact points | Already configured - sends all to default |
+| **Contact Points** | Define WHERE to send (email, Discord, Slack, etc.) | **You configure this** |
+
+**The good news:** You only need to set up Contact Points. The alert rules and routing are already done.
+
+### Multi-Channel Notifications
+
+Want alerts on email AND Discord? You have two options:
+
+**Option 1: Multiple receivers in one contact point** (recommended)
+- All alerts go to ALL channels simultaneously
+- Simple to set up in the config file
+
+**Option 2: Route by severity**
+- Critical alerts → PagerDuty (wake you up)
+- Warnings → Slack (check when convenient)
+- Requires editing notification policies
+
+Most users just need Option 1 - set up email, optionally add Discord/Slack, done.
 
 **No configuration required to use the dashboard** - alerts are optional. But once configured, they provide 24/7 peace of mind.
 
