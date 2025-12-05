@@ -17,7 +17,7 @@ Complete guide to install, operate, and maintain the XRPL Validator Dashboard mo
 
 ---
 
-## Quick Start
+# Quick Start
 
 For experienced users with Docker already installed:
 
@@ -31,7 +31,7 @@ Access dashboard at `http://localhost:3000` (admin/admin).
 
 ---
 
-## Prerequisites
+# Prerequisites
 
 ### System Requirements
 
@@ -105,7 +105,7 @@ sudo usermod -aG docker $USER
 
 ---
 
-## Installation
+# Installation
 
 ### Step 1: Clone Repository
 
@@ -162,7 +162,7 @@ Then install v3.0 using the steps above. Historical data from v2.0 cannot be mig
 
 ---
 
-## Uninstalling
+# Uninstalling
 
 ### Clean Uninstall
 
@@ -189,7 +189,7 @@ docker network rm xrpl-monitor-network 2>/dev/null || true
 
 ---
 
-## Updates & Maintenance
+# Updates & Maintenance
 
 ### Post-Installation Verification
 
@@ -328,7 +328,7 @@ docker compose down && docker compose up -d
 
 ---
 
-## Troubleshooting
+# Troubleshooting
 
 ### Docker Not Found
 
@@ -393,7 +393,7 @@ curl -s "http://localhost:8428/api/v1/query?query=up" | jq '.data.result | lengt
 
 ---
 
-## Getting Help
+# Getting Help
 
 1. **Check FAQ:** [FAQ.md](FAQ.md)
 2. **Review logs:** `docker compose logs -f`
@@ -402,7 +402,7 @@ curl -s "http://localhost:8428/api/v1/query?query=up" | jq '.data.result | lengt
 
 ---
 
-## Related Documentation
+# Related Documentation
 
 - **[Alerts](ALERTS.md)** - Configure email and webhook notifications
 - **[Tuning](TUNING.md)** - Optimize performance
