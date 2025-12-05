@@ -1,5 +1,4 @@
-<h1><strong><em>Installation & Operations Guide</em></strong></h1>
-# **__Your Prominent Title__**
+# **__Installation & Operations Guide__**
 ===============================
 
 Complete guide to install, operate, and maintain the XRPL Validator Dashboard monitoring system.
