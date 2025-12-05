@@ -99,6 +99,7 @@ sudo usermod -aG docker $USER
 ### Step 2: Clone Repository
 
 ```bash
+cd /home/user/projects    # Navigate to your preferred install location
 git clone https://github.com/realgrapedrop/xrpl-validator-dashboard-v3.git
 cd xrpl-validator-dashboard-v3
 ```
