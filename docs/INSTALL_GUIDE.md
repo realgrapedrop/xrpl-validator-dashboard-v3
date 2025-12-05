@@ -1,4 +1,4 @@
-<h1 style="font-size: 3.5em; font-weight: 900; letter-spacing: -1px; margin: 0.5em 0; text-align: center;">Installation & Operations Guide</h1>
+<h1><strong>Installation & Operations Guide</strong></h1>
 ===============================
 
 Complete guide to install, operate, and maintain the XRPL Validator Dashboard monitoring system.
