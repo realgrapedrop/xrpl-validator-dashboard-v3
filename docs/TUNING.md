@@ -1,5 +1,5 @@
-Performance Tuning Guide
-========================
+# **__PERFORMANCE TUNING GUIDE__**
+==================================
 
 **Optimize XRPL Validator Monitor for your specific hardware and workload**
 

@@ -1,5 +1,5 @@
-Cloudflare Public Dashboard Deployment Guide
-=============================================
+# **__CLOUDFLARE PUBLIC DASHBOARD DEPLOYMENT GUIDE__**
+=======================================================
 
 **Comprehensive guide for deploying a Grafana dashboard publicly using Cloudflare Tunnel and Workers**
 

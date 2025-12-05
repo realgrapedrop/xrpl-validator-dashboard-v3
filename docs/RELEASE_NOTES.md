@@ -1,5 +1,5 @@
-Release Notes
-=============
+# **__RELEASE NOTES__**
+=======================
 
 **Release Date**: December 2025
 **Project Name**: XRPL Monitor

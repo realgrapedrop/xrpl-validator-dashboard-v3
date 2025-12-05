@@ -1,5 +1,5 @@
-Metrics Reference
-=================
+# **__METRICS REFERENCE__**
+===========================
 
 Complete reference for all metrics collected and displayed by XRPL Monitor.
 

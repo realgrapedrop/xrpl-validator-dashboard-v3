@@ -1,5 +1,5 @@
-Frequently Asked Questions
-==========================
+# **__FREQUENTLY ASKED QUESTIONS__**
+====================================
 
 **XRPL Monitor v3.0** - Common questions and answers
 

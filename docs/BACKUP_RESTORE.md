@@ -1,5 +1,5 @@
-Backup and Restore Guide
-========================
+# **__BACKUP & RESTORE GUIDE__**
+================================
 
 This guide covers how to backup and restore the Grafana database and configuration.
 

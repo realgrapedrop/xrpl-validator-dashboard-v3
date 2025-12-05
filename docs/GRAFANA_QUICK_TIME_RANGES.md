@@ -1,5 +1,5 @@
-Quick Time Range Presets Configuration
-======================================
+# **__QUICK TIME RANGE PRESETS CONFIGURATION__**
+=================================================
 
 **Feature:** Configurable quick time range presets (new in Grafana 12.1)
 

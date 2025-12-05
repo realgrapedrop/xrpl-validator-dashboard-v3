@@ -1,5 +1,5 @@
-Alert Configuration Guide
-=========================
+# **__ALERT CONFIGURATION GUIDE__**
+===================================
 
 **Complete guide to setting up email and webhook notifications for your XRPL Validator Monitor**
 

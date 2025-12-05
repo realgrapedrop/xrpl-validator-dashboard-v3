@@ -1,5 +1,5 @@
-Architecture Overview
-=====================
+# **__ARCHITECTURE OVERVIEW__**
+===============================
 
 **Event-Driven Real-Time Monitoring System**
 
