@@ -1,5 +1,30 @@
 # Claude Code Project Context - XRPL Validator Dashboard v3.0
 
+## ⛔ #1 HARD RULE: NO CLAUDE ATTRIBUTION IN PUBLIC REPO
+
+**THIS IS THE PRIMARY RULE - NEVER FORGET IT!**
+
+**The public repo `realgrapedrop/xrpl-validator-dashboard` must NEVER contain Claude attribution.**
+
+For ALL commits to the public GA repo (`/home/ubuntu/xrpl-validator-dashboard`):
+- ❌ NO `Co-Authored-By: Claude <noreply@anthropic.com>`
+- ❌ NO `🤖 Generated with Claude Code` footer
+- ❌ NO references to Claude in commit messages
+- ✅ Clean, professional commit messages only
+
+**Example commit for public repo:**
+```bash
+git commit -m "Add feature X for Y"
+```
+
+**Repos:**
+- `xrpl-validator-dashboard` (PUBLIC @ `/home/ubuntu/xrpl-validator-dashboard`) - **NO Claude attribution EVER**
+- `xrpl-validator-dashboard-v3` (PRIVATE @ `/home/ubuntu/xrpl-validator-dashboard-v3`) - Claude attribution OK
+
+**BEFORE EVERY COMMIT: Check which repo you're in!**
+
+---
+
 ## ⛔ CRITICAL: CONTAINER SAFETY RULES
 
 **v3 XRPL Validator Monitor dashboard containers are ALL prefixed with `xrpl-monitor-`**
@@ -19,32 +44,6 @@ Examples of SAFE containers (OK to modify/restart):
 - Any container without `xrpl-monitor-` prefix
 
 **Before ANY docker command, verify you are targeting the correct container!**
-
----
-
-## ⛔ HARD RULE: NO CLAUDE ATTRIBUTION IN PUBLIC REPO
-
-**The public repo `realgrapedrop/xrpl-validator-dashboard` must NEVER contain Claude attribution.**
-
-For ALL commits to the public GA repo:
-- ❌ NO `Co-Authored-By: Claude <noreply@anthropic.com>`
-- ❌ NO `🤖 Generated with Claude Code` footer
-- ❌ NO references to Claude in commit messages
-- ✅ Clean, professional commit messages only
-
-**Example commit for public repo:**
-```bash
-git commit -m "Add feature X for Y"
-```
-
-**This rule exists because:**
-- The public repo represents the project professionally
-- Users should not see AI attribution in the commit history
-- The v3 private repo can have Claude attribution (it's private)
-
-**Repos:**
-- `xrpl-validator-dashboard` (PUBLIC) - NO Claude attribution
-- `xrpl-validator-dashboard-v3` (PRIVATE) - Claude attribution OK
 
 ---
 
