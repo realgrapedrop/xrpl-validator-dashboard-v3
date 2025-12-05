@@ -188,12 +188,12 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "dark-red",
-                "value": null
+                "color": "green",
+                "value": 0
               },
               {
-                "color": "green",
-                "value": 1
+                "color": "dark-red",
+                "value": 80
               }
             ]
           }
@@ -428,18 +428,18 @@
                 "0": {
                   "color": "dark-red",
                   "index": 0,
-                  "text": "Stale"
+                  "text": "Unhealthy"
                 },
                 "1": {
                   "color": "green",
                   "index": 1,
-                  "text": "Active"
+                  "text": "Healthy"
                 }
               },
               "type": "value"
             }
           ],
-          "noValue": "Data Collection: Waiting",
+          "noValue": "Data Collection: No Stream",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2285,11 +2285,11 @@
             "steps": [
               {
                 "color": "dark-red",
-                "value": null
+                "value": 0
               },
               {
                 "color": "green",
-                "value": 0
+                "value": 1
               }
             ]
           },
@@ -2364,7 +2364,7 @@
             "steps": [
               {
                 "color": "dark-red",
-                "value": null
+                "value": 0
               },
               {
                 "color": "dark-red",
@@ -3028,11 +3028,11 @@
             "steps": [
               {
                 "color": "dark-red",
-                "value": null
+                "value": 0
               },
               {
                 "color": "green",
-                "value": 0
+                "value": 1
               }
             ]
           },
@@ -3093,7 +3093,7 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "Ledgers your validator should have validated but missed in the last hour. Ideally 0. Even 1-2 missed validations warrant investigation if it's a pattern. High counts indicate connectivity, sync, or performance issues.\n\nNo thresholds - lower is always better.",
+      "description": "Ledgers your validator should have validated but missed in the last hour. Ideally 0. Even 1-2 missed validations warrant investigation if it's a pattern. High counts indicate connectivity, sync, or performance issues.\n\nThresholds: Green=0, Yellow=1-5, Red=>5",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -3113,6 +3113,14 @@
               {
                 "color": "green",
                 "value": 0
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "dark-red",
+                "value": 5
               }
             ]
           },
@@ -3684,11 +3692,11 @@
             "steps": [
               {
                 "color": "dark-red",
-                "value": null
+                "value": 0
               },
               {
                 "color": "green",
-                "value": 0
+                "value": 1
               }
             ]
           },
@@ -3749,7 +3757,7 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "Ledgers your validator should have validated but missed in the last 24 hours. Ideally near 0. Values >50 indicate persistent connectivity, sync, or performance issues requiring investigation.\n\nNo thresholds - lower is always better.",
+      "description": "Ledgers your validator should have validated but missed in the last 24 hours. Ideally near 0. Values >50 indicate persistent connectivity, sync, or performance issues requiring investigation.\n\nThresholds: Green=0-10, Yellow=11-50, Red=>50",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -3768,6 +3776,14 @@
               {
                 "color": "green",
                 "value": 0
+              },
+              {
+                "color": "yellow",
+                "value": 11
+              },
+              {
+                "color": "dark-red",
+                "value": 50
               }
             ]
           },
@@ -5043,8 +5059,8 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "dark-red",
-                "value": null
+                "color": "green",
+                "value": 0
               },
               {
                 "color": "dark-red",
