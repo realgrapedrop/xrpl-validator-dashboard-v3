@@ -5,7 +5,7 @@ Architecture Overview
 
 ---
 
-## System Design Philosophy
+# System Design Philosophy
 
 v3.0 is built on three core principles:
 
@@ -15,7 +15,7 @@ v3.0 is built on three core principles:
 
 ---
 
-## Table of Contents
+# Table of Contents
 
 - [System Design Philosophy](#system-design-philosophy)
 - [High-Level Architecture](#high-level-architecture)
@@ -30,7 +30,7 @@ v3.0 is built on three core principles:
 
 ---
 
-## High-Level Architecture
+# High-Level Architecture
 
 ```
 ┌───────────────────────────────────────────────────────────────────────────────────────┐
@@ -157,7 +157,7 @@ Legend:  ┌───┐ Open Source    ╔═══╗ Custom Code *
 
 ---
 
-## Data Flow - Detailed
+# Data Flow - Detailed
 
 ### 1. WebSocket Flow (Real-Time Events)
 
@@ -229,7 +229,7 @@ VictoriaMetrics stores time-series data
 
 ---
 
-## Component Details
+# Component Details
 
 ### 1. main.py (Orchestrator)
 
@@ -1089,7 +1089,7 @@ async def health_check() -> bool:
 
 ---
 
-## Technology Choices
+# Technology Choices
 
 ### Why xrpl-py?
 
@@ -1118,7 +1118,7 @@ async def health_check() -> bool:
 
 ---
 
-## Deployment Architecture
+# Deployment Architecture
 
 ### Docker Compose Stack
 
@@ -1176,7 +1176,7 @@ services:
 
 ---
 
-## Error Handling Strategy
+# Error Handling Strategy
 
 ### Connection Errors
 
@@ -1212,7 +1212,7 @@ services:
 
 ---
 
-## Performance Characteristics
+# Performance Characteristics
 
 ### Resource Usage
 
@@ -1239,7 +1239,7 @@ services:
 
 ---
 
-## Security Considerations
+# Security Considerations
 
 ### rippled API Access
 
@@ -1274,7 +1274,7 @@ services:
 
 ---
 
-## Scalability
+# Scalability
 
 ### Current Scale
 - **Single validator** monitoring

@@ -5,7 +5,7 @@ Complete reference for all metrics collected and displayed by XRPL Monitor.
 
 ---
 
-## Table of Contents
+# Table of Contents
 
 - [Quick Reference](#quick-reference)
 - [Validation Metrics](#validation-metrics)
@@ -21,7 +21,7 @@ Complete reference for all metrics collected and displayed by XRPL Monitor.
 
 ---
 
-## Quick Reference
+# Quick Reference
 
 All XRPL validator metrics at a glance. For detailed explanations, see the sections below.
 
@@ -74,7 +74,7 @@ All XRPL validator metrics at a glance. For detailed explanations, see the secti
 
 ---
 
-## Validation Metrics
+# Validation Metrics
 
 These metrics track your validator's participation in the XRPL consensus process.
 
@@ -424,7 +424,7 @@ Our monitoring measures **YOUR validator's consensus alignment** (did your hash 
 
 ---
 
-## Ledger Metrics
+# Ledger Metrics
 
 These metrics track the XRPL network's ledger progression.
 
@@ -473,7 +473,7 @@ Duration between the previous ledger close and current ledger close.
 
 ---
 
-## Server Metrics
+# Server Metrics
 
 These metrics track your rippled server's operational state.
 
@@ -633,7 +633,7 @@ Total number of state transitions since monitoring started.
 
 ---
 
-## Network Metrics
+# Network Metrics
 
 These metrics track your validator's network connectivity.
 
@@ -656,7 +656,7 @@ Number of peer connections your rippled server maintains.
 
 ---
 
-## Storage Metrics
+# Storage Metrics
 
 These metrics track rippled's database usage.
 
@@ -680,7 +680,7 @@ Total size of the NuDB key-value store on disk.
 
 ---
 
-## DB State Accounting Metrics
+# DB State Accounting Metrics
 
 These metrics track historical database state accounting from rippled's `server_state` API. They differ from the real-time Node State metrics - these show cumulative duration and transition counts for each state over the validator's lifetime.
 
@@ -804,7 +804,7 @@ Time taken for rippled's initial sync after startup.
 
 ---
 
-## Performance Metrics
+# Performance Metrics
 
 These metrics track system and process performance.
 
@@ -832,7 +832,7 @@ CPU usage of the rippled process.
 
 ---
 
-## Monitor Health Metrics
+# Monitor Health Metrics
 
 These metrics track the health of the monitoring system itself, providing visibility into the XRPL Monitor stack components.
 
@@ -987,7 +987,7 @@ The **🛡️ Monitor Component Health** row in the dashboard displays real-time
 
 ---
 
-## Understanding Metric Relationships
+# Understanding Metric Relationships
 
 ### Validation Rate vs Ledgers Per Minute
 
@@ -1066,7 +1066,7 @@ Participation % = (Validation Rate / Ledgers Per Minute) × 100
 
 ---
 
-## State Exporter Metrics
+# State Exporter Metrics
 
 The State Exporter provides real-time state and peer monitoring with ~2 second state latency and ~5 second peer latency, bypassing VictoriaMetrics for instant updates.
 
@@ -1215,7 +1215,7 @@ xrpl_pubkey_realtime{instance="validator",pubkey="nHD3hEnshArWJFtFoHtDKbMdoTr1Fy
 
 ---
 
-## Metric Collection Architecture
+# Metric Collection Architecture
 
 ### Real-time Streams (WebSocket)
 
@@ -1282,7 +1282,7 @@ xrpl_pubkey_realtime{instance="validator",pubkey="nHD3hEnshArWJFtFoHtDKbMdoTr1Fy
 
 ---
 
-## Data Persistence
+# Data Persistence
 
 All metrics are stored in VictoriaMetrics with:
 
@@ -1296,7 +1296,7 @@ All metrics are stored in VictoriaMetrics with:
 
 ---
 
-## Querying Metrics
+# Querying Metrics
 
 ### VictoriaMetrics API
 
@@ -1319,7 +1319,7 @@ All metrics are available in Grafana via the VictoriaMetrics datasource.
 
 ---
 
-## Troubleshooting
+# Troubleshooting
 
 ### No data for validation metrics
 
@@ -1351,7 +1351,7 @@ All metrics are available in Grafana via the VictoriaMetrics datasource.
 
 ---
 
-## See Also
+# See Also
 
 - [DOCKER_ADVANCED_DEPLOYMENT.md](DOCKER_ADVANCED_DEPLOYMENT.md) - Docker deployment guide
 - [README.md](README.md) - Project overview and setup

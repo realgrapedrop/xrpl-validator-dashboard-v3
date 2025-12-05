@@ -7,7 +7,7 @@ This guide covers resource tuning, performance optimization, and configuration a
 
 ---
 
-## Table of Contents
+# Table of Contents
 
 - [Quick Start](#quick-start)
 - [Resource Limits Tuning](#resource-limits-tuning)
@@ -23,7 +23,7 @@ This guide covers resource tuning, performance optimization, and configuration a
 
 ---
 
-## Quick Start
+# Quick Start
 
 ### Check Current Resource Usage
 
@@ -55,7 +55,7 @@ docker compose up -d --force-recreate <container-name>
 
 ---
 
-## Resource Limits Tuning
+# Resource Limits Tuning
 
 Resource limits prevent containers from consuming excessive resources and protect your rippled validator.
 
@@ -181,7 +181,7 @@ docker inspect xrpl-monitor-grafana | grep -A 5 "Memory\|Cpu"
 
 ---
 
-## VictoriaMetrics Optimization
+# VictoriaMetrics Optimization
 
 VictoriaMetrics is the time-series database - optimizing it improves query speed and reduces disk usage.
 
@@ -320,7 +320,7 @@ docker logs xrpl-monitor-victoria | grep -E "memory|cache|retention"
 
 ---
 
-## Grafana Performance
+# Grafana Performance
 
 Grafana serves the dashboards - optimize for responsiveness and concurrent viewers.
 
@@ -403,7 +403,7 @@ environment:
 
 ---
 
-## Collector Configuration
+# Collector Configuration
 
 The collector gathers metrics from rippled - adjust polling intervals based on your needs.
 
@@ -461,7 +461,7 @@ collector:
 
 ---
 
-## Log Verbosity & Storage
+# Log Verbosity & Storage
 
 Understanding log output rates and storage requirements helps you plan capacity and adjust verbosity for your deployment.
 
@@ -653,7 +653,7 @@ With Docker log rotation configured:
 
 ---
 
-## Disk I/O Optimization
+# Disk I/O Optimization
 
 Optimize disk performance for VictoriaMetrics data storage.
 
@@ -698,7 +698,7 @@ sudo mount -o remount,noatime /mnt/victoria-data
 
 ---
 
-## Network Tuning
+# Network Tuning
 
 Optimize network performance for WebSocket and HTTP connections.
 
@@ -719,7 +719,7 @@ See [Production Deployment Plan](../.project/PRODUCTION-DEPLOYMENT-PLAN.md) for 
 
 ---
 
-## Monitoring Your Monitor
+# Monitoring Your Monitor
 
 Track the performance of the monitoring stack itself.
 
@@ -777,7 +777,7 @@ docker compose logs --tail=100 --timestamps
 
 ---
 
-## Common Scenarios
+# Common Scenarios
 
 ### Scenario 1: Dashboard is Slow to Load
 
@@ -914,7 +914,7 @@ victoria-metrics:
 
 ---
 
-## Troubleshooting Performance Issues
+# Troubleshooting Performance Issues
 
 ### Slow Queries
 
@@ -974,7 +974,7 @@ curl http://localhost:5005
 
 ---
 
-## Performance Tuning Checklist
+# Performance Tuning Checklist
 
 Use this checklist when tuning your deployment:
 
@@ -1004,7 +1004,7 @@ Use this checklist when tuning your deployment:
 
 ---
 
-## Configuration Templates
+# Configuration Templates
 
 ### Minimal (< 4 GB RAM)
 
@@ -1103,7 +1103,7 @@ node-exporter:
 
 ---
 
-## Getting Help
+# Getting Help
 
 If you're experiencing performance issues:
 
@@ -1132,7 +1132,7 @@ If you're experiencing performance issues:
 
 ---
 
-## Additional Resources
+# Additional Resources
 
 - [VictoriaMetrics Tuning Guide](https://docs.victoriametrics.com/#capacity-planning)
 - [Grafana Performance Tips](https://grafana.com/docs/grafana/latest/administration/performance/)

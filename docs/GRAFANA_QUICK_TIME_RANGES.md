@@ -7,7 +7,7 @@ Quick Time Range Presets Configuration
 
 ---
 
-## Table of Contents
+# Table of Contents
 
 - [Overview](#overview)
 - [Recommended Presets for XRPL Validator Monitoring](#recommended-presets-for-xrpl-validator-monitoring)
@@ -22,7 +22,7 @@ Quick Time Range Presets Configuration
 
 ---
 
-## Overview
+# Overview
 
 Grafana 12.1.1 introduces configurable quick time range presets that appear in the time picker dropdown. These replace the previous hardcoded defaults and can be customized per user or organization-wide.
 
@@ -34,7 +34,7 @@ Grafana 12.1.1 introduces configurable quick time range presets that appear in t
 
 ---
 
-## Recommended Presets for XRPL Validator Monitoring
+# Recommended Presets for XRPL Validator Monitoring
 
 Based on validator monitoring best practices, here are the recommended time range presets:
 
@@ -53,7 +53,7 @@ Based on validator monitoring best practices, here are the recommended time rang
 
 ---
 
-## Configuration Methods
+# Configuration Methods
 
 ### Method 1: User Preferences (Individual)
 
@@ -122,7 +122,7 @@ grafana:
 
 ---
 
-## Implementation for XRPL Monitor v3
+# Implementation for XRPL Monitor v3
 
 ### Recommended Approach: Organization Preferences
 
@@ -155,7 +155,7 @@ Since XRPL Monitor is typically deployed for a single validator operation, confi
 
 ---
 
-## Time Range Format Reference
+# Time Range Format Reference
 
 Grafana accepts these formats for quick ranges:
 
@@ -186,7 +186,7 @@ Grafana accepts these formats for quick ranges:
 
 ---
 
-## Validator Monitoring Workflows
+# Validator Monitoring Workflows
 
 ### Incident Response (Use: Last 1 hour)
 When alerts fire, quickly switch to "Last 1 hour" to see recent metrics:
@@ -218,7 +218,7 @@ Weekly performance review:
 
 ---
 
-## Testing the Configuration
+# Testing the Configuration
 
 After configuring quick ranges, test them:
 
@@ -236,7 +236,7 @@ After configuring quick ranges, test them:
 
 ---
 
-## Troubleshooting
+# Troubleshooting
 
 ### Presets Not Appearing
 
@@ -268,7 +268,7 @@ After configuring quick ranges, test them:
 
 ---
 
-## Phase 1 Implementation Status
+# Phase 1 Implementation Status
 
 - ✅ Trendline transformations added to key panels:
   - IO Latency (panel ID: 392)
@@ -283,7 +283,7 @@ After configuring quick ranges, test them:
 
 ---
 
-## Next Steps
+# Next Steps
 
 After configuring quick time ranges:
 

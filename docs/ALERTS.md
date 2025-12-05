@@ -21,7 +21,7 @@ Alert Configuration Guide
 
 This section introduces alert concepts and helps you understand what's available.
 
-## Introduction
+# Introduction
 
 Alerts are your validator's safety net - they notify you when something needs attention, so you don't have to constantly watch the dashboard.
 
@@ -32,7 +32,7 @@ Alerts are your validator's safety net - they notify you when something needs at
 
 The XRPL Monitor comes with **14 pre-configured alert rules** that cover the most important validator health scenarios. You just need to tell the system **where** to send notifications (email, Discord, Slack, etc.).
 
-## How Grafana Alerts Work
+# How Grafana Alerts Work
 
 Grafana alerting has three simple parts:
 
@@ -71,7 +71,7 @@ Most users just need Option 1 - set up email, optionally add Discord/Slack, done
 
 ---
 
-## What Alerts Provide
+# What Alerts Provide
 
 ### Peace of Mind
 - Sleep soundly knowing you'll be notified of issues
@@ -100,7 +100,7 @@ Most users just need Option 1 - set up email, optionally add Discord/Slack, done
 
 ---
 
-## Alert Rules Overview
+# Alert Rules Overview
 
 XRPL Monitor includes **14 pre-configured alert rules** covering critical validator operations.
 
@@ -200,7 +200,7 @@ XRPL Monitor includes **14 pre-configured alert rules** covering critical valida
 
 Email is the most universal notification method - works everywhere, no third-party accounts needed (besides email itself).
 
-## Prerequisites
+# Prerequisites
 
 You need access to an SMTP server. Options:
 
@@ -215,7 +215,7 @@ You need access to an SMTP server. Options:
 - **AWS SES** (62,000 free emails/month if on AWS)
 - **Custom SMTP** (if you run your own mail server)
 
-## Step 1: Get SMTP Credentials
+# Step 1: Get SMTP Credentials
 
 ### Using Gmail (Most Common)
 
@@ -270,7 +270,7 @@ Password: (from Mailgun dashboard)
 From: YOUR_EMAIL_HERE
 ```
 
-## Step 2: Configure SMTP in .env File
+# Step 2: Configure SMTP in .env File
 
 Add your SMTP settings to the `.env` file in the project root:
 
@@ -313,7 +313,7 @@ GF_SMTP_PASSWORD=abcd efgh ijkl mnop
 GF_SMTP_FROM_ADDRESS=validator@gmail.com
 ```
 
-## Step 3: Configure Email Contact Point
+# Step 3: Configure Email Contact Point
 
 Edit `config/grafana/provisioning/alerting/contact-points.yaml`:
 
@@ -345,7 +345,7 @@ addresses: admin@example.com;ops@example.com;alerts@example.com
 
 **Note:** Semicolon-separated, no spaces between emails.
 
-## Step 4: Recreate Grafana Container
+# Step 4: Recreate Grafana Container
 
 **Important:** Use `--force-recreate` to pick up the new environment variables (a simple restart won't work):
 
@@ -363,7 +363,7 @@ docker compose up -d grafana --force-recreate
 
 Wait ~15 seconds for Grafana to fully start.
 
-## Step 5: Test Email Delivery
+# Step 5: Test Email Delivery
 
 1. Open Grafana: http://localhost:3000
 2. Login (default: admin/admin, change password when prompted)
@@ -400,7 +400,7 @@ Webhooks send real-time notifications to chat platforms (Discord, Slack, Teams) 
 - 💬 Team collaboration (shared channels)
 - 🔗 Clickable links and actions
 
-## Quick Start: Test Webhooks First
+# Quick Start: Test Webhooks First
 
 **New to webhooks?** Start here! This tutorial uses a free service to help you understand how webhooks work before configuring Discord, Slack, or other platforms.
 
@@ -492,7 +492,7 @@ Once you've confirmed webhooks work:
 
 ---
 
-## Discord Webhooks (Recommended for XRPL Community)
+# Discord Webhooks (Recommended for XRPL Community)
 
 Discord is popular in the XRPL community and provides excellent webhook support.
 
@@ -570,7 +570,7 @@ docker compose restart grafana
 
 ---
 
-## Slack Webhooks
+# Slack Webhooks
 
 Slack is popular for team collaboration and has excellent webhook support.
 
@@ -630,7 +630,7 @@ Test via Grafana UI (Alerting → Contact points → Test button).
 
 ---
 
-## Microsoft Teams Webhooks
+# Microsoft Teams Webhooks
 
 Teams is popular in enterprise environments.
 
@@ -675,7 +675,7 @@ Find the Teams section (around line 110) and **uncomment it**:
 
 ---
 
-## Telegram Webhooks
+# Telegram Webhooks
 
 Telegram provides instant mobile notifications with simple bot setup.
 
@@ -734,7 +734,7 @@ Find the Telegram section (around line 190) and **uncomment it**:
 
 ---
 
-## PagerDuty (24/7 On-Call)
+# PagerDuty (24/7 On-Call)
 
 PagerDuty is designed for critical alerts requiring immediate response with phone/SMS escalation.
 
@@ -772,7 +772,7 @@ Find the PagerDuty section (around line 163) and **uncomment it**:
 
 ---
 
-## Generic Webhook (Custom Integrations)
+# Generic Webhook (Custom Integrations)
 
 Send JSON alerts to any HTTP endpoint - perfect for custom scripts, IFTTT, Zapier, n8n, or custom applications.
 
@@ -844,7 +844,7 @@ See [Integration Examples](#integration-examples) for custom webhook scripts.
 
 ---
 
-## Enabling Multiple Channels Simultaneously
+# Enabling Multiple Channels Simultaneously
 
 **You can enable ALL channels at once!** Alerts will be sent to every uncommented contact point.
 
@@ -901,7 +901,7 @@ contactPoints:
 
 This section covers testing your alert setup and understanding notifications.
 
-## Understanding contact-points.yaml
+# Understanding contact-points.yaml
 
 **File location:** `config/grafana/provisioning/alerting/contact-points.yaml`
 
@@ -996,7 +996,7 @@ disableResolveMessage: true   # Only send when alert fires, not when it resolves
 
 ---
 
-## Testing Your Alert Setup
+# Testing Your Alert Setup
 
 After configuring contact points, always test before relying on them in production.
 
@@ -1102,7 +1102,7 @@ Before relying on alerts in production, verify:
 
 ---
 
-## Understanding Alert Notifications
+# Understanding Alert Notifications
 
 When an alert fires, you'll receive a notification with details about what's wrong.
 
@@ -1251,7 +1251,7 @@ Description: The validator server state is not 'proposing'. Current state: full
 
 This section covers day-to-day management of alerts.
 
-## Managing Alert Fatigue
+# Managing Alert Fatigue
 
 Too many alerts = alert fatigue = ignoring important alerts. Here's how to tune your alerts effectively.
 
@@ -1376,7 +1376,7 @@ Comment out the entire rule in `alert-rules.yaml` or delete via Grafana UI.
 
 ---
 
-## Troubleshooting
+# Troubleshooting
 
 Common issues and solutions when alerts don't work as expected.
 
@@ -1588,7 +1588,7 @@ docker compose logs grafana --tail 100
 
 This section covers customization and advanced configurations.
 
-## Advanced Configuration
+# Advanced Configuration
 
 ### Creating Custom Alert Rules
 
@@ -1775,7 +1775,7 @@ Edit `config/grafana/provisioning/alerting/contact-points.yaml`:
 
 ---
 
-## Notification Channel Comparison
+# Notification Channel Comparison
 
 Choosing the right notification channel(s) for your needs.
 
@@ -1840,7 +1840,7 @@ Discord only
 
 ---
 
-## Security Best Practices
+# Security Best Practices
 
 Protecting your notification credentials and preventing alert spam.
 
@@ -1926,7 +1926,7 @@ GF_SMTP_FROM_ADDRESS=your-email@gmail.com
 
 ---
 
-## Integration Examples
+# Integration Examples
 
 Real-world examples of using webhooks with external services.
 
@@ -2086,7 +2086,7 @@ sqlite3 alerts.db "SELECT * FROM alerts WHERE severity='critical' ORDER BY times
 
 Quick reference materials and frequently asked questions.
 
-## FAQ
+# FAQ
 
 ### General Questions
 
@@ -2233,7 +2233,7 @@ A: Grafana → **Alerting** (left sidebar) → **Alert rules** → Click on any 
 
 ---
 
-## Additional Resources
+# Additional Resources
 
 **Official Documentation:**
 - [Grafana Alerting Overview](https://grafana.com/docs/grafana/latest/alerting/)

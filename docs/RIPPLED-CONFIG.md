@@ -5,7 +5,7 @@ This guide explains how to configure rippled for optimal monitoring with XRPL Mo
 
 ---
 
-## Table of Contents
+# Table of Contents
 
 - [Quick Configuration Check](#quick-configuration-check)
 - [Understanding Admin Access](#understanding-admin-access)
@@ -16,7 +16,7 @@ This guide explains how to configure rippled for optimal monitoring with XRPL Mo
 
 ---
 
-## Quick Configuration Check
+# Quick Configuration Check
 
 Run this command to verify your rippled admin configuration:
 
@@ -28,7 +28,7 @@ You should see `admin = 127.0.0.1` (or your monitor's IP address) in both sectio
 
 ---
 
-## Understanding Admin Access
+# Understanding Admin Access
 
 ### Admin Commands vs Public Commands
 
@@ -70,7 +70,7 @@ This hybrid approach ensures reliable peer metrics collection while maintaining 
 
 ---
 
-## Example Configurations
+# Example Configurations
 
 ### Scenario 1: Same-Host Deployment (Recommended)
 
@@ -270,7 +270,7 @@ RIPPLED_HTTP_URL=http://10.0.1.50:5005
 
 ---
 
-## How the Monitor Collects Metrics
+# How the Monitor Collects Metrics
 
 ### Metric Collection Methods
 
@@ -378,7 +378,7 @@ async def _peers_poller(self):
 
 ---
 
-## Security Considerations
+# Security Considerations
 
 ### Admin Port Exposure
 
@@ -426,7 +426,7 @@ To                         Action      From
 
 ---
 
-## Troubleshooting
+# Troubleshooting
 
 ### Problem: Peer metrics showing "No data"
 
@@ -597,7 +597,7 @@ ls -la $RIPPLED_DATA_PATH/db/nudb/
 
 ---
 
-## Summary: What You Need
+# Summary: What You Need
 
 ### Minimum Configuration (Same-Host)
 
@@ -633,7 +633,7 @@ DOCKER_GID=999  # Find with: getent group docker | cut -d: -f3
 
 ---
 
-## Quick Reference: Port Summary
+# Quick Reference: Port Summary
 
 | Port | Protocol | Purpose | Admin Required | Monitor Uses |
 |------|----------|---------|----------------|--------------|
@@ -644,7 +644,7 @@ DOCKER_GID=999  # Find with: getent group docker | cut -d: -f3
 
 ---
 
-## Additional Resources
+# Additional Resources
 
 - [rippled Configuration Reference](https://xrpl.org/configure-rippled.html)
 - [rippled Admin API Methods](https://xrpl.org/admin-rippled-methods.html)

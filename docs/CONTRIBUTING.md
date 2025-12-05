@@ -5,7 +5,7 @@ Thank you for your interest in contributing to XRPL Monitor! This document provi
 
 ---
 
-## Table of Contents
+# Table of Contents
 
 - [Development Best Practices](#development-best-practices)
 - [Development Workflow](#development-workflow)
@@ -21,7 +21,7 @@ Thank you for your interest in contributing to XRPL Monitor! This document provi
 
 ---
 
-## Development Best Practices
+# Development Best Practices
 
 ### 1. Commit Before Starting New Work
 
@@ -69,7 +69,7 @@ git push origin main
 
 ---
 
-## Development Workflow
+# Development Workflow
 
 ### Setting Up Development Environment
 
@@ -105,7 +105,7 @@ git push origin main
 
 ---
 
-## Code Style and Standards
+# Code Style and Standards
 
 ### Python Code Style
 
@@ -167,7 +167,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 
 ---
 
-## Testing
+# Testing
 
 ### Running Tests
 
@@ -191,7 +191,7 @@ pytest tests/test_xrpl_client.py
 
 ---
 
-## Documentation
+# Documentation
 
 ### When to Update Documentation
 
@@ -212,7 +212,7 @@ Update documentation when:
 
 ---
 
-## Pull Request Process
+# Pull Request Process
 
 1. **Create feature branch:**
    ```bash
@@ -240,7 +240,7 @@ Update documentation when:
 
 ---
 
-## Grafana Dashboard Development
+# Grafana Dashboard Development
 
 ### Using Grafana Service Account
 
@@ -277,7 +277,7 @@ For dashboard development, use a Grafana service account token:
 
 ---
 
-## Troubleshooting
+# Troubleshooting
 
 ### Common Issues
 
@@ -300,7 +300,7 @@ For dashboard development, use a Grafana service account token:
 
 ---
 
-## Getting Help
+# Getting Help
 
 - **GitHub Issues:** https://github.com/realgrapedrop/xrpl-validator-dashboard-v3/issues
 - **Discussions:** https://github.com/realgrapedrop/xrpl-validator-dashboard-v3/discussions
@@ -308,7 +308,7 @@ For dashboard development, use a Grafana service account token:
 
 ---
 
-## Code of Conduct
+# Code of Conduct
 
 - Be respectful and constructive
 - Focus on technical merit
@@ -318,6 +318,6 @@ For dashboard development, use a Grafana service account token:
 
 ---
 
-## License
+# License
 
 By contributing to XRPL Monitor, you agree that your contributions will be licensed under the MIT License.

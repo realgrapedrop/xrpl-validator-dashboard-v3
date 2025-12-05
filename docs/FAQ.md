@@ -5,7 +5,7 @@ Frequently Asked Questions
 
 ---
 
-## Table of Contents
+# Table of Contents
 
 ### [Installation & Setup](#installation--setup)
 - [What are the system requirements?](#what-are-the-system-requirements)
@@ -53,7 +53,7 @@ Frequently Asked Questions
 
 ---
 
-## Installation & Setup
+# Installation & Setup
 
 ### What are the system requirements?
 
@@ -358,7 +358,7 @@ See [MIGRATION.md](guides/MIGRATION.md) for detailed migration guide.
 
 ---
 
-## Metrics & Accuracy
+# Metrics & Accuracy
 
 ### What are the rippled server states?
 
@@ -499,7 +499,7 @@ The Collector uses two methods depending on the metric:
 
 ---
 
-## Architecture & Technology
+# Architecture & Technology
 
 ### Why use Grafana for dashboards?
 
@@ -1070,7 +1070,7 @@ Yes, with some important considerations:
 
 ---
 
-## Configuration & Operations
+# Configuration & Operations
 
 ### How do I configure email/webhook alerts?
 
@@ -1444,7 +1444,7 @@ ssh -L 3000:localhost:3000 user@validator-server
 
 ---
 
-## Troubleshooting
+# Troubleshooting
 
 ### Grafana shows "No Data"
 
@@ -1603,7 +1603,7 @@ docker compose up -d
 
 ---
 
-## Still Have Questions?
+# Still Have Questions?
 
 - **Documentation:** [README.md](../README.md), [METRICS.md](../METRICS.md), [INSTALLATION.md](../INSTALLATION.md)
 - **Issues:** [GitHub Issues](https://github.com/realgrapedrop/xrpl-validator-dashboard/issues)

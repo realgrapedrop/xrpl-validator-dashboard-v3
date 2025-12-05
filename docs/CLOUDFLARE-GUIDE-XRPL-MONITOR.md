@@ -7,7 +7,7 @@ Based on the successful XRPL Validator Monitor deployment at https://xrpl-monito
 
 ---
 
-## Table of Contents
+# Table of Contents
 
 - [Overview](#overview)
 - [Architecture](#architecture)
@@ -23,7 +23,7 @@ Based on the successful XRPL Validator Monitor deployment at https://xrpl-monito
 
 ---
 
-## Overview
+# Overview
 
 This guide documents a proven three-tier architecture for publicly exposing a Grafana dashboard:
 
@@ -47,7 +47,7 @@ This guide documents a proven three-tier architecture for publicly exposing a Gr
 
 ---
 
-## Architecture
+# Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────┐
@@ -106,7 +106,7 @@ This guide documents a proven three-tier architecture for publicly exposing a Gr
 
 ---
 
-## Prerequisites
+# Prerequisites
 
 ### Required Software
 
@@ -148,7 +148,7 @@ jq --version
 
 ---
 
-## Complete Setup Process
+# Complete Setup Process
 
 ### Phase 1: Grafana Configuration
 
@@ -693,7 +693,7 @@ curl https://xrpl-monitor.grapedrop.xyz/health
 
 ---
 
-## Verification & Testing
+# Verification & Testing
 
 ### Step 1: Local Grafana Test
 
@@ -751,7 +751,7 @@ curl https://xrpl-monitor.grapedrop.xyz/ | grep iframe
 
 ---
 
-## Troubleshooting
+# Troubleshooting
 
 ### Issue: "No data" in Grafana panels
 
@@ -881,7 +881,7 @@ systemctl status cloudflared-xrpl-monitor | grep "Registered tunnel connection"
 
 ---
 
-## Maintenance
+# Maintenance
 
 ### Update Dashboard
 
@@ -958,7 +958,7 @@ sudo journalctl -u cloudflared-xrpl-monitor -f
 
 ---
 
-## Security Considerations
+# Security Considerations
 
 ### Anonymous Access
 
@@ -1023,7 +1023,7 @@ sudo journalctl -u cloudflared-xrpl-monitor -f
 
 ---
 
-## Common Issues & Solutions
+# Common Issues & Solutions
 
 ### Dashboard Performance
 
@@ -1117,7 +1117,7 @@ docker exec xrpl-monitor-grafana-prod env | grep EMBEDDING
 
 ---
 
-## Dashboard Customization
+# Dashboard Customization
 
 This section covers common dashboard customizations to enhance the user experience, based on the XRP Watchdog implementation.
 
@@ -1221,7 +1221,7 @@ Users will see a row of clickable time range buttons that instantly update the d
 
 ---
 
-## Advanced Configuration
+# Advanced Configuration
 
 ### Multiple Dashboards
 
@@ -1319,7 +1319,7 @@ export default {
 
 ---
 
-## Automation Scripts
+# Automation Scripts
 
 ### Complete Deployment Script
 
@@ -1382,7 +1382,7 @@ echo "✓ Next: Deploy Cloudflare Worker"
 
 ---
 
-## Reference
+# Reference
 
 ### Useful Commands
 
@@ -1421,7 +1421,7 @@ journalctl -u cloudflared-xrpl-monitor -f
 
 ---
 
-## Support & Resources
+# Support & Resources
 
 ### Official Documentation
 
@@ -1438,7 +1438,7 @@ journalctl -u cloudflared-xrpl-monitor -f
 
 ---
 
-## License & Credits
+# License & Credits
 
 This guide is based on the successful deployment of:
 - **XRPL Validator Monitor:** https://xrpl-monitor.grapedrop.xyz

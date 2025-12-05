@@ -6,7 +6,7 @@ Release Notes
 
 ---
 
-## Table of Contents
+# Table of Contents
 
 - [Overview](#overview)
 - [What's New in v3.0](#whats-new-in-v30)
@@ -20,13 +20,13 @@ Release Notes
 
 ---
 
-## Overview
+# Overview
 
 **XRPL Monitor v3.0 is a complete architectural rewrite** that transforms validator monitoring with real-time WebSocket streams, the official xrpl-py library, and VictoriaMetrics for dramatically improved performance and reliability.
 
 ---
 
-## What's New in v3.0
+# What's New in v3.0
 
 ### Real-Time WebSocket Architecture
 
@@ -62,7 +62,7 @@ Release Notes
 
 ---
 
-## Breaking Changes
+# Breaking Changes
 
 ### Cannot Upgrade In-Place
 
@@ -92,7 +92,7 @@ VICTORIA_METRICS_URL=http://localhost:8428
 
 ---
 
-## Performance Improvements
+# Performance Improvements
 
 | Metric | v2.0 | v3.0 | Change |
 |--------|------|------|--------|
@@ -103,7 +103,7 @@ VICTORIA_METRICS_URL=http://localhost:8428
 
 ---
 
-## Known Issues
+# Known Issues
 
 ### Docker Socket Permissions
 
@@ -118,7 +118,7 @@ Dashboard's 1-second refresh captures real state transitions. During consensus, 
 
 ---
 
-## Deprecations
+# Deprecations
 
 **Removed from v2.0**:
 - Interactive setup wizard (replaced with `.env` configuration)
@@ -127,7 +127,7 @@ Dashboard's 1-second refresh captures real state transitions. During consensus, 
 
 ---
 
-## Future Roadmap
+# Future Roadmap
 
 ### v3.1.0 (Planned)
 - Multi-validator support
@@ -141,7 +141,7 @@ Dashboard's 1-second refresh captures real state transitions. During consensus, 
 
 ---
 
-## Changelog
+# Changelog
 
 ### v3.0.0
 
@@ -161,7 +161,7 @@ Dashboard's 1-second refresh captures real state transitions. During consensus, 
 
 ---
 
-## Support
+# Support
 
 - **Documentation**: [docs/](../docs/) folder
 - **Issues**: [GitHub Issues](https://github.com/realgrapedrop/xrpl-validator-dashboard-v3/issues)

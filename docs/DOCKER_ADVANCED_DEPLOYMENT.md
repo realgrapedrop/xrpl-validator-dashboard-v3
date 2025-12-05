@@ -5,7 +5,7 @@ XRPL Monitor can run fully containerized using Docker Compose. This makes it per
 
 ---
 
-## Table of Contents
+# Table of Contents
 
 - [Quick Start](#quick-start)
 - [Architecture](#architecture)
@@ -23,7 +23,7 @@ XRPL Monitor can run fully containerized using Docker Compose. This makes it per
 
 ---
 
-## Quick Start
+# Quick Start
 
 1. **Configure environment**:
    ```bash
@@ -54,7 +54,7 @@ XRPL Monitor can run fully containerized using Docker Compose. This makes it per
    - Grafana: http://localhost:3000 (admin/admin)
    - VictoriaMetrics: http://localhost:8428
 
-## Architecture
+# Architecture
 
 **Default Setup (Host Networking)**
 ```
@@ -96,7 +96,7 @@ XRPL Monitor can run fully containerized using Docker Compose. This makes it per
     └──────────────────┘
 ```
 
-## Volume Mounts
+# Volume Mounts
 
 The collector container requires two key mounts:
 
@@ -121,7 +121,7 @@ volumes:
   RIPPLED_DATA_PATH=/home/username/rippled/data
   ```
 
-## Configuration
+# Configuration
 
 ### Network Configuration
 
@@ -164,7 +164,7 @@ RIPPLED_DOCKER_CONTAINER=rippledvalidator
 LOG_LEVEL=INFO  # DEBUG, INFO, WARNING, ERROR, CRITICAL
 ```
 
-## Deployment Scenarios
+# Deployment Scenarios
 
 ### Scenario 1: Default Setup (Host Networking)
 
@@ -297,7 +297,7 @@ pip install -r requirements.txt
 python -m src.monitor.main
 ```
 
-## Troubleshooting
+# Troubleshooting
 
 ### Docker Socket Permission Denied
 
@@ -352,7 +352,7 @@ RIPPLED_WS_URL=ws://host.docker.internal:6006
 VALIDATOR_PUBLIC_KEY=nHB6bPcp9jk8QbUZiGXoonERK9rcDvjZUJAoFsGVCs2ZgUdCtnSV
 ```
 
-## Metrics Collection
+# Metrics Collection
 
 The Dockerized collector collects all metrics:
 
@@ -365,7 +365,7 @@ The Dockerized collector collects all metrics:
 | **NuDB Size** | Filesystem | Data directory mount |
 | **CPU Usage** | psutil in container | Always works |
 
-## Performance
+# Performance
 
 Docker adds minimal overhead:
 - **CPU**: <1% additional overhead
@@ -373,7 +373,7 @@ Docker adds minimal overhead:
 - **Network**: Minimal (local bridge)
 - **Storage**: Images ~300 MB, 30-day metrics ~70 MB
 
-## Security
+# Security
 
 The collector container requires elevated privileges for two features:
 
@@ -387,7 +387,7 @@ The collector container requires elevated privileges for two features:
 
 Both are optional but recommended for full metrics coverage.
 
-## Updates
+# Updates
 
 Pull latest changes and rebuild:
 ```bash
@@ -396,7 +396,7 @@ docker compose build collector
 docker compose up -d collector
 ```
 
-## Logs
+# Logs
 
 View collector logs:
 ```bash
@@ -410,7 +410,7 @@ docker compose logs --tail=100 collector
 docker compose logs collector > collector.log
 ```
 
-## Health Checks
+# Health Checks
 
 Check collector is running:
 ```bash
@@ -423,7 +423,7 @@ Check metrics are flowing:
 curl http://localhost:8428/api/v1/query?query=xrpl_ledger_sequence
 ```
 
-## Integration with Rippled-In-A-Box
+# Integration with Rippled-In-A-Box
 
 For the Rippled-In-A-Box project, this collector fits perfectly:
 

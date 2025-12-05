@@ -5,7 +5,7 @@ This guide covers how to backup and restore the Grafana database and configurati
 
 ---
 
-## Table of Contents
+# Table of Contents
 
 - [Why Backups Are Critical](#why-backups-are-critical)
 - [Quick Reference](#quick-reference)
@@ -20,7 +20,7 @@ This guide covers how to backup and restore the Grafana database and configurati
 
 ---
 
-## Why Backups Are Critical
+# Why Backups Are Critical
 
 Grafana stores important data that is NOT in the provisioned files:
 - Alert folder UIDs and organization
@@ -35,7 +35,7 @@ Grafana stores important data that is NOT in the provisioned files:
 - Upgrading Grafana version
 - Testing risky operations
 
-## Quick Reference
+# Quick Reference
 
 ```bash
 # Create a backup (do this NOW before any risky operation)
@@ -48,7 +48,7 @@ ls -lh data/grafana-backups/
 ./scripts/restore-grafana.sh data/grafana-backups/grafana-backup-TIMESTAMP.tar.gz
 ```
 
-## Backup Process
+# Backup Process
 
 ### What Gets Backed Up
 
@@ -94,7 +94,7 @@ docker compose up -d grafana
 ./scripts/restore-grafana.sh data/grafana-backups/grafana-backup-LATEST.tar.gz
 ```
 
-## Restore Process
+# Restore Process
 
 ### Before Restoring
 
@@ -140,7 +140,7 @@ After restore, check:
 3. Alert rules working: Alerting → Alert rules
 4. Variables populated: Dashboard Settings → Variables
 
-## Backup Storage
+# Backup Storage
 
 ### Local Backups
 
@@ -169,7 +169,7 @@ scp data/grafana-backups/grafana-backup-TIMESTAMP.tar.gz user@backup-server:/bac
 aws s3 cp data/grafana-backups/grafana-backup-TIMESTAMP.tar.gz s3://my-backups/grafana/
 ```
 
-## Manual Backup (Without Script)
+# Manual Backup (Without Script)
 
 If the script isn't available, manual backup:
 
@@ -190,7 +190,7 @@ cp -r dashboards manual-backup-$(date +%Y%m%d)/
 tar -czf manual-backup-$(date +%Y%m%d).tar.gz manual-backup-$(date +%Y%m%d)/
 ```
 
-## Troubleshooting
+# Troubleshooting
 
 ### Backup Script Fails
 
@@ -218,7 +218,7 @@ tar -czf manual-backup-$(date +%Y%m%d).tar.gz manual-backup-$(date +%Y%m%d)/
 - Volume might be corrupted - restore from earlier backup
 - Last resort: Clear volume and start fresh
 
-## Best Practices
+# Best Practices
 
 1. ✅ **Backup before ANY risky operation**
 2. ✅ **Test restore process periodically** (verify backups work)
@@ -238,7 +238,7 @@ crontab -e
 0 3 * * * cd /home/grapedrop/projects/xrpl-validator-dashboard-v3 && ./scripts/backup-grafana.sh >> logs/backup.log 2>&1
 ```
 
-## Recovery Scenarios
+# Recovery Scenarios
 
 ### Scenario 1: Accidentally Deleted Folders
 
@@ -282,7 +282,7 @@ docker compose up -d grafana
 
 ---
 
-## Summary
+# Summary
 
 **Golden Rule:** ALWAYS backup before destructive operations.
 
