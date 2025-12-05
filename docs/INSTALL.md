@@ -1,8 +1,6 @@
 # XRPL Monitor - Installation Guide
 
-**Version:** 3.0 | **Last Updated:** 2025-12-04
-
-Complete guide to install, configure, and operate the XRPL Validator Dashboard monitoring system.
+Complete guide to install XRPL Validator Dashboard monitoring system.
 
 ---
 
@@ -10,13 +8,12 @@ Complete guide to install, configure, and operate the XRPL Validator Dashboard m
 
 - [Quick Start](#quick-start)
 - [Prerequisites](#prerequisites)
-- [Installation Steps](#installation-steps)
-- [Post-Installation Setup](#post-installation-setup)
-- [Daily Operations](#daily-operations)
+- [Installation](#installation)
+- [Post-Installation](#post-installation)
 - [Uninstalling](#uninstalling)
 - [Migrating from v2.0](#migrating-from-v20)
 - [Troubleshooting](#troubleshooting)
-- [Additional Documentation](#additional-documentation)
+- [Getting Help](#getting-help)
 
 ---
 
@@ -25,19 +22,12 @@ Complete guide to install, configure, and operate the XRPL Validator Dashboard m
 For experienced users with Docker already installed:
 
 ```bash
-# Clone the repository
 git clone https://github.com/realgrapedrop/xrpl-validator-dashboard-v3.git
 cd xrpl-validator-dashboard-v3
-
-# Run installer
 sudo ./install.sh
-
-# Access dashboard
-# URL: http://localhost:3000
-# Login: admin / admin
 ```
 
-The installer handles everything: port detection, configuration, and service startup.
+Access dashboard at `http://localhost:3000` (admin/admin).
 
 ---
 
@@ -104,32 +94,9 @@ sudo docker run hello-world
 sudo usermod -aG docker $USER
 ```
 
-#### Common Docker Issues
-
-**Permission denied:**
-```bash
-sudo usermod -aG docker $USER
-newgrp docker  # Or logout and login
-```
-
-**Service won't start:**
-```bash
-sudo systemctl start docker
-sudo systemctl enable docker
-```
-
-**GPG key errors:**
-```bash
-sudo rm /etc/apt/keyrings/docker.asc
-sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
-sudo apt-get update
-```
-
 </details>
 
 ### Pre-Installation Checklist
-
-Before running the installer:
 
 - [ ] Docker installed: `docker --version`
 - [ ] rippled running: `rippled server_info` or `curl http://localhost:5005`
@@ -138,7 +105,7 @@ Before running the installer:
 
 ---
 
-## Installation Steps
+## Installation
 
 ### Step 1: Clone Repository
 
@@ -167,7 +134,6 @@ The installer will:
 ### Step 3: Verify Installation
 
 ```bash
-# Check all services are running
 docker ps --format "table {{.Names}}\t{{.Status}}" | grep xrpl-monitor
 ```
 
@@ -185,12 +151,11 @@ Change the password on first login.
 
 ---
 
-## Post-Installation Setup
+## Post-Installation
 
 ### Verify Metrics Collection
 
 ```bash
-# Check collector logs
 docker compose logs -f collector
 ```
 
@@ -211,24 +176,16 @@ If you just installed rippled, some panels show "No data" initially. This is nor
 **Panels requiring sync (1-6 hours):**
 - Ledgers Per Minute, Ledger Age, Transaction Rate
 
-Check sync progress:
-```bash
-curl -s -X POST http://localhost:5005 \
-  -H 'Content-Type: application/json' \
-  -d '{"method": "server_info"}' | jq '.result.info.complete_ledgers'
-```
-
 ### Configure Email Alerts (Optional)
 
-Edit `docker-compose.yml` to enable SMTP:
+Edit `.env` to enable SMTP:
 
-```yaml
-environment:
-  - GF_SMTP_ENABLED=true
-  - GF_SMTP_HOST=smtp.gmail.com:587
-  - GF_SMTP_USER=your-email@gmail.com
-  - GF_SMTP_PASSWORD=your-app-password
-  - GF_SMTP_FROM_ADDRESS=your-email@gmail.com
+```bash
+GF_SMTP_ENABLED=true
+GF_SMTP_HOST=smtp.gmail.com:587
+GF_SMTP_USER=your-email@gmail.com
+GF_SMTP_PASSWORD="your-app-password"    # Quote if contains spaces!
+GF_SMTP_FROM_ADDRESS=your-email@gmail.com
 ```
 
 Then restart: `docker compose restart grafana`
@@ -241,45 +198,6 @@ For webhook alerts (Discord, Slack, etc.), see [ALERTS.md](ALERTS.md).
 2. **Restrict port access** - Don't expose 3000 to public internet
 3. **Use HTTPS** for remote access (reverse proxy or Cloudflare Tunnel)
 4. **Secure SMTP credentials** - Use app passwords, not account passwords
-
----
-
-## Daily Operations
-
-### View Logs
-
-```bash
-docker compose logs -f              # All services
-docker compose logs -f collector    # Collector only
-docker compose logs --tail=100 grafana  # Last 100 lines
-```
-
-### Start/Stop/Restart
-
-```bash
-docker compose stop                 # Stop all
-docker compose start                # Start all
-docker compose restart              # Restart all
-docker compose restart grafana      # Restart specific service
-```
-
-### Update Dashboard
-
-After making changes to configuration:
-
-```bash
-# For config file changes
-docker compose restart grafana
-
-# For docker-compose.yml changes
-docker compose down && docker compose up -d
-```
-
-### Check Status
-
-```bash
-./manage.sh status
-```
 
 ---
 
@@ -314,32 +232,20 @@ docker network rm xrpl-monitor-network 2>/dev/null || true
 
 If you're running XRPL Monitor v2.0:
 
-### Migration Steps
-
-1. **Backup v2.0 data** (optional - data format is incompatible)
-2. **Uninstall v2.0:**
+1. **Uninstall v2.0:**
    ```bash
    cd /path/to/v2.0
    ./uninstall.sh
    ```
-3. **Install v3.0:**
+
+2. **Install v3.0:**
    ```bash
    git clone https://github.com/realgrapedrop/xrpl-validator-dashboard-v3.git
    cd xrpl-validator-dashboard-v3
    sudo ./install.sh
    ```
 
-### What's Different in v3.0
-
-| Feature | v2.0 | v3.0 |
-|---------|------|------|
-| Data collection | HTTP polling (42 req/min) | WebSocket streams (3.2 req/min) |
-| Latency | 3-30 seconds | <100ms (instant) |
-| Database | SQLite + Prometheus | VictoriaMetrics |
-| Disk usage (30d) | 600MB - 2GB | ~290MB |
-| Alert rules | Manual setup | 14 auto-provisioned |
-
-**Note:** Historical data from v2.0 cannot be migrated. v3.0 starts fresh.
+**Note:** Historical data from v2.0 cannot be migrated due to different database formats. v3.0 starts fresh.
 
 ---
 
@@ -351,28 +257,24 @@ If you're running XRPL Monitor v2.0:
 Error: Docker is not installed
 ```
 
-**Solution:** Install Docker (see Prerequisites section above).
+Install Docker using the instructions in Prerequisites above.
 
 ### Port Already in Use
 
-The installer auto-detects conflicts and suggests alternatives. To manually change:
+The installer auto-detects conflicts and suggests alternatives. To manually change ports, edit `.env`:
 
 ```bash
-# Edit docker-compose.yml
-ports:
-  - "3001:3000"  # Change first number
-
-docker compose down && docker compose up -d
+GRAFANA_PORT=3003
+NODE_EXPORTER_PORT=9104
 ```
+
+Then run: `./manage.sh` → option 10.
 
 ### Collector Can't Connect to rippled
 
 ```bash
 # Check rippled is running
 rippled server_info
-
-# Verify WebSocket port
-curl -s http://localhost:6006
 
 # Check .env configuration
 cat .env | grep RIPPLED
@@ -394,41 +296,19 @@ docker compose restart collector
 
 ### .env Error: "command not found"
 
-If you see an error like `.env: line 46: xyz: command not found`, a value in your `.env` file contains spaces but isn't quoted.
+If you see `.env: line XX: xyz: command not found`, a value contains spaces but isn't quoted.
 
-**Example problem:**
+**Problem:**
 ```bash
-GF_SMTP_PASSWORD=uhoc qzyl yonu xcwk   # BAD - spaces cause error
+GF_SMTP_PASSWORD=uhoc qzyl yonu xcwk   # BAD
 ```
 
-**Solution - wrap in quotes:**
+**Solution:**
 ```bash
 GF_SMTP_PASSWORD="uhoc qzyl yonu xcwk"  # GOOD - quoted
 ```
 
-This commonly happens with Gmail app passwords which contain spaces.
-
----
-
-## Additional Documentation
-
-### Configuration & Customization
-- [Alert Configuration](ALERTS.md) - Email, webhooks, thresholds
-- [Performance Tuning](TUNING.md) - Memory, cache, retention settings
-- [rippled Configuration](RIPPLED-CONFIG.md) - Admin API setup
-
-### Operations
-- [Backup & Restore](BACKUP_RESTORE.md) - Data protection
-- [Updating](UPDATING.md) - How to update to new versions
-
-### Reference
-- [Metrics Reference](METRICS.md) - All 40+ metrics explained
-- [Architecture](ARCHITECTURE.md) - System design
-- [FAQ](FAQ.md) - Common questions
-
-### Advanced
-- [Docker Advanced Deployment](DOCKER_ADVANCED_DEPLOYMENT.md) - Custom networks, remote monitoring
-- [Cloudflare Guide](CLOUDFLARE-GUIDE-XRPL-MONITOR.md) - Public dashboard access
+This commonly happens with Gmail app passwords.
 
 ---
 
@@ -441,4 +321,10 @@ This commonly happens with Gmail app passwords which contain spaces.
 
 ---
 
-**Installation complete!** Your XRPL validator is now monitored in real-time.
+## Next Steps
+
+After installation:
+- **[Updating](UPDATING.md)** - Keep your dashboard updated
+- **[Alerts](ALERTS.md)** - Configure notifications
+- **[Tuning](TUNING.md)** - Optimize performance
+- **[Metrics](METRICS.md)** - Understand your dashboard panels

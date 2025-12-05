@@ -1,16 +1,51 @@
 # Updating XRPL Monitor
 
-This guide covers both updating the XRPL Monitor code and upgrading system components.
+This guide covers daily operations, updating the XRPL Monitor code, and upgrading system components.
 
 ---
 
 ## Table of Contents
 
+- [Daily Operations](#daily-operations)
 - [Updating XRPL Monitor Code](#updating-xrpl-monitor-code)
 - [Upgrading System Components](#upgrading-system-components)
 - [Customizing Ports](#customizing-ports)
 - [Troubleshooting](#troubleshooting)
 - [Rollback](#rollback)
+
+---
+
+## Daily Operations
+
+### Check Status
+
+```bash
+./manage.sh status
+```
+
+### View Logs
+
+```bash
+docker compose logs -f              # All services
+docker compose logs -f collector    # Collector only
+docker compose logs --tail=100 grafana  # Last 100 lines
+```
+
+### Start / Stop / Restart
+
+```bash
+docker compose stop                 # Stop all
+docker compose start                # Start all
+docker compose restart              # Restart all
+docker compose restart grafana      # Restart specific service
+```
+
+### Quick Health Check
+
+```bash
+# Verify metrics are flowing
+curl -s "http://localhost:8428/api/v1/query?query=up" | jq '.data.result | length'
+```
 
 ---
 
