@@ -70,8 +70,8 @@ git push origin main
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/realgrapedrop/xrpl-validator-dashboard-v3.git
-   cd xrpl-validator-dashboard-v3
+   git clone https://github.com/realgrapedrop/xrpl-validator-dashboard.git
+   cd xrpl-validator-dashboard
    ```
 
 2. **Create Python virtual environment:**
@@ -293,8 +293,8 @@ For dashboard development, use a Grafana service account token:
 
 # Getting Help
 
-- **GitHub Issues:** https://github.com/realgrapedrop/xrpl-validator-dashboard-v3/issues
-- **Discussions:** https://github.com/realgrapedrop/xrpl-validator-dashboard-v3/discussions
+- **GitHub Issues:** https://github.com/realgrapedrop/xrpl-validator-dashboard/issues
+- **Discussions:** https://github.com/realgrapedrop/xrpl-validator-dashboard/discussions
 - **XRPL Docs:** https://xrpl.org/docs
 
 ---

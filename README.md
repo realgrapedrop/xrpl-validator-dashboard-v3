@@ -313,8 +313,8 @@ Maximum freedom with minimal restrictions. Use it, modify it, distribute it, eve
 
 ## Support
 
-- **Issues:** [GitHub Issues](https://github.com/realgrapedrop/xrpl-validator-dashboard-v3/issues)
-- **Discussions:** [GitHub Discussions](https://github.com/realgrapedrop/xrpl-validator-dashboard-v3/discussions)
+- **Issues:** [GitHub Issues](https://github.com/realgrapedrop/xrpl-validator-dashboard/issues)
+- **Discussions:** [GitHub Discussions](https://github.com/realgrapedrop/xrpl-validator-dashboard/discussions)
 - **XRPL Discord:** `#validators` channel
 
 ---

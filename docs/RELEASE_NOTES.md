@@ -162,7 +162,7 @@ Dashboard's 1-second refresh captures real state transitions. During consensus, 
 # Support
 
 - **Documentation**: [docs/](../docs/) folder
-- **Issues**: [GitHub Issues](https://github.com/realgrapedrop/xrpl-validator-dashboard-v3/issues)
+- **Issues**: [GitHub Issues](https://github.com/realgrapedrop/xrpl-validator-dashboard/issues)
 - **XRPL Discord**: `#validators` channel
 
 ---

@@ -363,7 +363,7 @@ addresses: admin@example.com;ops@example.com;alerts@example.com
 **Important:** Use `--force-recreate` to pick up the new environment variables (a simple restart won't work):
 
 ```bash
-cd /path/to/xrpl-validator-dashboard-v3
+cd /path/to/xrpl-validator-dashboard
 docker compose up -d grafana --force-recreate
 ```
 
@@ -2261,7 +2261,7 @@ A: Grafana → **Alerting** (left sidebar) → **Alert rules** → Click on any 
 - [FAQ.md](FAQ.md) - General frequently asked questions
 
 **Community Support:**
-- [GitHub Issues](https://github.com/realgrapedrop/xrpl-validator-dashboard-v3/issues)
+- [GitHub Issues](https://github.com/realgrapedrop/xrpl-validator-dashboard/issues)
 - [XRPL Discord](https://discord.gg/xrpl) - #validators channel
 
 ---

@@ -1119,7 +1119,7 @@ If you're experiencing performance issues:
 3. **Review this guide's Common Scenarios section**
 
 4. **Check GitHub Issues:**
-   - [XRPL Monitor Issues](https://github.com/realgrapedrop/xrpl-validator-dashboard-v3/issues)
+   - [XRPL Monitor Issues](https://github.com/realgrapedrop/xrpl-validator-dashboard/issues)
 
 5. **Create an issue with:**
    - Your hardware specs

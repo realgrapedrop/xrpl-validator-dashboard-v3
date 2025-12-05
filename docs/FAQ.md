@@ -196,7 +196,7 @@ If you require rootless Docker for security compliance:
 
 1. **Uninstall current installation:**
    ```bash
-   cd /path/to/xrpl-validator-dashboard-v3
+   cd /path/to/xrpl-validator-dashboard
    sudo ./uninstall.sh
    ```
 

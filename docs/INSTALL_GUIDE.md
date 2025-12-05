@@ -100,8 +100,8 @@ sudo usermod -aG docker $USER
 
 ```bash
 cd /home/user/projects    # Navigate to your preferred install location
-git clone https://github.com/realgrapedrop/xrpl-validator-dashboard-v3.git
-cd xrpl-validator-dashboard-v3
+git clone https://github.com/realgrapedrop/xrpl-validator-dashboard.git
+cd xrpl-validator-dashboard
 ```
 
 ### Step 3: Run Installer
@@ -387,7 +387,7 @@ curl -s "http://localhost:8428/api/v1/query?query=up" | jq '.data.result | lengt
 
 1. **Check FAQ:** [FAQ.md](FAQ.md)
 2. **Review logs:** `docker compose logs -f`
-3. **GitHub Issues:** [Report bugs](https://github.com/realgrapedrop/xrpl-validator-dashboard-v3/issues)
+3. **GitHub Issues:** [Report bugs](https://github.com/realgrapedrop/xrpl-validator-dashboard/issues)
 4. **XRPL Discord:** `#validators` channel
 
 ---

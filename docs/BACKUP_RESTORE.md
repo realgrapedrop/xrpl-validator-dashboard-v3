@@ -234,7 +234,7 @@ Add to crontab for daily backups at 3 AM:
 crontab -e
 
 # Add this line (update path to your installation directory):
-0 3 * * * cd /home/user/xrpl-validator-dashboard-v3 && ./scripts/backup-grafana.sh >> logs/backup.log 2>&1
+0 3 * * * cd /home/user/xrpl-validator-dashboard && ./scripts/backup-grafana.sh >> logs/backup.log 2>&1
 ```
 
 # Recovery Scenarios
