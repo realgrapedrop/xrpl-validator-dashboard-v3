@@ -67,7 +67,7 @@
 
 v3.0 cannot upgrade from v2.0. This is a complete rewrite with incompatible data formats.
 
-**Migration**: See [INSTALL.md](INSTALL.md#migrating-from-v20) for migration steps.
+**Migration**: See [INSTALL_GUIDE.md](INSTALL_GUIDE.md#migrating-from-v20) for migration steps.
 
 ### Configuration Changes
 

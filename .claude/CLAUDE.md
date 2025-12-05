@@ -606,7 +606,7 @@ The update (option 10) will:
 **Why menu-driven?** Technical users prefer to run `git pull` manually so they can see what files changed before applying updates.
 
 **Key files for updates:**
-- `docs/UPDATING.md` - User guide for updates
+- `docs/INSTALL_GUIDE.md` - User guide for installation, operations, and updates
 - `.claude/CHANGE-CHECKLIST.md` - Developer checklist (includes port architecture)
 - `config/vmagent/scrape.yml.template` - Template for scrape config (ports are placeholders)
 - `config/vmagent/scrape.yml` - Generated file (gitignored, never edit directly)

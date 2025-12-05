@@ -125,7 +125,7 @@ The installer checks for Docker but does not auto-install it. You must install D
 docker --version
 ```
 
-If Docker is not installed, see my comprehensive installation guide: **[DOCKER_INSTALL.md](DOCKER_INSTALL.md)**
+If Docker is not installed, see the Docker installation section in **[INSTALL_GUIDE.md](INSTALL_GUIDE.md#installing-docker)**
 
 The guide includes:
 - Official Docker installation steps for Ubuntu 20.04+
