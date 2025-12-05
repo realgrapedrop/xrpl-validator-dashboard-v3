@@ -97,6 +97,9 @@ git show v3.0-stable-20251130:install.sh
 
 **When ready for General Availability, follow this EXACT process:**
 
+> **IMPORTANT:** The public repo will be named `xrpl-validator-dashboard` (NOT `xrpl-validator-dashboard-v3`).
+> All docs referencing the repo URL must be updated before GA release.
+
 ### Step 1: Nuke Current Private Repo
 ```bash
 # Local machine
@@ -167,8 +170,9 @@ Announce on X (Twitter) that v3.0 XRPL Monitor Dashboard is LIVE.
 ### GA Checklist
 - [ ] All tests passing on OCI Compute
 - [ ] Documentation complete and reviewed
+- [ ] **Update all repo URLs** from `xrpl-validator-dashboard-v3` to `xrpl-validator-dashboard`
 - [ ] Private repo nuked (local + GitHub)
-- [ ] Fresh public repo created
+- [ ] Fresh public repo created (`xrpl-validator-dashboard`)
 - [ ] Only GA files copied (no dev artifacts)
 - [ ] `.gitignore` updated for public repo
 - [ ] **NO Claude attribution in any commits**
