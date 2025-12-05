@@ -44,11 +44,7 @@ git add <files>
 # 3. Create descriptive commit
 git commit -m "feat: description of changes
 
-Detailed explanation of what changed and why.
-
-🤖 Generated with [Claude Code](https://claude.com/claude-code)
-
-Co-Authored-By: Claude <noreply@anthropic.com>"
+Detailed explanation of what changed and why."
 
 # 4. Push to GitHub
 git push origin main
@@ -158,10 +154,6 @@ feat: Add trendline transformation to I/O Latency panel
 
 Implements linear regression trend lines for early detection
 of performance degradation over 24h windows.
-
-🤖 Generated with [Claude Code](https://claude.com/claude-code)
-
-Co-Authored-By: Claude <noreply@anthropic.com>
 ```
 
 ---

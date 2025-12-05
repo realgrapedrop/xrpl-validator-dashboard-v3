@@ -712,7 +712,7 @@ collector:
 
 ### Multiple Instances (Multi-Validator)
 
-See [Production Deployment Plan](../.project/PRODUCTION-DEPLOYMENT-PLAN.md) for port allocation strategy.
+For multi-validator deployments, allocate unique ports for each instance (e.g., Grafana on 3000, 3001, 3002).
 
 ---
 
@@ -1134,7 +1134,6 @@ If you're experiencing performance issues:
 - [VictoriaMetrics Tuning Guide](https://docs.victoriametrics.com/#capacity-planning)
 - [Grafana Performance Tips](https://grafana.com/docs/grafana/latest/administration/performance/)
 - [Docker Resource Limits](https://docs.docker.com/config/containers/resource_constraints/)
-- [Production Deployment Plan](../.project/PRODUCTION-DEPLOYMENT-PLAN.md)
 
 ---
 

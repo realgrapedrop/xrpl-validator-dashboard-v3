@@ -282,7 +282,7 @@ The installer performs five main phases:
 
 **For complete step-by-step instructions, installation flow diagram, and troubleshooting, see:**
 
-📖 **[Complete Installation Guide](FULL_INSTALL_GUIDE.md)**
+📖 **[Install & Operations Guide](INSTALL_GUIDE.md)**
 
 The full guide includes:
 - Detailed prerequisite checklist
@@ -353,7 +353,7 @@ Grafana port [3001]: <press Enter>
 
 **Note:** Historical data from v2.0 cannot be imported to v3.0 due to the database change (SQLite + Prometheus → VictoriaMetrics). v3.0 starts with fresh data.
 
-See [MIGRATION.md](guides/MIGRATION.md) for detailed migration guide.
+For detailed migration steps, refer to the [Install & Operations Guide](INSTALL_GUIDE.md#updating-xrpl-monitor).
 
 ---
 

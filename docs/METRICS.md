@@ -447,8 +447,6 @@ Our monitoring measures **YOUR validator's consensus alignment** (did your hash 
 
 **Trust your dashboard:** The full reconciliation methodology provides the most accurate real-time view of YOUR validator's consensus alignment.
 
-**For technical details:** See [VALIDATION_TRACKING_RECONCILIATION.md](dev/VALIDATION_TRACKING_RECONCILIATION.md) for the complete implementation guide, including grace periods, late repair windows, and XRPSCAN compatibility.
-
 ---
 
 # Ledger Metrics
