@@ -2,6 +2,8 @@
 
 Production-ready monitoring for validators who need reliable insight without the overhead. Real-time tracking of health, agreements, and ledger flow through direct WebSocket streams and official RPC endpoints.
 
+**Real-time monitoring and alerting for XRPL validator nodes**
+
 ![Version](https://img.shields.io/badge/version-3.0.0--dev-blue)
 ![Python](https://img.shields.io/badge/python-3.8+-green)
 ![License](https://img.shields.io/badge/license-MIT-blue)
