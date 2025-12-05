@@ -1,4 +1,12 @@
-<h1 style="font-size: 75px; font-weight: bold; color: #2c3e50; border-bottom: 6px solid #3498db; padding-bottom: 10px;">Installation & Operations Guide</h1>
+.big-title {
+  font-size: 4rem;
+  font-weight: 900;
+  background: linear-gradient(90deg, #ff8a00, #e52e71);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: -2px;
+}
+<h1 class="Installation & Operations Guide</h1>
 ===============================
 
 Complete guide to install, operate, and maintain the XRPL Validator Dashboard monitoring system.
