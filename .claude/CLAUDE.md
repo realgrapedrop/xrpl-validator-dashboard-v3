@@ -93,6 +93,90 @@ git show v3.0-stable-20251130:install.sh
 
 ---
 
+## 🚀 GA RELEASE PROCESS (CRITICAL)
+
+**When ready for General Availability, follow this EXACT process:**
+
+### Step 1: Nuke Current Private Repo
+```bash
+# Local machine
+rm -rf /home/grapedrop/projects/xrpl-validator-dashboard
+
+# GitHub - delete repo via web UI or:
+gh repo delete realgrapedrop/xrpl-validator-dashboard --yes
+```
+
+### Step 2: Create Fresh Public Repo
+```bash
+# Create new public repo (same name, NO history)
+gh repo create realgrapedrop/xrpl-validator-dashboard --public --description "Real-time monitoring dashboard for XRPL validator nodes"
+
+# Clone fresh
+cd /home/grapedrop/projects
+git clone https://github.com/realgrapedrop/xrpl-validator-dashboard.git
+```
+
+### Step 3: Copy GA Files Only
+Copy from v3 dev repo, EXCLUDING:
+- `.claude/` - Claude context (credentials, dev notes)
+- `docs/dev/` - Internal research/dev docs
+- `_backup-dashboards/` - Backup files
+- `.baseline` - Dev baseline
+- `prepare-ga-release.sh` - Internal script
+- `*.backup*` - All backup files
+- `venv/` - Python virtual environment
+- `logs/` - Runtime logs
+- `data/` - Runtime data
+- `.env` - User config (only `.env.example` ships)
+
+### Step 4: Update .gitignore for Public Repo
+Add to `.gitignore`:
+```
+# Development files (not for public repo)
+.claude/
+docs/dev/
+_backup-dashboards/
+.baseline
+prepare-ga-release.sh
+```
+
+### Step 5: ⛔ HARD RULE - No Claude Attribution
+**Claude must NOT appear as a contributor in the public repo.**
+
+For ALL commits to the public repo:
+- ❌ NO `Co-Authored-By: Claude <noreply@anthropic.com>`
+- ❌ NO `🤖 Generated with Claude Code` footer
+- ✅ Clean commit messages only
+
+Example commit format for public repo:
+```bash
+git commit -m "Add real-time WebSocket monitoring for validator state"
+```
+
+### Step 6: Push and Announce
+```bash
+git add .
+git commit -m "Initial release v3.0.0 - Real-time XRPL validator monitoring"
+git push origin main
+git tag -a v3.0.0 -m "XRPL Monitor v3.0.0 - GA Release"
+git push origin v3.0.0
+```
+
+Announce on X (Twitter) that v3.0 XRPL Monitor Dashboard is LIVE.
+
+### GA Checklist
+- [ ] All tests passing on OCI Compute
+- [ ] Documentation complete and reviewed
+- [ ] Private repo nuked (local + GitHub)
+- [ ] Fresh public repo created
+- [ ] Only GA files copied (no dev artifacts)
+- [ ] `.gitignore` updated for public repo
+- [ ] **NO Claude attribution in any commits**
+- [ ] v3.0.0 tag created
+- [ ] Announced on X
+
+---
+
 ## 📚 DOCUMENTATION STRUCTURE
 
 **Start here** for quick context, then dive deeper as needed:
