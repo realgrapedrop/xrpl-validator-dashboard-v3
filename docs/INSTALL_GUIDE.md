@@ -1,15 +1,5 @@
-A. Installation & Operations Guide
-===================================
-
-B. <h1>Installation & Operations Guide</h1>
-
-<div align="center">
-C. <h1>Installation & Operations Guide</h1>
-</div>
-
----
-D. # Installation & Operations Guide
----
+Installation & Operations Guide
+===============================
 
 Complete guide to install, operate, and maintain the XRPL Validator Dashboard monitoring system.
 
