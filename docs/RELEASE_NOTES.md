@@ -1,4 +1,5 @@
-# XRPL Monitor v3.0 Release Notes
+Release Notes
+=============
 
 **Release Date**: December 2025
 **Project Name**: XRPL Monitor

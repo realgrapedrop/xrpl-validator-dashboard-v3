@@ -1,4 +1,5 @@
-# Architecture Overview - v3.0
+Architecture Overview
+=====================
 
 **Event-Driven Real-Time Monitoring System**
 

@@ -1,4 +1,5 @@
-# rippled Configuration Guide for XRPL Monitor
+rippled Configuration Guide
+===========================
 
 This guide explains how to configure rippled for optimal monitoring with XRPL Monitor, including admin access requirements and security best practices.
 

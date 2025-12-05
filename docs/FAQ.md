@@ -1,4 +1,5 @@
-# Frequently Asked Questions (FAQ)
+Frequently Asked Questions
+==========================
 
 **XRPL Monitor v3.0** - Common questions and answers
 

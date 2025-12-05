@@ -1,4 +1,5 @@
-# Docker Deployment Guide
+Docker Deployment Guide
+=======================
 
 XRPL Monitor can run fully containerized using Docker Compose. This makes it perfect for turnkey deployments like **Rippled-In-A-Box**.
 

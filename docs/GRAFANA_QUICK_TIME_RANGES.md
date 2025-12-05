@@ -1,4 +1,5 @@
-# Grafana 12.1.1 - Quick Time Range Presets Configuration
+Quick Time Range Presets Configuration
+======================================
 
 **Feature:** Configurable quick time range presets (new in Grafana 12.1)
 
