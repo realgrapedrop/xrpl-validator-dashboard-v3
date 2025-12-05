@@ -1,7 +1,5 @@
 # XRPL Validator Dashboard v3.0
 
-### Code Name: "XRPL Monitor" 🛡️
-
 *"Your no-frills validator monitoring solution. XRPL Monitor provides real-time monitoring through WebSocket streams and HTTP RPC APIs, giving you instant visibility into your validator's health and performance."*
 
 **Real-time monitoring and alerting for XRPL validator nodes**
@@ -12,7 +10,7 @@
 
 ---
 
-## 📊 Dashboard Preview
+## Dashboard Preview
 
 ![XRPL Validator Dashboard](images/dashboard-preview.png)
 
@@ -20,13 +18,13 @@
 
 ---
 
-## 💡 My Inspirational True Story
+## My Inspirational True Story
 
 As an engineer at one of the world's largest software companies and an XRPL validator operator, I experienced firsthand what every validator operator fears: undetected downtime. Though I recovered I didn't want to leave it at that hence the inspiration of this dashboard. Running a validator isn't just a technical endeavor, it's a commitment to the network's decentralization and security. As validator operators, we serve as stewards of the network's integrity. Every missed validation weakens consensus, every hour of undetected downtime erodes trust, and our reliability directly impacts the ledger's ability to process transactions for millions of users. This responsibility demands better tooling than basic monitoring scripts. It requires real-time visibility and instant alerts to catch issues before they impact network participation. Knowing I'm not alone in this responsibility, I'm sharing XRPL Monitor freely with the validator community, embracing the same open-source philosophy that Ripple champions with the XRP Ledger. Collaborative innovation through permissive licensing, enabling every validator operator to contribute to network stability and reliability.
 
 ---
 
-## 🏗️ The Technology Stack, and Why
+## The Technology Stack, and Why
 
 **Core Components:**
 - **Docker 28.3.3 + Compose v2.39.1** - Container platform that packages the entire monitoring stack into isolated, reproducible environments. Enables one-command deployment (`docker compose up`) with consistent behavior across any Linux system, eliminating "works on my machine" issues.
@@ -91,7 +89,7 @@ v3.0 is a **complete architectural rewrite** featuring:
 
 ---
 
-## 📋 System Architecture
+## System Architecture
 
 ### Overview
 
@@ -148,7 +146,7 @@ Legend:  ┌───┐ Open Source    ╔═══╗ Custom Code *
 
 ---
 
-## 💻 Technology Stack & Resource Requirements Overview
+## Technology Stack & Resource Requirements Overview
 
 ### Real-World Performance (Measured)
 
@@ -253,7 +251,7 @@ The stack includes safe resource limits to prevent runaway containers:
 
 ---
 
-## 📊 Metrics Coverage
+## Metrics Coverage
 
 **XRPL Validator Metrics:** The dashboard displays **40 validator-specific panels** covering all aspects of validator health and performance.
 
@@ -282,7 +280,7 @@ The stack includes safe resource limits to prevent runaway containers:
 
 ---
 
-## 🚨 Alert Rules Coverage
+## Alert Rules Coverage
 
 **Auto-Provisioned Alert Rules:** The monitoring system includes **14 pre-configured alert rules** that automatically notify you of critical validator issues.
 
@@ -306,7 +304,7 @@ The stack includes safe resource limits to prevent runaway containers:
 
 ---
 
-## 🎯 Key Improvements Over v2.0
+## Key Improvements Over v2.0
 
 **Tested side-by-side on same host monitoring same rippled validator:**
 
@@ -351,15 +349,13 @@ The stack includes safe resource limits to prevent runaway containers:
 
 ---
 
-## 📄 License
-
-**Code Name:** "XRPL Monitor"
+## License
 
 Maximum freedom with minimal restrictions. Use it, modify it, distribute it, even monetize it. Just keep the attribution. That's the deal - see [LICENSE](LICENSE) for details
 
 ---
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
 - **XRPL Team** - For [xrpl-py library](https://xrpl.org/docs/references) and XRPL protocol
 - **VictoriaMetrics** - For excellent time-series database
@@ -368,7 +364,7 @@ Maximum freedom with minimal restrictions. Use it, modify it, distribute it, eve
 
 ---
 
-## 📞 Support
+## Support
 
 - **Issues:** [GitHub Issues](https://github.com/realgrapedrop/xrpl-validator-dashboard-v3/issues)
 - **Discussions:** [GitHub Discussions](https://github.com/realgrapedrop/xrpl-validator-dashboard-v3/discussions)
