@@ -82,7 +82,7 @@ v3.0 is a **complete architectural rewrite** featuring:
 ### Deployment & Operations
 - **< 5 Minute Installation** - Automated setup with rippled auto-detection (tested on Ubuntu 22.04+)
 - **Fully Containerized** - Single `docker compose up` deployment
-- **Non-Intrusive Installation** - See [Installation Guide](docs/INSTALL_GUIDE.md)
+- **Non-Intrusive Installation** - See [Install & Operations Guide](docs/INSTALL_GUIDE.md)
 - **Type Safety** - Full Python type hints for better IDE support
 - **Comprehensive Docs** - Architecture guides, metrics reference, troubleshooting
 - **Lower Maintenance** - XRPL team maintains xrpl-py library
@@ -377,7 +377,7 @@ Default Grafana credentials:
 - Username: `admin`
 - Password: `admin` (change on first login)
 
-**📖 For detailed installation instructions, troubleshooting, and component versions, see [Installation Guide](docs/INSTALL_GUIDE.md)**
+**📖 For detailed installation instructions, troubleshooting, and component versions, see [Install & Operations Guide](docs/INSTALL_GUIDE.md)**
 
 ### Uninstalling
 
@@ -399,7 +399,7 @@ The uninstall script will:
 - Project directory (for potential reinstall)
 - rippled installation (not managed by this installer)
 
-**📖 For detailed uninstall instructions and options, see [Installation Guide - Uninstalling](docs/INSTALL_GUIDE.md#uninstalling)**
+**📖 For detailed uninstall instructions and options, see [Install & Operations Guide - Uninstalling](docs/INSTALL_GUIDE.md#uninstalling)**
 
 ---
 
@@ -431,24 +431,19 @@ The uninstall script will:
 
 ## 📖 Documentation Reference
 
-### Essential Guides
-- **[FAQ](docs/FAQ.md)** - Frequently asked questions and troubleshooting
-- **[Installation Guide](docs/INSTALL_GUIDE.md)** - Complete installation and operations guide
-- **[Performance Tuning Guide](docs/TUNING.md)** - Optimize for your hardware and workload
-
-### Configuration & Deployment
-- [rippled Configuration Guide](docs/RIPPLED-CONFIG.md) - Admin access setup and example configs
-- [Docker Advanced Deployment](docs/DOCKER_ADVANCED_DEPLOYMENT.md) - Containerized deployment options
-- [Architecture Overview](docs/ARCHITECTURE.md) - Technical architecture and design decisions
-
-### Operations & Maintenance
-- [Backup and Restore](docs/BACKUP_RESTORE.md) - Grafana backup procedures before risky operations
-- [Alert Configuration Guide](docs/ALERTS.md) - Complete guide for email/webhook notifications, testing, and custom alerts
-- [Quick Time Ranges](docs/GRAFANA_QUICK_TIME_RANGES.md) - Dashboard time range navigation shortcuts
-
-### Reference
-- [Metrics Reference](docs/METRICS.md) - Complete metrics documentation (40 panels)
-- [Release Notes](docs/RELEASE_NOTES.md) - Version history and release information
+| Document | Description |
+|----------|-------------|
+| **[Frequently Asked Questions](docs/FAQ.md)** | Common questions and troubleshooting |
+| **[Install & Operations Guide](docs/INSTALL_GUIDE.md)** | Installation, updates, and maintenance |
+| **[Performance Tuning Guide](docs/TUNING.md)** | Optimize for your hardware and workload |
+| [Rippled Configuration Guide](docs/RIPPLED-CONFIG.md) | Admin access setup and example configs |
+| [Docker Deployment Guide](docs/DOCKER_ADVANCED_DEPLOYMENT.md) | Advanced containerized deployment options |
+| [Architecture Overview](docs/ARCHITECTURE.md) | Technical architecture and design decisions |
+| [Backup & Restore Guide](docs/BACKUP_RESTORE.md) | Grafana backup procedures |
+| [Alert Configuration Guide](docs/ALERTS.md) | Email/webhook notifications and custom alerts |
+| [Quick Time Range Presets](docs/GRAFANA_QUICK_TIME_RANGES.md) | Dashboard time range navigation |
+| [Metrics Reference](docs/METRICS.md) | Complete metrics documentation (40 panels) |
+| [Release Notes](docs/RELEASE_NOTES.md) | Version history and changelog |
 
 ---
 
