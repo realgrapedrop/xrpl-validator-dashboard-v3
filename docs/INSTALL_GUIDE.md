@@ -6,7 +6,7 @@
   -webkit-text-fill-color: transparent;
   letter-spacing: -2px;
 }
-<h1 class="Installation & Operations Guide</h1>
+<h1 class=">Installation & Operations Guide</h1>
 ===============================
 
 Complete guide to install, operate, and maintain the XRPL Validator Dashboard monitoring system.
