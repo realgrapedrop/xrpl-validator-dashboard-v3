@@ -12,7 +12,7 @@ Complete guide to install, operate, and maintain the XRPL Validator Dashboard mo
 - [Post-Installation](#post-installation)
 - [Using manage.sh](#using-managesh)
 - [Daily Operations](#daily-operations)
-- [Updating](#updating)
+- [Updating XRPL Monitor](#updating-xrpl-monitor)
 - [Upgrading Components](#upgrading-components)
 - [Customizing Ports](#customizing-ports)
 - [Uninstalling](#uninstalling)
@@ -393,7 +393,7 @@ curl -s "http://localhost:8428/api/v1/query?query=up" | jq '.data.result | lengt
 
 ---
 
-## Updating
+## Updating XRPL Monitor
 
 ### Quick Update (Recommended)
 
