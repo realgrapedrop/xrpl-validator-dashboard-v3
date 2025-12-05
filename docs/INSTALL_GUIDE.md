@@ -2,13 +2,10 @@
 
 *Complete guide to install, operate, and maintain the XRPL Validator Dashboard monitoring system.*
 
-</div>
-
 ---
 
 # Table of Contents
 
-- [Quick Start](#quick-start)
 - [Prerequisites](#prerequisites)
 - [Installation](#installation)
 - [Uninstalling](#uninstalling)
@@ -16,20 +13,6 @@
 - [Troubleshooting](#troubleshooting)
 - [Getting Help](#getting-help)
 - [Related Documentation](#related-documentation)
-
----
-
-# Quick Start
-
-For experienced users with Docker already installed:
-
-```bash
-git clone https://github.com/realgrapedrop/xrpl-validator-dashboard-v3.git
-cd xrpl-validator-dashboard-v3
-sudo ./install.sh
-```
-
-Access dashboard at `http://localhost:3000` (admin/admin).
 
 ---
 
@@ -61,7 +44,20 @@ protocol = ws
 
 See [rippled Configuration Guide](RIPPLED-CONFIG.md) for details.
 
-### Installing Docker
+---
+
+# Installation
+
+### Pre-Installation Checklist
+
+Before starting, verify:
+
+- [ ] Docker installed: `docker --version`
+- [ ] rippled running: `rippled server_info` or `curl http://localhost:5005`
+- [ ] Admin API enabled on port 6006
+- [ ] Ports available: 3000, 8428, 9100-9102
+
+### Step 1: Install Docker (if needed)
 
 <details>
 <summary><strong>Click to expand Docker installation instructions</strong></summary>
@@ -98,25 +94,14 @@ sudo usermod -aG docker $USER
 
 </details>
 
-### Pre-Installation Checklist
-
-- [ ] Docker installed: `docker --version`
-- [ ] rippled running: `rippled server_info` or `curl http://localhost:5005`
-- [ ] Admin API enabled on port 6006
-- [ ] Ports available: 3000, 8428, 9100-9102
-
----
-
-# Installation
-
-### Step 1: Clone Repository
+### Step 2: Clone Repository
 
 ```bash
 git clone https://github.com/realgrapedrop/xrpl-validator-dashboard-v3.git
 cd xrpl-validator-dashboard-v3
 ```
 
-### Step 2: Run Installer
+### Step 3: Run Installer
 
 ```bash
 sudo ./install.sh
@@ -133,7 +118,7 @@ The installer will:
 
 **Installation time:** < 5 minutes
 
-### Step 3: Verify Installation
+### Step 4: Verify Installation
 
 ```bash
 docker ps --format "table {{.Names}}\t{{.Status}}" | grep xrpl-monitor
@@ -141,7 +126,7 @@ docker ps --format "table {{.Names}}\t{{.Status}}" | grep xrpl-monitor
 
 Expected output shows 6-8 containers with "Up" status.
 
-### Step 4: Access Dashboard
+### Step 5: Access Dashboard
 
 Open your browser to: `http://localhost:3000`
 
