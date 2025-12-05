@@ -1,5 +1,6 @@
 # **__INSTALL & OPERATIONS GUIDE__**
-<hr style="height:8px;background:#8250df;border:none;border-radius:4px;">
+<hr style="height:3px;background:#0969da;border:none;">
+<hr style="height:2px;background:#ffffff;border:none;margin-top:6px;">
 
 Complete guide to install, operate, and maintain the XRPL Validator Dashboard monitoring system.
 
