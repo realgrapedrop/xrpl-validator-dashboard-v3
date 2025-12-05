@@ -22,6 +22,32 @@ Examples of SAFE containers (OK to modify/restart):
 
 ---
 
+## ⛔ HARD RULE: NO CLAUDE ATTRIBUTION IN PUBLIC REPO
+
+**The public repo `realgrapedrop/xrpl-validator-dashboard` must NEVER contain Claude attribution.**
+
+For ALL commits to the public GA repo:
+- ❌ NO `Co-Authored-By: Claude <noreply@anthropic.com>`
+- ❌ NO `🤖 Generated with Claude Code` footer
+- ❌ NO references to Claude in commit messages
+- ✅ Clean, professional commit messages only
+
+**Example commit for public repo:**
+```bash
+git commit -m "Add feature X for Y"
+```
+
+**This rule exists because:**
+- The public repo represents the project professionally
+- Users should not see AI attribution in the commit history
+- The v3 private repo can have Claude attribution (it's private)
+
+**Repos:**
+- `xrpl-validator-dashboard` (PUBLIC) - NO Claude attribution
+- `xrpl-validator-dashboard-v3` (PRIVATE) - Claude attribution OK
+
+---
+
 ## 🏷️ GIT TAGS FOR STABLE BACKUPS (CRITICAL RULE)
 
 **Use git tags to create "last known good" snapshots instead of file-based backups.**
