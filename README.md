@@ -1,8 +1,6 @@
 # XRPL Validator Dashboard v3.0
 
-*"Your no-frills validator monitoring solution. XRPL Monitor provides real-time monitoring through WebSocket streams and HTTP RPC APIs, giving you instant visibility into your validator's health and performance."*
-
-**Real-time monitoring and alerting for XRPL validator nodes**
+Production-ready monitoring for validators who need reliable insight without the overhead. Real-time tracking of health, agreements, and ledger flow through direct WebSocket streams and official RPC endpoints.
 
 ![Version](https://img.shields.io/badge/version-3.0.0--dev-blue)
 ![Python](https://img.shields.io/badge/python-3.8+-green)
