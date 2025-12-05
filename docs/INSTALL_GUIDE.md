@@ -10,6 +10,7 @@ Complete guide to install, operate, and maintain the XRPL Validator Dashboard mo
 - [Prerequisites](#prerequisites)
 - [Installation](#installation)
 - [Post-Installation](#post-installation)
+- [Using manage.sh](#using-managesh)
 - [Daily Operations](#daily-operations)
 - [Updating](#updating)
 - [Upgrading Components](#upgrading-components)
@@ -203,6 +204,158 @@ For webhook alerts (Discord, Slack, etc.), see [ALERTS.md](ALERTS.md).
 2. **Restrict port access** - Don't expose 3000 to public internet
 3. **Use HTTPS** for remote access (reverse proxy or Cloudflare Tunnel)
 4. **Secure SMTP credentials** - Use app passwords, not account passwords
+
+---
+
+## Using manage.sh
+
+The `manage.sh` script is the primary tool for managing XRPL Monitor after installation. It provides both an interactive menu and command-line options for common operations.
+
+### Running manage.sh
+
+```bash
+# Interactive menu (recommended)
+./manage.sh
+
+# Command-line mode
+./manage.sh [command] [service]
+./manage.sh --help
+```
+
+### Menu Options
+
+| Option | Name | Description |
+|--------|------|-------------|
+| 1 | [Start the stack](#1-start-the-stack) | Start all monitoring services |
+| 2 | [Stop the stack](#2-stop-the-stack) | Stop all monitoring services |
+| 3 | [Restart the stack](#3-restart-the-stack) | Restart all monitoring services |
+| 4 | [Manage a single service](#4-manage-a-single-service) | Start/stop/restart individual services |
+| 5 | [View logs (all services)](#5-view-logs-all-services) | Follow logs from all containers |
+| 6 | [View logs (specific service)](#6-view-logs-specific-service) | Follow logs from one service |
+| 7 | [Check service status](#7-check-service-status) | Display status of all services |
+| 8 | [Rebuild service](#8-rebuild-service) | Rebuild and restart a container |
+| 9 | [Backup & Restore](#9-backup--restore) | Backup/restore Grafana dashboards |
+| 10 | [Update Dashboard](#10-update-dashboard) | Apply updates after git pull |
+| 11 | [Setup Gmail Alerts](#11-setup-gmail-alerts) | Configure email notifications |
+| 12 | [Advanced settings](#12-advanced-settings) | Retention period, restore defaults |
+| 13 | Exit | Exit the management console |
+
+---
+
+### 1) Start the stack
+
+Starts all XRPL Monitor containers.
+
+```bash
+./manage.sh start
+```
+
+### 2) Stop the stack
+
+Stops all XRPL Monitor containers. Prompts for confirmation in interactive mode.
+
+```bash
+./manage.sh stop
+```
+
+### 3) Restart the stack
+
+Restarts all services or a specific service.
+
+```bash
+./manage.sh restart              # Restart all
+./manage.sh restart collector    # Restart specific service
+```
+
+### 4) Manage a single service
+
+Interactive submenu to manage individual services:
+- Grafana
+- VictoriaMetrics
+- Collector
+- vmagent
+- Node Exporter
+- Uptime Exporter
+
+Actions available: Start, Stop, Restart, View logs, Rebuild.
+
+### 5) View logs (all services)
+
+Follow logs from all containers simultaneously. Press `Ctrl+C` to exit.
+
+```bash
+docker compose logs -f --tail=50
+```
+
+### 6) View logs (specific service)
+
+Follow logs from a single service. Default is `collector`.
+
+```bash
+./manage.sh logs                 # Collector (default)
+./manage.sh logs grafana         # Specific service
+```
+
+Available services: `collector`, `grafana`, `victoria-metrics`, `vmagent`, `node-exporter`, `uptime-exporter`, `state-exporter`, `autoheal`
+
+### 7) Check service status
+
+Displays the current status of rippled connection and all monitor services with their ports.
+
+```bash
+./manage.sh status
+```
+
+### 8) Rebuild service
+
+Rebuilds a container from source and restarts it. Use after code changes.
+
+```bash
+./manage.sh rebuild collector
+./manage.sh rebuild state-exporter
+```
+
+### 9) Backup & Restore
+
+Submenu for Grafana dashboard backup and restore:
+- **Create backup**: Saves dashboards, settings, and alert configurations
+- **Restore from backup**: Lists available backups and restores selected one
+
+Note: Time-series metrics (VictoriaMetrics data) are not included in backups.
+
+### 10) Update Dashboard
+
+Applies updates after pulling latest code from git. This is the recommended update method.
+
+**Steps:**
+1. Run `git pull` first
+2. Run `./manage.sh` and select option 10
+3. Confirm you've run git pull
+
+**What it does:**
+- Regenerates `scrape.yml` from template using your `.env` ports
+- Regenerates `datasource.yml` from template
+- Rebuilds collector, state-exporter, and uptime-exporter containers
+- Restarts all services
+- Verifies health
+
+### 11) Setup Gmail Alerts
+
+Interactive wizard to configure Gmail SMTP for email alerts:
+- Enter Gmail address
+- Enter Gmail App Password (16-character code)
+- Updates `.env` and contact-points.yaml
+- Restarts Grafana to apply changes
+
+If already configured, shows current settings and options to update email, update password, test alerts, or disable/enable alerts.
+
+See [ALERTS.md](ALERTS.md) for detailed setup instructions.
+
+### 12) Advanced settings
+
+Submenu for advanced configuration:
+- **Adjust data retention period**: Change how long metrics are stored (30d-730d)
+- **Restore default dashboard**: Reset dashboard to factory defaults (destructive)
 
 ---
 
