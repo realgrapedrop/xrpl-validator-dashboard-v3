@@ -59,6 +59,8 @@ Before starting, verify:
 
 ### Step 1: Install Docker (if needed)
 
+> **Note:** The installer will offer to install Docker automatically if it's not already installed. You can skip this step and let the installer handle it.
+
 <details>
 <summary><strong>Click to expand Docker installation instructions</strong></summary>
 
