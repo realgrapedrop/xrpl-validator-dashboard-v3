@@ -4,7 +4,7 @@ Complete guide to install, operate, and maintain the XRPL Validator Dashboard mo
 
 ---
 
-## Table of Contents
+# Table of Contents
 
 - [Quick Start](#quick-start)
 - [Prerequisites](#prerequisites)
