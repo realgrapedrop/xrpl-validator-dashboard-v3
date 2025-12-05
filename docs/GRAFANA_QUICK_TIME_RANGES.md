@@ -1,9 +1,6 @@
 # **__QUICK TIME RANGE PRESETS CONFIGURATION__**
-=================================================
 
-**Feature:** Configurable quick time range presets (new in Grafana 12.1)
-
-**Purpose:** Streamline time range selection for common validator monitoring scenarios with one-click access to frequently used time windows.
+*Configure quick time range presets in Grafana 12.1 for streamlined validator monitoring.*
 
 ---
 

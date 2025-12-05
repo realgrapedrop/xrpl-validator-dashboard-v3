@@ -1,7 +1,6 @@
 # **__ARCHITECTURE OVERVIEW__**
-===============================
 
-**Event-Driven Real-Time Monitoring System**
+*Event-driven real-time monitoring system architecture for XRPL Validator Dashboard.*
 
 ---
 

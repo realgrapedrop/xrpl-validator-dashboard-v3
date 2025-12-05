@@ -1,9 +1,6 @@
 # **__CLOUDFLARE PUBLIC DASHBOARD DEPLOYMENT GUIDE__**
-=======================================================
 
-**Comprehensive guide for deploying a Grafana dashboard publicly using Cloudflare Tunnel and Workers**
-
-Based on the successful XRPL Validator Monitor deployment at https://xrpl-monitor.grapedrop.xyz
+*Deploy your Grafana dashboard publicly using Cloudflare Tunnel and Workers.*
 
 ---
 

@@ -1,8 +1,6 @@
 # **__RELEASE NOTES__**
-=======================
 
-**Release Date**: December 2025
-**Project Name**: XRPL Monitor
+*What's new in XRPL Monitor v3.0 - December 2025.*
 
 ---
 

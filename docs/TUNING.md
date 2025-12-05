@@ -1,9 +1,6 @@
 # **__PERFORMANCE TUNING GUIDE__**
-==================================
 
-**Optimize XRPL Validator Monitor for your specific hardware and workload**
-
-This guide covers resource tuning, performance optimization, and configuration adjustments to get the best performance from your monitoring stack.
+*Optimize XRPL Validator Monitor for your specific hardware and workload.*
 
 ---
 

@@ -1,7 +1,6 @@
 # **__METRICS REFERENCE__**
-===========================
 
-Complete reference for all metrics collected and displayed by XRPL Monitor.
+*Complete reference for all metrics collected and displayed by XRPL Monitor.*
 
 ---
 

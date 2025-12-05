@@ -1,7 +1,6 @@
 # **__CONTRIBUTING TO XRPL MONITOR__**
-======================================
 
-Thank you for your interest in contributing to XRPL Monitor! This document provides guidelines and best practices for development.
+*Guidelines and best practices for contributing to XRPL Monitor development.*
 
 ---
 

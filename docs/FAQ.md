@@ -1,7 +1,6 @@
 # **__FREQUENTLY ASKED QUESTIONS__**
-====================================
 
-**XRPL Monitor v3.0** - Common questions and answers
+*Common questions and answers about XRPL Monitor v3.0.*
 
 ---
 
