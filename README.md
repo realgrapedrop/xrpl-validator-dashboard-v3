@@ -251,6 +251,32 @@ The stack includes safe resource limits to prevent runaway containers:
 
 ---
 
+## Key Improvements Over v2.0
+
+**Tested side-by-side on same host monitoring same rippled validator:**
+
+| Aspect | v2.0 | v3.0 | Improvement |
+|--------|------|------|-------------|
+| **HTTP RPC** | 42/min | 3.2/min | ⬇️ 92% reduction |
+| **WebSocket** | None | 5 streams | 🆕 Real-time event streams |
+| **Latency** | 3-6 seconds | 0s (instant) | 🛠️ Real-time |
+| **Code Complexity** | Manual JSON | xrpl-py classes | 🛠️ 60% less code |
+| **Database** | 2 (SQLite + Prometheus) | 1 (VictoriaMetrics) | 🛠️ Single database |
+| **RAM Usage** | ~609 MB | ~729 MB | +120 MB (negligible)* |
+| **Disk Usage (30d)** | 9.5 GB | 70 MB | ⬇️ **99% reduction** |
+| **Maintenance** | I maintain | XRPL team (xrpl-py) | 🆕 Lower burden |
+| **Deployment** | Mixed (filesystem + Docker) | Fully containerized | 🛠️ `docker compose` only |
+| **Type Safety** | None | Full type hints | 🆕 Better IDE support & type checking |
+| **Alerting** | None | 12 auto-provisioned rules | 🆕 Built-in monitoring |
+| **Alert Channels** | None | 6+ (Email, Discord, Slack, Teams, Telegram, PagerDuty, webhooks) | 🆕 Multi-channel notifications |
+| **Counter Persistence** | None | Smart recovery with rippled restart detection | 🆕 No data loss on monitor restart |
+
+***Performance Analysis:** v3.0 uses **120 MB more RAM** (~20% increase) because it powers real-time WebSocket streams, event-driven architecture, and VictoriaMetrics' superior time-series compression. In return, it delivers **9.2 GB less disk usage** (97% reduction). **The trade-off is worth it:** negligible RAM cost for massive disk savings, instant monitoring, 92% fewer API calls, and modern containerized infrastructure.
+
+**Performance:** Current production monitoring shows excellent results: **~21% CPU** (47% reduction from v2.0), **~606 MB RAM** (50% reduction), and **325 MB disk** for 30-day retention (97% reduction).
+
+---
+
 ## Metrics Coverage
 
 **XRPL Validator Metrics:** The dashboard displays **40 validator-specific panels** covering all aspects of validator health and performance.
@@ -301,32 +327,6 @@ The stack includes safe resource limits to prevent runaway containers:
 **📋 [Complete Alert Configuration Guide](docs/ALERTS.md)** - Step-by-step setup for email and webhook notifications, testing procedures, custom alert rules, and troubleshooting
 
 **Note:** Alerts are **optional** - the dashboard works perfectly without them. Configure notifications when you're ready for 24/7 peace of mind.
-
----
-
-## Key Improvements Over v2.0
-
-**Tested side-by-side on same host monitoring same rippled validator:**
-
-| Aspect | v2.0 | v3.0 | Improvement |
-|--------|------|------|-------------|
-| **HTTP RPC** | 42/min | 3.2/min | ⬇️ 92% reduction |
-| **WebSocket** | None | 5 streams | 🆕 Real-time event streams |
-| **Latency** | 3-6 seconds | 0s (instant) | 🛠️ Real-time |
-| **Code Complexity** | Manual JSON | xrpl-py classes | 🛠️ 60% less code |
-| **Database** | 2 (SQLite + Prometheus) | 1 (VictoriaMetrics) | 🛠️ Single database |
-| **RAM Usage** | ~609 MB | ~729 MB | +120 MB (negligible)* |
-| **Disk Usage (30d)** | 9.5 GB | 70 MB | ⬇️ **99% reduction** |
-| **Maintenance** | I maintain | XRPL team (xrpl-py) | 🆕 Lower burden |
-| **Deployment** | Mixed (filesystem + Docker) | Fully containerized | 🛠️ `docker compose` only |
-| **Type Safety** | None | Full type hints | 🆕 Better IDE support & type checking |
-| **Alerting** | None | 12 auto-provisioned rules | 🆕 Built-in monitoring |
-| **Alert Channels** | None | 6+ (Email, Discord, Slack, Teams, Telegram, PagerDuty, webhooks) | 🆕 Multi-channel notifications |
-| **Counter Persistence** | None | Smart recovery with rippled restart detection | 🆕 No data loss on monitor restart |
-
-***Performance Analysis:** v3.0 uses **120 MB more RAM** (~20% increase) because it powers real-time WebSocket streams, event-driven architecture, and VictoriaMetrics' superior time-series compression. In return, it delivers **9.2 GB less disk usage** (97% reduction). **The trade-off is worth it:** negligible RAM cost for massive disk savings, instant monitoring, 92% fewer API calls, and modern containerized infrastructure.
-
-**Performance:** Current production monitoring shows excellent results: **~21% CPU** (47% reduction from v2.0), **~606 MB RAM** (50% reduction), and **325 MB disk** for 30-day retention (97% reduction).
 
 ---
 
