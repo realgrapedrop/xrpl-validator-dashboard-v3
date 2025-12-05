@@ -433,17 +433,18 @@ The uninstall script will:
 
 | Document | Description |
 |----------|-------------|
-| **[Frequently Asked Questions](docs/FAQ.md)** | Common questions and troubleshooting |
-| **[Install & Operations Guide](docs/INSTALL_GUIDE.md)** | Installation, updates, and maintenance |
-| **[Performance Tuning Guide](docs/TUNING.md)** | Optimize for your hardware and workload |
-| [Rippled Configuration Guide](docs/RIPPLED-CONFIG.md) | Admin access setup and example configs |
-| [Docker Deployment Guide](docs/DOCKER_ADVANCED_DEPLOYMENT.md) | Advanced containerized deployment options |
+| [Install & Operations Guide](docs/INSTALL_GUIDE.md) | Installation, updates, and maintenance |
 | [Architecture Overview](docs/ARCHITECTURE.md) | Technical architecture and design decisions |
+| [Docker Deployment Guide](docs/DOCKER_ADVANCED_DEPLOYMENT.md) | Advanced containerized deployment options |
 | [Backup & Restore Guide](docs/BACKUP_RESTORE.md) | Grafana backup procedures |
 | [Alert Configuration Guide](docs/ALERTS.md) | Email/webhook notifications and custom alerts |
-| [Quick Time Range Presets](docs/GRAFANA_QUICK_TIME_RANGES.md) | Dashboard time range navigation |
+| [Performance Tuning Guide](docs/TUNING.md) | Optimize for your hardware and workload |
+| [Frequently Asked Questions](docs/FAQ.md) | Common questions and troubleshooting |
 | [Metrics Reference](docs/METRICS.md) | Complete metrics documentation (40 panels) |
+| [Quick Time Range Presets](docs/GRAFANA_QUICK_TIME_RANGES.md) | Dashboard time range navigation |
 | [Release Notes](docs/RELEASE_NOTES.md) | Version history and changelog |
+| [Contributing to XRPL Monitor](docs/CONTRIBUTING.md) | Guidelines for contributing to development |
+| [Cloudflare Deployment Guide](docs/CLOUDFLARE-GUIDE-XRPL-MONITOR.md) | Public dashboard deployment with Cloudflare |
 
 ---
 
