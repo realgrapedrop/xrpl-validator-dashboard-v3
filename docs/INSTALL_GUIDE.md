@@ -1,12 +1,4 @@
-.big-title {
-  font-size: 4rem;
-  font-weight: 900;
-  background: linear-gradient(90deg, #ff8a00, #e52e71);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  letter-spacing: -2px;
-}
-<h1 class=">Installation & Operations Guide</h1>
+<h1 style="font-size: 3.5em; font-weight: 900; letter-spacing: -1px; margin: 0.5em 0; text-align: center;">Installation & Operations Guide</h1>
 ===============================
 
 Complete guide to install, operate, and maintain the XRPL Validator Dashboard monitoring system.
