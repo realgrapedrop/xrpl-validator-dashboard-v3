@@ -392,6 +392,22 @@ sudo chmod -R o+rx /var/lib/rippled
 docker compose restart collector
 ```
 
+### .env Error: "command not found"
+
+If you see an error like `.env: line 46: xyz: command not found`, a value in your `.env` file contains spaces but isn't quoted.
+
+**Example problem:**
+```bash
+GF_SMTP_PASSWORD=uhoc qzyl yonu xcwk   # BAD - spaces cause error
+```
+
+**Solution - wrap in quotes:**
+```bash
+GF_SMTP_PASSWORD="uhoc qzyl yonu xcwk"  # GOOD - quoted
+```
+
+This commonly happens with Gmail app passwords which contain spaces.
+
 ---
 
 ## Additional Documentation
