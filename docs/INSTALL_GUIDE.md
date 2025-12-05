@@ -229,6 +229,7 @@ The `manage.sh` script is the primary tool for managing XRPL Monitor. Run `./man
 | 10 | Update Dashboard | Apply updates after git pull |
 | 11 | Setup Gmail Alerts | Configure email notifications |
 | 12 | Advanced settings | Retention period, restore defaults |
+| 13 | Exit | Exit the management console |
 
 ### Updating XRPL Monitor
 
