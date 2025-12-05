@@ -223,25 +223,65 @@ step_rippled_detection() {
     echo "  [m]     Enter rippled URLs manually"
     echo "  [q]     Quit installation"
     echo ""
-    read -p "Choose: " -n 1 -r choice </dev/tty || choice=""
-    echo
+    while true; do
+        read -p "Choose: " -n 1 -r choice </dev/tty || choice=""
+        echo
 
-    case $choice in
-        q|Q) print_info "Installation cancelled"; exit 0 ;;
-        m|M)
-            # Manual entry
-            echo ""
-            read -p "WebSocket URL [ws://localhost:6006]: " ws_input </dev/tty || ws_input=""
-            RIPPLED_WS_URL="${ws_input:-ws://localhost:6006}"
+        case $choice in
+            q|Q) print_info "Installation cancelled"; exit 0 ;;
+            m|M)
+                # Manual entry
+                echo ""
+                while true; do
+                    read -p "WebSocket URL or port [ws://localhost:6006]: " ws_input </dev/tty || ws_input=""
+                    if [ -z "$ws_input" ]; then
+                        RIPPLED_WS_URL="ws://localhost:6006"
+                        break
+                    elif [[ "$ws_input" =~ ^[0-9]+$ ]]; then
+                        RIPPLED_WS_URL="ws://localhost:$ws_input"
+                        break
+                    elif [[ "$ws_input" =~ ^wss?://[a-zA-Z0-9.-]+:[0-9]+$ ]] || [[ "$ws_input" =~ ^wss?://[a-zA-Z0-9.-]+$ ]]; then
+                        RIPPLED_WS_URL="$ws_input"
+                        break
+                    else
+                        print_warning "Invalid input. Enter a port number (e.g., 6006) or full URL (e.g., ws://localhost:6006)"
+                    fi
+                done
 
-            read -p "HTTP RPC URL [http://localhost:5005]: " http_input </dev/tty || http_input=""
-            RIPPLED_HTTP_URL="${http_input:-http://localhost:5005}"
+                while true; do
+                    read -p "HTTP RPC URL or port [http://localhost:5005]: " http_input </dev/tty || http_input=""
+                    if [ -z "$http_input" ]; then
+                        RIPPLED_HTTP_URL="http://localhost:5005"
+                        break
+                    elif [[ "$http_input" =~ ^[0-9]+$ ]]; then
+                        RIPPLED_HTTP_URL="http://localhost:$http_input"
+                        break
+                    elif [[ "$http_input" =~ ^https?://[a-zA-Z0-9.-]+:[0-9]+$ ]] || [[ "$http_input" =~ ^https?://[a-zA-Z0-9.-]+$ ]]; then
+                        RIPPLED_HTTP_URL="$http_input"
+                        break
+                    else
+                        print_warning "Invalid input. Enter a port number (e.g., 5005) or full URL (e.g., http://localhost:5005)"
+                    fi
+                done
 
-            echo ""
-            print_info "Verifying connectivity..."
-            ;;
-        *)
-            # Auto-detect
+                echo ""
+                print_info "Verifying connectivity..."
+                break
+                ;;
+            "")
+                # Auto-detect (Enter key pressed)
+                break
+                ;;
+            *)
+                # Invalid input - show error and loop
+                print_warning "Invalid option '$choice'. Please press Enter, m, or q."
+                continue
+                ;;
+        esac
+    done
+
+    if [ "$choice" = "" ]; then
+        # Auto-detect
             echo ""
             print_info "Scanning for rippled..."
             echo ""
@@ -271,29 +311,62 @@ step_rippled_detection() {
                 echo "  [m] Enter rippled URLs manually"
                 echo "  [q] Quit installation"
                 echo ""
-                read -p "Choose: " -n 1 -r retry </dev/tty || retry=""
-                echo
+                while true; do
+                    read -p "Choose: " -n 1 -r retry </dev/tty || retry=""
+                    echo
 
-                case $retry in
-                    m|M)
-                        echo ""
-                        read -p "WebSocket URL [ws://localhost:6006]: " ws_input </dev/tty || ws_input=""
-                        RIPPLED_WS_URL="${ws_input:-ws://localhost:6006}"
+                    case $retry in
+                        m|M)
+                            echo ""
+                            while true; do
+                                read -p "WebSocket URL or port [ws://localhost:6006]: " ws_input </dev/tty || ws_input=""
+                                if [ -z "$ws_input" ]; then
+                                    RIPPLED_WS_URL="ws://localhost:6006"
+                                    break
+                                elif [[ "$ws_input" =~ ^[0-9]+$ ]]; then
+                                    RIPPLED_WS_URL="ws://localhost:$ws_input"
+                                    break
+                                elif [[ "$ws_input" =~ ^wss?://[a-zA-Z0-9.-]+:[0-9]+$ ]] || [[ "$ws_input" =~ ^wss?://[a-zA-Z0-9.-]+$ ]]; then
+                                    RIPPLED_WS_URL="$ws_input"
+                                    break
+                                else
+                                    print_warning "Invalid input. Enter a port number (e.g., 6006) or full URL (e.g., ws://localhost:6006)"
+                                fi
+                            done
 
-                        read -p "HTTP RPC URL [http://localhost:5005]: " http_input </dev/tty || http_input=""
-                        RIPPLED_HTTP_URL="${http_input:-http://localhost:5005}"
-                        ;;
-                    *)
-                        print_info "Installation cancelled"
-                        exit 1
-                        ;;
-                esac
+                            while true; do
+                                read -p "HTTP RPC URL or port [http://localhost:5005]: " http_input </dev/tty || http_input=""
+                                if [ -z "$http_input" ]; then
+                                    RIPPLED_HTTP_URL="http://localhost:5005"
+                                    break
+                                elif [[ "$http_input" =~ ^[0-9]+$ ]]; then
+                                    RIPPLED_HTTP_URL="http://localhost:$http_input"
+                                    break
+                                elif [[ "$http_input" =~ ^https?://[a-zA-Z0-9.-]+:[0-9]+$ ]] || [[ "$http_input" =~ ^https?://[a-zA-Z0-9.-]+$ ]]; then
+                                    RIPPLED_HTTP_URL="$http_input"
+                                    break
+                                else
+                                    print_warning "Invalid input. Enter a port number (e.g., 5005) or full URL (e.g., http://localhost:5005)"
+                                fi
+                            done
+                            break
+                            ;;
+                        q|Q)
+                            print_info "Installation cancelled"
+                            exit 1
+                            ;;
+                        *)
+                            print_warning "Invalid option '$retry'. Please press m or q."
+                            continue
+                            ;;
+                    esac
+                done
             else
                 # Auto-detect ports by scanning listening ports
                 echo ""
                 print_info "Scanning for rippled API ports..."
 
-                LISTENING_PORTS=$(ss -tuln 2>/dev/null | grep -E '127\.0\.0\.1:|localhost:|\*:' | awk '{print $5}' | grep -oE '[0-9]+$' | sort -nu || true)
+                LISTENING_PORTS=$(ss -tuln 2>/dev/null | grep -E '127\.0\.0\.1:|localhost:|\*:|0\.0\.0\.0:' | awk '{print $5}' | grep -oE '[0-9]+$' | sort -nu || true)
 
                 # Test for HTTP RPC
                 for port in $LISTENING_PORTS; do
@@ -328,21 +401,46 @@ step_rippled_detection() {
                     fi
                 done
 
-                # Fallback to defaults if not found
+                # Fallback - require user input if not found
                 if [ -z "$RIPPLED_HTTP_URL" ]; then
                     print_warning "HTTP RPC not auto-detected"
-                    read -p "HTTP RPC URL [http://localhost:5005]: " http_input </dev/tty || http_input=""
-                    RIPPLED_HTTP_URL="${http_input:-http://localhost:5005}"
+                    while true; do
+                        read -p "HTTP RPC port (e.g., 5005): " http_input </dev/tty || http_input=""
+                        if [ -z "$http_input" ]; then
+                            print_warning "Port is required. Please enter the HTTP RPC port number."
+                            continue
+                        elif [[ "$http_input" =~ ^[0-9]+$ ]]; then
+                            RIPPLED_HTTP_URL="http://localhost:$http_input"
+                            break
+                        elif [[ "$http_input" =~ ^https?://[a-zA-Z0-9.-]+:[0-9]+$ ]] || [[ "$http_input" =~ ^https?://[a-zA-Z0-9.-]+$ ]]; then
+                            RIPPLED_HTTP_URL="$http_input"
+                            break
+                        else
+                            print_warning "Invalid input. Enter a port number (e.g., 5005)"
+                        fi
+                    done
                 fi
 
                 if [ -z "$RIPPLED_WS_URL" ]; then
                     print_warning "WebSocket not auto-detected"
-                    read -p "WebSocket URL [ws://localhost:6006]: " ws_input </dev/tty || ws_input=""
-                    RIPPLED_WS_URL="${ws_input:-ws://localhost:6006}"
+                    while true; do
+                        read -p "WebSocket port (e.g., 6006): " ws_input </dev/tty || ws_input=""
+                        if [ -z "$ws_input" ]; then
+                            print_warning "Port is required. Please enter the WebSocket port number."
+                            continue
+                        elif [[ "$ws_input" =~ ^[0-9]+$ ]]; then
+                            RIPPLED_WS_URL="ws://localhost:$ws_input"
+                            break
+                        elif [[ "$ws_input" =~ ^wss?://[a-zA-Z0-9.-]+:[0-9]+$ ]] || [[ "$ws_input" =~ ^wss?://[a-zA-Z0-9.-]+$ ]]; then
+                            RIPPLED_WS_URL="$ws_input"
+                            break
+                        else
+                            print_warning "Invalid input. Enter a port number (e.g., 6006)"
+                        fi
+                    done
                 fi
             fi
-            ;;
-    esac
+    fi
 
     # Verify connectivity
     echo ""
@@ -381,27 +479,34 @@ step_rippled_detection() {
         echo "Cannot connect to rippled HTTP RPC API."
         echo ""
         echo "Options:"
-        echo "  [r] Re-enter URLs"
-        echo "  [c] Continue anyway (may cause issues)"
-        echo "  [q] Quit installation"
+        echo "  [Enter/r] Re-enter URLs"
+        echo "  [c]       Continue anyway (may cause issues)"
+        echo "  [q]       Quit installation"
         echo ""
-        read -p "Choose: " -n 1 -r retry </dev/tty || retry=""
-        echo
+        while true; do
+            read -p "Choose: " -n 1 -r retry </dev/tty || retry=""
+            echo
 
-        case $retry in
-            r|R)
-                RIPPLED_CHECKED=false
-                step_rippled_detection
-                return $?
-                ;;
-            c|C)
-                print_warning "Continuing without verified connectivity..."
-                ;;
-            *)
-                print_info "Installation cancelled"
-                exit 1
-                ;;
-        esac
+            case $retry in
+                r|R|"")
+                    RIPPLED_CHECKED=false
+                    step_rippled_detection
+                    return $?
+                    ;;
+                c|C)
+                    print_warning "Continuing without verified connectivity..."
+                    break
+                    ;;
+                q|Q)
+                    print_info "Installation cancelled"
+                    exit 1
+                    ;;
+                *)
+                    print_warning "Invalid option '$retry'. Please press Enter, r, c, or q."
+                    continue
+                    ;;
+            esac
+        done
     fi
 
     # Test WebSocket
@@ -450,11 +555,37 @@ step_rippled_detection() {
     case $choice in
         e|E)
             echo ""
-            read -p "WebSocket URL [$RIPPLED_WS_URL]: " ws_input </dev/tty || ws_input=""
-            [ -n "$ws_input" ] && RIPPLED_WS_URL="$ws_input"
+            # Edit WebSocket URL
+            while true; do
+                read -p "WebSocket URL or port [$RIPPLED_WS_URL]: " ws_input </dev/tty || ws_input=""
+                if [ -z "$ws_input" ]; then
+                    break  # Keep existing value
+                elif [[ "$ws_input" =~ ^[0-9]+$ ]]; then
+                    RIPPLED_WS_URL="ws://localhost:$ws_input"
+                    break
+                elif [[ "$ws_input" =~ ^wss?://[a-zA-Z0-9.-]+:[0-9]+$ ]] || [[ "$ws_input" =~ ^wss?://[a-zA-Z0-9.-]+$ ]]; then
+                    RIPPLED_WS_URL="$ws_input"
+                    break
+                else
+                    print_warning "Invalid input. Enter a port number or full URL (e.g., ws://localhost:6006)"
+                fi
+            done
 
-            read -p "HTTP RPC URL [$RIPPLED_HTTP_URL]: " http_input </dev/tty || http_input=""
-            [ -n "$http_input" ] && RIPPLED_HTTP_URL="$http_input"
+            # Edit HTTP RPC URL
+            while true; do
+                read -p "HTTP RPC URL or port [$RIPPLED_HTTP_URL]: " http_input </dev/tty || http_input=""
+                if [ -z "$http_input" ]; then
+                    break  # Keep existing value
+                elif [[ "$http_input" =~ ^[0-9]+$ ]]; then
+                    RIPPLED_HTTP_URL="http://localhost:$http_input"
+                    break
+                elif [[ "$http_input" =~ ^https?://[a-zA-Z0-9.-]+:[0-9]+$ ]] || [[ "$http_input" =~ ^https?://[a-zA-Z0-9.-]+$ ]]; then
+                    RIPPLED_HTTP_URL="$http_input"
+                    break
+                else
+                    print_warning "Invalid input. Enter a port number or full URL (e.g., http://localhost:5005)"
+                fi
+            done
 
             read -p "Data Directory [$RIPPLED_DATA_PATH]: " data_input </dev/tty || data_input=""
             [ -n "$data_input" ] && RIPPLED_DATA_PATH="$data_input"
