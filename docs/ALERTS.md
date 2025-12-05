@@ -29,7 +29,21 @@ Alerts are your validator's safety net - they notify you when something needs at
 - "My peers are dropping" (Warning - check soon)
 - "Load is trending up" (Info - be aware)
 
-The XRPL Monitor comes with **14 pre-configured alert rules** that cover the most important validator health scenarios. You just need to tell the system **where** to send notifications (email, Discord, Slack, etc.).
+The XRPL Monitor comes with **14 pre-configured alert rules** that cover the most important validator health scenarios. You just need to tell the system **where** to send notifications.
+
+| Category | Rules | Severity Levels |
+|----------|-------|-----------------|
+| **Critical Monitoring** | 5 | Validator not proposing, Agreement < 90%, Unhealthy state, WebSocket/HTTP down |
+| **Network Monitoring** | 3 | Peer count dropping, critical peer loss, connectivity issues |
+| **Performance Monitoring** | 6 | Memory exhaustion, high load, I/O latency, peer latency, disk space, CPU |
+
+**Supported Alert Channels:**
+- **Email** - SMTP (Gmail, SendGrid, Mailgun, AWS SES)
+- **Chat Platforms** - Discord, Slack, Microsoft Teams, Telegram
+- **On-Call Services** - PagerDuty (24/7 phone/SMS escalation)
+- **Custom Webhooks** - Generic HTTP endpoints for automation
+
+**Note:** Alerts are optional - the dashboard works perfectly without them. Configure notifications when you're ready for 24/7 peace of mind.
 
 # How Grafana Alerts Work
 

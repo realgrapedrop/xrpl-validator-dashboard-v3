@@ -277,59 +277,6 @@ The stack includes safe resource limits to prevent runaway containers:
 
 ---
 
-## Metrics Coverage
-
-**XRPL Validator Metrics:** The dashboard displays **40 validator-specific panels** covering all aspects of validator health and performance.
-
-| Panel Type | Count | Examples |
-|------------|-------|----------|
-| **Stat** | 18 | Agreements, Validations Sent, Pubkey, State, Uptime |
-| **Gauge** | 12 | UNL Expiry, Peer Latency, Load Factor, Proposers, Quorum |
-| **Time Series** | 10 | Activity Rates, IO Latency, Consensus Converge Time |
-| **Total** | **40** | All panels include threshold/range documentation |
-
-| Category | Panels | Source |
-|----------|--------|--------|
-| **Validation** | 10 | WebSocket `validations` stream (real-time) + derived metrics |
-| **Network** | 9 | WebSocket `peer_status` + HTTP `peers` + State Exporter |
-| **Performance** | 7 | HTTP `server_info` (5s) + WebSocket streams |
-| **Server** | 6 | WebSocket `server` stream + HTTP `server_info` (5s) |
-| **Ledger** | 5 | WebSocket `ledger` stream (instant) |
-| **Storage** | 2 | HTTP `server_state` (5min polling) + filesystem |
-| **Info** | 1 | HTTP `server_info` (network fee settings) |
-
-**Total:** 40 XRPL validator panels with 51-63% from real-time WebSocket streams
-
-**📋 [Complete Metrics Reference](docs/METRICS.md)** - Full documentation of all 40 panels with descriptions, thresholds, and categories
-
-**Additional Monitoring:** The dashboard also includes **118 system monitoring panels** from Node Exporter (CPU, memory, disk, network) for comprehensive server health visibility.
-
----
-
-## Alert Rules Coverage
-
-**Auto-Provisioned Alert Rules:** The monitoring system includes **14 pre-configured alert rules** that automatically notify you of critical validator issues.
-
-| Category | Rules | Severity Levels |
-|----------|-------|-----------------|
-| **Critical Monitoring** | 5 | 🔴 Validator not proposing, Agreement < 90%, Unhealthy state, WebSocket/HTTP down |
-| **Network Monitoring** | 3 | 🟡 Warning: Peer count dropping, critical peer loss, connectivity issues |
-| **Performance Monitoring** | 6 | 🔴 Critical: Memory exhaustion / 🟡 Warning: High load, I/O latency, peer latency, disk space, CPU |
-
-**Total:** 14 alert rules covering validator state, network health, and system resources
-
-**Alert Channels Supported:**
-- 📧 **Email** - SMTP (Gmail, SendGrid, Mailgun, AWS SES)
-- 💬 **Chat Platforms** - Discord, Slack, Microsoft Teams, Telegram
-- 📟 **On-Call Services** - PagerDuty (24/7 phone/SMS escalation)
-- 🔗 **Custom Webhooks** - Generic HTTP endpoints for automation
-
-**📋 [Complete Alert Configuration Guide](docs/ALERTS.md)** - Step-by-step setup for email and webhook notifications, testing procedures, custom alert rules, and troubleshooting
-
-**Note:** Alerts are **optional** - the dashboard works perfectly without them. Configure notifications when you're ready for 24/7 peace of mind.
-
----
-
 ## 📖 Documentation Reference
 
 | Document | Description |

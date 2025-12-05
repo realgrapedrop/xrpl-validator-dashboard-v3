@@ -6,6 +6,7 @@
 
 # Table of Contents
 
+- [Overview](#overview)
 - [Quick Reference](#quick-reference)
 - [Validation Metrics](#validation-metrics)
 - [Ledger Metrics](#ledger-metrics)
@@ -17,6 +18,33 @@
 - [Monitor Health Metrics](#monitor-health-metrics)
 - [Understanding Metric Relationships](#understanding-metric-relationships)
 - [Metric Collection Architecture](#metric-collection-architecture)
+
+---
+
+# Overview
+
+The dashboard displays **40 validator-specific panels** covering all aspects of validator health and performance.
+
+| Panel Type | Count | Examples |
+|------------|-------|----------|
+| **Stat** | 18 | Agreements, Validations Sent, Pubkey, State, Uptime |
+| **Gauge** | 12 | UNL Expiry, Peer Latency, Load Factor, Proposers, Quorum |
+| **Time Series** | 10 | Activity Rates, IO Latency, Consensus Converge Time |
+| **Total** | **40** | All panels include threshold/range documentation |
+
+| Category | Panels | Source |
+|----------|--------|--------|
+| **Validation** | 10 | WebSocket `validations` stream (real-time) + derived metrics |
+| **Network** | 9 | WebSocket `peer_status` + HTTP `peers` + State Exporter |
+| **Performance** | 7 | HTTP `server_info` (5s) + WebSocket streams |
+| **Server** | 6 | WebSocket `server` stream + HTTP `server_info` (5s) |
+| **Ledger** | 5 | WebSocket `ledger` stream (instant) |
+| **Storage** | 2 | HTTP `server_state` (5min polling) + filesystem |
+| **Info** | 1 | HTTP `server_info` (network fee settings) |
+
+**51-63% of metrics come from real-time WebSocket streams.**
+
+The dashboard also includes **118 system monitoring panels** from Node Exporter (CPU, memory, disk, network) for comprehensive server health visibility.
 
 ---
 
