@@ -40,45 +40,7 @@ The AI Agent extends this philosophy - it's another container in the stack, not 
 
 ## Architecture Overview
 
-```
-┌────────────────────────────────────────────────────────────────┐
-│                     XRPL Monitor Stack                         │
-├────────────────────────────────────────────────────────────────┤
-│                                                                │
-│  ┌─────────────┐     ┌─────────────┐     ┌─────────────┐       │
-│  │  Collector  │     │  Grafana    │     │ Victoria    │       │
-│  │             │     │  (alerts)   │     │  Metrics    │       │
-│  └─────────────┘     └──────┬──────┘     └─────────────┘       │
-│                             │                                  │
-│                 webhook POST (with secret token)               │
-│                             ▼                                  │
-│                    ┌─────────────────┐                         │
-│                    │   AI Agent      │                         │
-│                    │   (MCP Server)  │                         │
-│                    │                 │                         │
-│                    │ ┌─────────────┐ │                         │
-│                    │ │ Knowledge   │ │                         │
-│                    │ │ Base        │ │                         │
-│                    │ └─────────────┘ │                         │
-│                    │                 │                         │
-│                    │ Tools:          │                         │
-│                    │ - rippled API   │──→ AI API (Local/Cloud) │
-│                    │ - VM metrics    │                         │
-│                    │ - system info   │                         │
-│                    │ - logs          │                         │
-│                    │ - send email    │                         │
-│                    └────────┬────────┘                         │
-│                             │                                  │
-│              ┌──────────────┼──────────────┐                   │
-│              ▼              ▼              ▼                   │
-│         Email Report   Report Store   Annotations              │
-│         (via SMTP)     (JSON files)   (VictoriaMetrics)        │
-│                             │                                  │
-│                             ▼                                  │
-│                    Grafana Report Panel                        │
-│                                                                │
-└────────────────────────────────────────────────────────────────┘
-```
+![AI Agent Architecture](images/ai-agent-architecture.jpg)
 
 ---
 
