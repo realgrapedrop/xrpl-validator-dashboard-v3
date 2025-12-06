@@ -62,7 +62,7 @@ The AI Agent extends this philosophy - it's another container in the stack, not 
 │                    │ └─────────────┘ │                         │
 │                    │                 │                         │
 │                    │ Tools:          │                         │
-│                    │ - rippled API   │──→ AI API (Local/Cloud  │
+│                    │ - rippled API   │──→ AI API (Local/Cloud) │
 │                    │ - VM metrics    │                         │
 │                    │ - system info   │                         │
 │                    │ - logs          │                         │
