@@ -1,12 +1,35 @@
 # Claude Code Project Context - XRPL Validator Dashboard v3.0
 
-## ⛔ #1 HARD RULE: NO CLAUDE ATTRIBUTION IN PUBLIC REPO
+## ⛔ #1 HARD RULE: NEVER PUSH TO GA REPO
 
 **THIS IS THE PRIMARY RULE - NEVER FORGET IT!**
 
+**NEVER commit or push from this dev repo to the public GA repo.**
+
+| Action | Allowed? |
+|--------|----------|
+| Pull FROM GA repo → v3 dev repo | ✅ YES |
+| Push TO GA repo from v3 dev repo | ❌ **NEVER** |
+
+**Why?**
+- The GA repo has clean history (no Claude attribution, no dev artifacts)
+- Updates to GA repo happen ONLY through the controlled release process
+- This dev repo contains `.claude/`, credentials, and full dev history
+
+**Sync command (pull FROM GA only):**
+```bash
+git fetch ga && git merge ga/main
+```
+
+**The `ga` remote points to:** `https://github.com/realgrapedrop/xrpl-validator-dashboard.git`
+
+---
+
+## ⛔ #2 HARD RULE: NO CLAUDE ATTRIBUTION IN PUBLIC REPO
+
 **The public repo `realgrapedrop/xrpl-validator-dashboard` must NEVER contain Claude attribution.**
 
-For ALL commits to the public GA repo (`/home/ubuntu/xrpl-validator-dashboard`):
+For ALL commits to the public GA repo (during release process):
 - ❌ NO `Co-Authored-By: Claude <noreply@anthropic.com>`
 - ❌ NO `🤖 Generated with Claude Code` footer
 - ❌ NO references to Claude in commit messages
@@ -18,8 +41,8 @@ git commit -m "Add feature X for Y"
 ```
 
 **Repos:**
-- `xrpl-validator-dashboard` (PUBLIC @ `/home/ubuntu/xrpl-validator-dashboard`) - **NO Claude attribution EVER**
-- `xrpl-validator-dashboard-v3` (PRIVATE @ `/home/ubuntu/xrpl-validator-dashboard-v3`) - Claude attribution OK
+- `xrpl-validator-dashboard` (PUBLIC) - **NO Claude attribution EVER, NO direct pushes from dev**
+- `xrpl-validator-dashboard-v3` (PRIVATE) - Claude attribution OK, active development here
 
 **BEFORE EVERY COMMIT: Check which repo you're in!**
 
