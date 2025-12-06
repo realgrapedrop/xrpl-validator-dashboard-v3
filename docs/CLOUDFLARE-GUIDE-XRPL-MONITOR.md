@@ -49,7 +49,7 @@ This guide documents a proven three-tier architecture for publicly exposing a Gr
 ```
 ┌─────────────────────────────────────────────────────────┐
 │                  Public Internet                        │
-│              https://xrpl-monitor.grapedrop.xyz         │
+│              https://monitor.yourdomain.com         │
 └────────────────────────┬────────────────────────────────┘
                          │
                          │ HTTPS
@@ -89,7 +89,7 @@ This guide documents a proven three-tier architecture for publicly exposing a Gr
 ### Why This Architecture?
 
 **Cloudflare Worker Approach (Chosen):**
-- ✅ Clean URL stays in address bar (`https://xrpl-monitor.grapedrop.xyz`)
+- ✅ Clean URL stays in address bar (`https://monitor.yourdomain.com`)
 - ✅ No visible redirects
 - ✅ Simple HTML + iframe approach
 - ✅ Full-screen kiosk experience
@@ -125,7 +125,7 @@ jq --version
 ### Cloudflare Account Setup
 
 1. **Active Cloudflare account** with a domain
-2. **Domain DNS** managed by Cloudflare (grapedrop.xyz)
+2. **Domain DNS** managed by Cloudflare (yourdomain.com)
 3. **Cloudflared authenticated:**
    ```bash
    cloudflared tunnel login
@@ -192,7 +192,7 @@ services:
     environment:
       # Server Configuration
       GF_SERVER_HTTP_PORT: "3004"
-      GF_SERVER_ROOT_URL: "https://xrpl-monitor.grapedrop.xyz"
+      GF_SERVER_ROOT_URL: "https://monitor.yourdomain.com"
       GF_SERVER_ENABLE_GZIP: "true"
       GF_LOG_MODE: "console"
       GF_LOG_LEVEL: "warn"
@@ -256,7 +256,7 @@ services:
 | Variable | Purpose |
 |----------|---------|
 | `GF_SERVER_HTTP_PORT` | Port 3004 - Grafana listen port |
-| `GF_SERVER_ROOT_URL` | https://xrpl-monitor.grapedrop.xyz |
+| `GF_SERVER_ROOT_URL` | https://monitor.yourdomain.com |
 | `GF_AUTH_ANONYMOUS_ENABLED` | Enables public access without login |
 | `GF_AUTH_ANONYMOUS_ORG_ROLE` | Set to "Viewer" for read-only |
 | `GF_AUTH_DISABLE_LOGIN_FORM` | Hides login UI |
@@ -491,7 +491,7 @@ TUNNEL_ID="a1aec802-96a1-4b36-b87f-0bfcf169c213"
 **Option A: Using Cloudflared CLI (Recommended)**
 
 ```bash
-cloudflared tunnel route dns xrpl-monitor xrpl-monitor.grapedrop.xyz
+cloudflared tunnel route dns xrpl-monitor monitor.yourdomain.com
 ```
 
 **Option B: Manual DNS (Cloudflare Dashboard)**
@@ -514,7 +514,7 @@ credentials-file: /home/user/.cloudflared/a1aec802-96a1-4b36-b87f-0bfcf169c213.j
 connections: 4  # Number of concurrent connections
 
 ingress:
-  - hostname: xrpl-monitor.grapedrop.xyz
+  - hostname: monitor.yourdomain.com
     service: http://127.0.0.1:3004
   - service: http_status:404  # Catch-all
 ```
@@ -652,14 +652,14 @@ main = "src/index.js"
 compatibility_date = "2025-11-07"
 
 routes = [
-  { pattern = "xrpl-monitor.grapedrop.xyz/*", zone_name = "grapedrop.xyz" }
+  { pattern = "monitor.yourdomain.com/*", zone_name = "yourdomain.com" }
 ]
 ```
 
 **Important:**
 - `name`: Worker name (shows in Cloudflare dashboard)
 - `pattern`: Must match full subdomain
-- `zone_name`: Root domain (grapedrop.xyz)
+- `zone_name`: Root domain (yourdomain.com)
 
 #### 3.4 Deploy Worker
 
@@ -674,7 +674,7 @@ wrangler deploy
 # Total Upload: 1.25 KiB / gzip: 0.62 KiB
 # Uploaded xrpl-monitor-kiosk (3.15 sec)
 # Deployed xrpl-monitor-kiosk triggers (1.68 sec)
-#   xrpl-monitor.grapedrop.xyz/* (zone name: grapedrop.xyz)
+#   monitor.yourdomain.com/* (zone name: yourdomain.com)
 ```
 
 **Verify deployment:**
@@ -684,7 +684,7 @@ wrangler deploy
 wrangler deployments list
 
 # Test health endpoint
-curl https://xrpl-monitor.grapedrop.xyz/health
+curl https://monitor.yourdomain.com/health
 # Expected: {"status":"ok"}
 ```
 
@@ -724,16 +724,16 @@ sudo journalctl -u cloudflared-xrpl-monitor -f
 
 ```bash
 # Health endpoint
-curl https://xrpl-monitor.grapedrop.xyz/health
+curl https://monitor.yourdomain.com/health
 
 # HTML response
-curl https://xrpl-monitor.grapedrop.xyz/ | grep iframe
+curl https://monitor.yourdomain.com/ | grep iframe
 # Should show iframe with dashboard path
 ```
 
 ### Step 4: Browser Test
 
-1. **Open:** `https://xrpl-monitor.grapedrop.xyz`
+1. **Open:** `https://monitor.yourdomain.com`
 
 2. **Verify:**
    - ✅ URL stays clean (no redirects visible)
@@ -802,8 +802,8 @@ sudo systemctl restart cloudflared-xrpl-monitor
 # Workers & Pages → xrpl-monitor-kiosk → Settings → Triggers
 
 # Should show:
-# Route: xrpl-monitor.grapedrop.xyz/*
-# Zone: grapedrop.xyz
+# Route: monitor.yourdomain.com/*
+# Zone: yourdomain.com
 ```
 
 **Common issues:**
@@ -825,7 +825,7 @@ wrangler deploy
 **Verify iframe:**
 
 ```bash
-curl https://xrpl-monitor.grapedrop.xyz/ | grep -o 'src="[^"]*"'
+curl https://monitor.yourdomain.com/ | grep -o 'src="[^"]*"'
 # Should show: src="/d/xrpl-validator-monitor-full/xrpl-validator-dashboard-opaque?kiosk&refresh=10s"
 ```
 
@@ -1077,10 +1077,10 @@ sudo journalctl -u cloudflared-xrpl-monitor -f
 
 ```bash
 # Check DNS resolution
-dig xrpl-monitor.grapedrop.xyz
+dig monitor.yourdomain.com
 
 # Should show CNAME pointing to tunnel
-nslookup xrpl-monitor.grapedrop.xyz
+nslookup monitor.yourdomain.com
 ```
 
 ### Certificate Errors
@@ -1327,7 +1327,7 @@ export default {
 set -e
 
 # Configuration
-DOMAIN="xrpl-monitor.grapedrop.xyz"
+DOMAIN="monitor.yourdomain.com"
 GRAFANA_PORT="3004"
 DASHBOARD_UID="xrpl-validator-monitor-full"
 TUNNEL_NAME="xrpl-monitor"
@@ -1438,7 +1438,7 @@ journalctl -u cloudflared-xrpl-monitor -f
 # License & Credits
 
 This guide is based on the successful deployment of:
-- **XRPL Validator Monitor:** https://xrpl-monitor.grapedrop.xyz
+- **XRPL Validator Monitor:** https://monitor.yourdomain.com
 - **Maintainer:** @realGrapedrop
 
 Feel free to use this guide for your own projects.

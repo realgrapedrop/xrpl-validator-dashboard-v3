@@ -96,7 +96,9 @@ data/grafana-backups/
 
 # Dashboard template (not a backup, it's the source template)
 !config/grafana/provisioning/dashboards/*.template
-docs/CLOUDFLARE-GUIDE-XRPL-MONITOR.md
+
+# Generated dashboard JSON (generated from .template by install.sh)
+config/grafana/provisioning/dashboards/xrpl-validator-main.json
 
 # Claude Code project files (local development context)
 .CLAUDE

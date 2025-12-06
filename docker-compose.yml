@@ -89,7 +89,7 @@ services:
 
   # Uptime Exporter - rippled uptime metrics
   uptime-exporter:
-    image: xrpl-validator-dashboard-v3
+    image: xrpl-validator-dashboard
     build:
       context: .
       dockerfile: Dockerfile
@@ -114,7 +114,7 @@ services:
 
   # State Exporter - Real-time rippled state metrics (bypasses VictoriaMetrics)
   state-exporter:
-    image: xrpl-validator-dashboard-v3
+    image: xrpl-validator-dashboard
     build:
       context: .
       dockerfile: Dockerfile
@@ -172,7 +172,7 @@ services:
 
   # Collector - Python metrics collection application
   collector:
-    image: xrpl-validator-dashboard-v3
+    image: xrpl-validator-dashboard
     build:
       context: .
       dockerfile: Dockerfile

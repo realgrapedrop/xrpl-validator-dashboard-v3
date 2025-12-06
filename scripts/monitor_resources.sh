@@ -10,7 +10,7 @@
 #
 # To run automatically every hour:
 #   crontab -e
-#   0 * * * * cd /path/to/xrpl-validator-dashboard-v3 && ./scripts/monitor_resources.sh
+#   0 * * * * cd /path/to/xrpl-validator-dashboard && ./scripts/monitor_resources.sh
 #
 
 set -e
