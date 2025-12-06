@@ -191,27 +191,27 @@ The AI agent has access to these tools for investigation:
 
 **Grafana Dashboard Row: "AI Investigation Reports"**
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│  AI Investigation Reports                                       │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                 │
-│  ┌────────────────┬────────────────┬────────────────┐          │
-│  │ Investigations │ Auto-Resolved  │ Actions Taken  │          │
-│  │      24        │   18 (75%)     │    3 (12.5%)   │          │
-│  └────────────────┴────────────────┴────────────────┘          │
-│                                                                 │
-│  Timeline:                                                      │
-│  ● Dec 05 14:23 - Low Peer Count                               │
-│    Root cause: Upstream ISP flap                               │
-│    Resolution: Self-healed in 3 minutes                        │
-│    [View Full Report]                                           │
-│                                                                 │
-│  ● Dec 04 08:15 - Validator Not Proposing                      │
-│    Root cause: rippled restart, catching up                    │
-│    Resolution: Normal sync completed in 12 minutes             │
-│    [View Full Report]                                           │
-│                                                                 │
-└─────────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────┐
+│  AI Investigation Reports                                    │
+├──────────────────────────────────────────────────────────────┤
+│                                                              │
+│     ┌────────────────┬────────────────┬────────────────┐     │
+│     │ Investigations │ Auto-Resolved  │ Actions Taken  │     │
+│     │      24        │   18 (75%)     │    3 (12.5%)   │     │
+│     └────────────────┴────────────────┴────────────────┘     │
+│                                                              │
+│     Timeline:                                                │
+│     ● Dec 05 14:23 - Low Peer Count                          │
+│       Root cause: Upstream ISP flap                          │
+│       Resolution: Self-healed in 3 minutes                   │
+│       [View Full Report]                                     │
+│                                                              │
+│     ● Dec 04 08:15 - Validator Not Proposing                 │
+│       Root cause: rippled restart, catching up               │
+│       Resolution: Normal sync completed in 12 minutes        │
+│       [View Full Report]                                     │
+│                                                              │
+└──────────────────────────────────────────────────────────────┘
 ```
 
 ---
