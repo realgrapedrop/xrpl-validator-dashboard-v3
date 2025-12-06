@@ -141,91 +141,38 @@ git show v3.0-stable-20251130:install.sh
 
 ---
 
-## 🚀 GA RELEASE PROCESS (CRITICAL)
+## 🚀 GA IS LIVE - POINT RELEASE PROCESS
 
-**When ready for General Availability, follow this EXACT process:**
+**GA v3.0.0 is live!** The public repo is: `https://github.com/realgrapedrop/xrpl-validator-dashboard`
 
-> **IMPORTANT:** The public repo will be named `xrpl-validator-dashboard` (NOT `xrpl-validator-dashboard-v3`).
-> All docs referencing the repo URL must be updated before GA release.
+This v3 dev repo is now aligned with GA structure (excluding `.claude/`).
 
-### Step 1: Nuke Current Private Repo
-```bash
-# Local machine
-rm -rf /home/grapedrop/projects/xrpl-validator-dashboard
+### Workflow for Point Releases (v3.0.1, v3.1.0, etc.)
 
-# GitHub - delete repo via web UI or:
-gh repo delete realgrapedrop/xrpl-validator-dashboard --yes
-```
+1. **Develop in v3 dev repo** - All new features and fixes happen here
+2. **Test thoroughly** on OCI Compute
+3. **When ready to release:**
+   - Copy changed files to local GA repo (`/home/grapedrop/projects/xrpl-validator-dashboard`)
+   - Commit with clean messages (NO Claude attribution)
+   - Push to public GA repo
+   - Create version tag
+4. **Sync back to v3** - After GA push, pull changes back: `git fetch ga && git merge ga/main`
 
-### Step 2: Create Fresh Public Repo
-```bash
-# Create new public repo (same name, NO history)
-gh repo create realgrapedrop/xrpl-validator-dashboard --public --description "Real-time monitoring dashboard for XRPL validator nodes"
+### Files NEVER copied to GA:
+- `.claude/` - All Claude context, credentials, dev archive
 
-# Clone fresh
-cd /home/grapedrop/projects
-git clone https://github.com/realgrapedrop/xrpl-validator-dashboard.git
-```
-
-### Step 3: Copy GA Files Only
-Copy from v3 dev repo, EXCLUDING:
-- `.claude/` - Claude context (credentials, dev notes)
-- `docs/dev/` - Internal research/dev docs
-- `_backup-dashboards/` - Backup files
-- `.baseline` - Dev baseline
-- `prepare-ga-release.sh` - Internal script
-- `*.backup*` - All backup files
-- `venv/` - Python virtual environment
-- `logs/` - Runtime logs
-- `data/` - Runtime data
-- `.env` - User config (only `.env.example` ships)
-
-### Step 4: Update .gitignore for Public Repo
-Add to `.gitignore`:
-```
-# Development files (not for public repo)
-.claude/
-docs/dev/
-_backup-dashboards/
-.baseline
-prepare-ga-release.sh
-```
-
-### Step 5: ⛔ HARD RULE - No Claude Attribution
-**Claude must NOT appear as a contributor in the public repo.**
-
-For ALL commits to the public repo:
+### Reminders for GA Commits
 - ❌ NO `Co-Authored-By: Claude <noreply@anthropic.com>`
 - ❌ NO `🤖 Generated with Claude Code` footer
 - ✅ Clean commit messages only
 
-Example commit format for public repo:
+### GA Remote Configuration
+The `ga` remote is configured in this repo:
 ```bash
-git commit -m "Add real-time WebSocket monitoring for validator state"
+git remote -v
+# ga  https://github.com/realgrapedrop/xrpl-validator-dashboard.git (fetch)
+# ga  https://github.com/realgrapedrop/xrpl-validator-dashboard.git (push)
 ```
-
-### Step 6: Push and Announce
-```bash
-git add .
-git commit -m "Initial release v3.0.0 - Real-time XRPL validator monitoring"
-git push origin main
-git tag -a v3.0.0 -m "XRPL Monitor v3.0.0 - GA Release"
-git push origin v3.0.0
-```
-
-Announce on X (Twitter) that v3.0 XRPL Monitor Dashboard is LIVE.
-
-### GA Checklist
-- [ ] All tests passing on OCI Compute
-- [ ] Documentation complete and reviewed
-- [ ] **Update all repo URLs** from `xrpl-validator-dashboard-v3` to `xrpl-validator-dashboard`
-- [ ] Private repo nuked (local + GitHub)
-- [ ] Fresh public repo created (`xrpl-validator-dashboard`)
-- [ ] Only GA files copied (no dev artifacts)
-- [ ] `.gitignore` updated for public repo
-- [ ] **NO Claude attribution in any commits**
-- [ ] v3.0.0 tag created
-- [ ] Announced on X
 
 ---
 
@@ -249,24 +196,28 @@ Announce on X (Twitter) that v3.0 XRPL Monitor Dashboard is LIVE.
    - Production deployment procedures
    - Rollout strategies
 
-### Developer/Research Documentation (`docs/dev/`)
-**IMPORTANT:** For any research or development work, check `docs/dev/` first!
+### Developer/Research Archive (`.claude/dev-archive/`)
+**IMPORTANT:** For any research or development work, check `.claude/dev-archive/` first!
 
-This directory contains 37 internal documents including:
-- **Research notes** - V3 planning, architecture analysis, API research
-- **Metrics analysis** - Gap analysis, comparison tables
-- **Development notes** - Status tracking, test plans, installer requirements
-- **Historical docs** - Changelogs, performance reports, validation tracking
+Structure:
+```
+.claude/dev-archive/
+├── docs/           # 37+ dev docs (research, analysis, planning)
+├── dashboards/     # Backup dashboard JSON files
+├── backups/        # Historical file backups (root/, src/, config/, docs/)
+├── scripts/        # Dev scripts (prepare-ga-release.sh, requirements-dev.txt)
+└── tests/          # Test files and research scripts
+```
 
 Key files to check before implementing new features:
-- `docs/dev/V3_PLANNING_PROJECT.md` - Original v3 architecture decisions
-- `docs/dev/METRICS_GAP_ANALYSIS.md` - Metrics coverage analysis
-- `docs/dev/WEBSOCKET_VS_HTTP_ANALYSIS.md` - API design decisions
-- `docs/dev/XRPL_API_COMPLETE_REFERENCE.md` - rippled API reference
+- `.claude/dev-archive/docs/V3_PLANNING_PROJECT.md` - Original v3 architecture decisions
+- `.claude/dev-archive/docs/METRICS_GAP_ANALYSIS.md` - Metrics coverage analysis
+- `.claude/dev-archive/docs/WEBSOCKET_VS_HTTP_ANALYSIS.md` - API design decisions
+- `.claude/dev-archive/docs/XRPL_API_COMPLETE_REFERENCE.md` - rippled API reference
 
 ### User-Facing Documentation (`docs/`)
 - 15 GA end-user documents (installation, alerts, metrics, FAQ, etc.)
-- These will be copied to the public repo at GA
+- Identical to public GA repo
 
 ---
 
@@ -702,7 +653,7 @@ If "Monitor Component Health" panels show "No data":
 
 ### Before Any Code Change
 1. **Check `.claude/PROJECT.md`** - Look for similar issues in "Known Fixes" section
-2. **Check `docs/dev/`** - Search for related research or prior analysis
+2. **Check `.claude/dev-archive/docs/`** - Search for related research or prior analysis
 3. Understand why previous solution was chosen
 4. **Don't repeat known mistakes** - Check "Attempted Fixes (What DIDN'T Work)" sections
 
@@ -751,24 +702,14 @@ The update (option 10) will:
 
 ---
 
-**Last Updated:** 2025-12-04
-**Current Focus:**
-- ✅ **GA READY** - All core functionality tested and working
-- ✅ Webhook alerts tested (Pipedream) + ALERTS.md documentation
-- ✅ Docker rippled support with volume path auto-detection
-- ✅ Data Collection panel label fix
-- 📝 Only remaining: Documentation cleanup (`prepare-ga-release.sh`)
-- Remember: ⛔ NEVER touch `rippledvalidator` container on local machine
+**Last Updated:** 2025-12-05
+**Current Status:** GA v3.0.0 is LIVE!
 
-**Recent Session (2025-12-04) - OCI Compute:**
-1. Tested webhook alerts with Pipedream (free service)
-2. Restructured ALERTS.md with "How Grafana Alerts Work" section
-3. Fixed Data Collection panel noValue to include label
-4. Added Docker volume path detection to installer
-5. Verified install/uninstall cycle with Docker rippled
-6. All 14 alert rules + email + webhook working
+**Repo Structure:**
+- **v3 dev repo** (this repo) - Active development, aligned with GA structure
+- **GA public repo** - `https://github.com/realgrapedrop/xrpl-validator-dashboard`
+- **Sync command:** `git fetch ga && git merge ga/main` (pull FROM GA only, NEVER push TO GA)
 
-**Next Steps for GA:**
-1. Run `prepare-ga-release.sh` to clean dev artifacts
-2. Final README review
-3. Create public repo (without `.claude/`, credentials, history)
+**Dev archive location:** `.claude/dev-archive/` (docs, tests, backups, scripts)
+
+Remember: ⛔ NEVER touch `rippledvalidator` container on local machine
