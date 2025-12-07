@@ -25,6 +25,7 @@
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
+  "id": 10,
   "links": [
     {
       "icon": "external link",
@@ -46,10 +47,6 @@
   "liveNow": true,
   "panels": [
     {
-      "fieldConfig": {
-        "defaults": {},
-        "overrides": []
-      },
       "gridPos": {
         "h": 2,
         "w": 5,
@@ -66,8 +63,7 @@
         "content": "<div style=\"display: flex; align-items: center; height: 100%;\">\n  <h3>🛡️ Monitor Component Health:</h3>\n  </div>",
         "mode": "html"
       },
-      "pluginVersion": "12.1.1",
-      "title": "",
+      "pluginVersion": "12.3.0",
       "transparent": true,
       "type": "text"
     },
@@ -139,7 +135,7 @@
         "textMode": "value_and_name",
         "wideLayout": true
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "editorMode": "code",
@@ -151,7 +147,6 @@
           "refId": "A"
         }
       ],
-      "title": "",
       "transparent": true,
       "type": "stat"
     },
@@ -200,7 +195,7 @@
             "steps": [
               {
                 "color": "#9D00FF",
-                "value": null
+                "value": 0
               },
               {
                 "color": "#9D00FF",
@@ -242,7 +237,7 @@
         "textMode": "value_and_name",
         "wideLayout": true
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "editorMode": "code",
@@ -254,7 +249,6 @@
           "refId": "A"
         }
       ],
-      "title": "",
       "transparent": true,
       "type": "stat"
     },
@@ -292,7 +286,7 @@
             "steps": [
               {
                 "color": "#9D00FF",
-                "value": null
+                "value": 0
               },
               {
                 "color": "#9D00FF",
@@ -334,7 +328,7 @@
         "textMode": "value_and_name",
         "wideLayout": true
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "editorMode": "code",
@@ -346,7 +340,6 @@
           "refId": "A"
         }
       ],
-      "title": "",
       "transparent": true,
       "type": "stat"
     },
@@ -384,7 +377,7 @@
             "steps": [
               {
                 "color": "#9D00FF",
-                "value": null
+                "value": 0
               },
               {
                 "color": "#9D00FF",
@@ -426,7 +419,7 @@
         "textMode": "value_and_name",
         "wideLayout": true
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "editorMode": "code",
@@ -438,7 +431,6 @@
           "refId": "A"
         }
       ],
-      "title": "",
       "transparent": true,
       "type": "stat"
     },
@@ -476,7 +468,7 @@
             "steps": [
               {
                 "color": "#9D00FF",
-                "value": null
+                "value": 0
               },
               {
                 "color": "#9D00FF",
@@ -519,7 +511,7 @@
         "textMode": "value_and_name",
         "wideLayout": true
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "editorMode": "code",
@@ -531,7 +523,6 @@
           "refId": "A"
         }
       ],
-      "title": "",
       "transparent": true,
       "type": "stat"
     },
@@ -603,7 +594,7 @@
         "textMode": "value_and_name",
         "wideLayout": true
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "editorMode": "code",
@@ -615,7 +606,6 @@
           "refId": "A"
         }
       ],
-      "title": "",
       "transparent": true,
       "type": "stat"
     },
@@ -688,7 +678,7 @@
         "text": {},
         "valueMode": "color"
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -830,7 +820,7 @@
         "showThresholdMarkers": true,
         "sizing": "auto"
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -921,7 +911,7 @@
         "showThresholdMarkers": true,
         "sizing": "auto"
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -1002,7 +992,7 @@
         "showThresholdMarkers": true,
         "sizing": "auto"
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -1093,7 +1083,7 @@
         "showThresholdMarkers": true,
         "sizing": "auto"
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -1143,7 +1133,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "#FF00FF",
+                "color": "#0079ef",
                 "value": 0
               },
               {
@@ -1182,7 +1172,7 @@
         "showThresholdMarkers": true,
         "sizing": "auto"
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -1266,7 +1256,7 @@
         "textMode": "auto",
         "wideLayout": true
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -1351,7 +1341,7 @@
         "textMode": "auto",
         "wideLayout": true
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -1436,7 +1426,7 @@
         "textMode": "auto",
         "wideLayout": true
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -1518,7 +1508,7 @@
         "textMode": "auto",
         "wideLayout": true
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -1600,7 +1590,7 @@
         "textMode": "auto",
         "wideLayout": true
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -1683,7 +1673,7 @@
         "textMode": "auto",
         "wideLayout": true
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -1725,7 +1715,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "fixedColor": "#00FFFF",
+            "fixedColor": "purple",
             "mode": "fixed"
           },
           "decimals": 0,
@@ -1752,7 +1742,7 @@
       },
       "id": 369,
       "options": {
-        "colorMode": "value",
+        "colorMode": "background",
         "graphMode": "none",
         "justifyMode": "auto",
         "orientation": "auto",
@@ -1772,7 +1762,7 @@
         "textMode": "name",
         "wideLayout": true
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -1799,7 +1789,8 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "fixedColor": "purple",
+            "mode": "fixed"
           },
           "mappings": [
             {
@@ -1835,12 +1826,12 @@
                   "text": "FULL"
                 },
                 "6": {
-                  "color": "#FF00FF",
+                  "color": "#3ab1ff",
                   "index": 6,
                   "text": "VALIDATING"
                 },
                 "7": {
-                  "color": "#FF00FF",
+                  "color": "purple",
                   "index": 7,
                   "text": "PROPOSING"
                 }
@@ -1853,7 +1844,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "#9D00FF",
+                "color": "purple",
                 "value": 0
               },
               {
@@ -1869,7 +1860,7 @@
                 "value": 6
               },
               {
-                "color": "#FF00FF",
+                "color": "#0079ef",
                 "value": 7
               }
             ]
@@ -1886,7 +1877,7 @@
       },
       "id": 384,
       "options": {
-        "colorMode": "value",
+        "colorMode": "background",
         "graphMode": "none",
         "justifyMode": "center",
         "orientation": "auto",
@@ -1905,7 +1896,7 @@
         "textMode": "auto",
         "wideLayout": true
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -1932,7 +1923,8 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "fixedColor": "purple",
+            "mode": "fixed"
           },
           "decimals": 0,
           "mappings": [],
@@ -1943,7 +1935,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "#FF00FF",
+                "color": "#0079ef",
                 "value": 0
               }
             ]
@@ -1960,7 +1952,7 @@
       },
       "id": 353,
       "options": {
-        "colorMode": "value",
+        "colorMode": "background",
         "graphMode": "area",
         "justifyMode": "auto",
         "orientation": "auto",
@@ -1979,7 +1971,7 @@
         "textMode": "auto",
         "wideLayout": true
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -2050,7 +2042,7 @@
         "textMode": "value",
         "wideLayout": true
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -2140,7 +2132,7 @@
         "textMode": "value",
         "wideLayout": true
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -2235,7 +2227,7 @@
         "textMode": "value_and_name",
         "wideLayout": true
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -2291,7 +2283,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "fixedColor": "#00FFFF",
+            "fixedColor": "#9D00FF",
             "mode": "fixed"
           },
           "decimals": 0,
@@ -2319,7 +2311,7 @@
       },
       "id": 397,
       "options": {
-        "colorMode": "value",
+        "colorMode": "background",
         "graphMode": "area",
         "justifyMode": "auto",
         "orientation": "auto",
@@ -2338,7 +2330,7 @@
         "textMode": "auto",
         "wideLayout": false
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -2366,7 +2358,8 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "fixedColor": "#9D00FF",
+            "mode": "fixed"
           },
           "decimals": 0,
           "mappings": [],
@@ -2406,7 +2399,7 @@
       },
       "id": 394,
       "options": {
-        "colorMode": "value",
+        "colorMode": "background",
         "graphMode": "area",
         "justifyMode": "auto",
         "orientation": "auto",
@@ -2425,7 +2418,7 @@
         "textMode": "auto",
         "wideLayout": false
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -2453,7 +2446,8 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "fixedColor": "#9D00FF",
+            "mode": "fixed"
           },
           "mappings": [],
           "max": 100,
@@ -2488,7 +2482,7 @@
       },
       "id": 399,
       "options": {
-        "colorMode": "value",
+        "colorMode": "background",
         "graphMode": "area",
         "justifyMode": "auto",
         "orientation": "auto",
@@ -2507,7 +2501,7 @@
         "textMode": "auto",
         "wideLayout": true
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -2589,7 +2583,7 @@
         "showThresholdMarkers": true,
         "sizing": "auto"
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -2629,7 +2623,7 @@
             "steps": [
               {
                 "color": "#FF00FF",
-                "value": null
+                "value": 0
               },
               {
                 "color": "#FF00FF",
@@ -2666,7 +2660,7 @@
         "showThresholdMarkers": true,
         "sizing": "auto"
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -2754,7 +2748,7 @@
         "showThresholdMarkers": true,
         "sizing": "auto"
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -2831,7 +2825,7 @@
         "showThresholdMarkers": true,
         "sizing": "auto"
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -2909,7 +2903,7 @@
         "showThresholdMarkers": true,
         "sizing": "auto"
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -2937,7 +2931,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "fixedColor": "#00FFFF",
+            "fixedColor": "#9D00FF",
             "mode": "fixed"
           },
           "decimals": 1,
@@ -2967,7 +2961,7 @@
       "hideTimeOverride": true,
       "id": 341,
       "options": {
-        "colorMode": "value",
+        "colorMode": "background",
         "graphMode": "area",
         "justifyMode": "auto",
         "orientation": "auto",
@@ -2986,7 +2980,7 @@
         "textMode": "auto",
         "wideLayout": true
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -3015,7 +3009,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "fixedColor": "#00FFFF",
+            "fixedColor": "#9D00FF",
             "mode": "fixed"
           },
           "decimals": 0,
@@ -3043,7 +3037,7 @@
       "hideTimeOverride": true,
       "id": 371,
       "options": {
-        "colorMode": "value",
+        "colorMode": "background",
         "graphMode": "area",
         "justifyMode": "auto",
         "orientation": "auto",
@@ -3062,7 +3056,7 @@
         "textMode": "auto",
         "wideLayout": true
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -3091,7 +3085,8 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "fixedColor": "#9D00FF",
+            "mode": "fixed"
           },
           "decimals": 0,
           "mappings": [],
@@ -3102,7 +3097,7 @@
             "steps": [
               {
                 "color": "#9D00FF",
-                "value": null
+                "value": 0
               },
               {
                 "color": "#FF00FF",
@@ -3131,7 +3126,7 @@
       "hideTimeOverride": true,
       "id": 344,
       "options": {
-        "colorMode": "value",
+        "colorMode": "background",
         "graphMode": "area",
         "justifyMode": "auto",
         "orientation": "auto",
@@ -3150,7 +3145,7 @@
         "textMode": "auto",
         "wideLayout": true
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -3233,7 +3228,7 @@
         "sizing": "auto",
         "text": {}
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -3314,7 +3309,7 @@
         "showThresholdMarkers": true,
         "sizing": "auto"
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -3395,7 +3390,7 @@
         "showThresholdMarkers": true,
         "sizing": "auto"
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -3472,7 +3467,7 @@
         "showThresholdMarkers": true,
         "sizing": "auto"
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -3554,7 +3549,7 @@
         "showThresholdMarkers": true,
         "sizing": "auto"
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -3592,7 +3587,8 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "fixedColor": "#9D00FF",
+            "mode": "fixed"
           },
           "decimals": 1,
           "mappings": [],
@@ -3629,7 +3625,7 @@
       "hideTimeOverride": true,
       "id": 360,
       "options": {
-        "colorMode": "value",
+        "colorMode": "background",
         "graphMode": "area",
         "justifyMode": "auto",
         "orientation": "auto",
@@ -3648,7 +3644,7 @@
         "textMode": "auto",
         "wideLayout": true
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -3677,7 +3673,8 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "fixedColor": "#9D00FF",
+            "mode": "fixed"
           },
           "mappings": [],
           "noValue": "waiting",
@@ -3707,7 +3704,7 @@
       "hideTimeOverride": true,
       "id": 374,
       "options": {
-        "colorMode": "value",
+        "colorMode": "background",
         "graphMode": "area",
         "justifyMode": "auto",
         "orientation": "auto",
@@ -3726,7 +3723,7 @@
         "textMode": "auto",
         "wideLayout": true
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -3755,7 +3752,8 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "thresholds"
+            "fixedColor": "#9d00ff",
+            "mode": "fixed"
           },
           "mappings": [],
           "min": 0,
@@ -3765,7 +3763,7 @@
             "steps": [
               {
                 "color": "#9D00FF",
-                "value": null
+                "value": 0
               },
               {
                 "color": "#FF00FF",
@@ -3794,7 +3792,7 @@
       "hideTimeOverride": true,
       "id": 358,
       "options": {
-        "colorMode": "value",
+        "colorMode": "background",
         "graphMode": "area",
         "justifyMode": "auto",
         "orientation": "auto",
@@ -3813,7 +3811,7 @@
         "textMode": "auto",
         "wideLayout": true
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -3896,7 +3894,7 @@
         "showThresholdMarkers": true,
         "sizing": "auto"
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -3976,7 +3974,7 @@
         "showThresholdMarkers": true,
         "sizing": "auto"
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -4056,7 +4054,7 @@
         "showThresholdMarkers": true,
         "sizing": "auto"
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -4138,7 +4136,7 @@
         "showThresholdMarkers": true,
         "sizing": "auto"
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -4177,7 +4175,7 @@
             "steps": [
               {
                 "color": "#9D00FF",
-                "value": null
+                "value": 0
               },
               {
                 "color": "#FF00FF",
@@ -4215,7 +4213,7 @@
         "showThresholdMarkers": true,
         "sizing": "auto"
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -4243,8 +4241,8 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "fixedColor": "#00FFFF",
-            "mode": "thresholds"
+            "fixedColor": "#0079ef",
+            "mode": "shades"
           },
           "custom": {
             "axisBorderShow": false,
@@ -4270,6 +4268,7 @@
               "type": "linear"
             },
             "showPoints": "auto",
+            "showValues": false,
             "spanNulls": true,
             "stacking": {
               "group": "A",
@@ -4326,7 +4325,7 @@
           "sort": "none"
         }
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -4354,7 +4353,8 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "palette-classic"
+            "fixedColor": "#a63aff",
+            "mode": "shades"
           },
           "custom": {
             "axisBorderShow": false,
@@ -4380,6 +4380,7 @@
               "type": "linear"
             },
             "showPoints": "never",
+            "showValues": false,
             "spanNulls": false,
             "stacking": {
               "group": "A",
@@ -4452,7 +4453,7 @@
           "sort": "none"
         }
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -4497,7 +4498,8 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "palette-classic"
+            "fixedColor": "#0079ef",
+            "mode": "fixed"
           },
           "custom": {
             "axisBorderShow": false,
@@ -4509,7 +4511,7 @@
             "barWidthFactor": 0.6,
             "drawStyle": "line",
             "fillOpacity": 10,
-            "gradientMode": "none",
+            "gradientMode": "opacity",
             "hideFrom": {
               "legend": false,
               "tooltip": false,
@@ -4523,6 +4525,7 @@
               "type": "linear"
             },
             "showPoints": "never",
+            "showValues": false,
             "spanNulls": false,
             "stacking": {
               "group": "A",
@@ -4566,7 +4569,7 @@
           "sort": "none"
         }
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -4599,7 +4602,8 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "palette-classic"
+            "fixedColor": "#ffaa00",
+            "mode": "shades"
           },
           "custom": {
             "axisBorderShow": false,
@@ -4619,12 +4623,16 @@
             },
             "insertNulls": false,
             "lineInterpolation": "linear",
+            "lineStyle": {
+              "fill": "solid"
+            },
             "lineWidth": 1,
             "pointSize": 5,
             "scaleDistribution": {
               "type": "linear"
             },
             "showPoints": "auto",
+            "showValues": false,
             "spanNulls": false,
             "stacking": {
               "group": "A",
@@ -4671,7 +4679,7 @@
           "sort": "none"
         }
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -4697,7 +4705,8 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "palette-classic"
+            "fixedColor": "#a63aff",
+            "mode": "fixed"
           },
           "custom": {
             "axisBorderShow": false,
@@ -4723,6 +4732,7 @@
               "type": "linear"
             },
             "showPoints": "auto",
+            "showValues": false,
             "spanNulls": false,
             "stacking": {
               "group": "A",
@@ -4770,7 +4780,7 @@
           "sort": "none"
         }
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -4796,7 +4806,8 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "palette-classic"
+            "fixedColor": "#0079ef",
+            "mode": "fixed"
           },
           "custom": {
             "axisBorderShow": false,
@@ -4822,6 +4833,7 @@
               "type": "linear"
             },
             "showPoints": "auto",
+            "showValues": false,
             "spanNulls": false,
             "stacking": {
               "group": "A",
@@ -4868,7 +4880,7 @@
           "sort": "none"
         }
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -4904,7 +4916,8 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "palette-classic"
+            "fixedColor": "#a63aff",
+            "mode": "shades"
           },
           "custom": {
             "axisBorderShow": false,
@@ -4930,6 +4943,7 @@
               "type": "linear"
             },
             "showPoints": "auto",
+            "showValues": false,
             "spanNulls": false,
             "stacking": {
               "group": "A",
@@ -4977,7 +4991,7 @@
           "sort": "none"
         }
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -5013,7 +5027,8 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "palette-classic"
+            "fixedColor": "#9D00FF",
+            "mode": "fixed"
           },
           "custom": {
             "axisBorderShow": false,
@@ -5039,6 +5054,7 @@
               "type": "linear"
             },
             "showPoints": "auto",
+            "showValues": false,
             "spanNulls": false,
             "stacking": {
               "group": "A",
@@ -5073,6 +5089,7 @@
       },
       "id": 387,
       "options": {
+        "colorMode": "background",
         "legend": {
           "calcs": [],
           "displayMode": "list",
@@ -5085,7 +5102,7 @@
           "sort": "none"
         }
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -5111,7 +5128,8 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "palette-classic"
+            "fixedColor": "#dc4d53",
+            "mode": "fixed"
           },
           "custom": {
             "axisBorderShow": false,
@@ -5137,6 +5155,7 @@
               "type": "linear"
             },
             "showPoints": "auto",
+            "showValues": false,
             "spanNulls": false,
             "stacking": {
               "group": "A",
@@ -5184,7 +5203,7 @@
           "sort": "none"
         }
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -5210,7 +5229,8 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "palette-classic"
+            "fixedColor": "#29ceff",
+            "mode": "fixed"
           },
           "custom": {
             "axisBorderShow": false,
@@ -5236,6 +5256,7 @@
               "type": "linear"
             },
             "showPoints": "never",
+            "showValues": false,
             "spanNulls": false,
             "stacking": {
               "group": "A",
@@ -5279,7 +5300,7 @@
           "sort": "none"
         }
       },
-      "pluginVersion": "12.1.1",
+      "pluginVersion": "12.3.0",
       "targets": [
         {
           "datasource": {
@@ -21228,7 +21249,7 @@
   ],
   "preload": false,
   "refresh": "5s",
-  "schemaVersion": 41,
+  "schemaVersion": 42,
   "tags": [],
   "templating": {
     "list": [
@@ -21237,6 +21258,7 @@
           "text": "VictoriaMetrics",
           "value": "victoria"
         },
+        "hide": 2,
         "includeAll": false,
         "label": "Datasource",
         "name": "DS_VICTORIAMETRICS",
@@ -21247,6 +21269,7 @@
         "type": "datasource"
       },
       {
+        "allowCustomValue": true,
         "current": {
           "text": "node",
           "value": "node"
@@ -21256,6 +21279,7 @@
           "uid": "victoria"
         },
         "definition": "",
+        "hide": 2,
         "includeAll": false,
         "label": "Job",
         "name": "job",
@@ -21279,6 +21303,7 @@
           "uid": "victoria"
         },
         "definition": "label_values(node_uname_info{job=\"$job\"}, nodename)",
+        "hide": 2,
         "includeAll": false,
         "label": "Nodename",
         "name": "nodename",
@@ -21302,6 +21327,7 @@
           "uid": "victoria"
         },
         "definition": "label_values(node_uname_info{job=\"$job\", nodename=\"$nodename\"}, instance)",
+        "hide": 2,
         "includeAll": false,
         "label": "Instance",
         "name": "node",
@@ -21340,6 +21366,7 @@
     "to": "now"
   },
   "timepicker": {
+    "hidden": true,
     "refresh_intervals": [
       "1s",
       "5s",
@@ -21356,5 +21383,7 @@
   },
   "timezone": "",
   "title": "XRPL Validator Dashboard Cyberpunk",
-  "uid": "xrpl-validator-monitor-cyberpunk"
+  "uid": "xrpl-validator-monitor-cyberpunk",
+  "version": 23,
+  "weekStart": ""
 }
