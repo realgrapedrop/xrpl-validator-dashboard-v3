@@ -9,7 +9,7 @@
 - [Prerequisites](#prerequisites)
 - [Installation](#installation)
 - [Uninstalling](#uninstalling)
-- [Getting Updates](#getting-updates)
+- [Updates](#updates)
 - [Troubleshooting](#troubleshooting)
 - [Getting Help](#getting-help)
 - [Related Documentation](#related-documentation)
@@ -191,7 +191,7 @@ docker network rm xrpl-monitor-network 2>/dev/null || true
 
 ---
 
-# Getting Updates
+# Updates
 
 After installation, updates are applied in two simple steps:
 
