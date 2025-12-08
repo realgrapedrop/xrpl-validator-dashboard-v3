@@ -1202,9 +1202,10 @@ update_dashboard_menu() {
     docker compose build collector state-exporter uptime-exporter
     print_status "Containers rebuilt"
 
-    # Stop Grafana and remove its volume to clear provisioning state
+    # Stop Grafana, remove container and volume to clear provisioning state
     print_info "Resetting Grafana to apply new features..."
     docker compose stop grafana 2>/dev/null
+    docker rm xrpl-monitor-grafana 2>/dev/null || true
     docker volume rm xrpl-monitor-grafana-data 2>/dev/null || true
     print_status "Grafana data reset"
 
@@ -1213,7 +1214,7 @@ update_dashboard_menu() {
     docker compose up -d --force-recreate
     print_status "Services restarted"
 
-    # Wait for Grafana to be ready
+    # Wait for Grafana to be ready (check health endpoint)
     print_info "Waiting for Grafana to start..."
     local max_wait=60
     local wait_count=0
@@ -1230,6 +1231,17 @@ update_dashboard_menu() {
         print_warning "You may need to manually import dashboards and set password"
         return
     fi
+
+    # Wait a bit more for Grafana to fully initialize, then verify default auth works
+    sleep 3
+    local auth_check
+    auth_check=$(curl -s -u "admin:admin" "http://localhost:${GRAFANA_PORT}/api/org" 2>/dev/null)
+    if ! echo "$auth_check" | grep -q '"id":1'; then
+        print_error "Grafana started but default credentials don't work"
+        print_error "Please check Grafana logs: docker logs xrpl-monitor-grafana"
+        return
+    fi
+    print_status "Grafana ready"
 
     # Import dashboards via API
     print_info "Importing dashboards..."
