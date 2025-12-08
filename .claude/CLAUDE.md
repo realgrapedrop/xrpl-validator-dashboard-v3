@@ -25,7 +25,30 @@ git fetch ga && git merge ga/main
 
 ---
 
-## ⛔ #2 HARD RULE: NO CLAUDE ATTRIBUTION IN PUBLIC REPO
+## ⛔ #2 HARD RULE: ASK BEFORE COPYING TO GA LOCAL REPO
+
+**ALWAYS ask for user approval before copying files to the GA local repo.**
+
+| Action | Allowed? |
+|--------|----------|
+| Copy files to GA local repo without asking | ❌ **NEVER** |
+| Ask user for approval, then copy if approved | ✅ YES |
+
+**Why?**
+- Some changes need to be tested before going to GA
+- User needs to review what's being staged for release
+- Prevents untested code from accidentally being released
+
+**Correct workflow:**
+1. Make changes in v3 dev repo
+2. Commit to v3 dev repo
+3. **ASK:** "Ready to copy to GA local repo?"
+4. Wait for user approval
+5. Only then copy files to `/home/grapedrop/projects/xrpl-validator-dashboard/`
+
+---
+
+## ⛔ #3 HARD RULE: NO CLAUDE ATTRIBUTION IN PUBLIC REPO
 
 **The public repo `realgrapedrop/xrpl-validator-dashboard` must NEVER contain Claude attribution.**
 
