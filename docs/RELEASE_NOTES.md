@@ -162,8 +162,9 @@ Dashboard's 1-second refresh captures real state transitions. During consensus, 
 If you installed v3.0.0 and want editable contact points, a reinstall is required:
 ```bash
 git pull
-sudo ./uninstall.sh    # Select --> [Enter] Continue to select components
-                       # Keep VictoriaMetrics data and Keep Docker & Docker Compose
+sudo ./uninstall.sh
+# Select --> [Enter] Continue to select components
+# Note   --> Keep VictoriaMetrics data and Keep Docker & Docker Compose
 sudo ./install.sh
 ```
 During uninstall, you can keep:
