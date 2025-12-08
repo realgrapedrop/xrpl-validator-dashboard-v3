@@ -1130,7 +1130,8 @@ update_dashboard_menu() {
     # Ask about keeping dashboard copies
     echo ""
     echo "Keep your current dashboards for comparison after update?"
-    echo "  (They will appear as 'XRPL Validator Dashboard-TIMESTAMP' in Grafana)"
+    echo "  - Main & Cyberpunk dashboards will be re-imported with timestamps"
+    echo "  - Any custom dashboards will be saved to data/dashboard-backups/"
     echo ""
     read -p "Keep copies? (yes/no) [yes]: " keep_copies </dev/tty
     keep_copies=${keep_copies:-yes}
@@ -1139,15 +1140,16 @@ update_dashboard_menu() {
     local timestamp=$(date +%Y%m%d-%H%M%S)
     local saved_main=""
     local saved_cyberpunk=""
+    local saved_user_dashboards=0
 
     if [ "$keep_copies" = "yes" ] || [ "$keep_copies" = "y" ]; then
         print_info "Exporting current dashboards..."
+        mkdir -p data/dashboard-backups
 
         # Export main dashboard
         local main_export=$(curl -s -u "${grafana_user}:${new_password}" "http://localhost:${GRAFANA_PORT:-3000}/api/dashboards/uid/xrpl-validator-monitor-full" 2>/dev/null)
         if echo "$main_export" | jq -e '.dashboard' > /dev/null 2>&1; then
             saved_main="XRPL Validator Dashboard-${timestamp}"
-            mkdir -p data/dashboard-backups
             echo "$main_export" | jq '.dashboard' > "data/dashboard-backups/main-${timestamp}.json"
             print_status "Main dashboard exported"
         fi
@@ -1158,6 +1160,42 @@ update_dashboard_menu() {
             saved_cyberpunk="XRPL Validator Dashboard Cyberpunk-${timestamp}"
             echo "$cyberpunk_export" | jq '.dashboard' > "data/dashboard-backups/cyberpunk-${timestamp}.json"
             print_status "Cyberpunk dashboard exported"
+        fi
+
+        # Export ALL other dashboards (user-created ones)
+        # Get list of all dashboard UIDs, excluding our known ones and backup copies
+        local all_dashboards=$(curl -s -u "${grafana_user}:${new_password}" "http://localhost:${GRAFANA_PORT:-3000}/api/search?type=dash-db" 2>/dev/null)
+        if echo "$all_dashboards" | jq -e '.' > /dev/null 2>&1; then
+            mkdir -p "data/dashboard-backups/user-dashboards-${timestamp}"
+
+            # Loop through each dashboard
+            echo "$all_dashboards" | jq -r '.[] | "\(.uid)|\(.title)"' | while IFS='|' read -r uid title; do
+                # Skip our known dashboards and backup copies
+                case "$uid" in
+                    xrpl-validator-monitor-full|xrpl-validator-monitor-cyberpunk|backup-main-*|backup-cyberpunk-*)
+                        continue
+                        ;;
+                esac
+
+                # Export this user dashboard
+                local dash_export=$(curl -s -u "${grafana_user}:${new_password}" "http://localhost:${GRAFANA_PORT:-3000}/api/dashboards/uid/${uid}" 2>/dev/null)
+                if echo "$dash_export" | jq -e '.dashboard' > /dev/null 2>&1; then
+                    # Sanitize filename
+                    local safe_title=$(echo "$title" | tr -cd '[:alnum:] _-' | tr ' ' '_')
+                    echo "$dash_export" | jq '.dashboard' > "data/dashboard-backups/user-dashboards-${timestamp}/${safe_title}.json"
+                    echo "    Exported: $title"
+                    saved_user_dashboards=$((saved_user_dashboards + 1))
+                fi
+            done
+
+            # Check if any user dashboards were saved
+            local user_dash_count=$(ls -1 "data/dashboard-backups/user-dashboards-${timestamp}/" 2>/dev/null | wc -l)
+            if [ "$user_dash_count" -gt 0 ]; then
+                print_status "$user_dash_count custom dashboard(s) exported"
+            else
+                # Remove empty directory
+                rmdir "data/dashboard-backups/user-dashboards-${timestamp}" 2>/dev/null
+            fi
         fi
     fi
 
@@ -1374,7 +1412,25 @@ update_dashboard_menu() {
         fi
         echo ""
         echo "You can find them in the Grafana dashboard list."
-        echo "JSON backups are also saved in: data/dashboard-backups/"
+    fi
+
+    # Show user dashboard backup info
+    if [ -d "data/dashboard-backups/user-dashboards-${timestamp}" ]; then
+        local user_count=$(ls -1 "data/dashboard-backups/user-dashboards-${timestamp}/" 2>/dev/null | wc -l)
+        if [ "$user_count" -gt 0 ]; then
+            echo ""
+            echo -e "${YELLOW}Custom dashboards saved to:${NC}"
+            echo "  data/dashboard-backups/user-dashboards-${timestamp}/"
+            echo ""
+            echo "To restore a custom dashboard:"
+            echo "  1. Go to Grafana → Dashboards → New → Import"
+            echo "  2. Upload the JSON file from the backup folder"
+        fi
+    fi
+
+    if [ -n "$saved_main" ] || [ -n "$saved_cyberpunk" ]; then
+        echo ""
+        echo "All JSON backups: data/dashboard-backups/"
     fi
     echo ""
 }
