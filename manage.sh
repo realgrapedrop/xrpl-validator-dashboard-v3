@@ -1106,6 +1106,27 @@ update_dashboard_menu() {
         return
     fi
 
+    # Verify Grafana credentials before proceeding
+    # This ensures only authorized users can run the update
+    echo ""
+    echo "Enter your current Grafana credentials to proceed:"
+    read -p "  Username [admin]: " grafana_user </dev/tty
+    grafana_user=${grafana_user:-admin}
+    read -s -p "  Password: " new_password </dev/tty
+    echo ""
+
+    # Verify credentials (use /api/org which requires authentication, not /api/health which doesn't)
+    print_info "Verifying credentials..."
+    local auth_response
+    auth_response=$(curl -s -u "${grafana_user}:${new_password}" "http://localhost:${GRAFANA_PORT:-3000}/api/org" 2>/dev/null)
+    if ! echo "$auth_response" | grep -q '"id":1'; then
+        echo ""
+        print_error "Invalid Grafana credentials. Update cancelled."
+        echo ""
+        return
+    fi
+    print_status "Credentials verified"
+
     # Ask about keeping dashboard copies
     echo ""
     echo "Keep your current dashboards for comparison after update?"
@@ -1120,63 +1141,25 @@ update_dashboard_menu() {
     local saved_cyberpunk=""
 
     if [ "$keep_copies" = "yes" ] || [ "$keep_copies" = "y" ]; then
-        echo ""
-        echo "To export your current dashboards, enter your Grafana credentials:"
-        read -p "  Grafana username [admin]: " grafana_user </dev/tty
-        grafana_user=${grafana_user:-admin}
-        read -s -p "  Grafana password: " current_password </dev/tty
-        echo ""
-
         print_info "Exporting current dashboards..."
 
-        # Test credentials
-        if curl -s -u "${grafana_user}:${current_password}" "http://localhost:${GRAFANA_PORT:-3000}/api/health" 2>/dev/null | grep -q "ok"; then
-            # Export main dashboard
-            local main_export=$(curl -s -u "${grafana_user}:${current_password}" "http://localhost:${GRAFANA_PORT:-3000}/api/dashboards/uid/xrpl-validator-monitor-full" 2>/dev/null)
-            if echo "$main_export" | jq -e '.dashboard' > /dev/null 2>&1; then
-                saved_main="XRPL Validator Dashboard-${timestamp}"
-                mkdir -p data/dashboard-backups
-                echo "$main_export" | jq '.dashboard' > "data/dashboard-backups/main-${timestamp}.json"
-                print_status "Main dashboard exported"
-            fi
+        # Export main dashboard
+        local main_export=$(curl -s -u "${grafana_user}:${new_password}" "http://localhost:${GRAFANA_PORT:-3000}/api/dashboards/uid/xrpl-validator-monitor-full" 2>/dev/null)
+        if echo "$main_export" | jq -e '.dashboard' > /dev/null 2>&1; then
+            saved_main="XRPL Validator Dashboard-${timestamp}"
+            mkdir -p data/dashboard-backups
+            echo "$main_export" | jq '.dashboard' > "data/dashboard-backups/main-${timestamp}.json"
+            print_status "Main dashboard exported"
+        fi
 
-            # Export cyberpunk dashboard
-            local cyberpunk_export=$(curl -s -u "${grafana_user}:${current_password}" "http://localhost:${GRAFANA_PORT:-3000}/api/dashboards/uid/xrpl-validator-monitor-cyberpunk" 2>/dev/null)
-            if echo "$cyberpunk_export" | jq -e '.dashboard' > /dev/null 2>&1; then
-                saved_cyberpunk="XRPL Validator Dashboard Cyberpunk-${timestamp}"
-                echo "$cyberpunk_export" | jq '.dashboard' > "data/dashboard-backups/cyberpunk-${timestamp}.json"
-                print_status "Cyberpunk dashboard exported"
-            fi
-        else
-            print_warning "Could not connect to Grafana with those credentials"
-            print_info "Continuing without exporting current dashboards..."
-            saved_main=""
-            saved_cyberpunk=""
+        # Export cyberpunk dashboard
+        local cyberpunk_export=$(curl -s -u "${grafana_user}:${new_password}" "http://localhost:${GRAFANA_PORT:-3000}/api/dashboards/uid/xrpl-validator-monitor-cyberpunk" 2>/dev/null)
+        if echo "$cyberpunk_export" | jq -e '.dashboard' > /dev/null 2>&1; then
+            saved_cyberpunk="XRPL Validator Dashboard Cyberpunk-${timestamp}"
+            echo "$cyberpunk_export" | jq '.dashboard' > "data/dashboard-backups/cyberpunk-${timestamp}.json"
+            print_status "Cyberpunk dashboard exported"
         fi
     fi
-
-    # Get desired Grafana password for after reset
-    echo ""
-    echo "After the update, Grafana will reset. Set your new password:"
-    while true; do
-        read -s -p "  Enter new Grafana password: " new_password </dev/tty
-        echo ""
-        if [ -z "$new_password" ]; then
-            echo -e "${RED}Password cannot be empty${NC}"
-            continue
-        fi
-        if [ ${#new_password} -lt 4 ]; then
-            echo -e "${RED}Password must be at least 4 characters${NC}"
-            continue
-        fi
-        read -s -p "  Confirm password: " confirm_password </dev/tty
-        echo ""
-        if [ "$new_password" != "$confirm_password" ]; then
-            echo -e "${RED}Passwords do not match${NC}"
-            continue
-        fi
-        break
-    done
 
     echo ""
     print_info "Proceeding with update..."
@@ -1335,10 +1318,11 @@ update_dashboard_menu() {
         -u "admin:admin" -H "Content-Type: application/json" \
         -d "{\"password\": \"${new_password}\"}" 2>&1)
 
-    if echo "$pw_response" | grep -q "changed"; then
+    if echo "$pw_response" | grep -qi "updated"; then
         print_status "Password updated"
     else
         print_warning "Could not update password automatically"
+        print_warning "API response: $pw_response"
         print_info "Default password is 'admin' - change it on first login"
     fi
 
