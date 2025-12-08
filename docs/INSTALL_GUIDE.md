@@ -9,7 +9,7 @@
 - [Prerequisites](#prerequisites)
 - [Installation](#installation)
 - [Uninstalling](#uninstalling)
-- [Updates & Maintenance](#updates--maintenance)
+- [How To Get Updates](#how-to-get-updates)
 - [Troubleshooting](#troubleshooting)
 - [Getting Help](#getting-help)
 - [Related Documentation](#related-documentation)
@@ -131,6 +131,16 @@ docker ps --format "table {{.Names}}\t{{.Status}}" | grep xrpl-monitor
 
 Expected output shows 6-8 containers with "Up" status.
 
+To verify metrics are flowing:
+
+```bash
+docker compose logs -f collector    # Press Ctrl+C to exit
+```
+
+Look for: `INFO Connected to rippled WebSocket` and `INFO Metrics written to VictoriaMetrics`
+
+> **Note:** If you just installed rippled, some panels show "No data" initially. This is normal—panels like Ledgers Per Minute require 1-6 hours of sync time.
+
 ### Step 5: Access Dashboard
 
 Open your browser to: `http://localhost:3000`
@@ -181,28 +191,57 @@ docker network rm xrpl-monitor-network 2>/dev/null || true
 
 ---
 
-# Updates & Maintenance
+# How To Get Updates
 
-### Post-Installation Verification
+After installation, updates are applied in two simple steps:
 
-After installation, verify metrics are flowing:
+### Step 1: Pull Latest Code
 
 ```bash
-docker compose logs -f collector
+cd /path/to/xrpl-validator-dashboard
+git pull
 ```
 
-Look for:
+This downloads the latest changes including:
+- Bug fixes and improvements
+- New dashboard panels and features
+- Updated alert rules
+- Exporter and collector enhancements
+
+### Step 2: Apply Updates
+
+```bash
+./manage.sh    # Select option 10 "Apply Updates"
 ```
-INFO Connected to rippled WebSocket
-INFO Subscribed to ledger stream
-INFO Metrics written to VictoriaMetrics
+
+Option 10 automatically:
+- Regenerates config files from your `.env` settings
+- Rebuilds containers with code changes
+- Restarts all services
+- Backs up and preserves your dashboards
+
+### Check for Available Updates
+
+To see what updates are available before pulling:
+
+```bash
+git fetch origin
+git log HEAD..origin/main --oneline
 ```
 
-If you just installed rippled, some panels show "No data" initially. This is normal - panels like Ledgers Per Minute require 1-6 hours of sync time.
+### Dashboard Preservation
 
-### Using manage.sh
+Your dashboards are automatically protected during updates:
+- Main and Cyberpunk dashboards get timestamped backup copies
+- Custom dashboards you created are preserved with timestamps
+- Previous backup copies accumulate (not overwritten)
+- JSON backups saved to `data/dashboard-backups/` for manual recovery
 
-The `manage.sh` script is the primary tool for managing XRPL Monitor. Run `./manage.sh` for an interactive menu or use command-line mode:
+---
+
+## Using manage.sh
+
+The `manage.sh` script is your primary tool for managing XRPL Monitor—including applying updates. Run `./manage.sh` for an interactive menu or use command-line mode:
 
 ```bash
 ./manage.sh                      # Interactive menu
@@ -232,55 +271,6 @@ The `manage.sh` script is the primary tool for managing XRPL Monitor. Run `./man
 | 11 | Setup Gmail Alerts | Configure email notifications |
 | 12 | Advanced settings | Retention period, restore defaults |
 | 13 | Exit | Exit the management console |
-
-### Updating XRPL Monitor
-
-> **How do I get updates after installation?**
->
-> Updates are applied in two simple steps: pull the latest code, then run option 10.
-
-#### Step 1: Pull Latest Code
-
-```bash
-cd /path/to/xrpl-validator-dashboard
-git pull
-```
-
-This downloads the latest changes including:
-- Bug fixes and improvements
-- New dashboard panels and features
-- Updated alert rules
-- Exporter and collector enhancements
-- Documentation updates
-
-#### Step 2: Apply Updates
-
-```bash
-./manage.sh    # Select option 10 "Apply Updates"
-```
-
-Option 10 automatically:
-- Regenerates config files from your `.env` settings
-- Rebuilds containers with code changes
-- Restarts all services
-- Backs up and preserves your dashboards
-
-#### Dashboard Preservation
-
-Your dashboards are automatically protected during updates:
-- Main and Cyberpunk dashboards get timestamped backup copies
-- Custom dashboards you created are preserved with timestamps
-- Previous backup copies accumulate (not overwritten)
-- JSON backups saved to `data/dashboard-backups/` for manual recovery
-
-#### Check for Available Updates
-
-```bash
-git fetch origin
-git log HEAD..origin/main --oneline
-```
-
-This shows pending updates without applying them.
 
 ### Customizing Ports
 
