@@ -48,26 +48,27 @@ git fetch ga && git merge ga/main
 
 ---
 
-## ⛔ #3 HARD RULE: NO CLAUDE ATTRIBUTION IN PUBLIC REPO
+## ⛔ #3 HARD RULE: NO CLAUDE ATTRIBUTION IN ANY REPO
 
-**The public repo `realgrapedrop/xrpl-validator-dashboard` must NEVER contain Claude attribution.**
+**ALL commits in BOTH repos must be attributed to grapedrop only.**
 
-For ALL commits to the public GA repo (during release process):
+For ALL commits (both v3 dev and public GA):
 - ❌ NO `Co-Authored-By: Claude <noreply@anthropic.com>`
 - ❌ NO `🤖 Generated with Claude Code` footer
 - ❌ NO references to Claude in commit messages
 - ✅ Clean, professional commit messages only
+- ✅ Author: grapedrop <captain@grapedrop.xyz>
 
-**Example commit for public repo:**
+**Example commit:**
 ```bash
 git commit -m "Add feature X for Y"
 ```
 
 **Repos:**
-- `xrpl-validator-dashboard` (PUBLIC) - **NO Claude attribution EVER, NO direct pushes from dev**
-- `xrpl-validator-dashboard-v3` (PRIVATE) - Claude attribution OK, active development here
+- `xrpl-validator-dashboard` (PUBLIC) - NO Claude attribution, NO direct pushes from dev
+- `xrpl-validator-dashboard-v3` (PRIVATE) - NO Claude attribution (changed from previous rule)
 
-**BEFORE EVERY COMMIT: Check which repo you're in!**
+**BEFORE EVERY COMMIT: No Claude footers or co-author lines!**
 
 ---
 
