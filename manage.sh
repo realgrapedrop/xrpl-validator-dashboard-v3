@@ -1361,6 +1361,38 @@ update_dashboard_menu() {
         fi
     fi
 
+    # Re-import user dashboards from backup folder
+    if [ -d "data/dashboard-backups/user-dashboards-${timestamp}" ]; then
+        local user_files=$(ls -1 "data/dashboard-backups/user-dashboards-${timestamp}/"*.json 2>/dev/null)
+        if [ -n "$user_files" ]; then
+            print_info "Importing your custom dashboards..."
+            local user_counter=1
+            for dash_file in data/dashboard-backups/user-dashboards-${timestamp}/*.json; do
+                if [ -f "$dash_file" ]; then
+                    # Get original title from the JSON
+                    local orig_title=$(jq -r '.title // "Unknown"' "$dash_file" 2>/dev/null)
+                    local new_title="${orig_title}-${timestamp}"
+                    # Use short UID to stay under 40 char limit: bu-COUNTER-TIMESTAMP
+                    local new_uid="bu-${user_counter}-${timestamp}"
+
+                    # Import with new UID and timestamped title
+                    local user_payload
+                    user_payload=$(jq --arg title "$new_title" --arg uid "$new_uid" \
+                        'del(.id) | .uid = $uid | .title = $title | .version = 0 | {dashboard: ., overwrite: true}' \
+                        "$dash_file" 2>/dev/null)
+                    if [ -n "$user_payload" ]; then
+                        echo "$user_payload" | curl -s -X POST "http://localhost:${GRAFANA_PORT}/api/dashboards/db" \
+                            -u "admin:admin" -H "Content-Type: application/json" -d @- > /dev/null 2>&1
+                        echo "    Imported: ${orig_title}"
+                    fi
+                    user_counter=$((user_counter + 1))
+                fi
+            done
+            local imported_count=$(ls -1 "data/dashboard-backups/user-dashboards-${timestamp}/"*.json 2>/dev/null | wc -l)
+            print_status "$imported_count custom dashboard(s) imported"
+        fi
+    fi
+
     # Change admin password LAST (after all imports are done)
     print_info "Setting Grafana password..."
     local pw_response
@@ -1410,27 +1442,27 @@ update_dashboard_menu() {
         if [ -n "$saved_cyberpunk" ]; then
             echo "  - ${saved_cyberpunk}"
         fi
-        echo ""
-        echo "You can find them in the Grafana dashboard list."
     fi
 
-    # Show user dashboard backup info
+    # Show user dashboard info
     if [ -d "data/dashboard-backups/user-dashboards-${timestamp}" ]; then
-        local user_count=$(ls -1 "data/dashboard-backups/user-dashboards-${timestamp}/" 2>/dev/null | wc -l)
+        local user_count=$(ls -1 "data/dashboard-backups/user-dashboards-${timestamp}/"*.json 2>/dev/null | wc -l)
         if [ "$user_count" -gt 0 ]; then
             echo ""
-            echo -e "${YELLOW}Custom dashboards saved to:${NC}"
-            echo "  data/dashboard-backups/user-dashboards-${timestamp}/"
-            echo ""
-            echo "To restore a custom dashboard:"
-            echo "  1. Go to Grafana → Dashboards → New → Import"
-            echo "  2. Upload the JSON file from the backup folder"
+            echo -e "${BLUE}Your custom dashboards have also been imported:${NC}"
+            for dash_file in data/dashboard-backups/user-dashboards-${timestamp}/*.json; do
+                if [ -f "$dash_file" ]; then
+                    local orig_title=$(jq -r '.title // "Unknown"' "$dash_file" 2>/dev/null)
+                    echo "  - ${orig_title}-${timestamp}"
+                fi
+            done
         fi
     fi
 
     if [ -n "$saved_main" ] || [ -n "$saved_cyberpunk" ]; then
         echo ""
-        echo "All JSON backups: data/dashboard-backups/"
+        echo "You can find them all in the Grafana dashboard list."
+        echo "JSON backups saved to: data/dashboard-backups/"
     fi
     echo ""
 }
