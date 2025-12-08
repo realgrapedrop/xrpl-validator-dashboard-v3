@@ -1170,9 +1170,9 @@ update_dashboard_menu() {
 
             # Loop through each dashboard
             echo "$all_dashboards" | jq -r '.[] | "\(.uid)|\(.title)"' | while IFS='|' read -r uid title; do
-                # Skip our known dashboards and backup copies
+                # Skip only the base provisioned dashboards (we export these separately above)
                 case "$uid" in
-                    xrpl-validator-monitor-full|xrpl-validator-monitor-cyberpunk|backup-main-*|backup-cyberpunk-*)
+                    xrpl-validator-monitor-full|xrpl-validator-monitor-cyberpunk)
                         continue
                         ;;
                 esac
