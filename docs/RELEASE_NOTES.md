@@ -150,6 +150,33 @@ Dashboard's 1-second refresh captures real state transitions. During consensus, 
 
 # Changelog
 
+### v3.0.1
+
+**Improvements and How to Apply Fixes**:
+- Contact points now imported via API (users can fully edit/delete)
+- Notification policies imported via API
+- Gmail setup in manage.sh uses Grafana API
+- Cleaner dashboard UI (hidden variables, time picker, dashboard links removed)
+
+**Upgrade Note (existing v3.0.0 installations)**:
+If you installed v3.0.0 and want editable contact points, a reinstall is required:
+```bash
+git pull
+sudo ./uninstall.sh    # Select --> [Enter] Continue to select components
+                       # Keep VictoriaMetrics data and Keep Docker & Docker Compose
+sudo ./install.sh
+```
+During uninstall, you can keep:
+- **VictoriaMetrics data** - preserves all your metrics (agreements, missed, etc.)
+- **Docker & Docker Compose** - no need to reinstall
+
+You must remove:
+- **Grafana data** - required to clear the old provisioned contact point state
+
+Only Grafana settings (password, dashboard customizations) will reset.
+
+---
+
 ### v3.0.0
 
 **Major Changes**:
