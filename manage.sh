@@ -1083,27 +1083,102 @@ update_dashboard_menu() {
     echo -e "${BLUE}                    Update Dashboard                           ${NC}"
     echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
     echo ""
-    echo "This will regenerate configuration files and rebuild containers"
-    echo "to apply any updates from the latest code."
+    echo -e "${YELLOW}⚠️  WARNING: This update will reset Grafana to apply new features.${NC}"
+    echo ""
+    echo "This update will refresh your dashboards with the latest version."
+    echo "You can optionally keep a timestamped copy of your current dashboards"
+    echo "to reference any customizations you made."
+    echo ""
+    echo "What will be preserved:"
+    echo "  - All metrics data (agreements, missed, peer counts, etc.)"
+    echo "  - Your .env settings (ports, SMTP config)"
     echo ""
     echo -e "${YELLOW}IMPORTANT: You should run 'git pull' first to get the latest code.${NC}"
     echo ""
-    read -p "Have you already run 'git pull'? [y/N]: " git_pulled
+    read -p "Do you want to continue? (yes/no) [no]: " confirm </dev/tty
 
-    if [[ ! $git_pulled =~ ^[Yy]$ ]]; then
+    if [ "$confirm" != "yes" ]; then
         echo ""
-        print_info "Please run 'git pull' first, then come back to update."
-        echo ""
-        echo "Commands to run:"
-        echo "  git pull"
-        echo "  ./manage.sh"
+        print_info "Update cancelled."
         echo ""
         return
     fi
 
+    # Ask about keeping dashboard copies
+    echo ""
+    echo "Would you like to keep a copy of your current dashboards?"
+    echo "  - Copies will be saved as 'XRPL Validator Dashboard-TIMESTAMP'"
+    echo "  - You can compare them with the new dashboards after login"
+    echo ""
+    read -p "Keep copies of current dashboards? (yes/no) [yes]: " keep_copies </dev/tty
+    keep_copies=${keep_copies:-yes}
+
+    # Get desired Grafana password
+    echo ""
+    while true; do
+        read -s -p "Enter your desired Grafana password: " new_password </dev/tty
+        echo ""
+        if [ -z "$new_password" ]; then
+            echo -e "${RED}Password cannot be empty${NC}"
+            continue
+        fi
+        if [ ${#new_password} -lt 4 ]; then
+            echo -e "${RED}Password must be at least 4 characters${NC}"
+            continue
+        fi
+        read -s -p "Confirm password: " confirm_password </dev/tty
+        echo ""
+        if [ "$new_password" != "$confirm_password" ]; then
+            echo -e "${RED}Passwords do not match${NC}"
+            continue
+        fi
+        break
+    done
+
     echo ""
     print_info "Proceeding with update..."
     echo ""
+
+    # Export current dashboards if user wants copies
+    local timestamp=$(date +%Y%m%d-%H%M%S)
+    local saved_main=""
+    local saved_cyberpunk=""
+
+    if [ "$keep_copies" = "yes" ] || [ "$keep_copies" = "y" ]; then
+        print_info "Exporting current dashboards..."
+
+        # Try to get current Grafana password from user for export
+        # Since we don't know it, try common defaults or skip if fails
+        local current_creds=""
+        for creds in "admin:admin" "admin:${new_password}"; do
+            if curl -s -u "$creds" "http://localhost:${GRAFANA_PORT:-3000}/api/health" 2>/dev/null | grep -q "ok"; then
+                current_creds="$creds"
+                break
+            fi
+        done
+
+        if [ -n "$current_creds" ]; then
+            # Export main dashboard
+            local main_export=$(curl -s -u "$current_creds" "http://localhost:${GRAFANA_PORT:-3000}/api/dashboards/uid/xrpl-validator-monitor-full" 2>/dev/null)
+            if echo "$main_export" | jq -e '.dashboard' > /dev/null 2>&1; then
+                saved_main="XRPL Validator Dashboard-${timestamp}"
+                mkdir -p data/dashboard-backups
+                echo "$main_export" | jq '.dashboard' > "data/dashboard-backups/main-${timestamp}.json"
+                print_status "Main dashboard exported"
+            fi
+
+            # Export cyberpunk dashboard
+            local cyberpunk_export=$(curl -s -u "$current_creds" "http://localhost:${GRAFANA_PORT:-3000}/api/dashboards/uid/xrpl-validator-monitor-cyberpunk" 2>/dev/null)
+            if echo "$cyberpunk_export" | jq -e '.dashboard' > /dev/null 2>&1; then
+                saved_cyberpunk="XRPL Validator Dashboard Cyberpunk-${timestamp}"
+                echo "$cyberpunk_export" | jq '.dashboard' > "data/dashboard-backups/cyberpunk-${timestamp}.json"
+                print_status "Cyberpunk dashboard exported"
+            fi
+        else
+            print_warning "Could not connect to Grafana to export dashboards"
+            print_info "Continuing with update..."
+        fi
+    fi
 
     # Load environment variables with defaults and EXPORT them for envsubst
     if [ -f .env ]; then
@@ -1116,6 +1191,9 @@ update_dashboard_menu() {
     export GRAFANA_PORT=${GRAFANA_PORT:-3000}
     export COLLECTOR_PORT=${COLLECTOR_PORT:-8090}
     export VMAGENT_PORT=${VMAGENT_PORT:-8427}
+
+    # Get email from .env for contact point (if configured)
+    local contact_email="${GF_SMTP_USER:-example@email.com}"
 
     # Regenerate scrape.yml from template
     print_info "Regenerating configuration files from templates..."
@@ -1139,14 +1217,131 @@ update_dashboard_menu() {
     docker compose build collector state-exporter uptime-exporter
     print_status "Containers rebuilt"
 
+    # Stop Grafana and remove its volume to clear provisioning state
+    print_info "Resetting Grafana to apply new features..."
+    docker compose stop grafana 2>/dev/null
+    docker volume rm xrpl-monitor-grafana-data 2>/dev/null || true
+    print_status "Grafana data reset"
+
     # Restart all services to pick up changes
     print_info "Restarting services..."
     docker compose up -d --force-recreate
     print_status "Services restarted"
 
+    # Wait for Grafana to be ready
+    print_info "Waiting for Grafana to start..."
+    local max_wait=60
+    local wait_count=0
+    while [ $wait_count -lt $max_wait ]; do
+        if curl -s "http://localhost:${GRAFANA_PORT}/api/health" 2>/dev/null | grep -q "ok"; then
+            break
+        fi
+        sleep 2
+        wait_count=$((wait_count + 2))
+    done
+
+    if [ $wait_count -ge $max_wait ]; then
+        print_warning "Grafana did not start in time"
+        print_warning "You may need to manually import dashboards and set password"
+        return
+    fi
+
+    # Import dashboards via API
+    print_info "Importing dashboards..."
+    local main_dashboard="config/grafana/provisioning/dashboards/xrpl-validator-main.json"
+    if [ -f "$main_dashboard" ]; then
+        local import_payload
+        import_payload=$(jq 'del(.id) | .version = 0 | {dashboard: ., overwrite: true}' "$main_dashboard" 2>/dev/null)
+        if [ -n "$import_payload" ]; then
+            echo "$import_payload" | curl -s -X POST "http://localhost:${GRAFANA_PORT}/api/dashboards/db" \
+                -u "admin:admin" -H "Content-Type: application/json" -d @- > /dev/null 2>&1
+            print_status "Main dashboard imported"
+        fi
+    fi
+
+    local cyberpunk_dashboard="config/grafana/provisioning/dashboards/xrpl-validator-cyberpunk.json"
+    if [ -f "$cyberpunk_dashboard" ]; then
+        local import_payload
+        import_payload=$(jq 'del(.id) | .version = 0 | {dashboard: ., overwrite: true}' "$cyberpunk_dashboard" 2>/dev/null)
+        if [ -n "$import_payload" ]; then
+            echo "$import_payload" | curl -s -X POST "http://localhost:${GRAFANA_PORT}/api/dashboards/db" \
+                -u "admin:admin" -H "Content-Type: application/json" -d @- > /dev/null 2>&1
+            print_status "Cyberpunk dashboard imported"
+        fi
+    fi
+
+    # Import contact point via API (use email from .env if available)
+    print_info "Creating contact point..."
+    curl -s -X POST "http://localhost:${GRAFANA_PORT}/api/v1/provisioning/contact-points" \
+        -u "admin:admin" -H "Content-Type: application/json" \
+        -d "{
+            \"name\": \"xrpl-monitor-email\",
+            \"type\": \"email\",
+            \"settings\": {
+                \"addresses\": \"${contact_email}\",
+                \"singleEmail\": false
+            },
+            \"disableResolveMessage\": false
+        }" > /dev/null 2>&1
+    print_status "Contact point created (${contact_email})"
+
+    # Configure notification policy
+    print_info "Configuring notification policy..."
+    curl -s -X PUT "http://localhost:${GRAFANA_PORT}/api/v1/provisioning/policies" \
+        -u "admin:admin" -H "Content-Type: application/json" \
+        -d '{
+            "receiver": "xrpl-monitor-email",
+            "group_by": ["grafana_folder", "alertname"],
+            "group_wait": "30s",
+            "group_interval": "5m",
+            "repeat_interval": "4h"
+        }' > /dev/null 2>&1
+    print_status "Notification policy configured"
+
+    # Change admin password to user's desired password
+    print_info "Setting Grafana password..."
+    local pw_response
+    pw_response=$(curl -s -X PUT "http://localhost:${GRAFANA_PORT}/api/admin/users/1/password" \
+        -u "admin:admin" -H "Content-Type: application/json" \
+        -d "{\"password\": \"${new_password}\"}" 2>&1)
+
+    if echo "$pw_response" | grep -q "changed"; then
+        print_status "Password updated"
+    else
+        print_warning "Could not update password automatically"
+        print_info "Default password is 'admin' - change it on first login"
+    fi
+
+    # Re-import saved dashboards with timestamp in title (for comparison)
+    if [ -n "$saved_main" ] && [ -f "data/dashboard-backups/main-${timestamp}.json" ]; then
+        print_info "Importing your previous dashboard as '${saved_main}'..."
+        local backup_payload
+        backup_payload=$(jq --arg title "$saved_main" \
+            'del(.id) | .uid = "backup-main-'"${timestamp}"'" | .title = $title | .version = 0 | {dashboard: ., overwrite: true}' \
+            "data/dashboard-backups/main-${timestamp}.json" 2>/dev/null)
+        if [ -n "$backup_payload" ]; then
+            echo "$backup_payload" | curl -s -X POST "http://localhost:${GRAFANA_PORT}/api/dashboards/db" \
+                -u "admin:${new_password}" -H "Content-Type: application/json" -d @- > /dev/null 2>&1
+            print_status "Previous main dashboard imported"
+        fi
+    fi
+
+    if [ -n "$saved_cyberpunk" ] && [ -f "data/dashboard-backups/cyberpunk-${timestamp}.json" ]; then
+        print_info "Importing your previous dashboard as '${saved_cyberpunk}'..."
+        local backup_payload
+        backup_payload=$(jq --arg title "$saved_cyberpunk" \
+            'del(.id) | .uid = "backup-cyberpunk-'"${timestamp}"'" | .title = $title | .version = 0 | {dashboard: ., overwrite: true}' \
+            "data/dashboard-backups/cyberpunk-${timestamp}.json" 2>/dev/null)
+        if [ -n "$backup_payload" ]; then
+            echo "$backup_payload" | curl -s -X POST "http://localhost:${GRAFANA_PORT}/api/dashboards/db" \
+                -u "admin:${new_password}" -H "Content-Type: application/json" -d @- > /dev/null 2>&1
+            print_status "Previous cyberpunk dashboard imported"
+        fi
+    fi
+
     # Wait for services to stabilize
     print_info "Waiting for services to stabilize..."
-    sleep 10
+    sleep 5
 
     # Verify health
     echo ""
@@ -1154,9 +1349,35 @@ update_dashboard_menu() {
     show_status
 
     echo ""
-    print_status "Update complete!"
+    echo -e "${GREEN}═══════════════════════════════════════════════════════════════${NC}"
+    echo -e "${GREEN}                    Update Complete!                           ${NC}"
+    echo -e "${GREEN}═══════════════════════════════════════════════════════════════${NC}"
     echo ""
-    print_info "If you see any unhealthy services, check logs with option 6"
+    echo "Please log in at: http://localhost:${GRAFANA_PORT}"
+    echo "  Username: admin"
+    echo "  Password: (the password you entered)"
+    echo ""
+    if [ "$contact_email" != "example@email.com" ]; then
+        echo -e "${GREEN}✓${NC} Contact point configured with: ${contact_email}"
+    else
+        echo -e "${YELLOW}!${NC} Configure email alerts: ./manage.sh → 11) Setup Gmail Alerts"
+    fi
+
+    # Show backup info if dashboards were saved
+    if [ -n "$saved_main" ] || [ -n "$saved_cyberpunk" ]; then
+        echo ""
+        echo -e "${BLUE}Your previous dashboards have been imported for comparison:${NC}"
+        if [ -n "$saved_main" ]; then
+            echo "  - ${saved_main}"
+        fi
+        if [ -n "$saved_cyberpunk" ]; then
+            echo "  - ${saved_cyberpunk}"
+        fi
+        echo ""
+        echo "You can find them in the Grafana dashboard list."
+        echo "JSON backups are also saved in: data/dashboard-backups/"
+    fi
+    echo ""
 }
 
 # ==============================================================================
