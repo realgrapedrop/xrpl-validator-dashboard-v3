@@ -162,6 +162,77 @@ The `server_info` response includes an `amendment_blocked` field. We could:
 
 ---
 
+## Enhancement: Option 10 Pre-flight Git Check
+
+Add a check to option 10 "Apply Updates" that verifies the user has pulled latest changes before applying.
+
+### Current Flow
+1. User runs `git pull` manually
+2. User runs `./manage.sh` → option 10
+3. Prompts for Grafana creds, backup preference
+4. Applies updates
+
+### Proposed Flow
+1. User runs `./manage.sh` → option 10
+2. Script runs `git fetch origin` to get latest remote info
+3. Compares local HEAD to remote HEAD
+4. If behind: warn user and exit with instructions
+5. If up-to-date: proceed with Grafana creds, backup, apply
+
+### Implementation
+
+```bash
+# Fetch latest info from remote (doesn't change local files)
+git fetch origin
+
+# Compare local HEAD to remote HEAD
+LOCAL=$(git rev-parse HEAD)
+REMOTE=$(git rev-parse origin/main)
+
+if [ "$LOCAL" != "$REMOTE" ]; then
+    # Check how many commits behind
+    BEHIND=$(git rev-list HEAD..origin/main --count)
+
+    echo "⚠️  You are $BEHIND commit(s) behind origin/main."
+    echo ""
+    echo "Run 'git pull' first to download updates, then try option 10 again."
+    echo ""
+    echo "To see what changed:"
+    echo "  git log HEAD..origin/main --oneline"
+    exit
+fi
+
+# If we get here, local is up-to-date
+echo "✓ Local repo is up-to-date with origin/main"
+# Proceed with Grafana creds, backup, apply...
+```
+
+### User Experience
+
+**If behind:**
+```
+⚠️  You are 3 commit(s) behind origin/main.
+
+Run 'git pull' first to download updates, then try option 10 again.
+
+To see what changed:
+  git log HEAD..origin/main --oneline
+```
+
+**If up-to-date:**
+```
+✓ Local repo is up-to-date with origin/main
+
+Proceeding with update...
+```
+
+### Edge Cases
+- No internet / fetch fails → warn but allow proceeding (might be offline install)
+- Not a git repo → skip check, proceed anyway
+- Git not installed → skip check, proceed anyway
+
+---
+
 ## Notes
 
 - These ideas came from brainstorming session on 2025-12-08
