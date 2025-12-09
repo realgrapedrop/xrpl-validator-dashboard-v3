@@ -36,17 +36,17 @@ XRPL Monitor requires rippled with admin API access via both WebSocket and HTTP 
 ```ini
 # Example rippled.cfg
 
-[port_ws_admin_local]
-port = 6006              # WebSocket admin port (any available port)
-ip = 127.0.0.1
-admin = 127.0.0.1
-protocol = ws
-
 [port_rpc_admin_local]
 port = 5005              # HTTP RPC admin port (any available port)
 ip = 127.0.0.1
 admin = 127.0.0.1
 protocol = http
+
+[port_ws_admin_local]
+port = 6006              # WebSocket admin port (any available port)
+ip = 127.0.0.1
+admin = 127.0.0.1
+protocol = ws
 ```
 
 **Security Note:** When XRPL Monitor runs on the same machine as your rippled validator (recommended), binding to `127.0.0.1` ensures the admin API is only accessible locally. This is a low-risk configuration—no firewall rules are needed since all traffic stays on localhost and never traverses the network.
