@@ -131,6 +131,37 @@ Existing XRP Pulse dashboard code could be referenced/improved for network activ
 
 ---
 
+## Missing Health Check Metric: `amendment_blocked`
+
+Based on the official [rippled Health Check](https://xrpl.org/docs/references/http-websocket-apis/peer-port-methods/health-check) documentation.
+
+### Current Coverage
+
+| Health Check Metric | We Track? | Our Metric Name |
+|---------------------|-----------|-----------------|
+| `validated_ledger` age | ✅ Yes | `xrpl_ledger_age_seconds`, `xrpl_ledger_age_realtime` |
+| `load_factor` | ✅ Yes | `xrpl_load_factor`, `xrpl_load_factor_realtime` |
+| `peers` | ✅ Yes | `xrpl_peer_count`, `xrpl_peer_count_realtime` |
+| `server_state` | ✅ Yes | `xrpl_state_realtime_value`, `xrpl_validator_state_value` |
+| **`amendment_blocked`** | ❌ **No** | - |
+
+### Why `amendment_blocked` Matters
+
+- When true, your validator is **completely non-functional**
+- It can't participate in consensus
+- Requires a rippled upgrade to fix
+- Easy to miss if you're not actively checking
+
+### Implementation
+
+The `server_info` response includes an `amendment_blocked` field. We could:
+
+1. Capture it as `xrpl_amendment_blocked` (gauge: 0 or 1)
+2. Add alert rule: fire when value = 1
+3. Add panel to dashboard showing amendment status
+
+---
+
 ## Notes
 
 - These ideas came from brainstorming session on 2025-12-08
