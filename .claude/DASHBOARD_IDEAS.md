@@ -1,6 +1,83 @@
-# Dashboard Ideas
+# Dashboard Ideas & Roadmap
 
-*Brainstorming ideas for future features. Not committed roadmap items - just possibilities to explore.*
+*Brainstorming ideas for future features. Items marked with priority are candidates for implementation.*
+
+---
+
+## Peer Crawler Metrics (NEW - from `/crawl` endpoint)
+
+The peer crawler endpoint provides rich data about network topology and peer health. Currently untapped by the dashboard.
+
+**Data Source:** `https://localhost:51235/crawl` (peer protocol port)
+
+### High Priority - Alerts
+
+| Feature | Description | Implementation |
+|---------|-------------|----------------|
+| **UNL Expiration Alert** | Alert X days before UNL expires | Extract `unl.publisher_lists[].expiration`, alert if < 30 days |
+| **UNL Status Alert** | Alert if UNL not "active" | Check `unl.validator_list.status` |
+
+### Medium Priority - Dashboard Panels
+
+| Feature | Description | Panel Type |
+|---------|-------------|------------|
+| **Peer Version Distribution** | Show rippled versions of connected peers | Pie chart or bar chart |
+| **Inbound vs Outbound Peers** | Balance of connection types | Stat panels (e.g., "In: 12 / Out: 9") |
+| **Peer Disconnects Rate** | Track `server.peer_disconnects` over time | Time series, detect connection churn |
+| **UNL Expiration Countdown** | Days until UNL needs refresh | Stat panel with thresholds |
+| **Proposers Count** | `server.last_close.proposers` | Stat panel (network health indicator) |
+
+### Low Priority - Nice to Have
+
+| Feature | Description | Notes |
+|---------|-------------|-------|
+| **Longest Peer Connections** | Table of most stable peers | Shows connection stability |
+| **Average Peer Uptime** | Mean connection duration | Requires aggregation |
+| **Peer Ledger Depth** | Full-history vs pruned peers | From `complete_ledgers` ranges |
+
+### Implementation Notes
+
+- Requires new collection logic (call `/crawl` endpoint)
+- Could add to existing collector or create separate peer-crawler exporter
+- Need to handle self-signed certificate (`--insecure` equivalent in Python)
+- Consider collection frequency (every 5 min? 15 min?) - this data doesn't change rapidly
+
+### Example Response Fields
+
+```json
+{
+  "overlay": {
+    "active": [
+      {
+        "ip": "54.70.177.52",
+        "public_key": "A1p3orz...",
+        "type": "in",           // inbound connection
+        "uptime": 42961,        // seconds connected
+        "version": "rippled-2.6.2",
+        "complete_ledgers": "100751168-100761168"
+      }
+    ]
+  },
+  "server": {
+    "peer_disconnects": "24",   // total since start
+    "last_close": {
+      "proposers": 35           // validators in last consensus
+    }
+  },
+  "unl": {
+    "validator_list": {
+      "status": "active",
+      "expiration": "2026-Mar-11 15:55:38"
+    },
+    "publisher_lists": [
+      {
+        "uri": "https://vl.ripple.com",
+        "expiration": "2026-Nov-11 17:10:55"
+      }
+    ]
+  }
+}
+```
 
 ---
 
