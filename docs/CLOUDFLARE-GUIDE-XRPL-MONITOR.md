@@ -49,10 +49,10 @@ This guide documents a proven three-tier architecture for publicly exposing a Gr
 ```
 ┌─────────────────────────────────────────────────────────┐
 │                  Public Internet                        │
-│              https://monitor.yourdomain.com         │
+│              https://monitor.yourdomain.com             │
 └────────────────────────┬────────────────────────────────┘
                          │
-                         │ HTTPS
+                         │ HTTPS:443
                          ↓
 ┌─────────────────────────────────────────────────────────┐
 │              Cloudflare Worker (Edge)                   │
@@ -63,17 +63,16 @@ This guide documents a proven three-tier architecture for publicly exposing a Gr
 │  • Provides /health endpoint                            │
 └────────────────────────┬────────────────────────────────┘
                          │
-                         │ Cloudflare Tunnel (encrypted)
+                         │ Cloudflare Tunnel (TLS encrypted)
                          ↓
 ┌─────────────────────────────────────────────────────────┐
 │              Cloudflare Tunnel (cloudflared)            │
 │  • Systemd service on your server                       │
 │  • 4 concurrent connections to Cloudflare               │
-│  • Routes traffic to localhost:3004                     │
 │  • No inbound firewall rules needed                     │
 └────────────────────────┬────────────────────────────────┘
                          │
-                         │ localhost:3004
+                         │ HTTP:3004 (localhost)
                          ↓
 ┌─────────────────────────────────────────────────────────┐
 │              Grafana Container (Docker)                 │
