@@ -72,7 +72,7 @@ This guide documents a proven three-tier architecture for publicly exposing a Gr
 │  • No inbound firewall rules needed                     │
 └────────────────────────┬────────────────────────────────┘
                          │
-                         │ HTTP:3004 (localhost)
+                         │ HTTP:3000 (localhost)
                          ↓
 ┌─────────────────────────────────────────────────────────┐
 │              Grafana Container (Docker)                 │
