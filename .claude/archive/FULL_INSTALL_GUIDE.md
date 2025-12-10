@@ -614,7 +614,7 @@ The default installation uses Docker Compose with host networking and is suitabl
 
 The default installation (host networking) works for 95% of users. However, if you're building custom deployments, see:
 
-**[Docker Advanced Deployment Guide](DOCKER_ADVANCED_DEPLOYMENT.md)** - Comprehensive guide covering:
+**[Docker Advanced Deployment Guide](DOCKER_ADVANCED.md)** - Comprehensive guide covering:
 
 **Architecture Options:**
 - Host networking vs bridge networking
@@ -1432,7 +1432,7 @@ While XRPL Monitor is designed to run co-located with rippled, you can configure
 - Must expose rippled admin APIs (security risk)
 - Higher latency on metrics collection
 
-**See [Advanced Docker Deployment](DOCKER_ADVANCED_DEPLOYMENT.md)** for:
+**See [Advanced Docker Deployment](DOCKER_ADVANCED.md)** for:
 - Remote monitoring configuration
 - Custom Docker networks
 - Bridge mode vs host mode
@@ -1595,7 +1595,7 @@ environment:
 Then: `docker compose down && docker compose up -d`
 
 **Q: Can I use existing Grafana/VictoriaMetrics?**
-A: Yes, but requires manual configuration. See [Advanced Docker Deployment](DOCKER_ADVANCED_DEPLOYMENT.md).
+A: Yes, but requires manual configuration. See [Advanced Docker Deployment](DOCKER_ADVANCED.md).
 
 **Q: How do I configure email alerts?**
 A: Run installer and provide SMTP details when prompted, or manually edit `config/grafana/provisioning/alerting/contact-points.yaml` and restart Grafana.
@@ -1974,7 +1974,7 @@ If you encounter issues not covered in this guide:
    - [Performance Tuning (TUNING.md)](TUNING.md) - Optimize your installation
    - [Backup & Restore (BACKUP_RESTORE.md)](BACKUP_RESTORE.md) - Data protection
    - [Cloudflare Deployment (CLOUDFLARE_GUIDE.md)](CLOUDFLARE_GUIDE.md) - Public access
-   - [Docker Advanced Deployment (DOCKER_ADVANCED_DEPLOYMENT.md)](DOCKER_ADVANCED_DEPLOYMENT.md) - Custom setups
+   - [Docker Advanced Deployment (DOCKER_ADVANCED.md)](DOCKER_ADVANCED.md) - Custom setups
    - [Metrics Reference (METRICS.md)](METRICS.md) - Complete metrics documentation
 
 4. **Community Support:**
@@ -1991,7 +1991,7 @@ This section provides quick access to all user-facing documentation organized by
 ### Installation & Setup
 - **[Docker Installation Guide](DOCKER_INSTALL.md)** - Step-by-step Docker installation for Ubuntu
 - **[rippled Configuration](RIPPLED-CONFIG.md)** - Configure rippled for monitoring (WebSocket, HTTP RPC APIs)
-- **[Advanced Docker Deployment](DOCKER_ADVANCED_DEPLOYMENT.md)** - Custom network configurations, remote setups
+- **[Advanced Docker Deployment](DOCKER_ADVANCED.md)** - Custom network configurations, remote setups
 
 ### Configuration & Customization
 - **[Alert Configuration](GRAFANA_ALERT_RULES.md)** - Customize alert thresholds, create new alert rules
