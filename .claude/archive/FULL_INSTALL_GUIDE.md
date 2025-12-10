@@ -1447,7 +1447,7 @@ While XRPL Monitor is designed to run co-located with rippled, you can configure
 - Zero exposed ports
 - Free TLS certificates
 - DDoS protection
-- See [Cloudflare Guide](CLOUDFLARE-GUIDE-XRPL-MONITOR.md)
+- See [Cloudflare Guide](CLOUDFLARE_GUIDE.md)
 
 **Option 2: Reverse Proxy**
 - Nginx/Caddy with Let's Encrypt
@@ -1928,7 +1928,7 @@ Make your dashboard publicly accessible without exposing your server to the inte
 3. Configure public hostname
 4. Enable viewer authentication (optional)
 
-**See [Cloudflare Deployment Guide](CLOUDFLARE-GUIDE-XRPL-MONITOR.md)** for:
+**See [Cloudflare Deployment Guide](CLOUDFLARE_GUIDE.md)** for:
 - Step-by-step Cloudflare Tunnel setup
 - DNS configuration
 - Security best practices
@@ -1973,7 +1973,7 @@ If you encounter issues not covered in this guide:
 3. **Specialized Guides:**
    - [Performance Tuning (TUNING.md)](TUNING.md) - Optimize your installation
    - [Backup & Restore (BACKUP_RESTORE.md)](BACKUP_RESTORE.md) - Data protection
-   - [Cloudflare Deployment (CLOUDFLARE-GUIDE-XRPL-MONITOR.md)](CLOUDFLARE-GUIDE-XRPL-MONITOR.md) - Public access
+   - [Cloudflare Deployment (CLOUDFLARE_GUIDE.md)](CLOUDFLARE_GUIDE.md) - Public access
    - [Docker Advanced Deployment (DOCKER_ADVANCED_DEPLOYMENT.md)](DOCKER_ADVANCED_DEPLOYMENT.md) - Custom setups
    - [Metrics Reference (METRICS.md)](METRICS.md) - Complete metrics documentation
 
@@ -2008,7 +2008,7 @@ This section provides quick access to all user-facing documentation organized by
 - **[Performance Report](PERFORMANCE_REPORT.md)** - VictoriaMetrics optimization analysis and benchmarks
 
 ### Advanced Topics
-- **[Cloudflare Deployment](CLOUDFLARE-GUIDE-XRPL-MONITOR.md)** - Public dashboard access with Cloudflare Tunnel
+- **[Cloudflare Deployment](CLOUDFLARE_GUIDE.md)** - Public dashboard access with Cloudflare Tunnel
 - **[V2 vs V3 Comparison](V2_VS_V3_COMPARISON.md)** - Migration guide for v2.0 users
 
 ### Project Information

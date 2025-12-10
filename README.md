@@ -292,7 +292,7 @@ The stack includes safe resource limits to prevent runaway containers:
 | [Quick Time Range Presets](docs/GRAFANA_QUICK_TIME_RANGES.md) | Dashboard time range navigation |
 | [Release Notes](docs/RELEASE_NOTES.md) | Version history and changelog |
 | [Contributing to XRPL Monitor](docs/CONTRIBUTING.md) | Guidelines for contributing to development |
-| [Cloudflare Deployment Guide](docs/CLOUDFLARE-GUIDE-XRPL-MONITOR.md) | Public dashboard deployment with Cloudflare |
+| [Cloudflare Deployment Guide](docs/CLOUDFLARE_GUIDE.md) | Public dashboard deployment with Cloudflare |
 
 ---
 

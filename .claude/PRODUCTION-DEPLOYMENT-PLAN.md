@@ -240,7 +240,7 @@ cat /home/grapedrop/projects/xrpl-validator-monitor-prod/.env.prod | grep VICTOR
 ### Step 3: Create custom.css
 **Action:**
 - Create `compose/custom.css` with panel menu hiding CSS
-- Reference: `/home/grapedrop/projects/xrpl-validator-dashboard-v3/docs/CLOUDFLARE-GUIDE-XRPL-MONITOR.md` lines 272-333
+- Reference: `/home/grapedrop/projects/xrpl-validator-dashboard-v3/docs/CLOUDFLARE_GUIDE.md` lines 272-333
 
 **Verification:**
 ```bash

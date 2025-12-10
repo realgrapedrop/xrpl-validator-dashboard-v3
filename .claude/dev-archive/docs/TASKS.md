@@ -25,7 +25,7 @@
 **Goal:** Expose dashboard publicly via Cloudflare for community viewing
 
 **Tasks:**
-- [ ] Follow `docs/CLOUDFLARE-GUIDE-XRPL-MONITOR.md`
+- [ ] Follow `docs/CLOUDFLARE_GUIDE.md`
 - [ ] Create production Grafana instance on port 3004
 - [ ] Configure anonymous authentication (read-only)
 - [ ] Setup Cloudflare Tunnel for secure access
@@ -37,7 +37,7 @@
 
 **Purpose:** Let people view and get excited about the dashboard while we continue development
 
-**Documentation:** `docs/CLOUDFLARE-GUIDE-XRPL-MONITOR.md`
+**Documentation:** `docs/CLOUDFLARE_GUIDE.md`
 
 **Estimated Time:** 2-3 hours
 
