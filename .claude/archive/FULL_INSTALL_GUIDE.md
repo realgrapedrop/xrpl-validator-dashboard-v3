@@ -933,7 +933,6 @@ Grafana provides extensive customization options for the XRPL Monitor dashboard.
 - Last 7 days
 
 **Add custom time ranges:**
-See [Quick Time Ranges Guide](GRAFANA_QUICK_TIME_RANGES.md) for:
 - Adding permanent quick links
 - Creating custom relative ranges
 - Setting up business hour views
@@ -1996,7 +1995,6 @@ This section provides quick access to all user-facing documentation organized by
 ### Configuration & Customization
 - **[Alert Configuration](GRAFANA_ALERT_RULES.md)** - Customize alert thresholds, create new alert rules
 - **[Dashboard Themes](DASHBOARD_THEMES.md)** - Change dashboard appearance (dark/light themes)
-- **[Quick Time Ranges](GRAFANA_QUICK_TIME_RANGES.md)** - Configure custom dashboard time ranges
 
 ### Operations & Maintenance
 - **[Backup & Restore](BACKUP_RESTORE.md)** - Protect your data, disaster recovery procedures
