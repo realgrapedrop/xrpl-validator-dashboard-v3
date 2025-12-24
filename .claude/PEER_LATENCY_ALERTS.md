@@ -106,6 +106,50 @@
 2. **Consider correlation** - Check if peer count drops coincide with latency spikes
 3. **Threshold review** - Current 500ms threshold seems appropriate given 278ms average
 
+## Why High Peer Latency Doesn't Affect Validations
+
+**Key observation:** Despite 10 peer latency alerts firing (some with 2000ms+ latency), missed validations remained at 0-2, consistent with healthy UNL validators.
+
+### Understanding P90 Latency
+
+The metric `xrpl_peer_latency_p90_realtime` is the **90th percentile** latency from rippled's `peers` command. This means:
+
+- With ~20 peers, P90 = the 2nd slowest peer's latency
+- When P90 spikes to 800-2400ms, **90% of peers (18 out of 20) still have normal latency**
+- Only **2 peers** are slow, and those 2 slow peers drag up the P90 metric
+
+### Likely Causes of Latency Spikes
+
+| Cause | Likelihood | Why It Doesn't Affect Validations |
+|-------|------------|-----------------------------------|
+| **Geographic outliers** | High | Peers in distant regions (Asia, S. America) naturally have higher latency. Consensus uses closer peers. |
+| **Peer reconnections** | High | When a peer reconnects, initial latency is high. Temporary. |
+| **Non-validator stock nodes** | Medium | Some peers are regular rippled nodes under heavy load, not UNL validators. |
+| **BGP routing changes** | Medium | Internet routing shifts can temporarily increase latency to specific peers. |
+| **Slow peer hardware** | Low | Their server, not yours. |
+
+### Why Validations Aren't Affected
+
+1. **Consensus only needs a subset** - You don't need all peers, just enough UNL validators
+2. **Validation path is different** - Validations go to/from UNL validators specifically, not random peers
+3. **Small messages** - Validation messages are tiny and can tolerate some latency
+4. **Redundant paths** - Multiple routes to each UNL validator
+
+### Pattern Analysis
+
+Looking at the specific spikes:
+
+- **Dec 22 02:56-03:48** (52 min, 2399ms peak) - Likely a peer with connectivity issues or a distant peer that eventually disconnected
+- **Most spikes ~10-15 min** - Consistent with peer reconnection/stabilization time
+
+### Threshold Considerations
+
+The current 500ms threshold may be too sensitive for P90. Options to reduce noise:
+
+1. **Raise threshold to 1000ms** - P90 > 1000ms is more indicative of real network issues
+2. **Add peer count correlation** - Alert only if P90 > 500ms AND peer_count drops significantly
+3. **Switch to P50 (median)** - More stable metric, less affected by outliers
+
 ## Raw Data Location
 
 - VictoriaMetrics query: `xrpl_peer_latency_p90_ms`
