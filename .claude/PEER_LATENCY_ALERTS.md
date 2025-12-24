@@ -1,9 +1,43 @@
-# Peer Latency Alert Review - December 2025
+# Peer Latency Analysis & Improvement Plan
+
+**Document Purpose:** Analyze peer latency alerts, understand root causes, and develop improvements for both alerting and validator tuning.
 
 **Review Period:** December 17-24, 2025 (7 days)
-**Generated:** December 24, 2025
+**Last Updated:** December 24, 2025
 
-## Alert Configuration
+---
+
+## Table of Contents
+
+1. [Executive Summary](#executive-summary)
+2. [Current Alert Configuration](#current-alert-configuration)
+3. [Alert History](#alert-history)
+4. [Understanding P90 Latency](#understanding-p90-latency)
+5. [Root Cause Analysis](#root-cause-analysis)
+6. [rippled Peer Management Options](#rippled-peer-management-options)
+7. [Improvement Plan](#improvement-plan)
+8. [Appendix](#appendix)
+
+---
+
+## Executive Summary
+
+### The Problem
+- **10 peer latency alerts** fired in 7 days (threshold: >500ms for 2 minutes)
+- Peak latency reached **2399ms** (Dec 22, 02:56-03:48)
+- Alerts are noisy but **validation performance is unaffected** (0-2 missed validations)
+
+### Key Finding
+The P90 metric is sensitive to **geographic outliers** - just 2 slow peers out of 20 can spike the alert. This doesn't impact consensus because validators only need a subset of responsive peers.
+
+### Recommended Actions
+1. **Alerting:** Raise threshold from 500ms to 1000ms, or add peer count correlation
+2. **Validator Tuning:** Configure `[ips_fixed]` with curated low-latency peers
+3. **Monitoring:** Track which specific peers cause latency spikes
+
+---
+
+## Current Alert Configuration
 
 | Setting | Value |
 |---------|-------|
@@ -15,7 +49,7 @@
 | **Severity** | Warning |
 | **noDataState** | OK |
 
-## Summary Statistics
+### 7-Day Statistics
 
 | Metric | Value |
 |--------|-------|
@@ -27,9 +61,11 @@
 | **Alerts fired** | **10** |
 | **Alerts resolved** | **10** |
 
-## Alert Incidents
+---
 
-### Alert History (Last 7 Days)
+## Alert History
+
+### Last 7 Days
 
 | # | 🔴 Fired | 🟢 Resolved | Duration | Max Latency | Notes |
 |---|----------|-------------|----------|-------------|-------|
@@ -44,7 +80,159 @@
 | 2 | Dec 19, 21:24 | Dec 19, 21:34 | ~10 min | 1611ms | |
 | 1 | Dec 19, 17:56 | Dec 19, 18:03 | ~7 min | 804ms | |
 
-### Detailed State Transitions
+### Pattern Observations
+
+- **Worst Incident (Dec 22, 02:56-03:48):** 52 minutes, peak 2399ms - likely a distant peer with connectivity issues
+- **Most spikes resolve in 10-15 minutes** - consistent with peer reconnection/stabilization
+- **Clustering on Dec 22-23** (7 of 10 incidents) - possible upstream network issues
+- **All alerts properly resolved** - no stuck states
+
+---
+
+## Understanding P90 Latency
+
+### What P90 Means
+
+The metric `xrpl_peer_latency_p90_realtime` is the **90th percentile** latency from rippled's `peers` command:
+
+```
+With ~20 peers:
+- P90 = the 2nd slowest peer's latency
+- P50 (median) = the 10th peer's latency
+```
+
+### Why P90 Spikes Don't Affect Validations
+
+When P90 spikes to 800-2400ms:
+- **90% of peers (18 out of 20) still have normal latency**
+- Only **2 peers** are slow - they drag up the P90 metric
+- Consensus only needs a subset of responsive peers
+
+**Key observation:** Despite 10 alerts (some with 2000ms+ latency), missed validations remained at 0-2, consistent with healthy UNL validators.
+
+### Why Validations Aren't Affected
+
+| Reason | Explanation |
+|--------|-------------|
+| **Consensus needs subset** | You don't need all peers, just enough UNL validators |
+| **Different validation path** | Validations go to/from UNL validators specifically, not random peers |
+| **Small messages** | Validation messages are tiny and tolerate latency |
+| **Redundant paths** | Multiple routes to each UNL validator |
+
+---
+
+## Root Cause Analysis
+
+### Likely Causes of Latency Spikes
+
+| Cause | Likelihood | Description |
+|-------|------------|-------------|
+| **Geographic outliers** | High | Peers in distant regions (Asia, S. America) naturally have 500ms+ latency |
+| **Peer reconnections** | High | Initial latency is high until connection stabilizes (~10-15 min) |
+| **Non-validator stock nodes** | Medium | Regular rippled nodes under heavy load, not optimized validators |
+| **BGP routing changes** | Medium | Internet routing shifts temporarily increase latency to specific peers |
+| **Slow peer hardware** | Low | Their server performance issue, not yours |
+
+### Specific Incident Analysis
+
+| Incident | Likely Cause |
+|----------|--------------|
+| Dec 22, 02:56-03:48 (52 min, 2399ms) | Distant peer with connectivity issues, eventually disconnected |
+| Dec 22-23 clustering (7 incidents) | Possible upstream network maintenance or BGP instability |
+| Brief spikes (~6-10 min) | Peer reconnections stabilizing |
+
+---
+
+## rippled Peer Management Options
+
+### Current Limitations
+
+**rippled does NOT have built-in latency-based peer selection or automatic geographic optimization.** Peer management is manual.
+
+### Available Configuration Options
+
+| Feature | Config | Description |
+|---------|--------|-------------|
+| **Fixed Peers** | `[ips_fixed]` | Always connect to specific IPs - manually curated |
+| **Peer Reservations** | `peer_reservations_add` | Reserve slots for specific node keys (survives IP changes) |
+| **Max Peers** | `[peers_max]` | Limit total connections (default 21) |
+| **Private Mode** | `[peer_private] 1` | Only connect to fixed peers, no auto-discovery |
+
+### What's NOT Available
+
+- Latency-based peer scoring/weighting
+- Automatic geographic preference
+- Auto-drop slow peers in favor of faster ones
+- Bandwidth-based prioritization ([requested in GitHub #3061](https://github.com/XRPLF/rippled/issues/3061) but not implemented)
+
+### Manual Peer Curation Strategy
+
+To reduce latency spikes, manually configure low-latency peers:
+
+```ini
+# rippled.cfg
+
+[peer_private]
+1
+
+[ips_fixed]
+# Regional public hubs (example for US)
+r.ripple.com 51235
+s1.ripple.com 51235
+hub.xrpl-commons.org 51235
+
+# Add trusted peers in your geographic region
+your-trusted-peer.example.com 51235
+```
+
+### Finding Good Peers
+
+1. **XRPL Foundation Hubs:** [hub.xrpl-commons.org](https://xrpl.org/docs/infrastructure/configuration/peering/connect-your-rippled-to-the-xrp-test-net)
+2. **Regional operators:** Contact validator operators in your geographic region
+3. **Measure latency:** Use `ping` or the rippled `peers` API to identify consistently low-latency peers
+4. **Monitor dashboard:** Track which peers consistently appear in high-latency samples
+
+---
+
+## Improvement Plan
+
+### Phase 1: Alert Tuning (Immediate)
+
+| Action | Priority | Rationale |
+|--------|----------|-----------|
+| Raise threshold to 1000ms | High | P90 > 1000ms is more indicative of real network issues |
+| Add peer count correlation | Medium | Alert only if P90 > 500ms AND peer_count drops significantly |
+| Consider P50 metric | Low | Median is more stable, less affected by outliers |
+
+### Phase 2: Validator Peer Tuning (Short-term)
+
+| Action | Priority | Rationale |
+|--------|----------|-----------|
+| Identify high-latency peers | High | Query `peers` API during spike to find culprits |
+| Curate `[ips_fixed]` list | High | Configure known low-latency regional peers |
+| Enable `[peer_private]` | Medium | Prevent random high-latency peers from connecting |
+| Set up peer reservations | Medium | Ensure slots for critical UNL validators |
+
+### Phase 3: Enhanced Monitoring (Medium-term)
+
+| Action | Priority | Rationale |
+|--------|----------|-----------|
+| Track per-peer latency | High | Identify specific problem peers over time |
+| Correlate with geographic data | Medium | Map peer IPs to regions |
+| Create peer health dashboard | Medium | Visualize peer latency distribution |
+
+### Phase 4: Feature Request (Long-term)
+
+Consider submitting a rippled feature request for:
+- Peer scoring based on latency percentiles
+- Configurable latency threshold for peer retention
+- Geographic preference via latency or explicit region config
+
+---
+
+## Appendix
+
+### A. Detailed State Transitions
 
 ```
 2025-12-23 19:10:30 | Alerting → Normal
@@ -79,84 +267,15 @@
 2025-12-19 17:54:40 | Normal → Pending
 ```
 
-## Analysis
+### B. Data Sources
 
-### Key Observations
+| Source | Query/Location |
+|--------|----------------|
+| VictoriaMetrics | `xrpl_peer_latency_p90_ms` |
+| State-exporter | `xrpl_peer_latency_p90_realtime` |
+| Alert rules | `config/grafana/provisioning/alerting/alert-rules.yaml` |
 
-1. **Worst Incident (Dec 22, 02:56-03:48)**
-   - Duration: 52 minutes
-   - Peak latency: 2399ms (nearly 5x threshold)
-   - 10 consecutive samples above 500ms
-   - Occurred during early morning hours (possible network maintenance?)
-
-2. **Pattern Analysis**
-   - Most incidents resolve within 10-15 minutes
-   - Spikes tend to cluster (Dec 22-23 had 7 of 10 incidents)
-   - No stuck alerts - all properly resolved
-   - Average latency (278ms) is healthy, spikes are transient
-
-3. **Alert Effectiveness**
-   - 500ms threshold appears appropriate
-   - 2-minute duration prevents noise from brief spikes
-   - All alerts properly transitioned through Pending → Alerting → Normal
-
-### Recommendations
-
-1. **Monitor Dec 22-23 pattern** - Multiple incidents may indicate upstream network issues
-2. **Consider correlation** - Check if peer count drops coincide with latency spikes
-3. **Threshold review** - Current 500ms threshold seems appropriate given 278ms average
-
-## Why High Peer Latency Doesn't Affect Validations
-
-**Key observation:** Despite 10 peer latency alerts firing (some with 2000ms+ latency), missed validations remained at 0-2, consistent with healthy UNL validators.
-
-### Understanding P90 Latency
-
-The metric `xrpl_peer_latency_p90_realtime` is the **90th percentile** latency from rippled's `peers` command. This means:
-
-- With ~20 peers, P90 = the 2nd slowest peer's latency
-- When P90 spikes to 800-2400ms, **90% of peers (18 out of 20) still have normal latency**
-- Only **2 peers** are slow, and those 2 slow peers drag up the P90 metric
-
-### Likely Causes of Latency Spikes
-
-| Cause | Likelihood | Why It Doesn't Affect Validations |
-|-------|------------|-----------------------------------|
-| **Geographic outliers** | High | Peers in distant regions (Asia, S. America) naturally have higher latency. Consensus uses closer peers. |
-| **Peer reconnections** | High | When a peer reconnects, initial latency is high. Temporary. |
-| **Non-validator stock nodes** | Medium | Some peers are regular rippled nodes under heavy load, not UNL validators. |
-| **BGP routing changes** | Medium | Internet routing shifts can temporarily increase latency to specific peers. |
-| **Slow peer hardware** | Low | Their server, not yours. |
-
-### Why Validations Aren't Affected
-
-1. **Consensus only needs a subset** - You don't need all peers, just enough UNL validators
-2. **Validation path is different** - Validations go to/from UNL validators specifically, not random peers
-3. **Small messages** - Validation messages are tiny and can tolerate some latency
-4. **Redundant paths** - Multiple routes to each UNL validator
-
-### Pattern Analysis
-
-Looking at the specific spikes:
-
-- **Dec 22 02:56-03:48** (52 min, 2399ms peak) - Likely a peer with connectivity issues or a distant peer that eventually disconnected
-- **Most spikes ~10-15 min** - Consistent with peer reconnection/stabilization time
-
-### Threshold Considerations
-
-The current 500ms threshold may be too sensitive for P90. Options to reduce noise:
-
-1. **Raise threshold to 1000ms** - P90 > 1000ms is more indicative of real network issues
-2. **Add peer count correlation** - Alert only if P90 > 500ms AND peer_count drops significantly
-3. **Switch to P50 (median)** - More stable metric, less affected by outliers
-
-## Raw Data Location
-
-- VictoriaMetrics query: `xrpl_peer_latency_p90_ms`
-- State-exporter metric: `xrpl_peer_latency_p90_realtime`
-- Alert rule file: `config/grafana/provisioning/alerting/alert-rules.yaml`
-
-## Commands Used for Analysis
+### C. Analysis Commands
 
 ```bash
 # Query 7-day latency data
@@ -164,4 +283,15 @@ curl -s "http://localhost:8429/api/v1/query_range?query=xrpl_peer_latency_p90_ms
 
 # Get alert state history
 curl -s -u admin:admin2 "http://localhost:3003/api/v1/rules/history?ruleUID=cf3s82tit1zpca&from=$(date -d '7 days ago' +%s)&to=$(date +%s)"
+
+# Get current peers with latency (requires admin API)
+curl -s -X POST http://localhost:5005 -H "Content-Type: application/json" -d '{"method":"peers","params":[{}]}'
 ```
+
+### D. References
+
+- [Peer Protocol - XRPL.org](https://xrpl.org/docs/concepts/networks-and-servers/peer-protocol)
+- [Use a Peer Reservation](https://xrpl.org/docs/infrastructure/configuration/peering/use-a-peer-reservation)
+- [Set Maximum Number of Peers](https://xrpl.org/docs/infrastructure/configuration/peering/set-max-number-of-peers)
+- [Bandwidth Management Feature Request - GitHub #3061](https://github.com/XRPLF/rippled/issues/3061)
+- [rippled Overlay README](https://github.com/XRPLF/rippled/blob/develop/src/ripple/overlay/README.md)
