@@ -29,10 +29,10 @@
 
 ## Alert Incidents
 
-### Incident Timeline (Newest First)
+### Alert History (Last 7 Days)
 
-| # | Start Time | End Time | Duration | Max Latency | Notes |
-|---|------------|----------|----------|-------------|-------|
+| # | 🔴 Fired | 🟢 Resolved | Duration | Max Latency | Notes |
+|---|----------|-------------|----------|-------------|-------|
 | 10 | Dec 23, 18:55 | Dec 23, 19:10 | ~15 min | 843ms | Evening spike |
 | 9 | Dec 23, 11:02 | Dec 23, 11:12 | ~10 min | 1052ms | |
 | 8 | Dec 23, 10:03 | Dec 23, 10:17 | ~14 min | 1953ms | |
