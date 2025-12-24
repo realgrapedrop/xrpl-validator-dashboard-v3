@@ -30,10 +30,10 @@
 ### Key Finding
 The P90 metric is sensitive to **geographic outliers** - just 2 slow peers out of 20 can spike the alert. This doesn't impact consensus because validators only need a subset of responsive peers.
 
-### Recommended Actions
-1. **Alerting:** Raise threshold from 500ms to 1000ms, or add peer count correlation
-2. **Validator Tuning:** Configure `[ips_fixed]` with curated low-latency peers
-3. **Monitoring:** Track which specific peers cause latency spikes
+### Actions Taken
+1. **Alerting:** ✅ Implemented latency + disconnect rate correlation (Dec 24, 2025)
+2. **Validator Tuning:** Configure `[ips_fixed]` with curated low-latency peers (pending)
+3. **Monitoring:** Track which specific peers cause latency spikes (pending)
 
 ---
 
@@ -41,10 +41,10 @@ The P90 metric is sensitive to **geographic outliers** - just 2 slow peers out o
 
 | Setting | Value |
 |---------|-------|
-| **Rule Name** | Peer Latency Degradation |
+| **Rule Name** | Peer Latency with Disconnect Correlation |
 | **UID** | cf3s82tit1zpca |
-| **Metric** | `xrpl_peer_latency_p90_realtime` |
-| **Threshold** | > 500ms |
+| **Metrics** | `xrpl_peer_latency_p90_realtime` + `xrpl_peer_disconnects_total` |
+| **Condition** | Latency > 500ms **AND** Disconnects > 2 in 5m |
 | **Duration** | 2 minutes |
 | **Severity** | Warning |
 | **noDataState** | OK |
@@ -196,13 +196,70 @@ your-trusted-peer.example.com 51235
 
 ## Improvement Plan
 
-### Phase 1: Alert Tuning (Immediate)
+### Phase 1: Alert Tuning - COMPLETED (Dec 24, 2025)
 
-| Action | Priority | Rationale |
-|--------|----------|-----------|
-| Raise threshold to 1000ms | High | P90 > 1000ms is more indicative of real network issues |
-| Add peer count correlation | Medium | Alert only if P90 > 500ms AND peer_count drops significantly |
-| Consider P50 metric | Low | Median is more stable, less affected by outliers |
+#### Change Summary
+
+The peer latency alert was updated to correlate latency with disconnect rate, reducing false positives while detecting actual network issues.
+
+#### Before (Latency Only)
+
+```yaml
+title: Peer Latency Degradation
+condition: C
+data:
+  - refId: A
+    expr: xrpl_peer_latency_p90_realtime  # From state-exporter
+  - refId: C
+    expression: A > 500                    # Threshold only
+for: 2m
+description: P90 peer latency is {{ $values.A.Value }}ms, above 500ms threshold
+```
+
+**Problem:** Alert fired 10 times in 7 days due to geographic outliers and peer reconnections, but validations were unaffected (0-2 missed). This created alert fatigue.
+
+#### After (Latency + Disconnect Correlation)
+
+```yaml
+title: Peer Latency with Disconnect Correlation
+condition: E
+data:
+  - refId: A
+    expr: xrpl_peer_latency_p90_realtime           # Latency from state-exporter
+  - refId: B
+    expr: increase(xrpl_peer_disconnects_total[5m]) # Disconnects from VictoriaMetrics
+  - refId: C
+    expression: A > 500                             # Latency threshold
+  - refId: D
+    expression: B > 2                               # Disconnect threshold
+  - refId: E
+    expression: $C * $D                             # AND logic (both must be true)
+for: 2m
+description: P90 peer latency is {{ $values.A.Value }}ms AND {{ $values.B.Value }} peers disconnected in 5m
+```
+
+**Improvement:** Alert only fires when BOTH conditions are true:
+- P90 latency > 500ms
+- More than 2 peers disconnected in last 5 minutes
+
+#### Why This Is Better
+
+| Scenario | Latency | Disconnects | Old Alert | New Alert |
+|----------|---------|-------------|-----------|-----------|
+| Geographic outliers | High | Low | 🔴 Fires | 🟢 Silent |
+| Peer reconnecting | High | Low | 🔴 Fires | 🟢 Silent |
+| **Network issue** | High | **High** | 🔴 Fires | 🔴 **Fires** |
+| **ISP problem** | High | **High** | 🔴 Fires | 🔴 **Fires** |
+
+#### Options Considered and Rejected
+
+| Option | Why Rejected |
+|--------|--------------|
+| Raise threshold to 1000ms | Hides latency rather than solving it |
+| Use P50 (median) | Facade - ignores slowest peers entirely |
+| Peer count correlation | Peer count can stay stable during churn (5 leave, 5 join = still 20) |
+
+**Chosen:** Disconnect rate correlation - directly measures network instability events.
 
 ### Phase 2: Validator Peer Tuning (Short-term)
 
