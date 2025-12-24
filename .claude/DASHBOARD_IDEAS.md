@@ -310,8 +310,154 @@ Proceeding with update...
 
 ---
 
+## SSL Certificate Expiry Monitoring (HIGH PRIORITY)
+
+Monitor SSL certificate expiration for validator list sites defined in `validators.txt`.
+
+**Why it matters:** If a validator list site's SSL certificate expires, rippled may fail to fetch UNL updates, potentially causing your validator to fall out of sync with the network's trusted validator list.
+
+### Data Source
+
+Parse `[validator_list_sites]` from `/opt/ripple/etc/validators.txt`:
+```
+[validator_list_sites]
+https://vl.ripple.com
+https://unl.xrplf.org
+```
+
+### Current Status (as of 2025-12-24)
+
+| Site | Issuer | Expires | Days Left |
+|------|--------|---------|-----------|
+| vl.ripple.com | Gandi SAS | Sep 28, 2026 | 278 |
+| unl.xrplf.org | Google Trust Services | Mar 9, 2026 | 74 |
+
+### Proposed Metrics
+
+```prometheus
+# Days until certificate expires (negative if expired)
+xrpl_cert_expiry_days{url="vl.ripple.com"} 278
+xrpl_cert_expiry_days{url="unl.xrplf.org"} 74
+
+# Certificate validity (1=valid, 0=expired or error)
+xrpl_cert_valid{url="vl.ripple.com"} 1
+xrpl_cert_valid{url="unl.xrplf.org"} 1
+
+# Last check timestamp
+xrpl_cert_last_check_timestamp{url="vl.ripple.com"} 1735052400
+```
+
+### Implementation Options
+
+**Option A: New standalone exporter (`cert_exporter.py`)** ✓ Recommended
+- Follows existing pattern (like `uptime_exporter.py`)
+- Runs as separate container
+- Polls certificates every 6 hours (low frequency needed)
+- Clean separation of concerns
+
+**Option B: Add to existing state_exporter**
+- Less container overhead
+- Add to existing polling loop (check once per hour)
+- Slightly more complex code in state_exporter
+
+### Dashboard Panel
+
+| Panel | Type | Description |
+|-------|------|-------------|
+| Cert Expiry Days | Stat | Show days until expiry, color thresholds |
+| Cert Status Table | Table | All sites with expiry dates |
+
+**Thresholds:**
+- Green: > 60 days
+- Yellow: 30-60 days
+- Red: < 30 days
+
+### Alert Rule
+
+```yaml
+- alert: ValidatorListCertExpiringSoon
+  expr: xrpl_cert_expiry_days < 30
+  for: 1h
+  labels:
+    severity: warning
+  annotations:
+    summary: "SSL certificate expiring soon"
+    description: "Certificate for {{ $labels.url }} expires in {{ $value }} days"
+```
+
+### Python Implementation (Tested)
+
+```python
+import ssl
+import socket
+from datetime import datetime, timezone
+from urllib.parse import urlparse
+
+def get_cert_expiry_days(url):
+    """Get days until SSL certificate expires for a URL."""
+    parsed = urlparse(url)
+    hostname = parsed.hostname
+    port = parsed.port or 443
+
+    context = ssl.create_default_context()
+
+    with socket.create_connection((hostname, port), timeout=10) as sock:
+        with context.wrap_socket(sock, server_hostname=hostname) as ssock:
+            cert = ssock.getpeercert()
+            expire_date = datetime.strptime(cert['notAfter'], '%b %d %H:%M:%S %Y %Z')
+            expire_date = expire_date.replace(tzinfo=timezone.utc)
+            now = datetime.now(timezone.utc)
+            return (expire_date - now).days
+
+def parse_validator_list_sites(filepath):
+    """Parse [validator_list_sites] URLs from validators.txt"""
+    urls = []
+    in_section = False
+
+    with open(filepath, 'r') as f:
+        for line in f:
+            line = line.strip()
+            if line == '[validator_list_sites]':
+                in_section = True
+                continue
+            if line.startswith('[') and in_section:
+                break
+            if in_section and line.startswith('http') and not line.startswith('#'):
+                urls.append(line)
+    return urls
+```
+
+### Configuration
+
+| Env Variable | Default | Description |
+|--------------|---------|-------------|
+| `VALIDATORS_FILE` | `/opt/ripple/etc/validators.txt` | Path to validators.txt |
+| `CERT_CHECK_INTERVAL` | `21600` (6 hours) | Seconds between checks |
+| `EXPORTER_PORT` | `9104` | Prometheus metrics port |
+
+### Docker Considerations
+
+Mount validators.txt into the container:
+```yaml
+cert-exporter:
+  volumes:
+    - /opt/ripple/etc/validators.txt:/etc/ripple/validators.txt:ro
+  environment:
+    - VALIDATORS_FILE=/etc/ripple/validators.txt
+```
+
+### Related Features
+
+- **UNL Expiration** (from `/crawl` endpoint) - tracks UNL content expiry
+- **SSL Cert Expiry** (this feature) - tracks the HTTPS certificate of the UNL servers
+
+Both are important but different failure modes.
+
+---
+
 ## Notes
 
 - These ideas came from brainstorming session on 2025-12-08
+- SSL Certificate Expiry feature researched 2025-12-24
 - None are committed features - just possibilities
 - Consider scope: "Validator Dashboard" vs "Network Explorer" vs "Validator Toolkit"
