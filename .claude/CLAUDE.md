@@ -25,18 +25,20 @@ git fetch ga && git merge ga/main
 
 ---
 
-## ⛔ #2 HARD RULE: ASK BEFORE COPYING TO GA LOCAL REPO
+## ⛔ #2 HARD RULE: COPY TO GA LOCAL REPO WITH PERMISSION, BUT NEVER COMMIT
 
-**ALWAYS ask for user approval before copying files to the GA local repo.**
+**OK to copy files to GA local repo with user permission. NEVER commit or push to GitHub.**
 
 | Action | Allowed? |
 |--------|----------|
 | Copy files to GA local repo without asking | ❌ **NEVER** |
-| Ask user for approval, then copy if approved | ✅ YES |
+| Copy files to GA local repo WITH user permission | ✅ YES |
+| Commit to GA local repo | ❌ **NEVER** |
+| Push to GA GitHub repo | ❌ **NEVER** |
 
 **Why?**
-- Some changes need to be tested before going to GA
 - User needs to review what's being staged for release
+- User controls when and how commits happen to GA
 - Prevents untested code from accidentally being released
 
 **Correct workflow:**
@@ -44,7 +46,17 @@ git fetch ga && git merge ga/main
 2. Commit to v3 dev repo
 3. **ASK:** "Ready to copy to GA local repo?"
 4. Wait for user approval
-5. Only then copy files to `/home/grapedrop/projects/xrpl-validator-dashboard/`
+5. Copy files to `/home/grapedrop/projects/xrpl-validator-dashboard/`
+6. **Provide git commands and summary** for user to run manually:
+   ```bash
+   # Example output after copying:
+   cd /home/grapedrop/projects/xrpl-validator-dashboard
+   git status
+   git add <files>
+   git commit -m "Description of changes"
+   git push origin main
+   ```
+7. **DO NOT run git commit/push** - user will do this manually
 
 ---
 
