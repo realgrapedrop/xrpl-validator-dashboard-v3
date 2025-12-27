@@ -230,7 +230,7 @@ git log HEAD..origin/main --oneline
 ### Dashboard Preservation
 
 Your dashboards are automatically protected during updates:
-- Main and Cyberpunk dashboards get timestamped backup copies
+- Main, Cyberpunk, and Light Mode dashboards get timestamped backup copies
 - Custom dashboards you created are preserved with timestamps
 - Previous backup copies accumulate (not overwritten)
 - JSON backups saved to `data/dashboard-backups/` for manual recovery
@@ -345,9 +345,10 @@ If you accidentally break a dashboard, you can restore it to the default:
 ```
 
 You can restore:
-- **Default Main Dashboard** - The standard XRPL Validator Dashboard
-- **Cyberpunk Dashboard** - Vibrant color theme variant
-- **Both dashboards** - Restore both at once
+- **Default Main Dashboard** - The standard XRPL Validator Dashboard (dark theme)
+- **Cyberpunk Dashboard** - Vibrant neon color theme variant
+- **Light Mode Dashboard** - Blue color scheme optimized for Grafana's light theme
+- **All dashboards** - Restore all three at once
 
 You'll be prompted for your Grafana username (default: `admin`) and password. The user account must have **Admin** or **Editor** role in Grafana.
 
