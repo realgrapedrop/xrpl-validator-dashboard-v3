@@ -112,7 +112,8 @@ v3.0 is built on three core principles:
 │       │                                        ▼                                               │
 │       │                           ╔════════════════════════╗                                   │
 │       │                           ║    State Exporter *    ║                                   │
-│       │                           ║    :9102               ║                                   │
+│       │                           ║       (Python app)     ║                                   │
+│       │                           ║         :9102          ║                                   │
 │       │                           ║    (responds with      ║                                   │
 │       │                           ║     instant state)     ║                                   │
 │       │                           ╚════════════════════════╝                                   │
