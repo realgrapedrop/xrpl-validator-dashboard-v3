@@ -785,6 +785,111 @@ Find the PagerDuty section (around line 163) and **uncomment it**:
 
 ---
 
+# SMS Alerts (TextBee - Free Option)
+
+For direct SMS alerts without paid services like Twilio, [TextBee](https://textbee.dev) offers a free tier that converts an Android phone into an SMS gateway.
+
+### Why TextBee?
+
+- **Free tier:** 50 messages/day, 300/month (plenty for validator alerts)
+- **No carrier costs:** Uses your existing phone/plan
+- **Simple REST API:** Works with Grafana webhooks
+- **Self-hosted:** Your data stays on your device
+
+### Free Tier Limits
+
+| Limit | Free | Pro ($6.99/mo) |
+|-------|------|----------------|
+| Messages/day | 50 | Unlimited |
+| Messages/month | 300 | 5,000 |
+| Devices | 1 | 5 |
+
+### Requirements
+
+- Android phone (can be an old spare phone)
+- TextBee app installed
+- Phone connected to WiFi or mobile data
+
+### Step 1: Set Up TextBee
+
+1. Create account at [textbee.dev](https://textbee.dev)
+2. Download TextBee app from [Google Play](https://play.google.com/store/apps/details?id=com.textbee.android)
+3. Open the app and sign in
+4. Your device will appear in the TextBee dashboard
+5. Copy your **API Key** and **Device ID** from the dashboard
+
+### Step 2: Test the API
+
+```bash
+# Test sending an SMS (replace with your values)
+curl -X POST "https://api.textbee.dev/api/v1/gateway/devices/YOUR_DEVICE_ID/send-sms" \
+  -H "x-api-key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "receivers": ["+1234567890"],
+    "smsBody": "Test alert from XRPL Monitor"
+  }'
+```
+
+### Step 3: Configure Grafana Webhook
+
+Edit `config/grafana/provisioning/alerting/contact-points.yaml` and add a new contact point:
+
+```yaml
+  - orgId: 1
+    name: textbee-sms
+    receivers:
+      - uid: textbee-receiver
+        type: webhook
+        settings:
+          url: https://api.textbee.dev/api/v1/gateway/devices/YOUR_DEVICE_ID/send-sms
+          httpMethod: POST
+        disableResolveMessage: false
+```
+
+**Note:** TextBee uses `x-api-key` header for authentication. You may need to use a webhook proxy or n8n/Pipedream to transform the request and add the API key header.
+
+### Alternative: Use Pipedream as Webhook Proxy
+
+Since Grafana's webhook doesn't support custom headers like `x-api-key`, use Pipedream as a proxy:
+
+1. Create a Pipedream workflow with HTTP trigger
+2. Add a step to forward to TextBee API with your API key
+3. Use the Pipedream webhook URL in Grafana
+
+Example Pipedream code step:
+
+```javascript
+export default defineComponent({
+  async run({ steps, $ }) {
+    const response = await fetch(
+      `https://api.textbee.dev/api/v1/gateway/devices/${process.env.TEXTBEE_DEVICE_ID}/send-sms`,
+      {
+        method: 'POST',
+        headers: {
+          'x-api-key': process.env.TEXTBEE_API_KEY,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          receivers: ['+1234567890'],  // Your phone number
+          smsBody: `🚨 ${steps.trigger.event.body.status}: ${steps.trigger.event.body.alerts[0]?.labels?.alertname || 'Alert'}`
+        })
+      }
+    );
+    return response.json();
+  }
+});
+```
+
+### Tips
+
+- **Use a spare Android phone** dedicated to SMS alerts
+- **Keep it plugged in** and connected to WiFi
+- **Test monthly** to ensure the phone is still working
+- **Monitor TextBee dashboard** for delivery status
+
+---
+
 # Generic Webhook (Custom Integrations)
 
 Send JSON alerts to any HTTP endpoint - perfect for custom scripts, IFTTT, Zapier, n8n, or custom applications.

@@ -321,7 +321,7 @@ GF_SMTP_FROM_ADDRESS=your-email@gmail.com
 
 Then restart: `docker compose restart grafana`
 
-See [ALERTS.md](ALERTS.md) for webhook alerts (Discord, Slack, etc.).
+See [ALERTS.md](ALERTS.md) for webhook alerts (Discord, Slack, etc.) and [SMS alerts using TextBee](ALERTS.md#sms-alerts-textbee---free-option) (free option).
 
 ### Rollback
 
