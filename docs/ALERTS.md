@@ -20,6 +20,14 @@
 
 This section introduces alert concepts and helps you understand what's available.
 
+**In This Section:**
+- [Introduction](#introduction)
+- [How Grafana Alerts Work](#how-grafana-alerts-work)
+- [What Alerts Provide](#what-alerts-provide)
+- [Alert Rules Overview](#alert-rules-overview)
+
+---
+
 # Introduction
 
 Alerts are your validator's safety net - they notify you when something needs attention, so you don't have to constantly watch the dashboard.
@@ -212,6 +220,16 @@ XRPL Monitor includes **14 pre-configured alert rules** covering critical valida
 # Email Alerts
 
 Email is the most universal notification method - works everywhere, no third-party accounts needed (besides email itself).
+
+**In This Section:**
+- [Prerequisites](#prerequisites)
+- [Step 1: Get SMTP Credentials](#step-1-get-smtp-credentials)
+- [Step 2: Configure SMTP in .env File](#step-2-configure-smtp-in-env-file)
+- [Step 3: Configure Email Contact Point](#step-3-configure-email-contact-point)
+- [Step 4: Recreate Grafana Container](#step-4-recreate-grafana-container)
+- [Step 5: Test Email Delivery](#step-5-test-email-delivery)
+
+---
 
 # Prerequisites
 
@@ -412,6 +430,19 @@ Webhooks send real-time notifications to chat platforms (Discord, Slack, Teams) 
 - 🎨 Rich formatting (colors, embeds, buttons)
 - 💬 Team collaboration (shared channels)
 - 🔗 Clickable links and actions
+
+**In This Section:**
+- [Quick Start: Test Webhooks First](#quick-start-test-webhooks-first)
+- [Discord Webhooks](#discord-webhooks-recommended-for-xrpl-community)
+- [Slack Webhooks](#slack-webhooks)
+- [Microsoft Teams Webhooks](#microsoft-teams-webhooks)
+- [Telegram Webhooks](#telegram-webhooks)
+- [PagerDuty (24/7 On-Call)](#pagerduty-247-on-call)
+- [SMS Alerts (TextBee)](#sms-alerts-textbee---free-option)
+- [Generic Webhook](#generic-webhook-custom-integrations)
+- [Enabling Multiple Channels](#enabling-multiple-channels-simultaneously)
+
+---
 
 # Quick Start: Test Webhooks First
 
@@ -1019,6 +1050,13 @@ contactPoints:
 
 This section covers testing your alert setup and understanding notifications.
 
+**In This Section:**
+- [Understanding contact-points.yaml](#understanding-contact-pointsyaml)
+- [Testing Your Alert Setup](#testing-your-alert-setup)
+- [Understanding Alert Notifications](#understanding-alert-notifications)
+
+---
+
 # Understanding contact-points.yaml
 
 **File location:** `config/grafana/provisioning/alerting/contact-points.yaml`
@@ -1369,6 +1407,12 @@ Description: The validator server state is not 'proposing'. Current state: full
 
 This section covers day-to-day management of alerts.
 
+**In This Section:**
+- [Managing Alert Fatigue](#managing-alert-fatigue)
+- [Troubleshooting](#troubleshooting)
+
+---
+
 # Managing Alert Fatigue
 
 Too many alerts = alert fatigue = ignoring important alerts. Here's how to tune your alerts effectively.
@@ -1705,6 +1749,14 @@ docker compose logs grafana --tail 100
 # Advanced Topics
 
 This section covers customization and advanced configurations.
+
+**In This Section:**
+- [Advanced Configuration](#advanced-configuration)
+- [Notification Channel Comparison](#notification-channel-comparison)
+- [Security Best Practices](#security-best-practices)
+- [Integration Examples](#integration-examples)
+
+---
 
 # Advanced Configuration
 
@@ -2203,6 +2255,12 @@ sqlite3 alerts.db "SELECT * FROM alerts WHERE severity='critical' ORDER BY times
 # Reference
 
 Quick reference materials and frequently asked questions.
+
+**In This Section:**
+- [FAQ](#faq)
+- [Additional Resources](#additional-resources)
+
+---
 
 # FAQ
 
