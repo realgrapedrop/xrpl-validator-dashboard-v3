@@ -94,10 +94,15 @@ This guide describes a hardened deployment where the XRPL validator and monitori
 
 **Ports on Host 2 (Monitor):**
 
-| Port | Purpose | Exposed To |
-|------|---------|------------|
-| 3000 | Grafana dashboard | Your IP only (or Cloudflare Tunnel) |
-| 8428 | VictoriaMetrics | localhost only |
+| Port | Component | Purpose | Exposed To |
+|------|-----------|---------|------------|
+| 3000 | Grafana | Dashboard UI | Your IP only (or Cloudflare Tunnel) |
+| 8428 | VictoriaMetrics | Time-series database | localhost only |
+| 8427 | vmagent | Metrics scraper | localhost only |
+| 8090 | Collector | XRPL metrics collector | localhost only |
+| 9100 | Node Exporter | System metrics | localhost only |
+| 9101 | Uptime Exporter | rippled uptime | localhost only |
+| 9102 | State Exporter | Real-time state | localhost only |
 
 ---
 
