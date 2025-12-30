@@ -79,30 +79,25 @@ This guide describes a hardened deployment where the XRPL validator and monitori
 
 # Network Requirements
 
-**Ports exposed from Host 1 (Validator) to Host 2 (Monitor):**
+### Host 1: Validator Ports
 
-| Port | Protocol | Purpose | Bind To |
-|------|----------|---------|---------|
-| 6006 | WebSocket | Admin API (real-time streams) | Private IP only |
-| 5005 | HTTP | Admin API (RPC calls) | Private IP only |
+| Port | Component | Purpose | Exposed To | Notes |
+|------|-----------|---------|------------|-------|
+| 51235 | rippled | XRPL peer protocol | Public (Internet) | Required for network participation |
+| 6006 | rippled | Admin WebSocket API | Host 2 only | Real-time streams for monitor |
+| 5005 | rippled | Admin HTTP API | Host 2 only | RPC calls for monitor |
 
-**Ports NOT needed by monitor:**
+### Host 2: Monitor Ports
 
-| Port | Purpose | Notes |
-|------|---------|-------|
-| 51235 | XRPL peer protocol | Public, for network peers only |
-
-**Ports on Host 2 (Monitor):**
-
-| Port | Component | Purpose | Exposed To |
-|------|-----------|---------|------------|
-| 3000 | Grafana | Dashboard UI | Your IP only (or Cloudflare Tunnel) |
-| 8428 | VictoriaMetrics | Time-series database | localhost only |
-| 8427 | vmagent | Metrics scraper | localhost only |
-| 8090 | Collector | XRPL metrics collector | localhost only |
-| 9100 | Node Exporter | System metrics | localhost only |
-| 9101 | Uptime Exporter | rippled uptime | localhost only |
-| 9102 | State Exporter | Real-time state | localhost only |
+| Port | Component | Purpose | Exposed To | Notes |
+|------|-----------|---------|------------|-------|
+| 3000 | Grafana | Dashboard UI | Your IP only | Or use Cloudflare Tunnel |
+| 8428 | VictoriaMetrics | Time-series database | localhost only | Internal metrics storage |
+| 8427 | vmagent | Metrics scraper | localhost only | Scrapes exporters |
+| 8090 | Collector | XRPL metrics collector | localhost only | Connects to rippled on Host 1 |
+| 9100 | Node Exporter | System metrics | localhost only | Host 2 system stats |
+| 9101 | Uptime Exporter | rippled uptime | localhost only | Formats uptime display |
+| 9102 | State Exporter | Real-time state | localhost only | 1-second state updates |
 
 ---
 
