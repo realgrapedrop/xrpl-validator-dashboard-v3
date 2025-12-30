@@ -85,6 +85,7 @@ This guide describes a hardened deployment where the XRPL validator and monitori
 |------|-----------|---------|------------|-------|
 | 51235 | rippled | XRPL peer protocol | Public (Internet) | Required for network participation |
 | 6006 | rippled | Admin WebSocket API | Host 2 only | Real-time streams for monitor |
+| 5006 | rippled | Public WebSocket API | **Disabled** | Validators should not serve public API; disable or remove from rippled.cfg |
 | 5005 | rippled | Admin HTTP API | Host 2 only | RPC calls for monitor |
 
 ### Host 2: Monitor Ports
