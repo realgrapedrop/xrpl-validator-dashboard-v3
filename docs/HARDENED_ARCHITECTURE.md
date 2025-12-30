@@ -364,6 +364,25 @@ This allows secure access from anywhere without exposing port 3000 publicly.
 
 # Installation Steps
 
+### Prerequisites
+
+Before installing, verify network connectivity from Host 2 (Monitor) to Host 1 (Validator):
+
+```bash
+# Test HTTP admin port
+curl -s -X POST http://10.0.0.10:5005 \
+  -H "Content-Type: application/json" \
+  -d '{"method": "server_info"}' | jq '.result.info.server_state'
+
+# Test WebSocket admin port (requires wscat: npm install -g wscat)
+wscat -c ws://10.0.0.10:6006 -x '{"command": "ping"}'
+```
+
+**If connections fail:**
+- Verify Host 1 firewall allows Host 2's IP to ports 5005 and 6006
+- Verify rippled.cfg `ip` parameter is set to Host 1's private IP (not 127.0.0.1)
+- Verify rippled is running: `systemctl status rippled`
+
 ### On Host 2 (Monitoring)
 
 1. **Clone repository:**
