@@ -408,6 +408,8 @@ The installer will automatically build and start all containers.
 
 # Verification
 
+**Replace `10.0.0.10` with your validator's private IP in the examples below.**
+
 **In This Section:**
 - [Test Connectivity](#test-connectivity-from-host-2)
 - [Verify Firewall Blocks](#verify-firewall-blocks-unauthorized-access)
