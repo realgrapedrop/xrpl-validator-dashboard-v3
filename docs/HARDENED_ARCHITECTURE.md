@@ -47,6 +47,8 @@ This guide describes a hardened deployment where the XRPL validator and monitori
 
 ![Hardened Architecture](../images/xrpl-monitor-hardened-architecture.png)
 
+### Detailed Network Topology
+
 ```
 ┌─────────────────────────────────────┐     ┌─────────────────────────────────────┐
 │         HOST 1: VALIDATOR           │     │        HOST 2: MONITORING           │
