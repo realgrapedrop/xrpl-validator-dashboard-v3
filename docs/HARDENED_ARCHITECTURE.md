@@ -383,10 +383,7 @@ This allows secure access from anywhere without exposing port 3000 publicly.
    - Enter WebSocket port: `6006`
    - Enter HTTP port: `5005`
 
-4. **Start the stack:**
-   ```bash
-   docker compose up -d
-   ```
+The installer will automatically build and start all containers.
 
 ---
 
