@@ -112,25 +112,39 @@ This guide describes a hardened deployment where the XRPL validator and monitori
 
 ### rippled.cfg Changes
 
-Bind admin ports to private interface only (not 0.0.0.0):
+Bind admin ports to private interface only (not 0.0.0.0).
+
+**Understanding the `ip` and `admin` parameters:**
+
+| Parameter | Purpose | Security Function |
+|-----------|---------|-------------------|
+| `ip` | Interface binding | Controls which network interface the port listens on. Setting to a private IP prevents connections from other interfaces (e.g., public internet). Using `0.0.0.0` binds to ALL interfaces (insecure for admin ports). |
+| `admin` | Admin whitelist | IP addresses allowed to execute admin commands. Acts as an application-level whitelist. Only connections from these IPs can run privileged commands like `stop`, `peers`, `validation_seed`, etc. |
+
+**Example: Hardened admin ports**
 
 ```ini
 # In rippled.cfg
 
 [port_ws_admin_local]
 port = 6006
-ip = 10.0.0.10           # Private IP (NOT 0.0.0.0)
-admin = 10.0.0.10        # Allow admin from this IP
+ip = 10.0.0.10           # Bind to private interface only (NOT 0.0.0.0)
+admin = 10.0.0.10        # Whitelist: only this IP can run admin commands
 protocol = ws
 
 [port_rpc_admin_local]
 port = 5005
-ip = 10.0.0.10           # Private IP (NOT 0.0.0.0)
-admin = 10.0.0.10        # Allow admin from this IP
+ip = 10.0.0.10           # Bind to private interface only (NOT 0.0.0.0)
+admin = 10.0.0.10        # Whitelist: only this IP can run admin commands
 protocol = http
 ```
 
 **Replace `10.0.0.10` with your validator's private LAN IP.**
+
+**Why both `ip` and `admin`?**
+- `ip` is network-level: determines what connections are physically possible
+- `admin` is application-level: determines what connections can run privileged commands
+- Together they provide defense-in-depth: even if someone reaches the port, they can't run admin commands unless whitelisted
 
 ### Secure Configuration File
 
