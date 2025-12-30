@@ -63,15 +63,15 @@ This guide describes a hardened deployment where the XRPL validator and monitori
 │  │  • Admin HTTP 5005 (private)│◄───┼─────┼───────────────────┐                 │
 │  └─────────────────────────────┘    │     │    ┌──────────────┴──────────────┐  │
 │                                     │     │    │    State Exporter           │  │
-│  Firewall: Only allow Host 2 IP    │     │    │    Uptime Exporter          │  │
-│  to ports 5005, 6006               │     │    │    VictoriaMetrics          │  │
+│  Firewall: Only allow Host 2 IP     │     │    │    Uptime Exporter          │  │
+│  to ports 5005, 6006                │     │    │    VictoriaMetrics          │  │
 │                                     │     │    │    Grafana (:3000)          │  │
 └─────────────────────────────────────┘     │    │    vmagent                  │  │
                                             │    │    Node Exporter            │  │
          Private LAN / VPN                  │    └─────────────────────────────┘  │
          (10.0.0.0/24 or similar)           │                                     │
-                                            │  Firewall: Only allow your IP      │
-                                            │  to Grafana port 3000              │
+                                            │  Firewall: Only allow your IP       │
+                                            │  to Grafana port 3000               │
                                             └─────────────────────────────────────┘
 ```
 
@@ -250,44 +250,44 @@ For maximum security, place the validator and monitoring hosts in an isolated VL
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                           NETWORK ARCHITECTURE                               │
+│                           NETWORK ARCHITECTURE                              │
 ├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                              │
+│                                                                             │
 │  ┌──────────────────────┐                                                   │
 │  │   VLAN 10: MGMT      │     Your workstation                              │
 │  │   192.168.10.0/24    │     192.168.10.50                                 │
 │  └──────────┬───────────┘                                                   │
-│             │                                                                │
+│             │                                                               │
 │             │ Allowed: SSH (22), Grafana (3000)                             │
-│             │                                                                │
-│  ┌──────────▼───────────────────────────────────────────────────────────────┐
-│  │                        ROUTER / FIREWALL                              │   │
-│  │                    (Inter-VLAN routing rules)                         │   │
-│  └──────────┬───────────────────────────────────────────────────────────────┘
-│             │                                                                │
+│             │                                                               │
+│  ┌──────────▼────────────────────────────────────────────────────────────┐  │
+│  │                        ROUTER / FIREWALL                              │  │
+│  │                    (Inter-VLAN routing rules)                         │  │
+│  └──────────┬────────────────────────────────────────────────────────────┘  │
+│             │                                                               │
 │             │ Allowed: Only whitelisted traffic                             │
-│             │                                                                │
-│  ┌──────────▼───────────────────────────────────────────────────────────────┐
-│  │                    VLAN 20: INFRASTRUCTURE                            │   │
-│  │                       10.20.0.0/24                                    │   │
-│  │                                                                       │   │
-│  │   ┌─────────────────────┐      ┌─────────────────────┐               │   │
-│  │   │   Host 1: Validator │      │   Host 2: Monitor   │               │   │
-│  │   │   10.20.0.10        │◄────►│   10.20.0.20        │               │   │
-│  │   │                     │      │                     │               │   │
-│  │   │   • rippled         │      │   • Docker stack    │               │   │
-│  │   │   • No Docker       │      │   • Grafana :3000   │               │   │
-│  │   │   • Ports 5005,6006 │      │   • VictoriaMetrics │               │   │
-│  │   └─────────────────────┘      └─────────────────────┘               │   │
-│  │                                                                       │   │
-│  │   Only Host 2 can reach Host 1 admin ports                           │   │
-│  │   No outbound to internet except XRPL peers (51235)                  │   │
-│  └───────────────────────────────────────────────────────────────────────┘   │
-│                                                                              │
+│             │                                                               │
+│  ┌──────────▼────────────────────────────────────────────────────────────┐  │
+│  │                    VLAN 20: INFRASTRUCTURE                            │  │
+│  │                       10.20.0.0/24                                    │  │
+│  │                                                                       │  │
+│  │   ┌─────────────────────┐      ┌─────────────────────┐                │  │
+│  │   │   Host 1: Validator │      │   Host 2: Monitor   │                │  │
+│  │   │   10.20.0.10        │◄────►│   10.20.0.20        │                │  │
+│  │   │                     │      │                     │                │  │
+│  │   │   • rippled         │      │   • Docker stack    │                │  │
+│  │   │   • No Docker       │      │   • Grafana :3000   │                │  │
+│  │   │   • Ports 5005,6006 │      │   • VictoriaMetrics │                │  │
+│  │   └─────────────────────┘      └─────────────────────┘                │  │
+│  │                                                                       │  │
+│  │   Only Host 2 can reach Host 1 admin ports                            │  │
+│  │   No outbound to internet except XRPL peers (51235)                   │  │
+│  └───────────────────────────────────────────────────────────────────────┘  │
+│                                                                             │
 │  ┌──────────────────────┐                                                   │
 │  │   INTERNET           │     XRPL peer connections only (port 51235)       │
 │  └──────────────────────┘                                                   │
-│                                                                              │
+│                                                                             │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
