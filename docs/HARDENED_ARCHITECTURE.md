@@ -69,7 +69,7 @@ This guide describes a hardened deployment where the XRPL validator and monitori
 │  │                             │      │   │    State Exporter           │   │   │
 │  │  Firewall:                  │      │   │    Uptime Exporter          │   │   │
 │  │  • Allow Host 2 → 5005,6006 │      │   │    VictoriaMetrics          │   │   │
-│  │  • Allow Internet → 51235   │      │   │    Grafana (:3000)          │   │   │
+│  │  • Allow Internet → 51235   │      │   │    Grafana (:3000) ◄────────┼───┼───┐
 │  └─────────────────────────────┘      │   │    vmagent                  │   │   │
 │                                       │   │    Node Exporter            │   │   │
 │                                       │   └─────────────────────────────┘   │   │
@@ -79,12 +79,12 @@ This guide describes a hardened deployment where the XRPL validator and monitori
 │                                       └─────────────────────────────────────┘   │
 │                                                                                 │
 │  ┌──────────────────────────────────────────────────────────────────────────┐   │
-│  │                      HOST 3: USER WORKSTATION                            │   │
-│  │                      10.0.0.30                                           │   │
-│  │                                                                          │   │
-│  │   • Web browser accessing Grafana dashboard (http://10.0.0.20:3000)      │   │
-│  │   • SSH access to Host 1 and Host 2 for administration                   │   │
-│  └──────────────────────────────────────────────────────────────────────────┘   │
+│  │                      HOST 3: USER WORKSTATION                            │───┘
+│  │                      10.0.0.30                                           │
+│  │                                                                          │
+│  │   • Web browser accessing Grafana dashboard (http://10.0.0.20:3000)      │
+│  │   • SSH access to Host 1 and Host 2 for administration                   │
+│  └──────────────────────────────────────────────────────────────────────────┘
 │                                                                                 │
 └─────────────────────────────────────────────────────────────────────────────────┘
 ```
