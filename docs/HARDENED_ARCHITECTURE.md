@@ -298,50 +298,84 @@ sudo ufw enable
 
 # Advanced: VLAN Isolation
 
-For maximum security, place the validator and monitoring hosts in an isolated VLAN, separate from your management workstation.
+For maximum security, place the validator and monitoring hosts in an isolated VLAN, separate from your management workstation. This provides network-level isolation in addition to host-level firewalls.
+
+### Detailed VLAN Network Topology
 
 ```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                           NETWORK ARCHITECTURE                              │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                             │
-│  ┌──────────────────────┐                                                   │
-│  │   VLAN 10: MGMT      │     Your workstation                              │
-│  │   192.168.10.0/24    │     192.168.10.50                                 │
-│  └──────────┬───────────┘                                                   │
-│             │                                                               │
-│             │ Allowed: SSH (22), Grafana (3000)                             │
-│             │                                                               │
-│  ┌──────────▼────────────────────────────────────────────────────────────┐  │
-│  │                        ROUTER / FIREWALL                              │  │
-│  │                    (Inter-VLAN routing rules)                         │  │
-│  └──────────┬────────────────────────────────────────────────────────────┘  │
-│             │                                                               │
-│             │ Allowed: Only whitelisted traffic                             │
-│             │                                                               │
-│  ┌──────────▼────────────────────────────────────────────────────────────┐  │
-│  │                    VLAN 20: INFRASTRUCTURE                            │  │
-│  │                       10.20.0.0/24                                    │  │
-│  │                                                                       │  │
-│  │   ┌─────────────────────┐      ┌─────────────────────┐                │  │
-│  │   │   Host 1: Validator │      │   Host 2: Monitor   │                │  │
-│  │   │   10.20.0.10        │◄────►│   10.20.0.20        │                │  │
-│  │   │                     │      │                     │                │  │
-│  │   │   • rippled         │      │   • Docker stack    │                │  │
-│  │   │   • No Docker       │      │   • Grafana :3000   │                │  │
-│  │   │   • Ports 5005,6006 │      │   • VictoriaMetrics │                │  │
-│  │   └─────────────────────┘      └─────────────────────┘                │  │
-│  │                                                                       │  │
-│  │   Only Host 2 can reach Host 1 admin ports                            │  │
-│  │   No outbound to internet except XRPL peers (51235)                   │  │
-│  └───────────────────────────────────────────────────────────────────────┘  │
-│                                                                             │
-│  ┌──────────────────────┐                                                   │
-│  │   INTERNET           │     XRPL peer connections only (port 51235)       │
-│  └──────────────────────┘                                                   │
-│                                                                             │
-└─────────────────────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│                       VLAN 10: MANAGEMENT (192.168.10.0/24)                     │
+│                                                                                 │
+│  ┌──────────────────────────────────────────────────────────────────────────┐   │
+│  │                      HOST 3: USER WORKSTATION                            │   │
+│  │                      192.168.10.50                                       │   │
+│  │                                                                          │   │
+│  │   • Web browser accessing Grafana dashboard                              │   │
+│  │   • SSH access to Host 1 and Host 2 for administration                   │   │
+│  └──────────────────────────────────────────────────────────────────────────┘   │
+│                                                                                 │
+└─────────────────────────────────────┬───────────────────────────────────────────┘
+                                      │
+                                      │ :22 (SSH), :3000 (Grafana)
+                                      │
+┌─────────────────────────────────────▼───────────────────────────────────────────┐
+│                           ROUTER / FIREWALL                                     │
+│                       (Inter-VLAN routing rules)                                │
+│                                                                                 │
+│   • Allow Host 3 → Host 1:22, Host 2:22 (SSH)                                   │
+│   • Allow Host 3 → Host 2:3000 (Grafana)                                        │
+│   • Allow Host 2 → Host 1:5005, 6006 (rippled admin)                            │
+│   • Allow Host 1 → Internet:51235, 443 (XRPL peers, UNL updates)                │
+│   • Block all other inter-VLAN traffic                                          │
+└─────────────────────────────────────┬───────────────────────────────────────────┘
+                                      │
+                                      │ :5005, :6006 (rippled admin)
+                                      │
+┌─────────────────────────────────────▼───────────────────────────────────────────┐
+│                       VLAN 20: INFRASTRUCTURE (10.20.0.0/24)                    │
+│                                                                                 │
+│  ┌─────────────────────────────┐      ┌─────────────────────────────────────┐   │
+│  │     HOST 1: VALIDATOR       │      │        HOST 2: MONITORING           │   │
+│  │     10.20.0.10              │      │        10.20.0.20                   │   │
+│  │     (No Docker)             │      │        (Docker Stack)               │   │
+│  │                             │      │                                     │   │
+│  │  ┌───────────────────────┐  │      │   ┌─────────────────────────────┐   │   │
+│  │  │       rippled         │  │      │   │  Collector                  │   │   │
+│  │  │                       │  │      │   │  Uptime Exporter            │   │   │
+│  │  │  • Validator key      │  │      │   └──────────────┬──────────────┘   │   │
+│  │  │  • Peer port 51235    │  │      │                  │ WS :6006         │   │
+│  │  │  • Admin WS 6006      │◄─┼──────┼──────────────────┘                  │   │
+│  │  │  • Admin HTTP 5005    │◄─┼──────┼──────────────────┐                  │   │
+│  │  └───────────────────────┘  │      │                  │ HTTP :5005       │   │
+│  │                             │      │   ┌──────────────┴──────────────┐   │   │
+│  │  Firewall:                  │      │   │  State Exporter             │   │   │
+│  │  • Allow Host 2 → 5005,6006 │      │   │  Node Exporter              │   │   │
+│  │  • Allow Internet → 51235   │      │   └─────────────────────────────┘   │   │
+│  └─────────────────────────────┘      │                                     │   │
+│                                       │   ┌─────────────────────────────┐   │   │
+│           │                           │   │  VictoriaMetrics            │   │   │
+│           │ :51235 (XRPL peers)       │   │  vmagent                    │   │   │
+│           ▼                           │   └─────────────────────────────┘   │   │
+│  ┌─────────────────┐                  │                                     │   │
+│  │    INTERNET     │                  │   ┌─────────────────────────────┐   │   │
+│  └─────────────────┘                  │   │  Grafana (:3000)            │   │   │
+│                                       │   └──────────────┬──────────────┘   │   │
+│                                       │                  │                  │   │
+│                                       │   Firewall:      │ :3000            │   │
+│                                       │   • Allow VLAN 10 → 3000            │   │
+│                                       └──────────────────┼──────────────────┘   │
+│                                                          │                      │
+│                                                          │ (via Router)         │
+│                                                          └──► To Host 3         │
+│                                                                                 │
+└─────────────────────────────────────────────────────────────────────────────────┘
 ```
+
+**Key Differences from Base Setup:**
+- Host 3 is on a **separate VLAN** (192.168.10.0/24) from infrastructure
+- All traffic between VLANs goes through **router/firewall**
+- Inter-VLAN traffic is **logged and auditable**
+- If Host 2 is compromised, attacker **cannot reach Host 3** (different network segment)
 
 ### Inter-VLAN Firewall Rules
 
