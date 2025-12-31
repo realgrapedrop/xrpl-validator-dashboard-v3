@@ -50,30 +50,58 @@ This guide describes a hardened deployment where the XRPL validator and monitori
 ### Detailed Network Topology
 
 ```
-┌─────────────────────────────────────┐     ┌─────────────────────────────────────┐
-│         HOST 1: VALIDATOR           │     │        HOST 2: MONITORING           │
-│         (No Docker)                 │     │        (Docker Stack)               │
-│                                     │     │                                     │
-│  ┌─────────────────────────────┐    │     │    ┌─────────────────────────────┐  │
-│  │         rippled             │    │     │    │       Collector             │  │
-│  │                             │    │     │    │   (WebSocket + HTTP client) │  │
-│  │  • Validator key            │    │     │    └──────────────┬──────────────┘  │
-│  │  • Peer port 51235 (public) │    │     │                   │                 │
-│  │  • Admin WS 6006 (private)  │◄───┼─────┼───────────────────┘                 │
-│  │  • Admin HTTP 5005 (private)│◄───┼─────┼───────────────────┐                 │
-│  └─────────────────────────────┘    │     │    ┌──────────────┴──────────────┐  │
-│                                     │     │    │    State Exporter           │  │
-│  Firewall: Only allow Host 2 IP     │     │    │    Uptime Exporter          │  │
-│  to ports 5005, 6006                │     │    │    VictoriaMetrics          │  │
-│                                     │     │    │    Grafana (:3000)          │  │
-└─────────────────────────────────────┘     │    │    vmagent                  │  │
-                                            │    │    Node Exporter            │  │
-         Private LAN / VPN                  │    └─────────────────────────────┘  │
-         (10.0.0.0/24 or similar)           │                                     │
-                                            │  Firewall: Only allow your IP       │
-                                            │  to Grafana port 3000               │
-                                            └─────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│                    INFRASTRUCTURE VLAN (10.0.0.0/24)                            │
+│                                                                                 │
+│  ┌─────────────────────────────┐      ┌─────────────────────────────────────┐   │
+│  │     HOST 1: VALIDATOR       │      │        HOST 2: MONITORING           │   │
+│  │     10.0.0.10               │      │        10.0.0.20                    │   │
+│  │     (No Docker)             │      │        (Docker Stack)               │   │
+│  │                             │      │                                     │   │
+│  │  ┌───────────────────────┐  │      │   ┌─────────────────────────────┐   │   │
+│  │  │       rippled         │  │      │   │       Collector             │   │   │
+│  │  │                       │  │      │   │   (WebSocket + HTTP client) │   │   │
+│  │  │  • Validator key      │  │      │   └──────────────┬──────────────┘   │   │
+│  │  │  • Peer port 51235    │  │      │                  │                  │   │
+│  │  │  • Admin WS 6006      │◄─┼──────┼──────────────────┘                  │   │
+│  │  │  • Admin HTTP 5005    │◄─┼──────┼──────────────────┐                  │   │
+│  │  └───────────────────────┘  │      │   ┌──────────────┴──────────────┐   │   │
+│  │                             │      │   │    State Exporter           │   │   │
+│  │  Firewall:                  │      │   │    Uptime Exporter          │   │   │
+│  │  • Allow Host 2 → 5005,6006 │      │   │    VictoriaMetrics          │   │   │
+│  │  • Allow Internet → 51235   │      │   │    Grafana (:3000)  ◄───────┼───┼───┐
+│  └─────────────────────────────┘      │   │    vmagent                  │   │   │
+│                                       │   │    Node Exporter            │   │   │
+│                                       │   └─────────────────────────────┘   │   │
+│                                       │                                     │   │
+│                                       │   Firewall:                         │   │
+│                                       │   • Allow Host 3 → 3000             │   │
+│                                       └─────────────────────────────────────┘   │
+│                                                                                 │
+└─────────────────────────────────────────────────────────────────────────────────┘
+                                               │
+                                               │ HTTPS :3000 (Grafana)
+                                               │
+┌──────────────────────────────────────────────┴──────────────────────────────────┐
+│                       MANAGEMENT NETWORK (192.168.1.0/24)                       │
+│                                                                                 │
+│   ┌─────────────────────────────────────────────────────────────────────────┐   │
+│   │                    HOST 3: USER WORKSTATION                             │   │
+│   │                    192.168.1.50                                         │   │
+│   │                                                                         │   │
+│   │   • Web browser accessing Grafana dashboard                             │   │
+│   │   • SSH access to Host 1 and Host 2 for administration                  │   │
+│   │   • Should be on separate network/VLAN from infrastructure              │   │
+│   └─────────────────────────────────────────────────────────────────────────┘   │
+│                                                                                 │
+└─────────────────────────────────────────────────────────────────────────────────┘
 ```
+
+**Key Points:**
+- Host 1 and Host 2 are isolated in their own infrastructure VLAN
+- Host 3 (your workstation) accesses Grafana from a separate management network
+- Firewall rules whitelist only Host 3's IP to reach Grafana on port 3000
+- If Host 2 is compromised, attacker cannot reach Host 3 or other networks
 
 ---
 
@@ -99,6 +127,15 @@ This guide describes a hardened deployment where the XRPL validator and monitori
 | 9100 | Node Exporter | System metrics | localhost only | Host 2 system stats |
 | 9101 | Uptime Exporter | rippled uptime | localhost only | Formats uptime display |
 | 9102 | State Exporter | Real-time state | localhost only | 1-second state updates |
+
+### Host 3: User Workstation
+
+| Port | Component | Purpose | Connects To | Notes |
+|------|-----------|---------|-------------|-------|
+| - | Web Browser | Grafana dashboard | Host 2:3000 | HTTPS recommended via Cloudflare Tunnel |
+| - | SSH Client | Administration | Host 1:22, Host 2:22 | Key-based authentication only |
+
+**Host 3 should be on a separate network/VLAN from the infrastructure hosts.** This ensures that if the monitoring host is compromised, the attacker cannot easily pivot to your management workstation or other networks.
 
 ---
 
@@ -464,17 +501,28 @@ curl -s "http://localhost:8428/api/v1/query?query=xrpl_ledger_sequence" | jq '.d
 - [ ] Docker installed with non-root user in docker group
 - [ ] `.env` configured with validator's private IP
 - [ ] Grafana password changed from default
-- [ ] Firewall restricts Grafana access to your IP only
+- [ ] Firewall restricts Grafana access to Host 3 IP only
 - [ ] No public exposure of VictoriaMetrics (port 8428)
 - [ ] SSH key-only authentication
 - [ ] Automatic security updates enabled
 
+### Host 3 (User Workstation)
+
+- [ ] On separate network/VLAN from infrastructure (Host 1 and Host 2)
+- [ ] SSH keys configured for Host 1 and Host 2 access
+- [ ] Browser bookmarked to Grafana URL
+- [ ] VPN configured (if accessing remotely)
+
 ### Network
 
-- [ ] Hosts on same private LAN or VPN
+- [ ] Host 1 and Host 2 on same infrastructure VLAN
+- [ ] Host 3 on separate management network/VLAN
 - [ ] No admin ports exposed to public internet
-- [ ] Monitoring traffic isolated from public traffic
-- [ ] (Optional) VLAN isolation with inter-VLAN firewall rules
+- [ ] Inter-VLAN firewall rules restrict traffic:
+  - [ ] Host 3 → Host 2:3000 (Grafana)
+  - [ ] Host 3 → Host 1:22, Host 2:22 (SSH)
+  - [ ] Host 2 → Host 1:5005, 6006 (rippled admin)
+  - [ ] Block all other inter-VLAN traffic
 
 ---
 
