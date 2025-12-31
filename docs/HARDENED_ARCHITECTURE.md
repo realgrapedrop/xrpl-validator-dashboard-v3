@@ -51,7 +51,7 @@ This guide describes a hardened deployment where the XRPL validator and monitori
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────────┐
-│                    INFRASTRUCTURE VLAN (10.0.0.0/24)                            │
+│                       INFRASTRUCTURE LAN (10.0.0.0/24)                          │
 │                                                                                 │
 │  ┌─────────────────────────────┐      ┌─────────────────────────────────────┐   │
 │  │     HOST 1: VALIDATOR       │      │        HOST 2: MONITORING           │   │
@@ -69,7 +69,7 @@ This guide describes a hardened deployment where the XRPL validator and monitori
 │  │                             │      │   │    State Exporter           │   │   │
 │  │  Firewall:                  │      │   │    Uptime Exporter          │   │   │
 │  │  • Allow Host 2 → 5005,6006 │      │   │    VictoriaMetrics          │   │   │
-│  │  • Allow Internet → 51235   │      │   │    Grafana (:3000)  ◄───────┼───┼───┐
+│  │  • Allow Internet → 51235   │      │   │    Grafana (:3000)          │   │   │
 │  └─────────────────────────────┘      │   │    vmagent                  │   │   │
 │                                       │   │    Node Exporter            │   │   │
 │                                       │   └─────────────────────────────┘   │   │
@@ -78,30 +78,23 @@ This guide describes a hardened deployment where the XRPL validator and monitori
 │                                       │   • Allow Host 3 → 3000             │   │
 │                                       └─────────────────────────────────────┘   │
 │                                                                                 │
-└─────────────────────────────────────────────────────────────────────────────────┘
-                                               │
-                                               │ HTTPS :3000 (Grafana)
-                                               │
-┌──────────────────────────────────────────────┴──────────────────────────────────┐
-│                       MANAGEMENT NETWORK (192.168.1.0/24)                       │
-│                                                                                 │
-│   ┌─────────────────────────────────────────────────────────────────────────┐   │
-│   │                    HOST 3: USER WORKSTATION                             │   │
-│   │                    192.168.1.50                                         │   │
-│   │                                                                         │   │
-│   │   • Web browser accessing Grafana dashboard                             │   │
-│   │   • SSH access to Host 1 and Host 2 for administration                  │   │
-│   │   • Should be on separate network/VLAN from infrastructure              │   │
-│   └─────────────────────────────────────────────────────────────────────────┘   │
+│  ┌──────────────────────────────────────────────────────────────────────────┐   │
+│  │                      HOST 3: USER WORKSTATION                            │   │
+│  │                      10.0.0.30                                           │   │
+│  │                                                                          │   │
+│  │   • Web browser accessing Grafana dashboard (http://10.0.0.20:3000)      │   │
+│  │   • SSH access to Host 1 and Host 2 for administration                   │   │
+│  └──────────────────────────────────────────────────────────────────────────┘   │
 │                                                                                 │
 └─────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 **Key Points:**
-- Host 1 and Host 2 are isolated in their own infrastructure VLAN
-- Host 3 (your workstation) accesses Grafana from a separate management network
-- Firewall rules whitelist only Host 3's IP to reach Grafana on port 3000
-- If Host 2 is compromised, attacker cannot reach Host 3 or other networks
+- All three hosts are on the same private LAN (10.0.0.0/24)
+- Host firewalls restrict access between hosts (defense in depth)
+- Host 1 only allows Host 2 to access admin ports (5005, 6006)
+- Host 2 only allows Host 3 to access Grafana (port 3000)
+- For additional isolation, see [Advanced: VLAN Isolation](#advanced-vlan-isolation)
 
 ---
 
@@ -128,14 +121,14 @@ This guide describes a hardened deployment where the XRPL validator and monitori
 | 9101 | Uptime Exporter | rippled uptime | localhost only | Formats uptime display |
 | 9102 | State Exporter | Real-time state | localhost only | 1-second state updates |
 
-### Host 3: User Workstation
+### Host 3: User Workstation (10.0.0.30)
 
 | Port | Component | Purpose | Connects To | Notes |
 |------|-----------|---------|-------------|-------|
-| - | Web Browser | Grafana dashboard | Host 2:3000 | HTTPS recommended via Cloudflare Tunnel |
+| - | Web Browser | Grafana dashboard | Host 2:3000 | Or use Cloudflare Tunnel for remote access |
 | - | SSH Client | Administration | Host 1:22, Host 2:22 | Key-based authentication only |
 
-**Host 3 should be on a separate network/VLAN from the infrastructure hosts.** This ensures that if the monitoring host is compromised, the attacker cannot easily pivot to your management workstation or other networks.
+**Note:** In this base setup, all hosts are on the same LAN. Host-level firewalls provide security between hosts. For additional network-level isolation, see [Advanced: VLAN Isolation](#advanced-vlan-isolation).
 
 ---
 
@@ -282,17 +275,16 @@ sudo ufw enable
 sudo ufw default deny incoming
 sudo ufw default allow outgoing
 
-# Allow SSH
-sudo ufw allow from YOUR_MGMT_IP to any port 22
+# Allow SSH from Host 3 (user workstation)
+sudo ufw allow from 10.0.0.30 to any port 22
 
-# Allow Grafana from your IP only
-sudo ufw allow from YOUR_IP to any port 3000
-
-# Or allow Grafana publicly if using authentication
-# sudo ufw allow 3000/tcp
+# Allow Grafana from Host 3 only
+sudo ufw allow from 10.0.0.30 to any port 3000
 
 sudo ufw enable
 ```
+
+**Replace `10.0.0.30` with your workstation's IP address.**
 
 ---
 
@@ -508,21 +500,20 @@ curl -s "http://localhost:8428/api/v1/query?query=xrpl_ledger_sequence" | jq '.d
 
 ### Host 3 (User Workstation)
 
-- [ ] On separate network/VLAN from infrastructure (Host 1 and Host 2)
+- [ ] On same LAN as Host 1 and Host 2 (10.0.0.0/24)
 - [ ] SSH keys configured for Host 1 and Host 2 access
-- [ ] Browser bookmarked to Grafana URL
+- [ ] Browser bookmarked to Grafana URL (http://10.0.0.20:3000)
 - [ ] VPN configured (if accessing remotely)
 
 ### Network
 
-- [ ] Host 1 and Host 2 on same infrastructure VLAN
-- [ ] Host 3 on separate management network/VLAN
+- [ ] All hosts on same private LAN (10.0.0.0/24)
 - [ ] No admin ports exposed to public internet
-- [ ] Inter-VLAN firewall rules restrict traffic:
-  - [ ] Host 3 → Host 2:3000 (Grafana)
-  - [ ] Host 3 → Host 1:22, Host 2:22 (SSH)
-  - [ ] Host 2 → Host 1:5005, 6006 (rippled admin)
-  - [ ] Block all other inter-VLAN traffic
+- [ ] Host-level firewalls configured:
+  - [ ] Host 1: Allow Host 2 → 5005, 6006
+  - [ ] Host 2: Allow Host 3 → 3000
+  - [ ] All hosts: Allow SSH from Host 3
+- [ ] (Optional) VLAN isolation for additional security - see [Advanced: VLAN Isolation](#advanced-vlan-isolation)
 
 ---
 
