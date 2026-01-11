@@ -563,12 +563,14 @@ If you initially installed the dashboard with rippled running as a stock node (n
 **Solution:** Restart the collector to force re-detection:
 
 ```bash
+cd ~/xrpl-validator-dashboard
 docker compose restart collector
 ```
 
 Or restart the entire stack:
 
 ```bash
+cd ~/xrpl-validator-dashboard
 ./manage.sh
 # Select option 7: Restart All Services
 ```
