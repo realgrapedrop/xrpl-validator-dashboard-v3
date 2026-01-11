@@ -556,6 +556,8 @@ If you initially installed the dashboard with rippled running as a stock node (n
 - Agreements (1h/24h): waiting
 - Missed (1h/24h): waiting
 
+![Validator metrics showing waiting](../images/validator-metrics-waiting.png)
+
 **Why this happens:** The collector detects validator status at startup. If rippled wasn't a validator during initial install, the collector doesn't automatically detect the change.
 
 **Solution:** Restart the collector to force re-detection:
