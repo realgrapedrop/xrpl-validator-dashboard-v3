@@ -101,8 +101,14 @@ async def run_loop():
                         uptime_formatted_gauge.labels(instance=INSTANCE, uptime=formatted).set(1)
                         logger.debug(f"Updated uptime: {uptime}s ({formatted})")
                     except Exception as e:
-                        # Keep last value; just skip this tick
-                        logger.warning(f"Failed to fetch uptime (keeping last value): {e}")
+                        error_msg = str(e).lower()
+                        # Detect connection-related errors and force reconnection
+                        if "not open" in error_msg or "closed" in error_msg or "connection" in error_msg:
+                            logger.warning(f"WebSocket connection lost: {e}. Reconnecting...")
+                            break  # Exit inner loop to trigger reconnection
+                        else:
+                            # Keep last value for transient errors
+                            logger.warning(f"Failed to fetch uptime (keeping last value): {e}")
 
                     await asyncio.sleep(SCRAPE_INTERVAL)
 
