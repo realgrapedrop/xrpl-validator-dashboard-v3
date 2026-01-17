@@ -3716,7 +3716,9 @@
           "values": false
         },
         "showPercentChange": false,
-        "text": {},
+        "text": {
+          "valueSize": 55
+        },
         "textMode": "auto",
         "wideLayout": true
       },
