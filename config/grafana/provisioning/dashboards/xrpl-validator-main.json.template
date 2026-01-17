@@ -53,6 +53,97 @@
     {
       "datasource": {
         "type": "prometheus",
+        "uid": "state-exporter"
+      },
+      "description": "Indicates whether this node is configured as a validator or running as a stock node.\n\n• Validator: Node has a validator key and participates in consensus\n• Stock Node: Node syncs the network but does not validate",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "match": "null",
+                "result": {
+                  "color": "dark-red",
+                  "index": 0,
+                  "text": "Unknown"
+                }
+              },
+              "type": "special"
+            }
+          ],
+          "noValue": "Node Mode: Unknown",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 2,
+        "x": 4,
+        "y": 0
+      },
+      "id": 450,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^mode$/",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 16
+        },
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.3.0",
+      "targets": [
+        {
+          "editorMode": "code",
+          "exemplar": false,
+          "expr": "xrpl_node_mode_realtime == 1",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "__auto",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": ["mode"]
+            }
+          }
+        }
+      ],
+      "transparent": true,
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
         "uid": "victoria"
       },
       "description": "Overall health of the monitoring system state management. Checks if state backups are functioning and critical metrics are being persisted. 0=Failed,\n  0.5=Degraded, 1=OK.",
@@ -68,6 +159,11 @@
                   "color": "dark-red",
                   "index": 0,
                   "text": "Failed"
+                },
+                "0.5": {
+                  "color": "yellow",
+                  "index": 2,
+                  "text": "Degraded"
                 },
                 "1": {
                   "color": "green",
@@ -420,9 +516,9 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "victoria"
+        "uid": "state-exporter"
       },
-      "description": "Active data collection status. Checks if ledger events are being received and processed from WebSocket stream. Verifies data freshness (updated within\n  last 60 seconds).",
+      "description": "Data collection status based on rippled state.\n\n• Streaming: rippled is fully synced and producing data\n• Syncing: rippled is starting up and syncing with the network\n• No Stream: rippled is not responding or collector is down",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -431,18 +527,39 @@
           "mappings": [
             {
               "options": {
-                "0": {
+                "from": 0,
+                "to": 1,
+                "result": {
                   "color": "dark-red",
                   "index": 0,
-                  "text": "Unhealthy"
-                },
-                "1": {
-                  "color": "green",
-                  "index": 1,
-                  "text": "Healthy"
+                  "text": "No Stream"
                 }
               },
-              "type": "value"
+              "type": "range"
+            },
+            {
+              "options": {
+                "from": 2,
+                "to": 4,
+                "result": {
+                  "color": "yellow",
+                  "index": 1,
+                  "text": "Syncing"
+                }
+              },
+              "type": "range"
+            },
+            {
+              "options": {
+                "from": 5,
+                "to": 7,
+                "result": {
+                  "color": "green",
+                  "index": 2,
+                  "text": "Streaming"
+                }
+              },
+              "type": "range"
             }
           ],
           "noValue": "Data Collection: No Stream",
@@ -451,15 +568,15 @@
             "steps": [
               {
                 "color": "dark-red",
-                "value": 0
+                "value": null
               },
               {
-                "color": "dark-red",
-                "value": 0
+                "color": "yellow",
+                "value": 2
               },
               {
                 "color": "green",
-                "value": 1
+                "value": 5
               }
             ]
           },
@@ -499,7 +616,7 @@
         {
           "editorMode": "code",
           "exemplar": false,
-          "expr": "clamp_max((time() - timestamp(xrpl_ledgers_closed_total)) < bool 60, 1)",
+          "expr": "xrpl_state_realtime_value",
           "instant": true,
           "legendFormat": "Data Collection:",
           "range": false,
@@ -21340,7 +21457,7 @@
     ]
   },
   "time": {
-    "from": "now-30m",
+    "from": "now-7d",
     "to": "now"
   },
   "timepicker": {
@@ -21362,6 +21479,6 @@
   "timezone": "",
   "title": "XRPL Validator Dashboard",
   "uid": "xrpl-validator-monitor-full",
-  "version": 5,
+  "version": 3,
   "weekStart": ""
 }
