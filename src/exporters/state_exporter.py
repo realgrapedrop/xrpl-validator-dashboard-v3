@@ -1111,6 +1111,16 @@ async def run_peer_version_crawl_loop(client: httpx.AsyncClient):
 
     logger.info(f"Starting peer version crawl loop: port {PEER_CRAWL_PORT} every {PEER_CRAWL_INTERVAL}s")
 
+    # Wait for build_version to be populated by state polling loop
+    # (prevents race condition on startup)
+    while True:
+        with metrics_lock:
+            my_version = current_metrics['build_version']
+        if my_version:
+            logger.info(f"Peer version crawl ready: our version is {my_version}")
+            break
+        await asyncio.sleep(2)
+
     # Create a separate client with SSL verification disabled for /crawl endpoint
     async with httpx.AsyncClient(verify=False) as crawl_client:
         while True:
