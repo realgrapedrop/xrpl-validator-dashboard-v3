@@ -280,9 +280,9 @@ class MetricsHandler(BaseHTTPRequestHandler):
 
             # Pre-computed version status: 0=Current, 1=Behind, 2=Blocked
             version_status = upgrade_recommended + (amendment_blocked * 2)
-            lines.append('# HELP xrpl_version_status_realtime Version status (0=Current, 1=Behind, 2=Blocked)')
-            lines.append('# TYPE xrpl_version_status_realtime gauge')
-            lines.append(f'xrpl_version_status_realtime{{instance="{INSTANCE}"}} {version_status}')
+            lines.append('# HELP xrpl_upgrade_status_realtime Upgrade status (0=Current, 1=Behind, 2=Blocked, 3=Critical)')
+            lines.append('# TYPE xrpl_upgrade_status_realtime gauge')
+            lines.append(f'xrpl_upgrade_status_realtime{{instance="{INSTANCE}"}} {version_status}')
 
         # === Peer metrics ===
         # xrpl_peer_count_realtime
@@ -586,17 +586,17 @@ class MetricsHandler(BaseHTTPRequestHandler):
                 },
                 "value": [timestamp, str(upgrade_recommended)]
             })
-        elif 'xrpl_version_status_realtime' in query:
+        elif 'xrpl_upgrade_status_realtime' in query:
             with metrics_lock:
                 upgrade_recommended = current_metrics['upgrade_recommended']
                 amendment_blocked = current_metrics['amendment_blocked']
-            version_status = upgrade_recommended + (amendment_blocked * 2)
+            upgrade_status = upgrade_recommended + (amendment_blocked * 2)
             result.append({
                 "metric": {
-                    "__name__": "xrpl_version_status_realtime",
+                    "__name__": "xrpl_upgrade_status_realtime",
                     "instance": INSTANCE
                 },
-                "value": [timestamp, str(version_status)]
+                "value": [timestamp, str(upgrade_status)]
             })
         else:
             # Unknown metric - return empty result

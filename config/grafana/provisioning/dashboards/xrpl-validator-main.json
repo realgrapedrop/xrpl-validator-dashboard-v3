@@ -55,7 +55,7 @@
         "type": "prometheus",
         "uid": "state-exporter"
       },
-      "description": "rippled version status based on amendment_blocked flag and peer version comparison.\n\nStatus levels:\n\n✅ Current: Running latest version, no issues\n\n⚠️ Behind: >60% of peers running newer version\n\n🚨 Blocked: Amendment blocked - validator non-functional until upgraded",
+      "description": "Upgrade status based on peer version comparison and amendment_blocked flag.\n\nStatus levels:\n\n✅ Current: Running current version, no action needed\n\n⚠️ Behind: Newer version available, upgrade soon\n\n⛔ Blocked: Amendment blocked, upgrade required\n\n🚨 Critical: Blocked and behind, upgrade immediately",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -75,15 +75,20 @@
                   "text": "⚠️ Behind"
                 },
                 "2": {
-                  "color": "dark-red",
+                  "color": "orange",
                   "index": 2,
-                  "text": "🚨 Blocked"
+                  "text": "⛔ Blocked"
+                },
+                "3": {
+                  "color": "dark-red",
+                  "index": 3,
+                  "text": "🚨 Critical"
                 }
               },
               "type": "value"
             }
           ],
-          "noValue": "Peer Version: -",
+          "noValue": "Upgrade: -",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -96,8 +101,12 @@
                 "value": 1
               },
               {
-                "color": "dark-red",
+                "color": "orange",
                 "value": 2
+              },
+              {
+                "color": "dark-red",
+                "value": 3
               }
             ]
           }
@@ -140,9 +149,9 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "xrpl_version_status_realtime",
+          "expr": "xrpl_upgrade_status_realtime",
           "instant": true,
-          "legendFormat": "Peer Version:",
+          "legendFormat": "Upgrade:",
           "range": false,
           "refId": "A"
         }
