@@ -54,7 +54,7 @@
         "type": "prometheus",
         "uid": "state-exporter"
       },
-      "description": "rippled upgrade status based on amendment_blocked flag and peer version comparison.\n\nStatus levels:\n\n✅ Current: Running latest version, no issues\n\n⚠️ Behind: >60% of peers running newer version - upgrade recommended\n\n⛔ Blocked: Amendment blocked - validator non-functional until upgraded\n\n🚨 Critical: Behind AND blocked - urgent upgrade required",
+      "description": "Upgrade status based on peer version comparison and amendment_blocked flag.\n\nStatus levels:\n\n✅ Current: Running current version, no action needed\n\n⚠️ Behind: Newer version available, upgrade soon\n\n⛔ Blocked: Amendment blocked, upgrade required\n\n🚨 Critical: Blocked and behind, upgrade immediately\n\nNote: Status changes may take 5-7 minutes to reflect due to peer crawl interval and rippled detection time.",
       "fieldConfig": {
         "defaults": {
           "color": {
