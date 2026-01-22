@@ -31,7 +31,7 @@
     {
       "gridPos": {
         "h": 2,
-        "w": 4,
+        "w": 3,
         "x": 0,
         "y": 0
       },
@@ -48,6 +48,106 @@
       "pluginVersion": "12.3.0",
       "transparent": true,
       "type": "text"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "state-exporter"
+      },
+      "description": "rippled version status based on amendment_blocked flag and peer version comparison.\n\nStatus levels:\n\n✅ Current: Running latest version, no issues\n\n⚠️ Behind: >60% of peers running newer version\n\n🚨 Blocked: Amendment blocked - validator non-functional until upgraded",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "color": "blue",
+                  "index": 0,
+                  "text": "✅ Current"
+                },
+                "1": {
+                  "color": "orange",
+                  "index": 1,
+                  "text": "⚠️ Behind"
+                },
+                "2": {
+                  "color": "red",
+                  "index": 2,
+                  "text": "🚨 Blocked"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "noValue": "Peer Version: -",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 2
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 2,
+        "w": 3,
+        "x": 3,
+        "y": 0
+      },
+      "id": 409,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 20
+        },
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.3.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "state-exporter"
+          },
+          "editorMode": "code",
+          "exemplar": false,
+          "expr": "xrpl_upgrade_recommended_realtime + (xrpl_amendment_blocked_realtime * 2)",
+          "instant": true,
+          "legendFormat": "Peer Version:",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "transparent": true,
+      "type": "stat"
     },
     {
       "datasource": {

@@ -1455,6 +1455,10 @@ UPTIME_EXPORTER_PORT=$UPTIME_EXPORTER_PORT
 STATE_EXPORTER_PORT=$STATE_EXPORTER_PORT
 VMAGENT_PORT=$VMAGENT_PORT
 COLLECTOR_PORT=$COLLECTOR_PORT
+
+# Peer Version Check (polls /crawl endpoint to detect if upgrade needed)
+# Set to 0 to disable, or 51235 (default rippled peer port) to enable
+PEER_CRAWL_PORT=51235
 EOF
 
     print_status ".env file created"

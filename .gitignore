@@ -100,6 +100,7 @@ data/grafana-backups/
 # Generated dashboard JSON (generated from .template by install.sh)
 config/grafana/provisioning/dashboards/xrpl-validator-main.json
 
-# Claude Code project files (local development context)
+# Claude Code project files (local development context - NEVER commit to any repo)
+.claude/
 .CLAUDE
 .project/
