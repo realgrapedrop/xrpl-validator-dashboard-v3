@@ -1253,13 +1253,20 @@ update_dashboard_menu() {
 
     # Add PEER_CRAWL_PORT if not present (new feature for version check)
     if [ -f .env ] && ! grep -q "^PEER_CRAWL_PORT=" .env; then
-        print_info "Adding PEER_CRAWL_PORT setting for version check feature..."
-        echo "" >> .env
-        echo "# Peer Version Check (polls /crawl endpoint to detect if upgrade needed)" >> .env
-        echo "# Set to 0 to disable, or 51235 (default rippled peer port) to enable" >> .env
-        echo "PEER_CRAWL_PORT=51235" >> .env
-        source .env  # Re-source to pick up new variable
-        print_status "PEER_CRAWL_PORT=51235 added to .env"
+        # Check if .env is writable
+        if [ -w .env ]; then
+            print_info "Adding PEER_CRAWL_PORT setting for version check feature..."
+            echo "" >> .env
+            echo "# Peer Version Check (polls /crawl endpoint to detect if upgrade needed)" >> .env
+            echo "# Set to 0 to disable, or 51235 (default rippled peer port) to enable" >> .env
+            echo "PEER_CRAWL_PORT=51235" >> .env
+            source .env  # Re-source to pick up new variable
+            print_status "PEER_CRAWL_PORT=51235 added to .env"
+        else
+            print_warning ".env is not writable (owned by root?)"
+            print_warning "To fix, run: sudo chown \$USER:\$USER .env"
+            print_warning "Then re-run this update to add PEER_CRAWL_PORT"
+        fi
     fi
 
     export NODE_EXPORTER_PORT=${NODE_EXPORTER_PORT:-9100}

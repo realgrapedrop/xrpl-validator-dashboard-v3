@@ -1463,6 +1463,12 @@ EOF
 
     print_status ".env file created"
 
+    # Fix ownership if running as sudo (so manage.sh can modify .env later)
+    if [ -n "$SUDO_USER" ]; then
+        chown "$SUDO_USER:$SUDO_USER" .env
+        log "Fixed .env ownership to $SUDO_USER"
+    fi
+
     # === GENERATE CONFIG FILES FROM TEMPLATES ===
     print_info "Configuring ports..."
 
@@ -1487,6 +1493,12 @@ EOF
     else
         print_error "datasource.yml.template not found!"
         exit 1
+    fi
+
+    # Fix ownership of generated config files if running as sudo
+    if [ -n "$SUDO_USER" ]; then
+        chown "$SUDO_USER:$SUDO_USER" config/vmagent/scrape.yml 2>/dev/null
+        chown "$SUDO_USER:$SUDO_USER" config/grafana/provisioning/datasources/datasource.yml 2>/dev/null
     fi
 
     print_status "Ports configured"
