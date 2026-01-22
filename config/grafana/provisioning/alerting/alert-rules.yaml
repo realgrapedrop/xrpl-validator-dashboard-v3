@@ -997,7 +997,7 @@ groups:
         type: threshold
     noDataState: OK
     execErrState: Error
-    for: 30m
+    for: 1m
     annotations:
       description: '{{ $values.A.Value | printf "%.1f" }}% of peers are running a newer rippled version. Consider upgrading to stay current with the network.'
       summary: Upgrade recommended - majority of peers on newer version
