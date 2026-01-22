@@ -140,7 +140,7 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "xrpl_upgrade_recommended_realtime + (xrpl_amendment_blocked_realtime * 2)",
+          "expr": "xrpl_version_status_realtime",
           "instant": true,
           "legendFormat": "Peer Version:",
           "range": false,
