@@ -182,6 +182,15 @@ PEER_CRAWL_PORT=51235
 
 **Existing users**: Run `./manage.sh` → Option 10 (Update) after `git pull` to add the new panel.
 
+**Permission Fix for .env File**:
+
+Users who ran `sudo ./install.sh` may have `.env` owned by root, preventing `./manage.sh` from modifying it.
+
+- `manage.sh` now auto-detects root-owned `.env` files
+- Prompts user to fix permissions with a one-time `sudo chown` command
+- `install.sh` now sets `.env` ownership to the user who ran sudo (not root)
+- Fix only runs once - subsequent runs skip if permissions are correct
+
 ---
 
 ### v3.0.3
