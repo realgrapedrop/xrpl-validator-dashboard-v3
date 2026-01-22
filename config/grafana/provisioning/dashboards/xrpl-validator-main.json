@@ -88,7 +88,7 @@
               "type": "value"
             }
           ],
-          "noValue": "Upgrade: -",
+          "noValue": "Rippled: -",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -151,7 +151,7 @@
           "exemplar": false,
           "expr": "xrpl_upgrade_status_realtime",
           "instant": true,
-          "legendFormat": "Upgrade:",
+          "legendFormat": "Rippled:",
           "range": false,
           "refId": "A"
         }
