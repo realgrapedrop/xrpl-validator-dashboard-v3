@@ -41,10 +41,9 @@ The XRPL Monitor comes with **18 pre-configured alert rules** that cover the mos
 
 | Category | Rules | Severity Levels |
 |----------|-------|-----------------|
-| **Critical Monitoring** | 7 | Validator not proposing, Agreement < 90%, Unhealthy state, WebSocket/HTTP down, UNL cert expiring, UNL inactive |
+| **Critical Monitoring** | 8 | Validator not proposing, Agreement < 90%, Unhealthy state, WebSocket/HTTP down, Amendment blocked, UNL cert expiring, UNL inactive |
 | **Network Monitoring** | 3 | Peer count dropping, critical peer loss, connectivity issues |
-| **Performance Monitoring** | 6 | Memory exhaustion, high load, I/O latency, peer latency, disk space, CPU |
-| **Upgrade Monitoring** | 2 | Amendment blocked, upgrade recommended |
+| **Performance Monitoring** | 7 | Memory exhaustion, high load, I/O latency, peer latency, disk space, CPU, upgrade recommended |
 
 **Supported Alert Channels:**
 - **Email** - SMTP (Gmail, SendGrid, Mailgun, AWS SES)
@@ -157,12 +156,13 @@ XRPL Monitor includes **18 pre-configured alert rules** covering critical valida
 
 ### Alert Categories
 
-**Critical Monitoring (7 alerts):**
+**Critical Monitoring (8 alerts):**
 - Validator Not Proposing
 - Validator State Unhealthy
 - Validation Agreement Below 90%
 - WebSocket Unhealthy
 - HTTP RPC Unhealthy
+- Amendment Blocked (validator non-functional)
 - UNL Publisher Certificate Expiring Soon
 - UNL Status Inactive
 
@@ -171,16 +171,13 @@ XRPL Monitor includes **18 pre-configured alert rules** covering critical valida
 - Peer Count Critical Drop (> 30% loss in 30s)
 - Network Connectivity Issues (< 5 peers)
 
-**Performance Monitoring (6 alerts):**
+**Performance Monitoring (7 alerts):**
 - High Load Factor
 - High IO Latency (Trending Up)
 - Peer Latency Degradation
 - Memory Usage Critical
 - Disk Space Warning
 - Validator CPU High
-
-**Upgrade Monitoring (2 alerts):**
-- Amendment Blocked (validator non-functional)
 - Upgrade Recommended (>60% peers ahead)
 
 ### How Alerts Work (Flow Diagram)
