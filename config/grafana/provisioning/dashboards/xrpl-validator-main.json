@@ -55,7 +55,7 @@
         "type": "prometheus",
         "uid": "state-exporter"
       },
-      "description": "Upgrade status based on peer version comparison and amendment_blocked flag.\n\nStatus levels:\n\n✅ Current: Running current version, no action needed\n\n⚠️ Behind: Newer version available, upgrade soon\n\n⛔ Blocked: Amendment blocked, upgrade required\n\n🚨 Critical: Blocked and behind, upgrade immediately\n\nNote: Status changes may take 5-7 minutes to reflect due to peer crawl interval and rippled detection time.",
+      "description": "Rippled version and amendment status.\n\nStates:\n- 🟢 Current: running latest version\n- 🟡 Behind: newer version available\n- 🟠 Blocked: amendment blocked\n- 🔴 Critical: blocked and behind",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -80,7 +80,7 @@
                   "text": "⛔ Blocked"
                 },
                 "3": {
-                  "color": "dark-red",
+                  "color": "red",
                   "index": 3,
                   "text": "🚨 Critical"
                 }
@@ -105,7 +105,7 @@
                 "value": 2
               },
               {
-                "color": "dark-red",
+                "color": "red",
                 "value": 3
               }
             ]
@@ -164,7 +164,7 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "Overall health of the monitoring system state management. Checks if state backups are functioning and critical metrics are being persisted. 0=Failed,\n  0.5=Degraded, 1=OK.",
+      "description": "Overall monitoring system health.\n\nStates:\n- 🟢 OK: state backups working\n- 🟡 Degraded: partial functionality\n- 🔴 Failed: state management down",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -252,7 +252,7 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "WebSocket connection health to rippled. Monitors heartbeat (ping every 30s), connection status, and auto-reconnection. If unhealthy, automatic\n  reconnection will attempt to restore connection.",
+      "description": "WebSocket connection to rippled.\n\nStates:\n- 🟢 Healthy: connected, heartbeat OK\n- 🔴 Down: connection failed\n- 🔴 Lost: no heartbeat response",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -354,7 +354,7 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "HTTP JSON-RPC connection health to rippled. Monitors uptime exporter scraping rippled's HTTP endpoint every 5 seconds. Detects failures within 3-6\n  seconds.",
+      "description": "HTTP JSON-RPC connection to rippled.\n\nStates:\n- 🟢 Healthy: endpoint responding\n- 🔴 Unhealthy: endpoint unreachable",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -445,7 +445,7 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "Python collector process health. Monitors if the main monitoring application (main.py) is running and emitting metrics every 30 seconds. Container crash\n   or stop detected immediately.",
+      "description": "Python collector process health.\n\nStates:\n- 🟢 Healthy: emitting metrics\n- 🔴 Unhealthy: process stopped",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -536,7 +536,7 @@
         "type": "prometheus",
         "uid": "state-exporter"
       },
-      "description": "Data collection status based on rippled state.\n\n• Streaming: rippled is fully synced and producing data\n• Syncing: rippled is starting up and syncing with the network\n• No Stream: rippled is not responding or collector is down",
+      "description": "Connection status between monitor and rippled.\n\nStates:\n- 🟢 Streaming: data flowing\n- 🟡 Syncing: catching up\n- 🔴 No Stream: disconnected",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -580,7 +580,7 @@
               "type": "range"
             }
           ],
-          "noValue": "Data Collection: No Stream",
+          "noValue": "Connection: No Stream",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -636,7 +636,7 @@
           "exemplar": false,
           "expr": "xrpl_state_realtime_value",
           "instant": true,
-          "legendFormat": "Data Collection:",
+          "legendFormat": "Connection:",
           "range": false,
           "refId": "A"
         }
@@ -649,7 +649,7 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "VictoriaMetrics database health. Verifies database can respond to queries and store metrics. If down, all dashboard panels will show 'No data'.",
+      "description": "VictoriaMetrics database health.\n\nStates:\n- 🟢 Healthy: queries responding\n- 🔴 Unhealthy: database offline",
       "fieldConfig": {
         "defaults": {
           "color": {
