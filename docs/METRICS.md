@@ -1371,6 +1371,89 @@ If not set or set to 0, peer version comparison is disabled and only amendment b
 
 **Port 51235** is the default rippled peer protocol port where the `/crawl` endpoint is available.
 
+### UNL Health Metrics
+
+The State Exporter monitors UNL (Unique Node List) health by tracking SSL certificate expiry for UNL publishers and the status of your validator's cached UNL. These metrics power the **UNL Health** dashboard panel.
+
+### `xrpl_cert_expiry_days_realtime`
+
+**Type**: Gauge
+**Unit**: Days
+**Source**: State Exporter (SSL certificate check)
+**Port**: 9102
+**Update Frequency**: Every 60 seconds
+
+Days until SSL certificate expires for each UNL publisher. The dashboard tracks certificates for the two primary UNL publishers (unl.xrplf.org and vl.ripple.com).
+
+**Labels**:
+- `instance`: Validator instance (default: "validator")
+- `url`: UNL publisher URL (e.g., "unl.xrplf.org", "vl.ripple.com")
+
+**Example**:
+```
+xrpl_cert_expiry_days_realtime{instance="validator",url="unl.xrplf.org"} 89
+xrpl_cert_expiry_days_realtime{instance="validator",url="vl.ripple.com"} 45
+```
+
+**Why this matters**: If a UNL publisher's SSL certificate expires, rippled may not be able to fetch updated validator lists, potentially affecting consensus participation.
+
+### `xrpl_unl_status_active_realtime`
+
+**Type**: Gauge
+**Unit**: Boolean (0 or 1)
+**Source**: State Exporter (from `server_info` API - validators.local_static_keys)
+**Port**: 9102
+
+Whether your validator's cached UNL is active.
+
+**Values**:
+- `1` = Active - UNL is valid and in use
+- `0` = Inactive - UNL may be stale or missing
+
+**Example**:
+```
+xrpl_unl_status_active_realtime{instance="validator"} 1
+```
+
+**What it means**: An inactive UNL status indicates your validator may not have a valid list of trusted validators, which could affect consensus participation.
+
+### `xrpl_unl_expiry_days_realtime`
+
+**Type**: Gauge
+**Unit**: Days
+**Source**: State Exporter (from `server_info` API - validator_list.expiration)
+**Port**: 9102
+
+Days until your validator's cached UNL expires. This is the "Me" metric shown in the UNL Health panel.
+
+**Behavior**:
+- Counts down as time passes
+- Resets when rippled fetches a fresh UNL from publishers
+- Typical range: 0-30 days (UNLs are usually valid for ~30 days)
+
+**Example**:
+```
+xrpl_unl_expiry_days_realtime{instance="validator"} 25
+```
+
+**Why this matters**: If the cached UNL expires and rippled cannot fetch a new one (due to network issues or certificate problems), your validator loses its list of trusted validators.
+
+### UNL Health Dashboard Panel
+
+The UNL Health panel displays three bar gauges:
+
+| Gauge | Metric | Source | Meaning |
+|-------|--------|--------|---------|
+| XRPLF | `xrpl_cert_expiry_days_realtime{url="unl.xrplf.org"}` | SSL cert check | Days until XRPL Foundation UNL cert expires |
+| Ripple | `xrpl_cert_expiry_days_realtime{url="vl.ripple.com"}` | SSL cert check | Days until Ripple UNL cert expires |
+| Me | `xrpl_unl_expiry_days_realtime` | server_info | Days until your cached UNL expires |
+
+**Color thresholds**:
+- Green (>30 days): Healthy
+- Yellow (15-30 days): Attention recommended
+- Orange (7-15 days): Plan renewal
+- Red (<7 days): Critical - action required
+
 ---
 
 # Metric Collection Architecture
