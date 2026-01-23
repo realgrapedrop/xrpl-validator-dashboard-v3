@@ -41,11 +41,10 @@ The XRPL Monitor comes with **18 pre-configured alert rules** that cover the mos
 
 | Category | Rules | Severity Levels |
 |----------|-------|-----------------|
-| **Critical Monitoring** | 5 | Validator not proposing, Agreement < 90%, Unhealthy state, WebSocket/HTTP down |
+| **Critical Monitoring** | 7 | Validator not proposing, Agreement < 90%, Unhealthy state, WebSocket/HTTP down, UNL cert expiring, UNL inactive |
 | **Network Monitoring** | 3 | Peer count dropping, critical peer loss, connectivity issues |
 | **Performance Monitoring** | 6 | Memory exhaustion, high load, I/O latency, peer latency, disk space, CPU |
 | **Upgrade Monitoring** | 2 | Amendment blocked, upgrade recommended |
-| **UNL Health Monitoring** | 2 | Publisher cert expiring, UNL status inactive |
 
 **Supported Alert Channels:**
 - **Email** - SMTP (Gmail, SendGrid, Mailgun, AWS SES)
@@ -158,12 +157,14 @@ XRPL Monitor includes **18 pre-configured alert rules** covering critical valida
 
 ### Alert Categories
 
-**Critical Monitoring (5 alerts):**
+**Critical Monitoring (7 alerts):**
 - Validator Not Proposing
 - Validator State Unhealthy
 - Validation Agreement Below 90%
 - WebSocket Unhealthy
 - HTTP RPC Unhealthy
+- UNL Publisher Certificate Expiring Soon
+- UNL Status Inactive
 
 **Network Monitoring (3 alerts):**
 - Peer Count Dropping (> 10% loss in 30s)
@@ -181,10 +182,6 @@ XRPL Monitor includes **18 pre-configured alert rules** covering critical valida
 **Upgrade Monitoring (2 alerts):**
 - Amendment Blocked (validator non-functional)
 - Upgrade Recommended (>60% peers ahead)
-
-**UNL Health Monitoring (2 alerts):**
-- UNL Publisher Certificate Expiring Soon (SSL cert < 30 days)
-- UNL Status Inactive (validator list may be stale)
 
 ### How Alerts Work (Flow Diagram)
 
