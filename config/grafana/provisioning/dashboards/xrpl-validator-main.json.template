@@ -4295,7 +4295,7 @@
         "type": "prometheus",
         "uid": "state-exporter"
       },
-      "description": "Days until Validator List (UNL) expires. List auto-updates from publishers. If critically low, check network connectivity to vl.ripple.com and vl.xrplf.org.\n\nThresholds:\n- Green: ≥30 days\n- Yellow: 14-29 days\n- Red: <14 days",
+      "description": "Days until SSL certificate or UNL content expires.\n\nStates:\n- 🟢 Green: >60 days (healthy)\n- 🟡 Yellow: 30-60 days (plan renewal)\n- 🔴 Red: <30 days (urgent)",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -4314,11 +4314,11 @@
               },
               {
                 "color": "yellow",
-                "value": 14
+                "value": 30
               },
               {
                 "color": "green",
-                "value": 30
+                "value": 60
               }
             ]
           },
@@ -4334,9 +4334,12 @@
       },
       "id": 380,
       "options": {
-        "minVizHeight": 75,
-        "minVizWidth": 75,
-        "orientation": "auto",
+        "displayMode": "lcd",
+        "maxVizHeight": 300,
+        "minVizHeight": 16,
+        "minVizWidth": 8,
+        "namePlacement": "left",
+        "orientation": "horizontal",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -4344,9 +4347,9 @@
           "fields": "",
           "values": false
         },
-        "showThresholdLabels": false,
-        "showThresholdMarkers": true,
-        "sizing": "auto"
+        "showUnfilled": true,
+        "sizing": "auto",
+        "valueMode": "text"
       },
       "pluginVersion": "12.3.0",
       "targets": [
@@ -4357,15 +4360,28 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "xrpl_unl_expiry_days_realtime",
+          "expr": "xrpl_cert_expiry_days_realtime",
           "instant": true,
-          "legendFormat": "__auto",
+          "legendFormat": "{{url}}",
           "range": false,
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "state-exporter"
+          },
+          "editorMode": "code",
+          "exemplar": false,
+          "expr": "xrpl_unl_expiry_days_realtime",
+          "instant": true,
+          "legendFormat": "Me",
+          "range": false,
+          "refId": "B"
         }
       ],
-      "title": "UNL Expiry",
-      "type": "gauge"
+      "title": "UNL Health",
+      "type": "bargauge"
     },
     {
       "datasource": {
