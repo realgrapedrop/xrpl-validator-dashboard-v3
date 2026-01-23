@@ -3000,11 +3000,11 @@
         "type": "prometheus",
         "uid": "victoria"
       },
-      "description": "Validation messages YOUR validator publishes per minute. Should track closely with Ledgers Per Minute. Lower values indicate your validator is missing validations.\n\nThresholds:\n- Green: ≥12/min\n- Yellow: 10-11/min\n- Red: <10/min",
+      "description": "Validation messages YOUR validator publishes per minute. Should track closely with Ledgers Per Minute. Lower values indicate your validator is missing validations.\n\nThresholds:\n- Blue: ≥12/min\n- Yellow: 10-11/min\n- Red: <10/min",
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "continuous-blues"
+            "mode": "thresholds"
           },
           "mappings": [],
           "max": 100,
@@ -3014,12 +3014,16 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "blue",
+                "color": "dark-red",
                 "value": 0
               },
               {
-                "color": "dark-red",
-                "value": 80
+                "color": "#EAB839",
+                "value": 10
+              },
+              {
+                "color": "blue",
+                "value": 12
               }
             ]
           },
