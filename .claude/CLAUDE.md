@@ -296,6 +296,7 @@ When creating X posts for XRPL Validator Dashboard announcements:
 ### Required Elements
 - **Hashtags:** #XRPL #XRP #Ripple #blockchain (use relevant ones, not all)
 - **Link:** Always include GitHub repo link: `https://github.com/realgrapedrop/xrpl-validator-dashboard`
+- **Output:** Save final post to `.claude/x-post-<short-description>.txt` (plain text, no markdown) so user can open and copy without terminal formatting issues
 
 ### Format Template
 ```

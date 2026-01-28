@@ -1,0 +1,11 @@
+Help pick the default theme for XRPL Validator Dashboard v3.0.6
+
+I'm kind of a geek about aesthetics. The current default is dark with green accents, but maybe it's time for something new.
+
+Not running a validator? No problem. Your vote still counts. Be part of the project without spinning up a node.
+
+Each screenshot is numbered. Reply with your pick (1-6). Most votes wins.
+
+https://github.com/realgrapedrop/xrpl-validator-dashboard
+
+#XRPL #XRP
