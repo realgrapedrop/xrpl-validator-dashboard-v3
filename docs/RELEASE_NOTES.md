@@ -168,10 +168,6 @@ Dashboard's 1-second refresh captures real state transitions. During consensus, 
 - "Agreements % (24h)" → "% 24h Agreements"
 - "Ledgers Per Minute" → "Ledgers Per Min"
 
-**PhotonOS Support**:
-- Installer now detects PhotonOS and uses tdnf package manager
-- Supported: Ubuntu 20.04+, Debian 11+, PhotonOS 4.0+
-
 ---
 
 ### v3.0.5
