@@ -151,6 +151,29 @@ Dashboard's 1-second refresh captures real state transitions. During consensus, 
 
 # Changelog
 
+### v3.0.6
+
+**Light Mode is Now the Default Dashboard**:
+- Community poll chose Light Mode as the default home dashboard
+- Clicking Home or navigating to the root URL now loads the Light Mode dashboard
+- Other themes (Main, Cyberpunk) remain available via dashboard browser
+
+**Panel Names Shortened for Mobile/Tablet**:
+- Validation panels renamed for better iPad and mobile display
+- "Agreements (1h)" → "1h Agreements"
+- "Agreements (24h)" → "24h Agreements"
+- "Missed (1h)" → "1h Missed"
+- "Missed (24h)" → "24h Missed"
+- "Agreements % (1h)" → "% 1h Agreements"
+- "Agreements % (24h)" → "% 24h Agreements"
+- "Ledgers Per Minute" → "Ledgers Per Min"
+
+**PhotonOS Support**:
+- Installer now detects PhotonOS and uses tdnf package manager
+- Supported: Ubuntu 20.04+, Debian 11+, PhotonOS 4.0+
+
+---
+
 ### v3.0.5
 
 **Automatic Validator Key Detection**:
