@@ -154,7 +154,7 @@ Dashboard's 1-second refresh captures real state transitions. During consensus, 
 ### v3.0.6
 
 **Light Mode is Now the Default Dashboard**:
-- Community poll chose Light Mode as the default home dashboard
+- Community poll results: Light Mode 55%, Classic 36%, Cyberpunk 9%
 - Clicking Home or navigating to the root URL now loads the Light Mode dashboard
 - Other themes (Main, Cyberpunk) remain available via dashboard browser
 
