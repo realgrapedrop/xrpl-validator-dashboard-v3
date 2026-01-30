@@ -1,0 +1,17 @@
+And the winner is #3 Light Mode - Dark Theme!
+
+Thanks to all who voted for their favorite XRPL Validator Dashboard theme. Light Mode squeaked past Classic. Nice!
+
+Vote Results:
+54.55% #3 Light Mode - Dark Theme
+36.36% #1 Classic - Dark Theme
+9.09% #2 Cyberpunk - Dark Theme
+0% #4 Classic - Light Theme
+0% #5 Cyberpunk - Light Theme
+0% #6 Light Mode - Light Theme
+
+Now the default in v3.0.6.
+
+https://github.com/realgrapedrop/xrpl-validator-dashboard
+
+#XRPL #XRP
