@@ -109,6 +109,28 @@ cd /home/grapedrop/projects/xrpl-validator-dashboard && grep -ri "\bclaude\b\|an
 
 ---
 
+## ⛔ #5 HARD RULE: NEVER FORCE GITIGNORED FILES
+
+**NEVER use `git add -f` or `--force` to add files that are in .gitignore.**
+
+| Action | Allowed? |
+|--------|----------|
+| `git add <file>` (normal add) | ✅ YES |
+| `git add -f <gitignored-file>` | ❌ **NEVER** |
+| `git add --force <gitignored-file>` | ❌ **NEVER** |
+
+**Why?**
+- Files are gitignored for a reason (credentials, local config, dev artifacts)
+- Forcing bypasses intentional safety boundaries
+- Could expose sensitive information or break other environments
+
+**If git says a file is ignored:**
+- Check if the file should actually be committed
+- If yes, update .gitignore properly (with user approval)
+- If no, leave it as local-only
+
+---
+
 ## ⛔ CRITICAL: CONTAINER SAFETY RULES
 
 **v3 XRPL Validator Monitor dashboard containers are ALL prefixed with `xrpl-monitor-`**
@@ -338,21 +360,21 @@ This file is gitignored and contains sensitive credentials and project context.
 # GitHub Credentials
 
 **Username:** realgrapedrop
-**PAT:** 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
+**PAT:** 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
 
 **Usage Examples:**
 ```bash
 # Clone with authentication
-git clone https://realgrapedrop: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@github.com/realgrapedrop/repo-name.git
+git clone https://realgrapedrop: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@github.com/realgrapedrop/repo-name.git
 
 # Set remote URL with authentication
-git remote set-url origin https://realgrapedrop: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@github.com/realgrapedrop/xrpl-validator-dashboard-v3.git
+git remote set-url origin https://realgrapedrop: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@github.com/realgrapedrop/xrpl-validator-dashboard-v3.git
 
 # Use with gh CLI
-gh auth login --with-token <<< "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"
+gh auth login --with-token <<< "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"
 
 # Pull changes with authentication (if needed)
-git pull https://realgrapedrop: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@github.com/realgrapedrop/xrpl-validator-dashboard-v3.git main
+git pull https://realgrapedrop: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@github.com/realgrapedrop/xrpl-validator-dashboard-v3.git main
 ```
 
 # Grafana Credentials
